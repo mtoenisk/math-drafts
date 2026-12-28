@@ -1,0 +1,3038 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={Regular intersections and spectral products for arithmetic seam graphs},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft on regularity and spectral products in synthetic arithmetic cohomology},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea
+}
+\urlstyle{same}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\calO}{\mathcal{O}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Rea}{Re}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{powerlemma}{Lemma}[theorem]
+\renewcommand{\thepowerlemma}{\thetheorem\alph{powerlemma}}
+\newtheorem{powertheorem}[powerlemma]{Theorem}
+\newtheorem{powercorollary}[powerlemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Intersections and spectral products}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\title{\color{ink}\bfseries Regular intersections and spectral products\\for arithmetic seam graphs}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    The Euler characteristic of a synthetic arithmetic twist has an expansion over disjoint cycles of its graph.
+    We study regularity of the cuts and the cohomology lengths obtained by repeating a seam on larger graphs.
+    For smooth compact effective edge cuts on finite simple graphs and positive rectangle length, testing each cycle separately suffices for every assignment exactly on pseudoforests.
+    With faithful length, regularity of a fixed assignment is equivalent to the absence of a closing cycle and of a pair of chords making local contact for the same tree labels and transported place.
+
+    On $K_{r, r}$ with one repeated seam and zero adjusted widths, write $h_r$ for the normalized middle length.
+    The series with coefficients $h_r/(r!)^2$ is an entire product over squared singular values of the seam's Fourier matrices at Artin zeros.
+    In the arithmetic tensor category, the ordinary exterior powers of the two-axis object have lengths strictly greater than these coefficients for every nonzero packet and every $r \ge 2$.
+    For uncolored effective seams with first length one, the higher lengths are generically algebraically independent on any prescribed compact time interval of positive length.
+    We also prove arithmetic sharpness of bounds from the first two lengths when supports may grow.
+    We use the specified frame and interpolation inputs together with the analytic theorems on Artin functions.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+\guideentry{sec:main}{Main results and comparison with earlier work}
+\guideentry{sec:frame}{Two graphs, frame hypotheses and the cycle formula}
+\guideentry{sec:regular}{Closing cycles, pseudoforests and contact lengths}
+\guideentry{sec:obstruction}{Two cycles on one tree}
+\guideentry{thm:local}{Regularity of a fixed assignment}
+\guideentry{loc:positive}{The joint length near a common witness}
+\guideentry{thm:product}{The complete bipartite product}
+\guideentry{lem:mesh}{Fine filtrations, permutation images and exterior powers}
+\guideentry{prod:simplicity}{Four axes and the multiplicity of a zeta zero}
+\guideentry{prod:xi}{Compact seams and the Riemann function}
+\guideentry{thm:fixed}{Algebraic independence on a fixed interval}
+\guideentry{sec:attainment}{Sharp bounds from two measurements}
+\guideentry{app:graph}{Appendix A. Graph Riemann--Roch by marked induction}
+\guideentry{sec:stable}{Appendix B. Stability and unary deletion}
+\endgroup
+\clearpage
+
+\section{Introduction}
+\label{sec:main}
+A seam prescribes a thickness depending on the relative time and relative Galois label of two arithmetic variables.
+On a finite graph one may use seams in two ways.
+One may impose effective seams successively as cuts on a given twist, or one may place signed seams on the edges to define the twist itself.
+The distinction matters even on a square.
+Four cuts give a cube of increases on a fixed set of axes.
+A square twist with all adjusted widths zero can have cohomology only in degree two.
+
+In both settings we use a graph Riemann--Roch formula in which longer cycles enter through ordered traces and the cycles in a single term are vertex-disjoint.
+For lists of cuts, two cycles that meet can obstruct regularity even when each cycle separately passes its test.
+For complete bipartite twists with a common seam, the sum over disjoint cycles produces an entire function whose coefficients are sums of products over distinct spectral indices.
+We specify the frame hypotheses and analytic inputs in Section~\ref{sec:frame}.
+
+\subsection{Regularity of cuts}
+An effective seam has nonnegative thickness.
+For each edge cut use the set of relative labels where that thickness is strictly positive.
+A cycle closes if one may choose a label in each such set so that the ordered product around the cycle is the identity, inverting labels on edges traversed backwards.
+For a simple cycle, absence of such a tuple characterizes regularity (Theorem~\ref{reg:criterion}).
+Regularity requires injectivity of each twist increase on the quotient left by its predecessors, in every ordering.
+The test uses the actual positivity sets, so it applies even when their closures touch.
+
+\begin{quote}
+    \textbf{The universal test.}
+    A finite simple graph has the property that every assignment of smooth compact effective seam cuts with no closing cycle is regular if and only if each component has at most one cycle.
+\end{quote}
+
+Such graphs are called \emph{pseudoforests}.
+Theorem~\ref{reg:pseudo} proves sufficiency under the frame rules.
+For necessity we assume positive length of a rectangle of unit widths.
+Theorem~\ref{thm:obstruction} constructs two chords on a tree for which one unary condition at places, called a pin, controls both quotients of the same tree.
+Each quotient can have almost the full length allowed by that pin.
+The joint quotient must then have positive length.
+Figure~\ref{fig:theta} illustrates an assignment with all proper sublists regular.
+At sufficiently large common widths, the map induced by the last increase on degree-zero cohomology of the preceding five-cut slot has kernel and cokernel of equal positive length.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1cm,y=1cm,
+        point/.style={draw=ink,fill=white,circle,minimum size=6.8mm,inner sep=0pt},
+        tree/.style={line width=1.05pt,ink},
+        chord/.style={line width=1.15pt,rust,densely dashed,-{Stealth[length=2mm]}}]
+        \node[point] (u) at (0, 0) {$u$};
+        \node[point] (v) at (5.5, 0) {$v$};
+        \node[point] (a) at (2.75, 1.18) {$x_1$};
+        \node[point] (b) at (2.75, 0) {$x_0$};
+        \node[point] (c) at (2.75, -1.18) {$x_2$};
+        \draw[tree] (a) -- (u) -- (c);
+        \draw[tree] (u) -- (b) -- (v);
+        \draw[chord] (a) -- node[above,sloped] {$Y_1$} (v);
+        \draw[chord] (c) -- node[below,sloped] {$Y_2$} (v);
+        \draw[ink!65, -{Stealth}] (6.5, -0.12) -- (10.7, -0.12) node[right] {$t$};
+        \foreach \pos/\lab in {7/0, 8.5/{\log 2},10/{2\log 2}} {
+            \draw[ink!65] (\pos, -0.18) -- (\pos, -0.06);
+            \node[below, font=\small] at (\pos, -0.18) {$\lab$};
+        }
+        \foreach \pos/\col/\index in {7/ink/0, 8.5/rust/1, 10/rust/2} {
+            \draw[draw=\col,fill=\col!15,line width=1pt]
+                (\pos - 0.36, -0.12) to[out=0,in=180] (\pos, 0.56)
+                to[out=0,in=180] (\pos + 0.36, -0.12) -- cycle;
+            \node[above, font=\small] at (\pos, 0.59) {$x_{\index}$};
+        }
+    \end{tikzpicture}
+    \caption{The solid edges form a spanning tree of $K_{2, 3}$.
+    The three paths from $u$ to $v$ have disjoint ranges of time sums, shown schematically at right.
+    The two dashed edges produce different displacements at the same prime.}
+    \label{fig:theta}
+\end{figure}
+
+\begin{quote}
+    \textbf{The test for one assignment.}
+    With faithful positive length, a list of nonzero edge cuts on a finite simple graph without unary marks is regular if and only if no simple cycle closes and no sublist consisting of a tree and two chords has a common witness.
+\end{quote}
+
+In Theorem~\ref{thm:local} a witness assigns one positive label to each tree edge and a place to the root.
+The Galois labels transport this place along the tree.
+For each chord compare its label with the product along the corresponding tree path.
+Both relative labels must be permitted local displacements at the transported places.
+In particular the labels on any shared edges must agree in the two tests.
+Lemma~\ref{loc:positive} computes the leading term of the normalized joint length for subcuts shrinking around these labels.
+For nonzero \textbf{uncolored} cuts, whose thickness is independent of the Galois label, two chords on a tree always have a common witness above infinity.
+Corollary~\ref{loc:uncolored} gives the resulting classification without faithfulness.
+
+\subsection{A repeated seam and its spectral product}
+Fix a totally imaginary finite Galois level over $\Q$.
+Use the same real signed seam $p$ on every edge of $K_{r, r}$ oriented from left to right.
+Adjust the unary poles to cancel all incident seam masses.
+The two parts of the graph force concentration in degree $r$ by inertia.
+Write $h_r(p)$ for the length in that degree divided by the positive unit-rectangle multiplier at that arity, and set $h_0(p) = 1$.
+
+\begin{quote}
+    \textbf{The bipartite product.}
+    For an appropriate summable list $(b_i)$ of positive squared singular values of the balanced Fourier matrices at Artin zeros,
+    \[
+        \sum_{r \ge 0} \frac{h_r(p)}{(r!)^2} z^r = \prod_i (1 + b_i z)
+        \qquad (z \in \C).
+    \]
+\end{quote}
+
+Theorem~\ref{thm:product} determines the repetitions in this list, including at central zeros.
+The proof first counts pairs of perfect matchings as a formal series.
+The analytic product follows after the multiplicity and convergence arguments.
+The companion paper \cite{Rigidity} uses this product to recover labeled Artin factors by varying the arity with a fixed seam.
+
+The product suggests an exterior-power description.
+To test it, work in the single arithmetic tensor category with unit rectangle normalization and let $V_p$ be the first cohomology object on two axes at the indicated widths.
+It admits finite filtrations with arbitrarily small successive lengths.
+Lemma~\ref{lem:permutation} uses them to compute the length of the image of any matrix of rational linear combinations of permutations on copies of $V_p^{\otimes r}$.
+In particular, if $M = h_1(p) = \ell(V_p)$, then
+\[
+    \ell\bigl(\bigwedge\nolimits^r V_p\bigr) = \frac{M^r}{r!},
+    \qquad
+    \frac{h_r(p)}{(r!)^2} = \sum_{i_1 < \cdots < i_r} b_{i_1} \cdots b_{i_r}.
+\]
+The first expression includes contributions from repeated indices.
+The second omits them, giving a strict inequality for every nonzero packet in degrees $r \ge 2$ (Theorem~\ref{thm:exterior}).
+For an isolated zeta pair of order $m$ and unit spectral weight the four-axis length is $2m(m - 1)$, while four copies of the exterior square have length $2m^2$.
+
+The following scalar applications allow separate frames in each arity.
+Theorem~\ref{prod:xi} realizes the entire Riemann function through limits of products from compact seams.
+For effective uncolored seams normalized by $h_1 = 1$, Theorem~\ref{thm:fixed} gives joint algebraic independence of $h_2, h_3, \ldots$ over $\Q$ on a dense $G_\delta$ of smooth profiles supported in any fixed compact interval of positive length.
+When the supports may grow, Theorem~\ref{thm:sharpness} determines the infimum and supremum of each higher length with $h_1, h_2$ fixed.
+For $0 < h_2 < 2h_1^2$, compact seams approach the bounds while preserving both measurements exactly.
+
+\subsection{Prior work and scope}
+We use the individual frame theory of OpenAI \cite{I} under the hypotheses of Section~\ref{sec:frame}.
+Positive interpolation enters through \cite[Theorem~5.13]{I}, using \cite[Corollary~6.5]{Ar}.
+The analytic theorems on zeros are separate from this interpolation input.
+The forest results \cite[Theorems~11.23 and 13.17]{I} concern, respectively, regular lists of cuts and Euler characteristics of twists.
+The question following \cite[Theorem~2.8]{I} about the triangle constant has since been answered.
+He and Jian \cite[Theorem~1.1]{HJ} and Liu and Liu \cite[Theorem~1.2]{LL} give the full graph formula.
+Both use propagation on quotients and positive interpolation to determine cycle terms.
+In particular, \cite[Proposition~4.1]{HJ} and \cite[Proposition~4.1]{LL} compare a path and one closing edge using a pin.
+Liu and Liu \cite[Corollary~6.1]{LL} identify the possible degree $-1$ term for the wide triangle.
+For a proposed single-cycle correction see also \cite[\S\S 1--5]{AL}.
+We construct a guard with a prescribed open positivity set, and then a single pin that controls two different closing edges at once.
+See also Sussman \cite[Theorem~1.1]{Sussman} for the triangle and \cite[Theorem~5.1]{SussmanNotes} for a general formulation.
+Esm \cite[Theorems~2.1, 6.1 and 6.2]{Esm} gives a componentwise argument and studies which individual traces can be recovered by varying widths and masking edges.
+Appendix~\ref{app:graph} uses propagation and interpolation in an induction on the active vertices and the allowed edges.
+It localizes the comparison to one simple cycle with the rest of the graph held fixed.
+The regularity criterion tests injectivity on actual quotients even when the alternating length vanishes.
+
+For the spectral product, He and Jian \cite[Lemmas~6.1--6.2 and Theorems~6.3 and 7.1]{HJ} give determinant extraction, width stability, the Rayleigh inequality and a bipartite rank criterion.
+Their determinant formula directly yields the coefficients in Theorem~\ref{thm:product} for identical seams.
+We give the counting argument because it exhibits the normalization across arities.
+Appendix~\ref{sec:stable} develops the determinant calculation by differentiating a polynomial square root and gives the interlacing statement for unary cuts.
+The rank criterion of He and Jian also implies the acyclicity threshold for an isolated scalar packet.
+For local realization, Esm \cite[Theorem~5.1]{Esm} varies edge seams on a fixed graph at wide widths.
+In Theorem~\ref{thm:fixed} we vary one common seam, repeated on every cross edge at every arity with adjusted widths zero.
+
+The scalar inequalities for elementary symmetric functions at fixed first and second power sums occur in work of Tichy, Bouvrie and M{\o}lmer \cite{TBM} on entangled fermions.
+Reiher's clique density theorem \cite[Claim~2.1]{Reiher} also gives the lower bound.
+Our application concerns their realization by effective arithmetic seams.
+It uses Montgomery \cite[Corollary~2]{Montgomery} for the supply of simple ordinates, with the Riemann hypothesis supplied by the Dedekind theorem over $\Q$ \cite{AAC,ERH}.
+
+\paragraph{Provenance.}
+OpenAI Codex (GPT-6.3 Astra) developed the arguments presented here and wrote this draft for Matthew Toeniskoetter.
+Separate AI agents reviewed the proofs against the stated inputs.
+We obtained the arguments for the graph formula and width stability independently, before comparing them with the preprints of He and Jian \cite{HJ} and Liu and Liu \cite{LL}.
+The appendices give those proofs in the conventions of this paper, with the overlaps identified at the relevant steps.
+We make no priority claim for the graph formula, the marked identity, determinant extraction, stability, the bipartite rank criterion or the scalar inequalities in Lemma~\ref{lem:weights}.
+
+\section{Frames, twists and cycle weights}
+\label{sec:frame}
+
+\subsection{The two graphs}
+Fix a nonempty finite ordered set $V$ of $n$ axes.
+A twist $D$ has a unary pole $B_i$ at each vertex and a signed seam $p_{ij}$ for each $i < j$.
+We recall the conventions of \cite[Definitions~2.2--2.6, 3.1--3.2 and 5.2--5.4]{I}.
+Choose a common totally imaginary finite Galois level $F/\Q$ with group $G$.
+The relative label of two axes with labels $x_i, x_j$ is $x_i x_j^{-1}$ in
+\[
+    Z = \R \times G, \qquad (t, g)(s, h) = (t + s, gh).
+\]
+Write $x = (t_x, g_x)$ and use Lebesgue measure times uniform probability on $G$.
+A \emph{cut} is an effective increment.
+We use the word \emph{edge} for a smooth compactly supported nonnegative seam cut.
+In a list on a simple graph there is one such cut per edge.
+A unary increment may have a place part (a \emph{pin}) and a time part (an \emph{anchor}).
+A pole is a finite real linear combination of cell indicators.
+Its width is its integral, with place mass $[F_v : \Q_q]/[F : \Q]$ at $v$ above a rational place $q$ and time mass $|J|/|G|$ for a bounded half-open interval $J = [a, b)$ with $a < b$ in one color.
+In particular a uniform pin of duration $s$ over one rational place has mass $s$.
+
+A \emph{seam} $p$ is real and its balanced function $f(t, g) = e^{t/2}p(t, g)$ is smooth with all time derivatives, including order zero, bounded by $C_j e^{-a|t|}$ for a common $a > 1/2$.
+It may have either sign.
+In the reverse orientation the thickness at $x^{-1}$ is $e^{t_x}p(x)$.
+The two masses and the full adjusted widths are
+\[
+    \mu(p) = \int_Z p(x)\,dx, \qquad
+    \nu(p) = \int_Z e^{t_x}p(x)\,dx, \qquad
+    w_i = w(B_i) + \sum_{j > i}\mu(p_{ij}) + \sum_{j < i}\nu(p_{ji}).
+\]
+
+We take arithmetic Frobenius and use the conventions of \cite[\S 5.1]{I}.
+For any number field $K$ every zero of $\zeta_K$ in $0 < \Rea s < 1$ has real part $1/2$.
+This is the extended Riemann hypothesis for Dedekind zeta functions, proved in Lean by Alp\"oge, Anonymous and Claude \cite{AAC} and by OpenAI \cite{ERH}.
+Project~14 of \cite{AAC} also proves Artin holomorphy for nontrivial irreducible representations.
+For $F/\Q$ the factorization $\zeta_F = \prod_\pi L_\pi^{d_\pi}$ thus has no cancellation of zeros by poles in the open strip.
+The completion factors are regular and nonzero there.
+We use the completed-function statement of \cite[Theorem~1.1]{Ar}, including the behavior at the boundary.
+Let $c = (\pi, u)$ run over the unitary irreducible types and the distinct ordinates of their completed Artin zeros, with $m_c$ the order at $1/2 + iu$.
+Define the packet matrices, energy and polarization by
+\[
+    A_c(p) = \int_Z e^{(1/2 + iu)t}p(t, g)\pi(g)^{-1}\,dt\,dg,
+    \qquad
+    \E(p) = \frac{1}{2}\sum_c m_c \|A_c(p)\|_{\HS}^2,
+\]
+\[
+    L(p, q) = \E(p + q) - \E(p) - \E(q).
+\]
+Here $\|A\|_{\HS}^2 = \tr(A^*A)$ uses ordinary trace.
+Two integrations by parts and the unit interval count in \cite[Lemma~5.1]{I} give convergence.
+For $A_{ij}(c) = A_c(p_{ij})$ we have $A_{ji}(c) = A_{ij}(c)^*$.
+The \emph{graph of the twist} has an edge on a pair with nonzero packet.
+All masses, including those of zero packets, enter the widths.
+The \emph{graph of cuts} records the pairs on which we take differences at a given twist.
+This second graph can be arbitrary even at a rectangle, where every background seam is zero.
+
+\subsection{Frame hypotheses and operations}
+We assume the frame axioms of \cite[Definition~11.7]{I} on individual divisors with real widths.
+For numerical statements we adopt the convention of \cite[Theorem~1.1]{HJ} and the paragraph following \cite[Theorem~13.1]{I}.
+Thus the diagram $R(D)$ has maps for pointwise increases, and its wide sections belong to a full abelian subcategory with exact inclusion and a finite nonnegative additive length $\ell$.
+The length of sections on a rectangle of unit widths is denoted by $\lambda$.
+We take $\lambda > 0$ unless stated otherwise.
+We allow the length to vanish on a nonzero object unless we explicitly require \emph{faithfulness}, the convention in \cite[Definition~2.1]{I}.
+For the arithmetic system we rely on \cite[Corollary~35.5, Theorem~53.1 and proof of Theorem~2.8]{I}, with $\lambda = 1$.
+
+Here are the specific rules we use.
+An \emph{allowance} for a seam is a pair of endpoint costs for its packet as in \cite[Definition~11.2]{I}.
+It comes from two disjoint effective null seams, each split into two effective seams realizing the packet and its negative.
+The costs are the endpoint masses of the sum of the two null seams.
+For a null packet zero costs suffice.
+For $W \subseteq V$, choose allowances on pairs internal to $W$ and let $a_i$ be their sum at $i$.
+The two inertia bounds \cite[Definition~11.5]{I} read
+\[
+    \begin{aligned}
+        w_i \le -a_i\ (i \in W)&\ \Longrightarrow\ H^j R(D) = 0 \quad(j < |W|),\\
+        w_i \ge a_i\ (i \in W)&\ \Longrightarrow\ H^j R(D) = 0 \quad(j > n - |W|).
+    \end{aligned}
+\]
+The second test with $W = V$ defines a \emph{wide} twist when such allowances exist.
+Together with the empty-set test it leaves only $H^0$.
+For fixed seams, raising the unary widths sufficiently makes any finite diagram wide.
+
+For a list $\mathcal{B}$ of cuts let $K_{\mathcal{B}}R(D)$ denote the \emph{slot} at the top twist $D$.
+It is the total complex of the cube of increases, with $R(D - \sum_{X \in J} X)$ in outer degree $-|J|$ for each sublist $J$.
+For one cut this is the cone of $R(D - X) \to R(D)$.
+The ordinary alternating signs on a cube give the same slot up to isomorphism in every ordering \cite[Definition~11.3]{I}.
+All cohomology lengths used below exist by the finite \v{C}ech comparison \cite[Lemma~11.9]{I}.
+For $\chi$ the alternating sum of lengths and $\nabla_X f(D) = f(D) - f(D - X)$, additivity gives
+\begin{equation}
+    \label{eq:slot}
+    \chi(K_{\mathcal{B}}R(D)) = \left(\prod_{X \in \mathcal{B}}\nabla_X\right)\chi(R(D)).
+\end{equation}
+When every corner is wide one may replace it functorially by degree-zero sections.
+The slot then has no positive cohomology, and $H^0$ is the top section object modulo the sum of the images from the adjacent corners.
+
+We use four facts about these operations.
+\begin{enumerate}
+    \item A slot imposing two disjoint unary cuts on one axis is acyclic by the Chinese remainder rule \cite[Definition~11.7(1)]{I}.
+    Disjoint means nowhere simultaneously positive.
+    Acyclicity at all twists persists under further slots.
+    \item For the chart sheaf $\calO$, fix two distinct rational places and on each axis take a nonempty subset of the pair \cite[Definitions~11.10--11.11]{I}.
+    Localize by all nonnegative uniform pin increases at the selected places, using exact filtered colimits in the ind-category if necessary.
+    On each chart a twist increase gives a map of translates $m_X \colon \calO(-X) \to \calO$.
+    The \v{C}ech comparison of \cite[Proposition~11.14]{I} recovers a slot from its chart complexes.
+    By \cite[Lemma~11.16]{I}, regularity on charts is equivalent to absence of negative cohomology for every sublist at every twist.
+    \item A \emph{guard} for two cuts is an effective increase acting by zero on the cohomology of their double slot at every twist.
+    The frame supplies guards by composition of successive edges or by the local pin costs \cite[Definition~11.7(3)--(4)]{I}.
+    For a regular list, such vanishing is equivalent to containment of the image of the increase in the sum of the cut images on $\calO$.
+    In this case vanishing persists after taking more slots \cite[Proposition~11.17]{I}.
+    The regular pairs we use include a compact edge and an endpoint pin, and two disjoint compact edges on the same pair of axes.
+    The latter have disjoint null majorants by \cite[Theorem~5.13 and discussion following Definition~11.2]{I}.
+    Thus both are contacts \cite[Definition~11.6]{I} and the single and double slot bounds of \cite[Definition~11.7(2)]{I} apply.
+    \item By \cite[Theorem~11.23]{I}, a forest of compact edge cuts, with at most one unary cut in each component, is regular.
+    If there are $b$ cuts altogether, cohomology lies in $[0, n - b]$.
+    We use the strengthened bound for specified roots in Section~\ref{sec:regular}.
+\end{enumerate}
+
+\subsection{The graph formula and its differences}
+Use $P(w, A)$ for the following sum over collections of vertex-disjoint undirected simple cycles.
+Include the empty collection and allow a doubled edge as a cycle of length two.
+Multiply the weights of all the blocks in each collection, with an unused vertex counted as a singleton.
+A singleton gives $w_i$, a doubled edge gives $-\E(p_{ij})$, and the cycle $i_1, \ldots, i_k$ with $k \ge 3$ gives
+\begin{equation}
+    \label{eq:cycle}
+    -\sum_c m_c \operatorname{Re}\tr\!\left(
+        A_{i_k i_1}(c) A_{i_{k - 1}i_k}(c) \cdots A_{i_1 i_2}(c)
+    \right).
+\end{equation}
+The trace is cyclic and reversal conjugates it.
+The sums converge absolutely by Hilbert--Schmidt Cauchy--Schwarz on two factors and boundedness of the others.
+Write $P_{-S}$ for the same polynomial with vertices in $S$ deleted, holding all surviving widths fixed, and set $P_{-V} = 1$.
+
+\begin{theorem}[Graph Riemann--Roch]
+    \label{thm:graph}
+    In the individual frames above, with the spectral conventions of \cite[\S 5.1]{I},
+    \[
+        \chi(R(D)) = \lambda P(w, A).
+    \]
+    For a set $S$ of distinct vertices with one effective unary cut of mass $t_i$ at each, the corresponding slot has Euler characteristic
+    \[
+        \lambda \left(\prod_{i \in S} t_i\right) P_{-S}.
+    \]
+\end{theorem}
+
+The first assertion is the graph formula of He and Jian \cite[Theorem~1.1]{HJ}.
+Liu and Liu \cite[Theorem~1.2]{LL} prove it with faithful length.
+Appendix~\ref{app:graph} proves both assertions from the cited individual frame and spectral inputs of \cite{I}.
+Readers using the existing graph formula can also obtain the marked assertion immediately.
+Apply \eqref{eq:slot} to the first assertion.
+Only terms containing every $w_i$ for $i \in S$ survive, and each such width is replaced by $t_i$.
+In particular the mass of a seam incident to a deleted vertex is still counted at its other endpoint.
+
+There is also a purely matrix interpretation.
+For a finite spectral truncation with total block size $d = \sum_c m_c\dim(\pi) > 0$, take diagonal blocks $(2w_i/d)I_d$ and off-diagonal blocks $-\bigoplus_c A_{ij}(c)^{\oplus m_c}$ in position $(j, i)$.
+Its $\tau$-determinant in the sense of Kassel and L\'evy \cite[(1)]{KL}, as in \cite[\S6.1]{HJ}, with $\tau = \tr/2$, is the truncated cycle polynomial.
+Indeed the signs give one minus sign for each nonsingleton cycle, a transposition is counted once, and the two orientations of each longer cycle give conjugate traces.
+
+For instance, at zero adjusted widths a chorded square on $1, 2, 3, 4$ with just the diagonal $13$ has two matching products and one square term.
+The diagonal contributes to none of these terms.
+For two triangles meeting at just one vertex, a spanning cover at zero widths must instead use one triangle and the edge opposite the common vertex in the other triangle.
+The two triangle traces never multiply.
+
+For functions on $Z$ let
+\[
+    (p * q)(z) = \int_Z p(x)q(x^{-1}z)\,dx .
+\]
+Fubini gives multiplicativity of both masses.
+Since balancing commutes with convolution and the transform uses the inverse representation matrix,
+\[
+    A_c(p * q) = A_c(q)A_c(p).
+\]
+
+\begin{lemma}[Cycle difference]
+    \label{lem:difference}
+    Let $C$ be a simple cycle of $k \ge 3$ compact effective cuts.
+    Read all but one edge as an oriented path $X_1, \ldots, X_{k - 1}$ and read the remaining edge $Y$ from the start to the end of that path.
+    Write $X = X_1 * \cdots * X_{k - 1}$ and let $P_{-C}$ delete the cycle vertices.
+    At any top twist,
+    \[
+        \chi(K_C R(D)) =
+        \lambda P_{-C}\big(\mu(X)\nu(Y) + \nu(X)\mu(Y) - L(X, Y)\big).
+    \]
+\end{lemma}
+
+\begin{proof}
+    We recall the calculation of \cite[\S4.1]{HJ}, \cite[Lemma~3.2]{LL}, \cite[Lemma~4.1]{Esm} and \cite[Lemma~5.5]{SussmanNotes}.
+    Expand \eqref{eq:slot} as a polynomial from the bottom corner, with an independent parameter for each increment.
+    The alternating sum keeps only monomials using every parameter.
+    If a nonempty proper subset of $s$ increments occurs in spectral weights, it occupies at least $s + 1$ cycle vertices since those edges form a forest.
+    At most $k - s - 1$ cycle widths remain to accommodate the other $k - s$ increments.
+    This also excludes taking a quadratic term from the energy of a single edge.
+
+    With no spectral increments, each vertex must supply one width and there are two cyclic assignments, giving the two mass products.
+    With every increment spectral, the cover must use the given cycle.
+    Reversing $Y$ in \eqref{eq:cycle} gives the trace pairing with $A_c(Y)^*$, hence the term $-L(X, Y)$.
+    In each case the remaining vertices contribute $P_{-C}$.
+\end{proof}
+
+\section{Regularity of cycle cuts}
+\label{sec:regular}
+The graph in this section records the cuts in a slot.
+Each edge is a compactly supported smooth effective seam cut, possibly zero \cite[Definition~11.1]{I}.
+The background twist $D$ may have arbitrary admissible seams, including seams between different components of this graph.
+We work with an individual frame, assuming the cited results of \cite{I}.
+We use the length hypothesis with $\lambda > 0$ for the converse to the regularity test and for the length formulas.
+
+Write $U_X = \{x \in Z \mid X(x) > 0\}$ for an oriented edge $X$.
+We say that a cycle \textbf{closes} if, in cyclic order and orientation,
+\[
+    (0, 1) \in U_{X_1} \cdots U_{X_k}.
+\]
+Cyclic rotation conjugates the product of a witnessing tuple, and reversal inverts it since the change of thickness units is positive.
+The test also survives refinement of the common Galois level.
+A witness projects to one below, and a witness below lifts by lifting the first $k - 1$ labels arbitrarily and taking the inverse of their product for the last label.
+
+For a chart sheaf $M$ write $I_X M = \im(m_X \colon M(-X) \to M)$ and $I_X = I_X \calO$.
+Write $M/\mathcal{B}$ for the quotient by $\sum_{X \in \mathcal{B}} I_X M$.
+We use regularity in the sense of \cite[Definition~11.15]{I}, requiring the successive twist increases on the preceding quotients to be monic in every order and allowing a zero quotient.
+
+\begin{lemma}
+    \label{reg:guard}
+    Let $Q$ be an oriented simple path of at least two edges.
+    There is an edge $F$ between its endpoints, oriented along the path, with
+    \[
+        U_F = \prod_{X \in Q}^{\mathrm{path}} U_X,
+        \qquad I_F \subseteq \sum_{X \in Q} I_X .
+    \]
+\end{lemma}
+
+\begin{proof}
+    First take consecutive edges $X, B$.
+    In units of the initial vertex, the guard condition of \cite[Definition~11.7(4)]{I} is
+    \[
+        F(xy) \ge X(x) + e^{-t_x} B(y)
+        \qquad (x \in U_X,\, y \in U_B).
+    \]
+    Indeed, dividing the common thicknesses by the exponential of the initial time gives the factor $e^{-t_x}$ at the middle vertex.
+    We construct a smooth guard positive exactly on $\Omega = U_X U_B$.
+
+    Let $d(z)$ be the time distance from $z$ to the complement of $\Omega$ in its label fiber.
+    The set $\Omega$ is open with compact closure.
+    Given $z = xy$ as above, choose a time shift $h$ of absolute value $d(z)$ with $z + h \notin \Omega$, using $+$ here for translation in time.
+    Then $x + h \notin \overline{U_X}$.
+    Indeed, for $x' \in U_X$ sufficiently near $x + h$, the label $(x')^{-1}(z + h)$ would lie in $U_B$ by openness.
+    The same reasoning with $(z + h)(y')^{-1}$ gives $y + h \notin \overline{U_B}$.
+    All derivatives of the two cuts vanish at the respective translated points.
+    Taylor's formula and boundedness of $e^{-t_x}$ on $\supp X$ now give, for each integer $N \ge 1$,
+    \[
+        X(x) + e^{-t_x} B(y) \le C_N d(xy)^N .
+    \]
+
+    Choose $r_0 > \sup d$ and write $r_j = 2^{-j} r_0$ for $j \ge 0$.
+    Let $c_j$ be the supremum of the required thickness over positive pairs with $d(xy) \le r_j$, taking zero for the empty set.
+    In each label fiber convolve the indicator of $\{d > 3r_j/8\}$ with a fixed smooth nonnegative mollifier of integral one rescaled to radius $r_j/8$.
+    Since $d$ is $1$-Lipschitz in time, the resulting $\psi_j$ equals one for $d > r_j/2$ and vanishes for $d \le r_j/4$.
+    Its derivatives of order $a$ are $O_a(r_j^{-a})$ by the $L^1$ norms of the mollifier derivatives.
+    Thus
+    \[
+        F = \sum_{j \ge 0} c_j \psi_j
+    \]
+    converges uniformly with every derivative, by $c_j \le C_N r_j^N$ with $N > a$.
+    It vanishes off $\Omega$ and has compact support.
+    For $z = xy$ as above, choose $j$ with $r_j/2 < d(z) \le r_j$.
+    That summand alone meets the guard inequality and is positive.
+
+    The pair $X, B$ is a forest, hence regular by \cite[Theorem~11.23]{I}.
+    Consequently \cite[Proposition~11.17]{I} gives $I_F \subseteq I_X + I_B$.
+    Compose the resulting edge with the next edge and repeat.
+    Simplicity of the path ensures three distinct vertices at every step, so induction gives both assertions.
+\end{proof}
+
+\begin{theorem}
+    \label{reg:criterion}
+    For a simple cycle $C$ of $k \ge 3$ edges on $n$ axes the following are equivalent.
+    \begin{enumerate}
+        \item The cycle does not close.
+        \item The list $C$ is regular on $\calO$.
+        \item For every twist $D$, one has $H^j K_C R(D) = 0$ for $j \notin [0, n - k]$.
+    \end{enumerate}
+    The implications from (1) to (3) and from (3) to (2) hold without a length hypothesis.
+    Under (1), for every effective anchor $A$ at any cycle vertex the increase
+    \[
+        K_C R(D) \longrightarrow K_C R(D + A)
+    \]
+    is a quasi-isomorphism, also after any further finite list of cuts.
+\end{theorem}
+
+\begin{proof}
+    A zero edge gives the cone of an identity, and every proper sublist is a forest.
+    We may therefore assume all edges are nonzero.
+
+    Assume (1) and fix a vertex $v$.
+    Delete one edge $Y$ at $v$ and orient the remaining path $Q$ toward $v$.
+    Orient $Y$ from the start of $Q$ to $v$ as well.
+    The edge $F$ of Lemma~\ref{reg:guard} then satisfies $U_F \cap U_Y = \varnothing$.
+    Thus $F, Y$ are disjoint and are separated in the sense of \cite[Definition~11.2]{I}.
+    Indeed, \cite[Theorem~5.13]{I} supplies effective representatives of their opposite packets on mutually disjoint time supports beyond both compact supports.
+    Adding those representatives gives disjoint effective null majorants.
+
+    The contact $F, Y$ is regular by \cite[Definition~11.7(2) and Lemma~11.16]{I}.
+    Choose a pin guard $P$ at $v$ by \cite[Lemma~6.4 and Definition~11.7(3)]{I}.
+    For an effective anchor $A$ at $v$, the increase by $P$ kills cohomology on $K_{F, Y, A} R$ at every twist by \cite[Proposition~11.17]{I}.
+    This increase is also a quasi-isomorphism.
+    Its cone imposes the disjoint unary pair $P, A$, whose double slot is acyclic by the Chinese remainder rule \cite[Definition~11.7(1)]{I}, even after further cones.
+    Hence $K_{F, Y, A} R$ is acyclic at every twist.
+
+    Localize this acyclicity on each chart using exactness of filtered colimits and the comparison of \cite[Proposition~11.14]{I}.
+    Since $F, A$ form a marked forest, successive injectivity identifies their chart slot with $M = \calO/(F, A)$ in degree zero.
+    Taking the cone for $Y$ shows that $m_Y \colon M(-Y) \to M$ is an isomorphism.
+    For every $X \in Q$ the square
+    \[
+        \begin{array}{ccc}
+            M(-X - Y) & \xrightarrow{m_X} & M(-Y) \\
+            \downarrow m_Y && \downarrow m_Y \\
+            M(-X) & \xrightarrow{m_X} & M
+        \end{array}
+    \]
+    commutes and has invertible vertical arrows.
+    Thus the right arrow identifies the sums of the horizontal images over $X \in Q$.
+    It induces an isomorphism on the quotients, where
+    \[
+        M/Q = \calO/(F, A, Q) = \calO/(Q, A)
+    \]
+    by Lemma~\ref{reg:guard}.
+    The marked forest $Q, A$ is itself regular, so its chart slot resolves this last quotient.
+    The remaining cone for $Y$ is therefore acyclic on every chart.
+    The \v{C}ech comparison gives acyclicity of $K_{C, A} R$ at every twist.
+    At $D + A$ this is the cone of the claimed increase.
+    Finite totalization preserves the resulting quasi-isomorphisms under further cuts.
+
+    We can now shift the $k$ cycle widths independently in either direction without changing slot cohomology.
+    A constant anchor on a unit time interval over all labels can have any nonnegative mass, and for a decrease we start the comparison at the decreased twist.
+    At each corner of the cycle slot choose allowances for the seams between cycle vertices as in \cite[Definition~11.2]{I}.
+    These choices are unchanged by the shifts.
+    For sufficiently negative shifts all $k$ widths at each of the finitely many corners are at most minus their corresponding allowance sums.
+    Lower inertia gives degrees at least $k$ there.
+    For sufficiently positive shifts upper inertia gives degrees at most $n - k$ at every corner \cite[Definition~11.5]{I}.
+    Filtering by the outer degrees $[-k, 0]$ gives the two bounds in (3) at the original twist.
+    Since every proper sublist is a forest, (3) implies (2) by \cite[Theorem~11.23 and Lemma~11.16]{I}.
+
+    For the converse, suppose $C$ is regular and closes.
+    Regularity survives replacing any edge $B$ by a smooth effective subcut $B' \le B$.
+    Indeed, on the quotient by any sublist of the other edges, the monic increase by $B$ factors at every starting twist through the increase by $B'$ first.
+    This first map is therefore monic.
+    Taking $B'$ last shows that each new sublist resolves its chart quotient in degree zero.
+    Its global slot has no negative cohomology by the \v{C}ech comparison, so \cite[Lemma~11.16]{I} gives regularity in every order.
+
+    With $Q, Y$ oriented as before, choose positive path labels whose product lies in $U_Y$.
+    Choose relatively compact neighborhoods inside the respective positivity sets such that the product of their closures lies in $U_Y$.
+    Take nonzero smooth effective subcuts supported in these neighborhoods and apply Lemma~\ref{reg:guard}.
+    The support of the resulting $F$ lies in the compact product of the closures, where $Y$ has positive minimum.
+    Scale the subcuts and all intermediate and final guards by a common sufficiently small positive factor at most one.
+    This preserves the guard inequalities and ensures $F \le Y$ after scaling.
+    For the resulting path $Q'$ we have
+    \[
+        I_Y \subseteq I_F \subseteq \sum_{X \in Q'} I_X ,
+    \]
+    the first inclusion by factorization of increases.
+    Thus multiplication by $Y$ is zero on $\calO/Q'$.
+    Regularity of $Q', Y$ makes it monic, forcing $\calO/Q' = 0$ since translation is invertible.
+
+    To rule this out, let $D(t)$ be a rectangle of common width $t$.
+    Evaluate the forest specialization of Theorem~\ref{thm:graph}, as in \cite[Theorem~13.17]{I}, at $D(t) + \sum_{X \in Q'} s_X X$.
+    It is homogeneous of degree $n$ in $t$ and the variables $s_X$, with widths $t + \sum_X s_X m_{X, i}$, where $m_{X, i}$ is the mass at $i$ and is zero off the endpoints of $X$.
+    Each matching edge contributes $-s_X^2 \E(X)$.
+    By the finite comparison \cite[Lemma~11.9]{I} and additivity, taking the difference from zero to one in every $s_X$ gives the Euler characteristic of the path slot at top $D(t) + \sum_X X$.
+    This kills every monomial missing a path variable.
+    Since there are $k - 1$ such variables, the coefficient of $t^{n - k + 1}$ comes from using each variable exactly once.
+    No matching edge can contribute.
+    The coefficient is therefore
+    \[
+        \lambda \sum_{\phi} \prod_{X \in Q'} m_{X, \phi(X)},
+    \]
+    where $\phi$ assigns a distinct endpoint to each edge.
+    Such assignments exist by rooting the path and choosing each child, and every mass so chosen is positive.
+    Hence the coefficient is positive since $\lambda > 0$.
+    But a zero chart quotient for this regular forest would make its slot acyclic at every twist by \cite[Lemma~11.16]{I}.
+    This contradiction proves (1).
+\end{proof}
+
+\begin{remark}
+    Closed supports can touch in Theorem~\ref{reg:criterion}.
+    On a triangle take two consecutive uncolored edges positive exactly on $(0, 1)$ and the parallel closing edge positive exactly on $(2, 3)$, using smooth bumps.
+    The path gives $(0, 2)$, so the cycle is regular even though the two closures meet at time $2$.
+\end{remark}
+
+\subsection{Pseudoforests}
+A \emph{pseudoforest} is a graph with at most one cycle in each connected component.
+We include isolated vertices among its tree components.
+
+\begin{theorem}
+    \label{reg:pseudo}
+    Let $\mathcal{B}$ consist of the edges of a simple pseudoforest on $n$ axes and at most one unary cut, called a mark, in each tree component.
+    Components containing a cycle have no marks.
+    The following are equivalent.
+    \begin{enumerate}
+        \item No cycle closes.
+        \item The list $\mathcal{B}$ is regular on $\calO$.
+        \item For every sublist $\mathcal{B}' \subseteq \mathcal{B}$ and every $D$,
+        \[
+            H^j K_{\mathcal{B}'} R(D) = 0
+            \qquad \bigl(j \notin [0, n - |\mathcal{B}'|]\bigr).
+        \]
+    \end{enumerate}
+    The implications from (1) to (3) and from (3) to (2) hold without a length hypothesis.
+    For the full list the upper endpoint is the number of unmarked tree components.
+    Under (1) every anchor increase at a cycle vertex induces a quasi-isomorphism on the full slot.
+    At a marked vertex the same holds for each anchor disjoint from the mark.
+\end{theorem}
+
+\begin{proof}
+    Regularity passes to sublists, so (2) implies (1) by Theorem~\ref{reg:criterion}.
+    The implication from (3) to (2) is \cite[Lemma~11.16]{I}.
+    Assume (1).
+    It suffices to prove the bounds for the full list since every sublist again satisfies the hypotheses and any surviving cycle has the same cuts.
+
+    Write $b = |\mathcal{B}|$ and let $\mathcal{S}$ be the set of all cycle edges, of size $s$.
+    There are exactly $s$ cycle vertices.
+    Deleting $\mathcal{S}$ leaves a forest $\mathcal{F}$ of $b - s$ cuts including the marks.
+    Each tree from a formerly unicyclic component contains exactly one cycle vertex.
+    Indeed, each vertex had a path to the cycle, and a path outside the cycle between two of its vertices would give another cycle.
+    Root these trees at their cycle vertices, root marked trees at their marks and choose the other roots arbitrarily.
+    Thus the cycle vertices give $s$ specified unmarked roots of $\mathcal{F}$.
+
+    Retain all cuts in the slot, taking the cones for $\mathcal{S}$ last.
+    At each of their corners $D_J = D - \sum_{X \in J} X$, $J \subseteq \mathcal{S}$, apply the strengthened forest bound of \cite[Theorem~11.23]{I} to $K_{\mathcal{F}} R(D_J)$ with those $s$ roots.
+    Its thresholds depend on the seams and nonroot widths at this corner and are independent of the root widths and the distribution of unary mass.
+    By Theorem~\ref{reg:criterion} with the further cuts retained, we can shift all $s$ root widths of the full slot independently by anchors.
+    The shifts leave the threshold data fixed at each corner, so we may meet all finitely many thresholds simultaneously.
+
+    For sufficiently negative shifts the forest slots have lower bound $s$.
+    For sufficiently positive shifts they have upper bound $n - (b - s) - s = n - b$.
+    The outer degrees for $\mathcal{S}$ range from $-s$ to zero, giving the asserted bounds at the original twist.
+    Each unmarked tree has one fewer cut than vertices and each other component has as many cuts as vertices.
+    For an anchor disjoint from a mark at the same vertex, the cone of the increase contains this disjoint unary pair and is acyclic by the Chinese remainder rule.
+\end{proof}
+
+\subsection{Contact lengths}
+Orient a cycle $C$ as a path of $k - 1$ edges $X_1, \ldots, X_{k - 1}$ and one edge $Y$ from the start of the path to its end.
+Write
+\[
+    X = X_1 * \cdots * X_{k - 1},
+    \qquad
+    \kappa(X, Y) = \mu(X) \nu(Y) + \nu(X) \mu(Y) - L(X, Y).
+\]
+The positivity set of $X$ is the ordered product of the positivity sets of the path edges.
+Indeed, for a convolution of two nonnegative continuous functions, a positive integrand at one point is positive on an open set of positive measure, and a positive integral requires such a point.
+Iterating proves the assertion.
+Thus the cycle closes exactly when $U_X \cap U_Y$ is nonempty.
+
+\begin{corollary}
+    \label{reg:contact}
+    On $n = k$ axes suppose $U_X \cap U_Y = \varnothing$.
+    At every $D$ the cycle slot has cohomology only in degree zero, with
+    \[
+        \ell H^0 K_C R(D) = \lambda \kappa(X, Y).
+    \]
+    In any two-axis frame with rectangle multiplier $\lambda_2 > 0$ and the same length hypotheses, the double slot for $X, Y$ has degree-zero length $\lambda_2 \kappa(X, Y)$.
+\end{corollary}
+
+\begin{proof}
+    Theorem~\ref{reg:criterion} gives concentration.
+    Lemma~\ref{lem:difference} computes the Euler characteristic, with complementary polynomial equal to one since every vertex is on $C$.
+    For the two-axis comparison, $X, Y$ form a regular contact.
+    The contact bound of \cite[Definition~11.7(2)]{I} leaves only degree zero.
+    Take their mixed difference in Theorem~\ref{thm:graph} on two axes as in \cite[Corollary~13.10]{I}.
+    The mixed difference there is exactly $\kappa(X, Y)$ after normalization, including when the labels alone separate the cuts at a common time.
+    This compares lengths without identifying the two cohomology objects.
+\end{proof}
+
+\begin{corollary}
+    \label{reg:product}
+    Under condition (1) of Theorem~\ref{reg:pseudo}, suppose every tree component has a mark.
+    Orient each edge outside the cycles toward the mark or cycle of its component.
+    For each cycle $C$ form $X_C, Y_C$ as above.
+    At every $D$ only degree zero can occur and
+    \[
+        \ell H^0 K_{\mathcal{B}} R(D)
+        = \lambda
+        \prod_{\text{marks } M} \operatorname{mass}(M)
+        \prod_{\text{edges } E \text{ outside cycles}} \mu(E)
+        \prod_{\text{cycles } C} \kappa(X_C, Y_C).
+    \]
+\end{corollary}
+
+\begin{proof}
+    There are $n$ cuts, so Theorem~\ref{reg:pseudo} gives concentration.
+    Take the full mixed difference of Theorem~\ref{thm:graph}, starting at $D - \sum_{B \in \mathcal{B}} B$ with increments $s_B B$.
+    The polynomial has degree at most $n$ in the $s_B$.
+    Differencing each variable from zero to one selects exactly the coefficient of $\prod_B s_B$.
+    Since the graph polynomial is homogeneous of degree $n$ in widths and packets, only the cut increments can enter this coefficient.
+
+    Each matching factor would use the same edge variable twice and is excluded.
+    Any longer spectral cycle must be a whole cycle of the cut graph.
+    Every mark must use its own vertex width.
+    At a leaf away from the mark or cycle, only the incident edge can supply the leaf width, contributing its mass $\mu(E)$ at the child.
+    Delete that leaf and its variable and continue toward the root or cycle.
+    On each remaining cycle the two assignments to widths and the full spectral term together give $\kappa(X_C, Y_C)$ by the calculation of Lemma~\ref{lem:difference}.
+    These choices are independent on disjoint components, which gives the product.
+\end{proof}
+
+\begin{example}
+    \label{reg:excess}
+    For each fixed $k \ge 3$ on $k$ axes, overlapping cuts can have bounded endpoint masses and unbounded degree $-1$ length, even with every corner wide.
+
+    Choose a nonnegative smooth function $b$ of integral one supported in $(-1, 1)$.
+    Give every path edge the label-independent thickness $b_\delta(t) = \delta^{-1} b(t/\delta)$ and take $Y = X = b_\delta^{*(k - 1)}$.
+    As $\delta \downarrow 0$ all first masses are one and all second masses tend to one.
+    Lemma~\ref{lem:difference} applies even in this case of complete overlap and gives
+    \[
+        \chi(K_C R(D)) = 2 \lambda \bigl(\mu(X) \nu(X) - \E(X)\bigr).
+    \]
+    At every fixed zeta ordinate the scalar transform of $X$ tends to one by the change of variable $t = \delta v$ in each factor.
+    There are infinitely many nontrivial zeros.
+    Indeed, finitely many would make the completed entire Riemann function $\xi$ a polynomial times an exponential of a linear polynomial by the classical product \cite[(1)]{Elkies}, whereas Stirling's formula gives $\log \xi(t) = (t/2) \log t + O(t)$ on the positive ray.
+    The Dedekind zero theorem for $\Q$ places all these zeros on the line used in the energy sum.
+    Retaining arbitrarily many fixed terms of this nonnegative sum shows that $\E(X) \to \infty$.
+
+    For each $\delta$ separately, raise the unary widths so that all finitely many corners are wide.
+    Both path slots, at $D - Y$ and at $D$, have no negative cohomology by \cite[Theorem~11.23]{I} and no positive cohomology by wideness of the corners.
+    Their cone therefore has degrees $-1, 0$, whence
+    \[
+        \ell H^{-1} K_C R(D) \ge -\chi(K_C R(D)) \longrightarrow \infty .
+    \]
+\end{example}
+
+\section{The obstruction from two cycles}
+\label{sec:obstruction}
+Suppose two cycles lie in the same component.
+Each can impose a condition of positive length on the same tree quotient, even when every cycle passes the test of Theorem~\ref{reg:criterion}.
+We will arrange that the two conditions are both controlled by a single pin at one vertex.
+The displacements $\log 2$ and $2\log 2$ distinguish the cycles in time while contributing at the same prime.
+
+\begin{lemma}
+    \label{lem:pin-quotients}
+    Write $I_X$ for the image of the increase by $X$ on $\calO$ and $I(T) = \sum_{X \in T} I_X$ for a list $T$.
+    Suppose that $T, Y_j$ is regular for $j = 1, 2$, and that a pin $P$ satisfies
+    \[
+        I_P \subseteq I(T) + I_{Y_j} \qquad (j = 1, 2).
+    \]
+    Fix a top twist $D$ at which every corner of $T, Y_1, Y_2, P$ is wide.
+    Write $h(X) = \ell H^0 K_{T, X} R(D)$, allowing a list in place of $X$.
+    Then
+    \[
+        h(Y_1) + h(Y_2) - h(P) \le h(Y_1, Y_2) \le h(P).
+    \]
+\end{lemma}
+
+\begin{proof}
+    Work in the length category of wide sections.
+    For $X = Y_1, Y_2, P$ let
+    \[
+        W = H^0 K_T R(D), \qquad
+        J_X = \im\big(H^0 K_T R(D - X) \longrightarrow W\big).
+    \]
+    The slots are computed functorially by complexes of sections in nonpositive degrees by \cite[Definition~11.5 and Lemma~11.9]{I}.
+    The last differential identifies $H^0 K_{T, X} R(D)$ with $W / J_X$ and $H^0 K_{T, Y_1, Y_2} R(D)$ with $W / (J_{Y_1} + J_{Y_2})$.
+
+    By \cite[Proposition~11.17]{I}, the increase from $D - P$ to $D$ acts by zero on $H^0 K_{T, Y_j} R$.
+    The projection from tree cohomology to this quotient commutes with the increase.
+    Thus $J_P \subseteq J_{Y_1} \cap J_{Y_2}$.
+    Write $J_j = J_{Y_j}$ for $j = 1, 2$.
+    The diagonal and difference maps give an exact sequence
+    \[
+        0 \longrightarrow W / (J_1 \cap J_2)
+        \longrightarrow W / J_1 \oplus W / J_2
+        \longrightarrow W / (J_1 + J_2)
+        \longrightarrow 0.
+    \]
+    Both end terms are quotients of $W / J_P$.
+    Additivity and nonnegativity of length give the bounds.
+\end{proof}
+
+\subsection{A pin at a common vertex}
+Let $T$ be a tree on $m$ of the $n$ axes, and let $Y_1, Y_2$ be two additional edges with endpoints in the tree, forming a simple graph with $T$.
+Orient them arbitrarily.
+All cuts in the construction are uncolored, so their thicknesses depend only on time at our common Galois level.
+Let $a = \log 2$, take $\delta > 0$ small, and write $\eta = 2n\delta$.
+Choose a nonzero even smooth function $\psi$ compactly supported in $(-1, 1)$ with $0 \le \psi \le 1$.
+Give each tree edge thickness
+\[
+    b(t) = \delta e^{-(\delta + t)/2} \psi(t / \delta).
+\]
+It has height at most $\delta$ and satisfies $b(-t) = e^t b(t)$.
+Thus reversal leaves it unchanged and $\mu(b) = \nu(b) > 0$.
+Use the same symbols for edges and cuts.
+Choose smooth $Y_j$ with
+\[
+    0 \le Y_j \le 1, \qquad
+    Y_j(t) = 1 \ \text{for } |t - ja| \le \eta / 2, \qquad
+    \supp Y_j \subseteq [ja - \eta, ja + \eta].
+\]
+
+Every simple cycle uses at least one of the two chords.
+Its signed time sum on the supports differs from $a(\epsilon_1 + 2\epsilon_2)$ by at most $n\delta + 2\eta$, where $\epsilon_j \in \{0, 1, -1\}$ records use and orientation.
+The two coefficients are not both zero, so the sum misses zero for sufficiently small $\delta$.
+In particular every cycle passes the ordered positivity test.
+
+\begin{lemma}
+    \label{lem:pin-transfer}
+    For every choice of root $r$ of $T$ and all sufficiently small $\delta$, there is a single pin $P$ at $r$ satisfying
+    \[
+        I_P \subseteq I(T) + I_{Y_j} \qquad (j = 1, 2), \qquad
+        \operatorname{mass}(P) = a + O_n(\delta).
+    \]
+\end{lemma}
+
+\begin{proof}
+    First follow the tree path from the tail of $Y_j$ to its head.
+    Let $F_1 = b$ on the first edge.
+    For a segment of $h \ge 2$ edges starting at the tail, join its endpoints by a smooth uncolored cut $F_h$ with a plateau of height $(2h - 1)\delta$ on $|t| \le (2h - 2)\delta$.
+    Take its height bounded by the plateau value and its support in $|t| \le (2h - 1)\delta$.
+    Where $F_{h - 1}(x)$ and $b(y)$ are positive, the time of $xy$ lies on the plateau and
+    \[
+        F_{h - 1}(x) + e^{-t_x} b(y)
+        \le (2h - 3)\delta + e^\eta \delta
+        \le F_h(xy).
+    \]
+    This is the guard inequality in units of the initial vertex \cite[Definition~11.7(4)]{I}.
+    The two inputs at each step form a forest, hence are regular by \cite[Theorem~11.23]{I}.
+    Induction using \cite[Proposition~11.17]{I} gives $I_F \subseteq I(T)$ for the final guard $F$.
+    Its height is at most $\eta$ and its support lies in $[-\eta, \eta]$.
+
+    The disjoint compact seams $F, Y_j$ form a separated contact by \cite[Theorem~5.13 and the discussion after Definition~11.2]{I}.
+    This pair and the contacts of edges with pins below are regular by \cite[Definitions~11.6--11.7 and Lemma~11.16]{I}.
+    We bound the required pin durations at the head of $Y_j$ using \cite[Definitions~6.1 and~6.3]{I}.
+
+    Over a prime $q$, two active labels on opposite sides in the same orbit must differ in time by $h \log q$ with
+    \[
+        h \ge 1, \qquad |h \log q - ja| \le 2\eta.
+    \]
+    Since $q^h$ is an integer, for small $\delta$ this forces $q = 2$ and $h = j$.
+    At a place over $2$ let $d$ be its ramification index.
+    Each support has span less than $a$, so each orbit has at most one active time on each side and at most $d$ labels at either time, the size of an inertia coset.
+    The times in a mixed pair are distinct.
+    Its similarity is therefore at most $(a / d)e^\eta$, with no equal-time ramification term.
+    This bounds every capped similarity in the test, even for other labels at the same time as one of the pair.
+    The sum of the weights is at most $d(1 + \eta)$, so duration $ae^\eta(1 + \eta)$ suffices.
+
+    At infinity the two coordinates at time $t$ are $\pm e^{-t}$.
+    The absolute coordinates on $F$ exceed $7/8$ and those on $Y_j$ are less than $5/8$ for small $\delta$.
+    For each mixed pair take a separator of absolute value $3/4$ with the sign of the point on $F$.
+    It lies strictly between the points and is at distance at least $1/8$ from every active coordinate.
+    Each support has length at most $2\eta$ and the factor $1/2$ in the integral averages the two signs.
+    Thus duration $16\eta(1 + \eta)$ suffices.
+
+    Let $P_j$ be the pin at the head with these uniform durations above $2$ and infinity and zero elsewhere.
+    By \cite[Definition~11.7(3) and Proposition~11.17]{I},
+    \[
+        I_{P_j} \subseteq I_F + I_{Y_j} \subseteq I(T) + I_{Y_j}.
+    \]
+    We now move this pin along the tree to $r$.
+    At each step a pin $Q$ with uniform durations $(s, u)$ above $2$ and infinity is one unary cut.
+    Pair it with the next edge $E$ oriented toward $r$.
+    In an orbit over $2$ there are at most $d$ active seam labels at a single time.
+    The similarity of a label and the pin is at most $(a / d)e^\delta$, and the pin weight is $ds / a$.
+    The cost is bounded by
+    \[
+        (a / d)e^\delta (ds / a + d\delta) = e^\delta(s + a\delta).
+    \]
+    At infinity take the separator of absolute value $1/2$ with the sign of the seam point.
+    It separates the point from the pin at zero and stays at distance at least $1/4$ from all seam coordinates.
+    The pin contributes $2u$ and the integral contributes at most $8\delta^2$ by the height and span of $b$.
+    No other place has a mixed pair.
+    The pin $Q'$ at the next vertex with durations
+    \[
+        \big(e^\delta(s + a\delta),\, 2u + 8\delta^2\big)
+    \]
+    thus satisfies $I_{Q'} \subseteq I_Q + I_E$ by the same guard rule and incidence proposition.
+
+    After at most $n - 1$ steps the pin at $r$ has durations $a + O_n(\delta)$ and $O_n(\delta)$.
+    Its image remains in $I(T) + I_{Y_j}$ since each $E$ belongs to $T$.
+    Take the pointwise maximum $P$ of the two resulting pins at $r$.
+    Its increase factors through each of theirs.
+    Each rational place has total mass one \cite[Definition~11.1]{I}, giving the stated mass.
+\end{proof}
+
+\subsection{Graphs detected by the cycle tests}
+\begin{theorem}
+    \label{thm:obstruction}
+    Assume the frame and length hypotheses of Theorem~\ref{thm:graph} with $\lambda > 0$.
+    For a simple graph without marks the following are equivalent.
+    \begin{enumerate}
+        \item Each component has at most one cycle.
+        \item For every assignment of smooth compact effective seam cuts, passage of all the simple cycle tests implies regularity.
+    \end{enumerate}
+    If the first condition fails, there is an uncolored assignment of nonzero cuts passing all the tests and a sublist with the following property.
+    At every rectangle with common width $t$ sufficiently large, the slot of this sublist has cohomology in precisely degrees $-1$ and $0$, of equal positive length.
+\end{theorem}
+
+\begin{proof}
+    The first condition implies the second by Theorem~\ref{reg:pseudo}.
+    Otherwise take a component on $m$ vertices with at least two independent cycles.
+    A spanning tree $T$ leaves at least two chords $Y_1, Y_2$.
+    On the sublist $\mathcal{B} = (T, Y_1, Y_2)$ use the cuts constructed above.
+    Add all remaining edges of the graph one at a time.
+    In the orientation of the new edge, the sets of possible time sums along existing simple paths from its tail to its head have bounded union.
+    Choose a nonzero smooth compact nonnegative uncolored bump outside that union.
+    Every newly formed simple cycle then passes the test.
+
+    Fix $\delta$ sufficiently small and take the pin $P$ of Lemma~\ref{lem:pin-transfer} with $\operatorname{mass}(P) < 2a$.
+    Let $D$ be a rectangle with all widths $t > 0$ and zero background seams.
+    At each corner of $\mathcal{B}, P$, the width at any vertex is $t$ less all incident endpoint masses of the subtracted edges and any subtracted pin mass there.
+    Choose allowances for the finitely many corner seams by \cite[Definition~11.2 and Theorem~5.13]{I}.
+    Taking $t$ sufficiently large after fixing $\delta$ makes every corner wide.
+
+    The marked tree $T, P$ and each list $T, Y_j$ are regular by Theorem~\ref{reg:pseudo}.
+    Their slots have no negative cohomology, and wide corners exclude positive cohomology.
+    We compute the lengths $h$ of Lemma~\ref{lem:pin-quotients} by mixed differences of Theorem~\ref{thm:graph}.
+    At every corner the $n - m$ outside vertices have no incident seams and unchanged widths $t$.
+    Thus they contribute a factor $t^{n - m}$ to every term.
+    The remaining polynomial is the one on the $m$ vertices of the component, with the original multiplier $\lambda$.
+    Let $k_j$ be the length of the tree path closed by $Y_j$ and let $B_j = b^{*k_j}$ be its convolution.
+    In the marked tree difference, the pin must use its own vertex width.
+    Each edge at a leaf away from the mark must use the leaf width, since selecting a spectral factor there would spend two vertices on one increment.
+    Removing these leaves successively leaves only the mark.
+    The same argument strips the branches from each cycle, leaving the coefficient calculation in Corollary~\ref{reg:product}.
+    Thus
+    \[
+        \begin{aligned}
+            h(P) &= \lambda t^{n - m} \mu(b)^{m - 1} \operatorname{mass}(P), \\
+            h(Y_j) &= \lambda t^{n - m} \mu(b)^{m - 1 - k_j}
+                \big(\mu(B_j)\nu(Y_j) + \nu(B_j)\mu(Y_j) - L(B_j, Y_j)\big).
+        \end{aligned}
+    \]
+    Each tree edge off the cycle contributes $\mu(b)$ in either orientation.
+
+    The support of $B_j$ lies in $[-k_j\delta, k_j\delta]$, at positive distance from that of $Y_j$.
+    The parenthesis is a sum of nonnegative local terms by \cite[Lemma~13.7]{I}.
+    At each place over $2$ retain just the displacement $ja$.
+    The average over the corresponding Frobenius coset is one throughout the support of $B_j$, since $k_j\delta \le \eta / 2$ and $Y_j$ is uncolored.
+    The place masses over $2$ sum to one, so the retained contribution is
+    \[
+        a \int_Z e^{\min(t_x, t_x + ja)} B_j(x)\,dx
+        = a \nu(B_j) = a \mu(b)^{k_j}.
+    \]
+    With $M = \lambda t^{n - m} \mu(b)^{m - 1} > 0$, each $h(Y_j)$ is at least $aM$.
+    Lemma~\ref{lem:pin-quotients} yields
+    \[
+        0 < M\big(2a - \operatorname{mass}(P)\big)
+        \le \ell H^0 K_{\mathcal{B}} R(D)
+        \le M \operatorname{mass}(P).
+    \]
+
+    Take $Y_2$ last.
+    The preceding slot for $T, Y_1$ lies in degree zero at both $D - Y_2$ and $D$.
+    The last cone therefore has only the kernel and cokernel of this increase, in degrees $-1$ and $0$ respectively.
+    Its Euler characteristic vanishes.
+    Indeed, after removing $t^{n - m}$ the corner polynomial has total degree at most $m$ in the cut increments, and $\mathcal{B}$ takes $m + 1$ differences.
+    Hence the two lengths are equal and positive.
+    By \cite[Lemma~11.16]{I} the sublist is irregular, so the full list is irregular as well.
+\end{proof}
+
+\begin{example}
+    In $K_{2, 3}$ write the three paths between $u$ and $v$ as $u x_i v$ for $i = 0, 1, 2$.
+    Use $u x_0 v$ and the two edges $u x_1, u x_2$ as the tree, and $x_1 \to v, x_2 \to v$ as the chords.
+    The pin can be taken at $v$ without any transfer.
+    Deleting any one edge leaves a connected graph with just one cycle.
+    Thus all proper sublists are regular by Theorem~\ref{reg:pseudo}.
+    In every order the last increase on degree-zero cohomology of the five-cut slot has a kernel and a cokernel of the same positive length at the rectangles of the proof.
+\end{example}
+
+\begin{corollary}
+    \label{cor:joint}
+    Under the hypotheses of Theorem~\ref{thm:obstruction}, fix $0 < \epsilon < 1/2$.
+    In the preceding $K_{2, 3}$ example on exactly five axes, one can fix the tree cuts, a chord $X_2$ on $x_1 \to v$ and a pin $P$ at $v$, and choose two alternatives $X_4, X_3$ on $x_2 \to v$.
+    Both assignments pass every cycle test.
+    At every sufficiently high common-width rectangle the three maps $W \to W / J_{X_r}$ of Lemma~\ref{lem:pin-quotients} all factor through the same $W / J_P$.
+    For some $s > 0$ independent of the rectangle,
+    \[
+        h(X_2) = h(X_4) = h(X_3) = s, \qquad
+        h(X_2, X_4) > (1 - \epsilon)s, \qquad
+        h(X_2, X_3) < \epsilon s.
+    \]
+\end{corollary}
+
+\begin{proof}
+    Take the same tree cuts and let $Z_r$ be a chord with the prescribed unit plateau centered at $\log r$ for $r = 2, 4, 3$ on the indicated edge.
+    Every cycle has absolute signed center sum at least $\log(3/2)$, so small $\delta$ excludes closure.
+    Write $M = \lambda \mu(b)^4$ and $s = aM$.
+    For $r = p^j$ with $p$ prime, retaining displacement $j \log p$ as in Theorem~\ref{thm:obstruction} gives $h(Z_r) \ge M \log p$.
+    The single length is independent of the rectangle and scales linearly with the chord by the contact formula.
+    Taking $X_r = (s / h(Z_r))Z_r$ gives $h(X_r) = s$ without changing the positivity set.
+
+    At $v$ take pins $A_p$ for $p = 2, 3$ of duration $(\log p)e^\eta(1 + \eta)$ above $p$ alone and $U$ of duration $u_\infty = 16\eta(1 + \eta)$ above infinity alone.
+    Let $P = A_2 + A_3 + U$.
+    In the proof of Lemma~\ref{lem:pin-transfer} the finite mixed pair now forces $q^h = r$, the same separator works at infinity, and $X_r \le Z_r$.
+    Hence $I_{A_p + U} \subseteq I(T) + I_{X_r}$.
+    Take the common width large enough after rescaling for all corners used here to be wide.
+    As in Lemma~\ref{lem:pin-quotients}, $J_P \subseteq J_{A_p + U} \subseteq J_{X_r}$.
+    For the two powers of $2$ that lemma gives
+    \[
+        h(X_2, X_4) \ge 2s - h(A_2 + U)
+        = 2s - M\big(ae^\eta(1 + \eta) + u_\infty\big).
+    \]
+
+    For distinct primes the Chinese remainder rule \cite[Definition~11.7(1)]{I} makes $K_{T, A_2, A_3}R(D - U)$ acyclic.
+    Since the tree slots lie in degree zero, the two incoming images fill $H^0 K_T R(D - U)$.
+    Mapping to $W$ gives
+    \[
+        J_U = J_{A_2 + U} + J_{A_3 + U} \subseteq J_{X_2} + J_{X_3}.
+    \]
+    Thus $h(X_2, X_3) \le h(U) = M u_\infty$ by the marked tree formula.
+    Dividing both bounds by $s = aM$ gives the assertions for sufficiently small $\delta$.
+\end{proof}
+
+\subsection{A local test for a fixed assignment}
+For a fixed assignment of cuts the two chords must be tested on the same tree labels.
+We work under the hypotheses of Theorem~\ref{thm:graph} with $\lambda > 0$.
+The graph of cuts is simple, without marks, and its edges are nonzero.
+The background seams of a twist may be arbitrary.
+Write $K_L(D) = K_L R(D)$ and $h_D^q(L) = \ell H^q K_L(D)$ for a list $L$.
+
+At a place $v$ of $F$ over a rational place $p$, write $\beta_v = [F_v : \Q_p]/[F : \Q]$.
+A pin with durations $s_v$ has mass $\sum_v \beta_v s_v$.
+We use the displacement measure $\gamma_v$ of \cite[Definition~5.9]{I} on $Z \setminus \{1_Z\}$, with $1_Z = (0, 1)$.
+At a finite place, write $l = \log p$, let $I_v$ denote inertia and let $\phi_v$ lift arithmetic Frobenius.
+The support of $\gamma_v$ consists of
+\[
+    (hl, k), \qquad h \in \Z, \quad k \in I_v \phi_v^h,
+\]
+with the identity omitted.
+In particular every nonidentity inertia element has positive mass at time zero from the interval $(-1, 0]$ in upper numbering.
+At infinity the support consists of all times in colors $1$ and $c_v$, with $c_v$ complex conjugation, again omitting the identity.
+
+Take a tree $T$ on a set $S$ of $m$ vertices and two chords $Y_j$ oriented toward their heads $b_j$.
+Write
+\[
+    \mathcal{U}_j = (T, Y_j), \qquad
+    \mathcal{B} = (T, Y_1, Y_2).
+\]
+Fix a root $r$ and choose a place $w$ there.
+Choose one label $x \in U_E$ on each tree edge $E$, inverting it when traversing the edge backwards.
+Transport places from $v_r(w) = w$ by the rule $v_a(w) = g_x v_b(w)$ on $a \to b$ with label $x$.
+Write $Q_j$ for the tree path from the tail of $Y_j$ to $b_j$ and $x_j$ for its ordered label product.
+The path $Q_j$ and the chord $Y_j$ form the corresponding fundamental cycle.
+These choices and labels $y_j \in U_{Y_j}$ form a \textbf{common witness} if
+\[
+    x_j^{-1} y_j \in \supp \gamma_{v_{b_j}(w)}
+    \qquad (j = 1, 2).
+\]
+
+\begin{theorem}[Regularity of a fixed assignment]
+    \label{thm:local}
+    With faithful length, the full list of cuts on the graph is regular on $\calO$ if and only if both conditions hold.
+    \begin{enumerate}
+        \item No simple cycle closes.
+        \item No sublist consisting of a tree and two chords has a common witness.
+    \end{enumerate}
+    Necessity holds without faithfulness.
+\end{theorem}
+
+Every displacement in the test fixes the head place through its group coordinate.
+Reversing a path and its chord changes $x^{-1} y$ at $v$ to $x(x^{-1} y)^{-1} x^{-1}$ at $g_x v$, preserving the support condition by inversion and conjugation of the indicated cosets or colors.
+Changing the root permutes the choices of place with their masses.
+When neither fundamental cycle closes, existence of a common witness is also invariant under refinement of the Galois level.
+Indeed, projection respects the indicated supports except possibly at the identity, which would give a closing tuple downstairs.
+Conversely, lift the tree labels and root place once.
+At each resulting head place lift the displacement using the Frobenius cosets or the two colors at infinity, as in \cite[Corollary~5.10]{I}.
+Right multiplication of the lifted path product by this lift gives a positive chord label.
+
+\begin{lemma}[Transport of pins]
+    \label{loc:guard}
+    Suppose neither fundamental cycle of $\mathcal{B}$ closes.
+    At any root $r$ there are pins $P_j$ with $I_{P_j} \subseteq I(\mathcal{U}_j)$.
+    If each tree edge uses only one color, each pin can be confined to the root places permitting the test for its own chord, allowing different tree times for the two tests.
+    If the pins are disjoint, $K_{\mathcal{B}}(D)$ is acyclic at every $D$.
+\end{lemma}
+
+\begin{proof}
+    For either chord $Y$, let $L$ be the path guard from Lemma~\ref{reg:guard}.
+    Then $I_L \subseteq I(T)$ and $U_L$ is exactly the ordered product of the path positivity sets.
+    Thus $U_L \cap U_Y = \varnothing$.
+    As in the proof of Theorem~\ref{reg:criterion}, $L, Y$ are a regular contact by \cite[Theorem~5.13, Definitions~11.2, 11.6--11.7 and Lemma~11.16]{I}.
+    By \cite[Lemma~6.4, Definition~11.7(3) and Proposition~11.17]{I} a pin $P$ at the head meeting the local costs satisfies
+    \[
+        I_P \subseteq I_L + I_Y \subseteq I(T) + I_Y.
+    \]
+    Take zero duration wherever no test is required.
+    By \cite[Definitions~6.1 and~6.3]{I}, two distinct active labels $x, y$ on opposite sides require a test at $v$ precisely when they occur in one local chart and, at a finite place, one orbit.
+    The chart condition is $g_x v = g_y v$.
+    At infinity this says $g_x^{-1} g_y \in \{1, c_v\}$, and over $p$ the orbit condition imposes exactly the displayed time and coset restrictions on $x^{-1} y$.
+    Thus the places requiring tests are precisely those with a displacement in $\supp \gamma_v$ from $U_L$ to $U_Y$.
+    Only finitely many occur since bounded time differences bound $p^{|h|}$ for $h \ne 0$, and a nonidentity finite displacement at equal times requires ramification.
+
+    To move a pin $P$ from $a$ to $b$, orient the next tree edge $E$ from $a$ to $b$.
+    The edge and pin are another regular contact.
+    The costs are finite by \cite[Lemma~6.4]{I}, bounding the pin over each rational place separately by its maximum duration there.
+    A pin $P'$ meeting these costs on $b$ satisfies $I_{P'} \subseteq I_P + I_E$ by the same guard and incidence rules.
+    We can therefore follow the tree to $r$, even over edges used to form $L$.
+    For an edge of a single color $g$, the test at $v$ requires an active pin at $gv$.
+    Choosing zero duration in the absence of a test gives the claimed support after transport.
+    Indeed, with colors fixed, the places are independent of the times and each positive path tuple extends to the whole tree by arbitrary positive labels on the remaining edges.
+
+    Each $\mathcal{U}_j$ is regular by Theorem~\ref{reg:pseudo}.
+    Thus the increase by $P_j$ kills cohomology of its slot even after further cuts by \cite[Proposition~11.17]{I}.
+    For disjoint pins the increase by $P_1$ on $K_{\mathcal{B}, P_2}$ is also a quasi-isomorphism, since its cone contains the disjoint unary pair and is acyclic by \cite[Definition~11.7(1)]{I} and finite totalization.
+    This proves acyclicity of $K_{\mathcal{B}, P_2}$ at every twist.
+    The increase by $P_2$ on $K_{\mathcal{B}}$ is now both invertible and zero on cohomology, proving the assertion.
+\end{proof}
+
+For a chord $Y$ define
+\[
+    V_{Y, v}(x) = e^{t_x} \int_{Z \setminus \{1_Z\}} Y(xh)\,d\gamma_v(h).
+\]
+We use this function only where the integral is finite.
+For smooth compact effective $B, Y$ with disjoint positivity sets, \cite[Corollary~5.10 and (6.1)--(6.2)]{I} give
+\[
+    \kappa(B, Y) = \sum_v \beta_v \int_{U_B} B(x) V_{Y, v}(x)\,dx .
+\]
+Indeed, every $x \in U_B$ has a neighborhood on which $Y$ vanishes, and the total integral is finite even when the closed supports touch.
+
+\begin{lemma}[Lengths with fixed exterior data]
+    \label{loc:width}
+    Suppose neither fundamental cycle closes.
+    Fix allowances for every background pair meeting $V \setminus S$.
+    At each exterior vertex $i \notin S$ require $w_i(D)$ to be at least the sum of its allowances, including those on pairs crossing into $S$.
+    Let $B_j$ be the convolution along $Q_j$ in path order, and orient the other tree edges toward $Q_j$.
+    Then $K_{\mathcal{U}_j}(D)$ has cohomology only in degree zero, with
+    \[
+        h_D^0(\mathcal{U}_j)
+        = \lambda P_{-S}
+        \left(\prod_{E \in T \setminus Q_j} \mu(E)\right)
+        \kappa(B_j, Y_j).
+    \]
+    The only possible degrees of $K_{\mathcal{B}}(D)$ are $-1, 0$, and for either $j$,
+    \[
+        h_D^{-1}(\mathcal{B}) = h_D^0(\mathcal{B}) \le h_D^0(\mathcal{U}_j).
+    \]
+    The same exterior threshold and polynomial $P_{-S}$ work for arbitrary smooth effective subcuts and translations of the top twist supported inside $S$.
+\end{lemma}
+
+\begin{proof}
+    We first treat nonzero cuts.
+    At any vertex of $S$ take the pin $P$ of Lemma~\ref{loc:guard} for $\mathcal{U}_j$.
+    For an effective anchor $A$ there, the increase by $P$ kills cohomology of $K_{\mathcal{U}_j, A}$ by regularity and \cite[Proposition~11.17]{I}.
+    Its cone is acyclic by disjointness of $P, A$ and the Chinese remainder rule.
+    Hence $K_{\mathcal{U}_j, A}$ is everywhere acyclic, so every such anchor increase preserves $K_{\mathcal{U}_j}$ up to quasi-isomorphism.
+
+    Choose allowances on pairs internal to $S$ at every corner by \cite[Definition~11.2 and Theorem~5.13]{I}.
+    At a corner the width at a vertex equals its full adjusted width at the top less the masses there of all subtracted cuts.
+    The exterior inequalities are unchanged.
+    Raise the unary widths on $S$ independently by anchors large enough to meet all the remaining corner inequalities simultaneously.
+    These wide corners exclude positive degrees by \cite[Definition~11.5]{I} and finite totalization.
+    Regularity excludes negative degrees by \cite[Lemma~11.16]{I}.
+    The argument applies anew after any internal translation or passage to nonzero subcuts.
+
+    We can therefore compute the single length by \eqref{eq:slot}.
+    Take the cycle differences first.
+    By Lemma~\ref{lem:difference} they give $\lambda P_{-C}\kappa(B_j, Y_j)$ for the cycle on the vertices $C$ of $Q_j$.
+    Now take the other edge differences outward from $C$.
+    Once the parent has been deleted, an edge $E$ from a child to this parent changes only the surviving width at the child.
+    Only singleton terms there use this width, so the difference gives $\mu(E)$ times the polynomial with the child deleted as well.
+    This yields the asserted formula, retaining every signed mass in the surviving widths.
+    In particular $P_{-S}$ is unchanged by all internal translations.
+    If a cut is zero, every list containing it has an identity cone and the corresponding single length has a zero mass or contact factor.
+
+    Take the other chord last.
+    Its increase acts between two slots for $\mathcal{U}_j$ concentrated in degree zero and of the same length, since the change of top twist is internal.
+    The cone has the kernel of this map in degree $-1$ and cokernel in degree zero.
+    Subtracting the image length from the common length gives both the equality and the bound.
+\end{proof}
+
+\begin{lemma}[Costs near a common witness]
+    \label{loc:asymp}
+    Fix a common witness, orient $T$ toward $r$ and denote the chosen tree labels by $(a_E, g_E)$.
+    For each chord choose a smooth effective subcut $Y'_j$ in color $g_{y_j}$, positive at $y_j$, supported in a time interval of length less than $(\log 2)/2$.
+    If $t_{y_j} \ne t_{x_j}$, choose that interval at positive distance from $t_{x_j}$.
+    Fix a smooth function $0 \le \psi \le 1$ supported in $(-1, 1)$ with $\psi(0) > 0$.
+    Use the same tree $T_\delta$ in both tests, with edges
+    \[
+        E_\delta(t, g) = \delta \psi\bigl((t - a_E)/\delta\bigr) \mathbf{1}_{g = g_E}.
+    \]
+    For sufficiently small $\delta > 0$ these are subcuts and neither new fundamental cycle closes.
+    At the root there are pins $P_j$ with $I_{P_j} \subseteq I(T_\delta) + I_{Y'_j}$ and durations at $w$ given by
+    \[
+        S_j(w) + O(\sqrt{\delta}), \qquad
+        S_j(w) = L_j V_{Y'_j, v_{b_j}(w)}(x_j), \qquad
+        L_j = \exp\!\left(\sum_{E \text{ on } b_j \to r} a_E\right).
+    \]
+    All durations vanish off a fixed finite set of places.
+    At the witness root place both $S_j$ are strictly positive.
+\end{lemma}
+
+\begin{proof}
+    Strict positivity at the chosen labels permits these choices of chord subcuts and gives $E_\delta \le E$ for small $\delta$.
+    Each tree edge has height and time radius $O(\delta)$ in either orientation, since reversal multiplies its thickness by $e^t$ on a fixed bounded interval.
+    The product of positive labels along $Q_j$ has color $g_{x_j}$ and time within $O(\delta)$ of $t_{x_j}$.
+    The chord subcut is separated from this product in time or color, since $x_j^{-1} y_j \ne 1_Z$.
+    This proves nonclosure.
+
+    Fix $j$ and write $Y = Y'_j$.
+    To control the costs, use a path guard $L$ with a plateau as in Lemma~\ref{lem:pin-transfer}.
+    Start with the first path edge.
+    Given a guard $L_0$ for an initial segment with radius $C\delta$ around the chosen time sum, let $B$ be the next oriented edge.
+    Take the new guard in the ordered product color, constant on the interval of radius $(C + 1)\delta$ around the new sum and tapering smoothly to zero by radius $(C + 2)\delta$.
+    A plateau of height
+    \[
+        \|L_0\|_\infty + \left(\sup_{x \in \supp L_0} e^{-t_x}\right)\|B\|_\infty
+    \]
+    suffices by \cite[Definition~11.7(4)]{I}.
+    The path is fixed, so the final height and radius are $O(\delta)$.
+    Each step uses a regular pair by \cite[Theorem~11.23]{I}, giving $I_L \subseteq I(T_\delta)$ by \cite[Proposition~11.17]{I}.
+    The guard and $Y$ are still disjoint.
+    We bound their head pin costs by \cite[Definition~6.3]{I} and use the regular contacts of Lemma~\ref{loc:guard} throughout.
+
+    \emph{Finite head places.}
+    Fix $v \mid p$, let $l = \log p$ and write $d = e(v/p)$.
+    In each orbit there is at most one active point per side, since each side has a single color and time diameter less than $\log 2$.
+    For an active pair $x$ on $L$ and $y$ on $Y$ in one orbit the test therefore reduces to
+    \[
+        (L(x) + Y(y)) M(x, y), \qquad
+        M(x, y) = e^{t_x} \gamma_v(\{x^{-1} y\}).
+    \]
+    Indeed the cap in the test gives $M(x, y)$ at both points.
+    When $t_y - t_x = hl \ne 0$ the multiplier is $e^{t_x}(l/d)\min(1, p^h)$.
+    At equal times $k = g_x^{-1} g_y$ is a nonidentity inertia element and the multiplier is
+    \[
+        e^{t_x} l \left(\frac{1}{d} + \int_0^\infty \Pr_{I_v^u}(k)\,du\right),
+    \]
+    where $\Pr_{I_v^u}$ is uniform probability on the upper ramification group, extended by zero.
+    The term $1/d$ remains even for tame ramification.
+
+    For $x$ near $x_j$ in its color, only a fixed finite set of finite places and displacements can contribute, by the bounded time span and finite ramification.
+    The multipliers are bounded there.
+    Hence the term from $L(x)$ is $O(\delta)$, while the other term is bounded by
+    \[
+        V_{Y, v}(x) = V_{Y, v}(x_j) + O(\delta)
+        \qquad (x \in U_L)
+    \]
+    since the integral is a finite sum of smooth translates times $e^{t_x}$.
+    At a finite witness place the atom at $x_j^{-1} y_j$ gives $V_{Y, v}(x_j) > 0$.
+
+    \emph{Infinite head places.}
+    In any chart with a mixed pair, take the sign of the guard color to be positive.
+    The guard coordinates are within $O(\delta)$ of $u_0 = e^{-t_{x_j}}$.
+    The chord coordinates are $\sigma e^{-b}$ at time $b$, with $\sigma = 1$ for the same color and $\sigma = -1$ for the conjugate color.
+    They lie on one side of $u_0$ at fixed positive distance, because equal witness times require different colors.
+    Choose the separator $z = u_0 \pm \sqrt{\delta}$ toward the chord.
+    For small $\delta$ this lies strictly between every opposite pair in the chart and stays at least $\sqrt{\delta}/2$ from all guard coordinates.
+    The guard integral is $O(\delta^{3/2})$ by its height and span.
+    Replacing $z$ by $u_0$ in the chord integral costs $O(\sqrt{\delta})$ by the fixed separation.
+    The integral at $u_0$ is
+    \[
+        \frac{1}{2} \int_{\R}
+        \frac{Y(b, g_{y_j})}{|u_0 - \sigma e^{-b}|}\,db
+        = V_{Y, v}(x_j).
+    \]
+    In fact the two densities of \cite[Definition~5.9]{I} at displacement time $b - t_{x_j}$ are $1/(2|1 - \sigma e^{-(b - t_{x_j})}|)$ for the respective signs.
+    Multiplying by $e^{t_{x_j}}$ gives the displayed kernel.
+    At an infinite witness place the chord is positive on an interval in this chart, so the integral is strictly positive.
+    The same formula gives a Lipschitz bound for $V_{Y, v}$ near $x_j$ in its color, and in the absence of a compatible color the function there is zero.
+
+    \emph{Transport to the root.}
+    Retain all places above the finitely many rational places needed for the two head estimates, including infinity.
+    At each retained head place $v$ take duration $V_{Y, v}(x_j) + C\sqrt{\delta}$ for a sufficiently large fixed $C$, and zero elsewhere.
+    Along a tree edge $E$ toward $r$, the child duration relevant at the parent place $v$ is $s = s_{g_E v}$.
+    It is bounded inductively.
+    At a finite place each orbit sees at most one seam point $x$.
+    For a mixed pair the similarity of $x$ with the pin is $e^{t_x}l/d$ and the pin weight is $ds/l$, so the test gives
+    \[
+        e^{t_x}\bigl(s + (l/d) E_\delta(x)\bigr)
+        = e^{a_E}s + O(\delta).
+    \]
+    At infinity choose the seam sign positive and take $z = e^{-a_E} - \sqrt{\delta}$ between the seam and the pin at zero.
+    As before the seam costs $O(\delta^{3/2})$, and $s/|z| = e^{a_E}s + O(\sqrt{\delta})$.
+    Thus on the retained places take duration $e^{a_E}s + C'\sqrt{\delta}$ with $C'$ large enough at this step.
+    Elsewhere the child pin is inactive so zero still suffices.
+    The image inclusions of Lemma~\ref{loc:guard} hold at each step.
+    Iteration along the fixed path multiplies the leading term by $L_j$ and evaluates it at the head place transported from $w$, with a total error $O(\sqrt{\delta})$.
+\end{proof}
+
+\begin{lemma}[Positive joint length]
+    \label{loc:positive}
+    If $\mathcal{B}$ has a common witness, then $h_D^0(\mathcal{B}) > 0$ at every rectangle $D$ with zero background seams and all widths sufficiently large.
+    If also neither fundamental cycle closes, then $h_D^{-1}(\mathcal{B}) = h_D^0(\mathcal{B}) > 0$ there.
+    For the subcuts of Lemma~\ref{loc:asymp}, let $M_r$ be the product of the first masses of the tree edges oriented toward the root.
+    As $\delta \to 0$, uniformly in all rectangle widths $t_i$ sufficiently large for that $\delta$,
+    \[
+        \frac{h_D^0(T_\delta, Y'_1, Y'_2)}{\lambda M_r \prod_{i \notin S} t_i}
+        = \sum_w \beta_w \min_j S_j(w) + O(\sqrt{\delta}).
+    \]
+\end{lemma}
+
+\begin{proof}
+    Take the subcuts of Lemma~\ref{loc:asymp} and the pointwise maximum $P$ of its two root pins.
+    Its increase factors through each of theirs, so
+    \[
+        I_P \subseteq I(T_\delta) + I_{Y'_j} \qquad (j = 1, 2).
+    \]
+    For each fixed $\delta$ take rectangle widths $t_i > 0$ sufficiently large for all corners of the original list and of $(T_\delta, Y'_1, Y'_2, P)$ to be wide.
+    As in Lemma~\ref{loc:width}, first subtract all incident endpoint and pin masses of the cuts at each corner, then check its allowances.
+    The thresholds may depend on $\delta$.
+
+    Let $M_b$ denote the product of the first masses of the tree edges of $T_\delta$ oriented toward $b$, and write
+    \[
+        N = \lambda M_r \prod_{i \notin S} t_i > 0, \qquad
+        h(X) = h_D^0(T_\delta, X).
+    \]
+    Changing the root from $r$ to $b_j$ reverses exactly the path from $b_j$ to $r$.
+    Since $e^t = e^{a_E} + O(\delta)$ on the support of each edge oriented toward $r$,
+    \[
+        \frac{M_{b_j}}{M_r}
+        = \prod_{E \text{ on } b_j \to r} \frac{\nu(E_\delta)}{\mu(E_\delta)}
+        = L_j + O(\delta).
+    \]
+    For the convolution $B_{j, \delta}$ along $Q_j$, Fubini identifies $\mu(B_{j, \delta})$ with the product of the path masses toward $b_j$.
+    The other edges point toward $Q_j$ when directed toward $b_j$.
+    Lemma~\ref{loc:width} thus gives
+    \[
+        \begin{aligned}
+            \frac{h(Y'_j)}{N}
+            &= \frac{M_{b_j}}{M_r}
+            \sum_v \beta_v \int_{U_{B_{j, \delta}}}
+            \frac{B_{j, \delta}(x)}{\mu(B_{j, \delta})} V_{Y'_j, v}(x)\,dx \\
+            &= \sum_w \beta_w S_j(w) + O(\delta).
+        \end{aligned}
+    \]
+    The normalized convolution is a probability density in one color within $O(\delta)$ of $x_j$ in time.
+    The finitely many relevant functions $V_{Y'_j, v}$ are Lipschitz there by the separated supports and the formulas in Lemma~\ref{loc:asymp}.
+    The change of variable $v = v_{b_j}(w)$ permutes the places with their weights.
+
+    The marked tree $(T_\delta, P)$ is regular and has wide corners, so its slot too is concentrated in degree zero.
+    The exterior vertices give the same factor $\prod_{i \notin S} t_i$ at every corner in the graph formula.
+    On $S$ the marked tree calculation of Corollary~\ref{reg:product} gives the pin mass times $M_r$.
+    Consequently
+    \[
+        \frac{h(P)}{N} = \operatorname{mass}(P)
+        = \sum_w \beta_w \max_j S_j(w) + O(\sqrt{\delta}).
+    \]
+    Apply Lemma~\ref{lem:pin-quotients} to the two regular lists $(T_\delta, Y'_j)$ on the same tree quotient.
+    Subtracting the pin bound from the sum of the two single lengths gives
+    \[
+        \frac{h(Y'_1, Y'_2)}{N}
+        \ge \sum_w \beta_w \min_j S_j(w) - O(\sqrt{\delta}).
+    \]
+    We can also bound this same normalized length from above.
+    Let $P_1, P_2$ be the two transported pins before taking their maximum, let $P_\wedge$ be their pointwise minimum and write $A_j = P_j - P_\wedge$.
+    Enlarge the width thresholds for this $\delta$ so that all corners for $(T_\delta, P_1, P_2, P_\wedge, A_1, A_2)$ are wide.
+    The pins $A_1, A_2$ have disjoint supports.
+    By the Chinese remainder rule \cite[Definition~11.7(1)]{I}, their incoming images fill $H^0 K_{T_\delta} R(D - P_\wedge)$ as in Corollary~\ref{cor:joint}.
+    Mapping to $H^0 K_{T_\delta} R(D)$ and using the pin inclusions as in Lemma~\ref{lem:pin-quotients} gives
+    \[
+        J_{P_\wedge} = J_{P_1} + J_{P_2} \subseteq J_{Y'_1} + J_{Y'_2}
+    \]
+    on the common tree quotient.
+    If a remainder vanishes, equality of the pin images follows directly by factorization.
+    Thus $h(Y'_1, Y'_2) \le h(P_\wedge)$.
+    The marked tree computation for the minimum gives $h(P_\wedge)/N = \operatorname{mass}(P_\wedge)$.
+    Taking the pointwise minimum changes by at most the larger of the two duration errors, and only a fixed finite set of places occurs.
+    The upper bound therefore agrees with the lower bound to $O(\sqrt{\delta})$, proving the stated formula for the subcuts.
+
+    Every summand in the leading term is nonnegative, and the one at the witness place is strictly positive.
+    The normalized errors are independent of the rectangle widths.
+    Fix $\delta$ small enough to make the lower bound positive, then take all widths above the resulting thresholds.
+
+    At wide corners $H^0$ is the top section object modulo the sum of the incoming images even for an irregular list.
+    For every original cut $E$ the increase from $D - E$ to $D$ factors through $D - E'$ for its chosen subcut $E'$.
+    Thus the original $H^0$ surjects onto that for the subcuts.
+    Additivity and nonnegativity of length give the first assertion, and Lemma~\ref{loc:width} gives the second.
+\end{proof}
+
+\subsection{Vanishing and the regularity criterion}
+The two pins at a root may overlap because the two tests use different labels on a shared edge.
+We first restrict every cut to a compact subset of its positivity set.
+On these subsets a finite subdivision of the tree edges suffices to distinguish the two choices.
+
+\begin{lemma}
+    \label{loc:vanish}
+    Suppose neither fundamental cycle closes and $\mathcal{B} = (T, Y_1, Y_2)$ has no common witness.
+    Under the exterior width hypothesis of Lemma~\ref{loc:width},
+    \[
+        h_D^{-1}(\mathcal{B}) = h_D^0(\mathcal{B}) = 0.
+    \]
+    If length is faithful, $K_{\mathcal{B}} R(D)$ is acyclic at every twist.
+\end{lemma}
+
+\begin{proof}
+    For a list $L$ of the other cuts, split one cut into effective summands $X + Y$.
+    Factor the increase on $K_L R$ from $D - X - Y$ to $D$ through $D - Y$.
+    The triangle of the three cones is
+    \[
+        K_{L, X} R(D - Y) \longrightarrow K_{L, X + Y} R(D)
+        \longrightarrow K_{L, Y} R(D) \longrightarrow K_{L, X} R(D - Y)[1].
+    \]
+    Thus acyclicity at every twist recombines across any finite splitting.
+    The common finite comparison of \cite[Lemma~11.9]{I} computes the three cones and their maps in the length category.
+    Exactness in degree zero and additivity of length also give
+    \[
+        h_D^0(L, X + Y) \le h_{D - Y}^0(L, X) + h_D^0(L, Y).
+    \]
+
+    Choose a smooth $\eta \colon \R \to [0, 1]$ equal to zero on $(-\infty, 1]$ and to one on $[2, \infty)$.
+    Fix an orientation on each edge and for each integer $k \ge 1$ split its cut $X$ as
+    \[
+        X = X_k + R_k, \qquad X_k = X \eta(kX).
+    \]
+    The \textbf{core} $X_k$ has compact support in $\{X \ge 1/k\} \subseteq U_X$.
+    The error $R_k$ lies between zero and $X$ and tends pointwise to zero.
+    Domination and convergence persist under reversal.
+
+    Fix $k$ and take the list of all cores.
+    A zero core gives the cone of an identity, so suppose they are all nonzero.
+    Let
+    \[
+        C_k = \prod_{E \in T} \supp E_k .
+    \]
+    Fix a root $r$.
+    For each root place $w$ and each $j$, let $C_{k, j}(w)$ consist of the tuples in $C_k$ for which some $y_j \in \supp (Y_j)_k$ satisfies
+    \[
+        x_j^{-1} y_j \in \supp \gamma_{v_{b_j}}.
+    \]
+    Here the tuple determines both the ordered path product $x_j$ and the transport from $w$ to $v_{b_j}$.
+
+    Each $C_{k, j}(w)$ is compact.
+    Indeed, the transported place depends only on the discrete colors, and the displacement depends continuously on the tree and chord labels.
+    All these labels are positive for the original cuts, so an identity displacement would close the corresponding fundamental cycle.
+    The support in the test is closed in $Z \setminus \{1_Z\}$.
+    The test thus defines a closed subset of the compact product $C_k \times \supp (Y_j)_k$, and projection gives the claim.
+    Moreover,
+    \[
+        C_{k, 1}(w) \cap C_{k, 2}(w) = \varnothing .
+    \]
+    A tuple in the intersection would give positive labels on the entire tree for both tests at once, and the two chord labels could then be chosen independently to give a common witness.
+
+    Only finitely many $w$ occur in either test.
+    Transport preserves the rational place, the bounded time differences bound the nonzero prime power displacements, and a nonidentity displacement at time zero at a finite place requires ramification by \cite[Definition~5.9]{I}.
+    Use the maximum over the tree edges of the distances $|t_x - t_y| + \mathbf{1}_{g_x \ne g_y}$.
+    Choose $\rho > 0$ smaller than the distance between $C_{k, 1}(w)$ and $C_{k, 2}(w)$ for every $w$ where both are nonempty.
+    Split each tree core by color and by a finite smooth nonnegative partition of unity on its time support into nonzero pieces of diameter less than $\rho$.
+    Keep the chord cores whole.
+
+    For any choice of one piece per tree edge, the product of their supports cannot meet both sets for the same $w$.
+    By Lemma~\ref{loc:guard}, the root pin for each chord can be confined to places for which that product meets its corresponding set.
+    The two pins are therefore disjoint, so the slot of these pieces with both chord cores is acyclic at every twist.
+    Recombining the tree pieces proves acyclicity for the list of all cores.
+
+    Now fix $D$ as in Lemma~\ref{loc:width}.
+    Apply the degree-zero inequality once per edge to the splitting into core and error.
+    With $m = |S|$, this bounds $h_D^0(\mathcal{B})$ by a sum of at most $2^{m + 1}$ lengths, one per choice of summands, with the top translated only inside $S$.
+    At every exterior vertex the adjusted width and all incident allowances, including those for pairs crossing into $S$, stay fixed.
+    Thus the same exterior hypothesis and the same $P_{-S}$ apply throughout.
+
+    The term with all cores vanishes.
+    In each remaining term choose one error.
+    Retain the tree and the chord carrying that error, or either chord if the error is on the tree.
+    The two fundamental cycles still do not close since we used subcuts.
+    Lemma~\ref{loc:width} bounds the joint length by the degree-zero length for this unicyclic list.
+    In its formula every mass and contact is bounded by the corresponding original one by nonnegativity of the integrands.
+    For an error off the cycle its mass tends to zero by dominated convergence.
+
+    For an error on the cycle write $B^{(k)}, Y^{(k)}$ for the selected path convolution and chord, with originals $B, Y$.
+    For a path error, $B^{(k)}(x) \to 0$ at each fixed $x$.
+    Indeed, for a path of $d$ edges integrate over $z_1, \ldots, z_{d - 1}$ with $z_d = (z_1 \cdots z_{d - 1})^{-1} x$.
+    The product of the original compactly supported factors gives an integrable majorant, and the error tends to zero even if it occurs at the last label.
+    For a chord error $Y^{(k)}$ itself tends pointwise to zero.
+    In either case the integrand for $\kappa(B^{(k)}, Y^{(k)})$ satisfies
+    \[
+        0 \le e^{t_x} B^{(k)}(x) Y^{(k)}(xh)
+        \le e^{t_x} B(x) Y(xh).
+    \]
+    Since $U_B \cap U_Y = \varnothing$, the right side is integrable against $dx\,d\gamma(h)$ for $\gamma = \sum_v \beta_v \gamma_v$ by \cite[Corollary~5.10]{I}, even when the closed supports touch.
+    Dominated convergence gives $\kappa(B^{(k)}, Y^{(k)}) \to 0$.
+
+    The number of terms is independent of $k$, so $h_D^0(\mathcal{B}) = 0$.
+    Lemma~\ref{loc:width} gives equality of the two lengths and excludes all other degrees.
+    With faithful length this proves acyclicity at the stated widths.
+    For arbitrary $D$ apply \cite[Lemma~11.9]{I} on the exterior axes alone.
+    On each such axis choose uniform pins over two distinct rational places, each of mass sufficient to cover the shortfall there.
+    Every term of the finite \v{C}ech complex uses at least one such pin per exterior axis and hence meets the exterior width hypothesis.
+    Its terms are acyclic, so finite totalization gives acyclicity at $D$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:local}]
+    If the list is regular on $\calO$, every sublist is regular.
+    Theorem~\ref{reg:criterion} rules out closure of any simple cycle.
+    In particular neither fundamental cycle of any tree with two chords closes.
+    A common witness would then give positive degree $-1$ length for that sublist at large rectangles by Lemma~\ref{loc:positive}, contradicting \cite[Lemma~11.16]{I}.
+    This direction uses no faithfulness.
+
+    Conversely assume both tests hold and length is faithful.
+    Consider any sublist.
+    If its graph is a pseudoforest, Theorem~\ref{reg:pseudo} excludes negative cohomology at every twist.
+    Otherwise choose a spanning tree of a component with at least two cycles and two edges of that component outside the tree.
+    Lemma~\ref{loc:vanish} gives acyclicity of their joint slot at every twist.
+    Each remaining cut takes a cone between acyclic complexes, so the sublist has acyclic slot as well.
+    Applying \cite[Lemma~11.16]{I} to the resulting bounds for all sublists proves regularity.
+\end{proof}
+
+\begin{corollary}[Uncolored cuts]
+    \label{loc:uncolored}
+    Without assuming faithfulness, a list of nonzero uncolored cuts on a simple graph without marks is regular if and only if the graph is a pseudoforest and no simple cycle closes.
+    For any tree and two chords with such cuts, $h_D^0(\mathcal{B}) > 0$ at every rectangle with all widths sufficiently large.
+\end{corollary}
+
+\begin{proof}
+    Choose a root place $w$ above infinity.
+    On every tree edge choose a positive label of color $1$ and on each chord a positive label of color $c_w$.
+    These choices are possible since the cuts are nonzero and uncolored.
+    All transported places equal $w$ and both displacements have color $c_w \ne 1$ since $F$ is totally imaginary.
+    At this color every time belongs to the support by \cite[Definition~5.9]{I}.
+    Thus we have a common witness, and Lemma~\ref{loc:positive} gives the length assertion.
+    Every component with at least two cycles contains such a tree and two chords.
+    Necessity now follows from Theorem~\ref{thm:local} and sufficiency from Theorem~\ref{reg:pseudo}.
+\end{proof}
+
+The uncolored test in Corollary~\ref{loc:uncolored} has a combinatorial interpretation.
+Choose a time $t_e$ from the positivity set on each oriented edge and assign it the gain $e^{t_e}$, inverted on reversal.
+A cycle has gain one precisely when its signed time sum is zero.
+All identity colors are available, so such a choice on a cycle is equivalent to closure.
+By Zaslavsky \cite[Theorem~22]{Zas}, the test says that the edge set is independent in the frame matroid for every such choice of gains.
+
+\begin{corollary}[The smaller quotient on three paths]
+    \label{loc:strict}
+    For the cuts of Corollary~\ref{cor:joint} and every five-axis rectangle $D$,
+    \[
+        0 < h_D^{-1}(T, X_2, X_3) = h_D^0(T, X_2, X_3) < \epsilon s .
+    \]
+    In particular $W / (J_{X_2} + J_{X_3})$ has strictly positive length at sufficiently large common widths.
+    No faithfulness is required.
+\end{corollary}
+
+\begin{proof}
+    All six cuts remain nonzero and uncolored after the positive rescalings.
+    At sufficiently large common widths Corollaries~\ref{loc:uncolored} and~\ref{cor:joint} give the strict lower and upper bounds in degree zero.
+    At these widths the corners are wide, so the quotient description follows from the proof of Lemma~\ref{lem:pin-quotients}.
+    Both fundamental cycles pass the test and there are no exterior vertices, so Lemma~\ref{loc:width} gives equality of the two lengths.
+    Every vertex lies on a nonclosing simple cycle.
+    By Theorem~\ref{reg:criterion} an anchor increase there preserves that cycle slot even with all remaining cuts imposed.
+    Raising each width by an anchor to a sufficiently large common value therefore proves the bounds at the original rectangle.
+\end{proof}
+
+\section{Complete bipartite graphs and the Riemann function}
+\label{sec:product}
+
+On $K_{r, r}$, zero adjusted widths force the cohomology into the middle degree.
+When every edge carries the same seam, the cycles in Theorem~\ref{thm:graph} then give the power sums of a single family of squared singular values.
+Counting the alternating decompositions of each cycle explains how the factor $1/2$ in the energy enters every power sum.
+
+Fix a totally imaginary finite Galois level $F/\Q$ and use the analytic results in Section~\ref{sec:frame}.
+For each $r \ge 1$ take an individual frame on $2r$ axes as in Theorem~\ref{thm:graph}, with positive rectangle multiplier $\lambda_r$.
+These hypotheses apply to the arithmetic frames with $\lambda_r = 1$ by \cite[Corollary~35.5 and Theorem~53.1, proof of Theorem~2.8]{I}.
+The product formula compares only numbers across different values of $r$.
+
+Order the left part of $K_{r, r}$ before the right.
+For a real signed seam $p$ define the twist $D_r(p)$ by placing $p$ on each edge from left to right, with zero seams within each part.
+Choose unary poles of widths $-r\mu(p)$ on the left and $-r\nu(p)$ on the right.
+Every vertex thus has adjusted width zero.
+Write
+\[
+    h_0(p) = 1, \qquad
+    h_r(p) = \frac{\ell H^r R(D_r(p))}{\lambda_r}
+    \quad (r \ge 1).
+\]
+
+\subsection{Counting alternating cycles}
+Let $b_{c, k}$ be the eigenvalues of $A_c(p)^*A_c(p)$, with repetition.
+Define the power sums
+\[
+    P_j = \frac{1}{2}\sum_c m_c \tr\big((A_c(p)^*A_c(p))^j\big)
+        = \frac{1}{2}\sum_{c, k} m_c b_{c, k}^j
+    \quad (j \ge 1).
+\]
+Two integrations by parts in the balanced transform give $\|A_c(p)\|_{\HS} = O_{F, p}((1 + |u|)^{-2})$ for $c = (\pi, u)$.
+The number of zeros with multiplicity in a unit interval at $u$ is $O_F(\log(2 + |u|))$ by \cite[Lemma~5.1]{I}.
+Thus $P_1 = \E(p) < \infty$, and for any positive upper bound $M$ on the $b_{c, k}$ we have $P_j \le P_1 M^{j - 1}$.
+Using the logarithm with value zero at $1$, define the germ
+\[
+    F_p(z) = \prod_{c, k}(1 + b_{c, k}z)^{m_c/2}.
+\]
+Indeed the series of logarithms converges absolutely for $|z| < 1/M$.
+
+\begin{lemma}
+    \label{prod:coefficients}
+    The complex $R(D_r(p))$ has cohomology only in degree $r$.
+    As a formal series,
+    \[
+        \sum_{r \ge 0}\frac{h_r(p)}{(r!)^2}z^r
+        = \exp\left(\sum_{j \ge 1} \frac{(-1)^{j - 1}P_j}{j} z^j\right)
+        = F_p(z).
+    \]
+    In particular all coefficients of this germ are nonnegative.
+\end{lemma}
+
+\begin{proof}
+    Apply both inertia bounds of \cite[Definition~11.5]{I} to the left part.
+    All seams internal to it have zero allowances by \cite[Definition~11.2]{I}.
+    Since all adjusted widths vanish, the possible degrees lie between $r$ and $2r - r$.
+    Hence
+    \[
+        h_r(p) = (-1)^r \frac{\chi(D_r(p))}{\lambda_r} \ge 0.
+    \]
+
+    In Theorem~\ref{thm:graph}, any uncovered vertex contributes zero.
+    Each matched edge has weight $-P_1$.
+    Around a simple cycle of length $2j > 2$ the matrices alternate between $A_c(p)$ and its adjoint.
+    The trace is real and the cycle weight is $-2P_j$.
+
+    Count a matched edge twice, so that each spanning cover splits into two ordered perfect matchings.
+    Each long cycle admits two alternating assignments to the matchings, independently of the other cycles.
+    A doubled edge admits just one.
+    Summing over ordered pairs therefore gives the same answer if every component of length $2j$, including a doubled edge, receives weight $-P_j$.
+    View the matchings $\tau, \sigma$ as bijections from left to right.
+    Their components correspond to the cycles of $\tau^{-1}\sigma$ on the left, with lengths divided by two.
+
+    For each of the $r!$ choices of $\tau$, the permutation $\tau^{-1}\sigma$ ranges over the full symmetric group.
+    The number with $a_j$ cycles of length $j$ is $r!/\prod_j(j^{a_j}a_j!)$, by ordering the letters and dividing out cyclic rotations and permutations of blocks of the same size.
+    Distribute the sign $(-1)^r$ over the components to obtain
+    \[
+        \frac{h_r(p)}{(r!)^2}
+        = \sum_{\sum_j j a_j = r}
+          \prod_{j \ge 1}
+          \frac{1}{a_j!}
+          \left(\frac{(-1)^{j - 1}P_j}{j}\right)^{a_j}.
+    \]
+    This is the coefficient of the stated exponential.
+    Its exponent equals $\log F_p(z)$ by the absolutely convergent expansion for $|z| < 1/M$.
+\end{proof}
+
+\subsection{The central coordinate}
+Two distinct conjugate coordinates give integral powers in $F_p$.
+At a central zero of an orthogonal representation, the two coordinates coincide.
+The classical theorem of Fr\"ohlich and Queyrut gives global root number $+1$ for real representations, hence even order by the functional equation \cite[p.~133]{Queyrut}.
+Here we derive this parity instead from the signs of the coefficients and the availability of isolated packets.
+
+\begin{lemma}[Orthogonal parity]
+    \label{lem:parity}
+    Suppose $F_p$ has nonnegative Taylor coefficients for every real signed seam with only finitely many nonzero packet matrices.
+    If $\pi$ admits a real orthonormal model, every zero of $\Lambda_\pi$ at $1/2$ has even order.
+\end{lemma}
+
+\begin{proof}
+    Fix such a model of dimension $d$ and suppose the central order is $m > 0$.
+    The seam supplied by \cite[Corollary~13.11]{I} has energy $m$ and only one nonzero matrix $A$, at $(\pi, 0)$.
+    Thus $\|A\|_{\HS}^2 = 2$.
+    Choose a nonzero row $i$ of $A$ and replace the balanced function $f$ by
+    \[
+        f'(t, g) = d \int_G \pi(h)_{ii} f(t, gh^{-1})\,dh.
+    \]
+    This real finite linear combination preserves smoothness and decay.
+    Substituting $g = xh$ shows that at type $\rho$ the transform is multiplied on the left by
+    \[
+        d\int_G \pi(h)_{ii}\rho(h)^{-1}\,dh.
+    \]
+    At $\rho = \pi$ the multiplier is the matrix unit $E_{ii}$.
+    Indeed its $(k, l)$ entry divided by $d$ is the $(i, l)$ entry of
+    \[
+        \int_G \pi(h) E_{ik} \pi(h)^{-1}\,dh
+        = \frac{\delta_{ik}}{d}I,
+    \]
+    since the average commutes with the irreducible action and has trace $\delta_{ik}$.
+
+    Divide $f'$ by the norm of the retained row and multiply by $e^{-t/2}$ to obtain a signed seam.
+    Its packet has just one nonzero squared singular value, equal to one.
+    Thus every coefficient $\binom{m/2}{r}$ of $(1 + z)^{m/2}$ is nonnegative.
+    If $m = 2q + 1$, the numerator of $\binom{m/2}{q + 2}$ has exactly one negative factor.
+    This proves the claim.
+\end{proof}
+
+\begin{theorem}[Complete bipartite graphs]
+    \label{thm:product}
+    For every real signed seam $p$, the normalized middle lengths satisfy the entire identity
+    \[
+        \sum_{r \ge 0}\frac{h_r(p)}{(r!)^2}z^r
+        = F_p(z) = \prod_{b > 0}(1 + bz)^{n_b}.
+    \]
+    Here $b$ runs over distinct positive squared singular values and
+    \[
+        n_b = \frac{1}{2}\sum_c m_c\,\#\{k \mid b_{c, k} = b\}.
+    \]
+    Each $n_b$ is a positive integer, $\sum_b n_b b = \E(p)$, and the product converges locally uniformly on $\C$.
+\end{theorem}
+
+\begin{proof}
+    The involution $c \mapsto (\bar{\pi}, -u)$ preserves orders by complex conjugation of the Euler and completion factors followed by continuation.
+    Since $f$ is real, the two matrices are conjugate entrywise up to unitary change of basis.
+    They have the same squared singular values, so each two-element orbit contributes an integer to $n_b$.
+
+    At a fixed coordinate we have $u = 0$ and $\pi \simeq \bar{\pi}$.
+    Choose a unitary intertwiner from $\bar{\pi}$ to $\pi$, possible since for any invertible intertwiner $T$ the operator $T^*T$ is a positive scalar by irreducibility.
+    Composing complex conjugation with this unitary gives an antiunitary $J$ commuting with $\pi$.
+    The linear operator $J^2$ is scalar by irreducibility.
+    This scalar is real since $J^2$ commutes with $J$, and has modulus one.
+
+    If $J^2 = I$, the fixed real space has real inner products and spans the representation over $\C$.
+    Indeed $v = v_1 + iv_2$ with $v_1 = (v + Jv)/2$ and $v_2 = (v - Jv)/(2i)$ both fixed by $J$.
+    An orthonormal basis of the fixed space gives a real orthonormal model.
+    Lemma~\ref{prod:coefficients} supplies the hypothesis of Lemma~\ref{lem:parity}, so $m_c$ is even.
+
+    If $J^2 = -I$, the matrices $A_c(p)$ and $A_c(p)^*$ commute with $J$ as real linear combinations of group matrices at $u = 0$.
+    Every eigenspace of $A_c(p)^*A_c(p)$ is therefore $J$-stable.
+    For a unit vector $v$ in such an eigenspace,
+    \[
+        \langle Jv, J^2v\rangle = \langle Jv, v\rangle
+    \]
+    by antiunitarity, whence $Jv$ is orthogonal to $v$.
+    Their span and its orthogonal complement in the eigenspace are $J$-stable.
+    Induction gives even dimension for the eigenspace, sufficient for integrality even when $m_c$ is odd.
+
+    Regrouping the nonnegative terms gives $\sum_b n_b b = P_1 < \infty$, so each positive $b$ has finite weight.
+    On $|z| \le R$, expansion bounds the difference of any finite tail product from one by
+    \[
+        \exp\left(R\sum_{\mathrm{tail}} n_b b\right) - 1.
+    \]
+    The partial products are uniformly bounded by $e^{RP_1}$ there.
+    Hence the regrouped product converges locally uniformly to an entire function agreeing with $F_p$ near zero.
+    Its Taylor series is the one in Lemma~\ref{prod:coefficients}.
+\end{proof}
+
+The product is the ordinary Fredholm determinant of the diagonal operator with eigenvalues $b$ of multiplicities $n_b$, by \cite[(3.1)--(3.4)]{Bornemann}.
+
+\subsection*{An obstruction to exterior-power realization}
+The product in Theorem~\ref{thm:product} suggests taking exterior powers of the two-axis object.
+We now work in the single arithmetic system of \cite[Theorems~2.8--2.9, Corollary~35.5 and proof of Theorem~2.8]{I}, with $\lambda_r = 1$ for every $r$.
+Keep the same level and the analytic results of Section~\ref{sec:frame}.
+The section category is $\Q$-linear, abelian and symmetric monoidal.
+Tensor product is exact in each variable, and length is faithful, finite, nonnegative, additive and multiplicative on tensor products.
+For the exterior-power comparison we use no maps between frames of different arities.
+
+A finite filtration $0 = V_0 \subseteq \cdots \subseteq V_d = V$ has \textbf{mesh} $\max_i \ell(V_i/V_{i - 1})$.
+We say that $V$ has \textbf{arbitrarily fine filtrations} if for each $\epsilon > 0$ it has such a filtration of mesh at most $\epsilon$.
+
+\begin{powerlemma}[Unary restrictions]
+    \label{lem:mesh}
+    On any nonempty finite set of axes, every cohomology object of an arithmetic twist or of a finite slot has arbitrarily fine filtrations.
+\end{powerlemma}
+
+\begin{proof}
+    First let $D$ be wide and consider $H^0 R(D)$.
+    If some adjusted width vanishes, lower inertia on that singleton gives $H^0 R(D) = 0$.
+    Otherwise choose an axis $i$ with adjusted width $a > 0$.
+    For an integer $N \ge 1$, take uniform pins $L, Q$ on $i$ above two distinct rational primes, of masses $a/N, a$ respectively.
+    Set
+    \[
+        D_j = D - (N - j)L \qquad (0 \le j \le N).
+    \]
+    Only the adjusted width on $i$ changes, to $ja/N$.
+    All seam masses remain in the widths.
+    In particular $H^0 R(D_0) = 0$.
+
+    For $1 \le j \le N$ the cone of the increase from $D_{j - 1}$ to $D_j$ is $K_L R(D_j)$.
+    It has no negative cohomology by \cite[Definitions~11.3, 11.5 and 11.7(2)]{I}.
+    Thus the increases on $H^0$ give a filtration by subobjects, with each successive quotient a subobject of $H^0 K_L R(D_j)$.
+    The corners $D_j$ need not be wide.
+    The increase
+    \[
+        K_L R(D_j) \longrightarrow K_L R(D_j + Q)
+    \]
+    is a quasi-isomorphism since its cone is acyclic by \cite[Definition~11.7(1)]{I}.
+    Both $D_{j - 1} + Q$ and $D_j + Q$ are wide by \cite[Definition~11.2]{I}, since their widths at $i$ are at least $a$ and the same allowances work.
+    The shifted slot has no positive cohomology by wideness of both corners and no negative cohomology by the same single-cut bound.
+    The marked formula in Theorem~\ref{thm:graph} gives
+    \[
+        \ell H^0 K_L R(D_j) = \frac{a}{N} P_{-\{i\}},
+    \]
+    with the polynomial evaluated at the unchanged remaining widths and packets.
+    This tends to zero uniformly in $j$, also for a single axis when $P_{-\{i\}} = 1$.
+    On two axes with other width $b$ the bound is $ab/N$, also the difference of the two wide lengths in \cite[Corollary~13.2]{I}.
+
+    By \cite[Lemma~11.9, Corollary~35.5 and proof of Theorem~2.8]{I} a finite complex of finite sums of wide sections computes any such twist or slot in the original abelian category.
+    Its inclusion in the ind-category is full and exact.
+    For a prescribed mesh concatenate the filtrations of the summands in a given degree, intersect with the cycles and project to the cohomology quotient.
+    Each resulting graded piece is a subquotient of an original one, so its length satisfies the same bound.
+\end{proof}
+
+The restriction to positive arity has content.
+Write $\mathbf{1}$ for the tensor unit.
+It has length one by multiplicativity and the existence of a nonzero object.
+If $A \subseteq \mathbf{1}$ has quotient $B$, the map $A \otimes \mathbf{1} \to \mathbf{1} \otimes B$ induced by the inclusion and quotient is zero by the unit identifications.
+It factors through $A \otimes B$ by an epimorphism followed by a monomorphism.
+Thus $\ell(A)\ell(B) = 0$, so $\mathbf{1}$ is simple.
+By the preceding proof, having arbitrarily fine filtrations passes to subquotients.
+A nonzero simple object cannot have such filtrations.
+The filtration property also passes from $V$ to $V \otimes W$ by exactness, since tensoring multiplies all the lengths in a filtration by $\ell(W)$.
+Consequently a nonzero object in Lemma~\ref{lem:mesh} cannot have a tensor dual.
+Indeed a coevaluation would give a nonzero map from the simple unit into such a tensor product by the triangle identity.
+
+Let $S_r$ act on $V^{\otimes r}$ by the symmetry in the abelian category.
+In particular we use the cohomology object itself, without a degree shift.
+The images of the two rational projectors
+\[
+    e_- = \frac{1}{r!}\sum_{\sigma \in S_r} \operatorname{sgn}(\sigma)\sigma,
+    \qquad
+    e_+ = \frac{1}{r!}\sum_{\sigma \in S_r} \sigma
+\]
+are $\bigwedge\nolimits^r V$ and $\operatorname{Sym}^r V$, respectively.
+We compute their lengths together with those of all images obtained by rational linear combinations of permutations.
+
+The equivariant family construction of \cite[Definition~52.11 and the following discussion, p.~412]{I} already exhibits the regular permutation action on the summands of a tensor power of its singleton generator.
+The filtration argument below gives the formula for any object with arbitrarily fine filtrations.
+
+\begin{powerlemma}[Lengths of permutation images]
+    \label{lem:permutation}
+    Let $V$ have arbitrarily fine filtrations and write $M = \ell(V)$.
+    For $r \ge 1$ let $A$ be a $b \times a$ matrix over $R_r = \Q[S_r]$.
+    Write $A_V$ for the map from $a$ to $b$ copies of $V^{\otimes r}$ and $A_{\rm reg}$ for left multiplication on columns from $R_r^a$ to $R_r^b$.
+    Then
+    \[
+        \ell(\im A_V) = \frac{M^r}{r!} \rank_{\Q}(A_{\rm reg}).
+    \]
+    In particular $\ell(\bigwedge\nolimits^r V) = \ell(\operatorname{Sym}^r V) = M^r/r!$.
+\end{powerlemma}
+
+\begin{proof}
+    We first reduce to an idempotent.
+    The map $A_{\rm reg}$ is linear over $R_r$ on the right.
+    Its kernel and image have right module complements, since a rational retraction onto either submodule becomes a module retraction on averaging its conjugates by the right translations.
+    Inverting on a complement of the kernel and extending by zero on a complement of the image gives a right module map represented by a matrix $B$ with $ABA = A$.
+    Hence $E = AB$ is idempotent and its image equals that of $A$ both on regular modules and on evaluation at $V$.
+    Write $d_E = \rank_{\Q}(E_{\rm reg})$.
+
+    Suppose $M > 0$ and choose a filtration of mesh at most $\epsilon$.
+    Let $G_i = V_i/V_{i - 1}$ and $a_i = \ell G_i$.
+    Filter $V^{\otimes r}$ by the sums of the subobjects $V_{i_1} \otimes \cdots \otimes V_{i_r}$ with $i_1 + \cdots + i_r \le t$.
+    The inclusions are monic by separate exactness, and the filtration is stable under permutations.
+    For each $t$ there is a canonical equivariant epimorphism
+    \[
+        \bigoplus_{i_1 + \cdots + i_r = t}
+            G_{i_1} \otimes \cdots \otimes G_{i_r}
+        \longrightarrow \operatorname{gr}_t(V^{\otimes r}).
+    \]
+    Indeed, the subobjects with index sum $t$ generate this quotient and lowering any one index gives zero in it.
+    Right exactness allows the maps to descend successively through the factor quotients.
+    Summed over $t$, the source lengths total $(\sum_i a_i)^r = M^r$, and the target lengths total $\ell(V^{\otimes r}) = M^r$.
+    The kernels therefore have length zero, and faithfulness makes each map an isomorphism.
+    Taking the image of $E$ on $b$ copies commutes with passing to these grades, since $E$ and $1 - E$ split each filtration step compatibly.
+
+    In an orbit of tuples of distinct indices, choose one tensor summand $Y$.
+    Each other summand is identified with it by a unique permutation of the indices.
+    The orbit thus consists of $r!$ copies of $Y$ with the regular action.
+    On $b$ copies of this orbit, rational row and column reduction gives image length $d_E \ell(Y)$.
+    This is $d_E/r!$ times the length of the original orbit.
+
+    For $r \ge 2$ the total length of the remaining tuples before taking copies is at most
+    \[
+        \binom{r}{2} M^{r - 2}\sum_i a_i^2
+        \le \binom{r}{2} \epsilon M^{r - 1},
+    \]
+    by summing over pairs of positions with equal indices.
+    Both their actual contribution and the one predicted by the formula lie between zero and $b$ times this bound, since $d_E \le b r!$.
+    Letting $\epsilon$ tend to zero gives the result.
+    For $r = 1$ there are no remaining tuples, and for $M = 0$ the object is zero.
+    Each of $e_-$ and $e_+$ has regular rank one, giving the last assertion.
+\end{proof}
+
+\begin{powertheorem}[Exterior-power obstruction]
+    \label{thm:exterior}
+    Let $V_p = H^1 R(D_1(p))$ and write $M = h_1(p)$.
+    Enumerate the positive squared singular values as $(b_i)$, repeating each $b$ exactly $n_b$ times as in Theorem~\ref{thm:product}.
+    For every $r \ge 2$,
+    \[
+        (r!)^2 \ell\bigl(\bigwedge\nolimits^r V_p\bigr) - h_r(p)
+        = r! \sum_{\substack{i_1, \ldots, i_r \\ \text{some index repeated}}}
+            b_{i_1} \cdots b_{i_r}.
+    \]
+    The same formula holds with $\operatorname{Sym}^r V_p$ in place of $\bigwedge\nolimits^r V_p$.
+    If the packet is nonzero, the difference is strictly positive.
+    For such a packet $H^r R(D_r(p))$ cannot be isomorphic to $(r!)^2$ copies of either power, for any choices of the unary poles giving zero adjusted widths.
+\end{powertheorem}
+
+\begin{proof}
+    Lemmas~\ref{lem:mesh} and~\ref{lem:permutation} give exterior length $M^r/r!$, and likewise for the symmetric power.
+    Since $M = \sum_i b_i$, multiplication by $(r!)^2$ gives $r!$ times the sum over all ordered $r$-tuples of indices.
+    By Theorem~\ref{thm:product}, $h_r(p)$ is $r!$ times the sum over ordered tuples of distinct indices.
+    Both sums converge absolutely.
+    Equal numerical values at different indices are allowed in the second sum.
+    For each $b_i > 0$ the omitted tuple $(i, \ldots, i)$ already contributes $b_i^r > 0$ before multiplication by $r!$.
+    Isomorphic objects have equal lengths.
+\end{proof}
+
+Thus the series of ordinary exterior lengths, with constant term one, is $\exp(Mz)$, whereas the normalized graph series is $\prod_i(1 + b_i z)$.
+On four axes the difference is
+\[
+    4\ell\bigl(\bigwedge\nolimits^2 V_p\bigr) - h_2(p) = 2P_2.
+\]
+The fourth moment $P_2 = \sum_i b_i^2$ is precisely the information lost here by using the exterior square.
+For a zero packet both sides vanish, even for a nonzero seam.
+
+\begin{powercorollary}[A Gaussian example]
+    \label{cor:irrational}
+    In the family of positive label-independent Gaussians $q_s$ below, $h_1(q_s) = 1$.
+    For all but countably many $s > 0$, the seam $q = q_s$ has transcendental $h_r(q)$ for every $r \ge 2$.
+    For such a seam none of the higher middle objects is the cohomology of a finite complex built from finite sums of copies of $V_q^{\otimes k}$ with differentials given by matrices over $\Q[S_k]$.
+    This also excludes finite direct sums of such complexes in different tensor degrees.
+\end{powercorollary}
+
+\begin{proof}
+    For $s > 0$ take $p_s(t) = e^{-t/2}(4\pi s)^{-1/2}e^{-t^2/(4s)}$.
+    Only the trivial type survives group averaging, and the balanced transform is $e^{-su^2}$.
+    The squared singular values of Theorem~\ref{thm:product}, with repetitions, are $b_i(s) = e^{-2su_i^2}$ for a fixed infinite list of ordinates, by Example~\ref{reg:excess} and conjugate pairing.
+    Write $M(s) = \sum_i b_i(s)$ and $q_s = p_s/\sqrt{M(s)}$.
+    Then $h_1(q_s) = 1$ and $x_i = b_i(s)/M(s)$ are probability weights.
+    By Theorem~\ref{thm:exterior}, $1 - h_r(q_s)/r!$ is the probability that $r$ independent draws repeat an index.
+    Hence for $r \ge 2$,
+    \[
+        0 < 1 - \frac{h_r(q_s)}{r!}
+        \le \binom{r}{2}\sum_i x_i^2 \le \binom{r}{2}/M(s).
+    \]
+    Retaining arbitrarily many fixed terms shows $M(s) \to \infty$ as $s \downarrow 0$.
+    Thus $h_r(q_s)$ is nonconstant.
+    The spectral sums defining $M(s)$ and $h_r(p_s)$ for real $s > 0$ extend holomorphically to $\operatorname{Re}s > 0$ by using $e^{-2su_i^2}$ in the sums.
+    Both converge normally on $\operatorname{Re}s \ge a$ for every $a > 0$ by domination at $a$.
+    On the positive ray $M(s) > 0$, so $h_r(q_s) = h_r(p_s)/M(s)^r$ is real analytic.
+    Each real algebraic value has a discrete preimage in the positive ray.
+    Omitting the countable union of these sets over all real algebraic values and all $r \ge 2$ gives the desired seams.
+
+    By Lemma~\ref{lem:permutation} every differential in tensor degree $k \ge 1$ has image length in $(1/k!)\Z$.
+    The term lengths are integers, so subtracting the two adjacent image lengths gives rational cohomology length.
+    Degree zero just uses rational matrices on copies of the unit, with integer image lengths by row reduction.
+    Additivity gives the last assertion.
+\end{proof}
+
+The restriction on the differentials is part of the assertion.
+For the remaining numerical results in this section we return to the individual frames of Theorem~\ref{thm:product}.
+
+\subsection{A simplicity criterion on four axes}
+Take a seam $p(t)$ independent of the Galois label.
+Averaging $\pi(g)^{-1}$ over $G$ projects to invariants, so only the trivial type survives.
+Write $\widehat{f}(u) = \int_{\R} f(t)e^{iut}\,dt$ for the transform of the balanced function.
+The alternating series for $(1 - 2^{1 - s})\zeta(s)$ is positive at $s = 1/2$ by grouping consecutive pairs, excluding a central zero.
+Let $u$ run over distinct positive ordinates of nontrivial zeta zeros and let $m(u)$ denote the order at $1/2 + iu$.
+The two ordinates $\pm u$ give equal squared moduli and equal orders.
+Consequently Theorem~\ref{thm:product} gives
+\begin{equation}
+    \label{prod:scalar}
+    F_p(z) = \prod_{u > 0}(1 + b_u z)^{m(u)},
+    \qquad b_u = |\widehat{f}(u)|^2.
+\end{equation}
+For the fourth-moment calculation on the square see also \cite[proof of Corollary~6.1 and Proposition~6.2]{SussmanNotes}.
+The coefficients of $z$ and $z^2$ give
+\[
+    h_1(p) = \sum_{u > 0}m(u)b_u, \qquad
+    h_2(p) = 2\left(h_1(p)^2 - \sum_{u > 0}m(u)b_u^2\right).
+\]
+
+\begin{corollary}
+    \label{prod:simplicity}
+    Fix a positive ordinate $v$ of a zeta zero of order $m$.
+    There is a smooth effective seam $p(t)$ supported on either prescribed time half-line, independent of $r$, for which
+    \[
+        h_r(p) = (r!)^2 \binom{m}{r}
+        \quad (r \ge 0).
+    \]
+    For $r \ge 1$ and faithful length, $R(D_r(p))$ is acyclic exactly when $r > m$.
+    In particular the given zero is simple exactly when $R(D_2(p))$ is acyclic.
+\end{corollary}
+
+\begin{proof}
+    Apply \cite[Corollary~13.11]{I} at the trivial type and $v$, then average the seam over $G$.
+    The average preserves effectiveness, support in the chosen half-line, smoothness, decay and the trivial-type transform.
+    All other types vanish already in the original packet.
+    Only the two conjugate values at $\pm v$ remain, so the energy of the isolated seam is
+    \[
+        m = \frac{m}{2}\big(|\widehat{f}(v)|^2 + |\widehat{f}(-v)|^2\big)
+          = m|\widehat{f}(v)|^2.
+    \]
+    Since $m > 0$, equation~\eqref{prod:scalar} becomes $F_p(z) = (1 + z)^m$.
+    Comparing coefficients proves the length formula.
+    Concentration and faithfulness turn vanishing length into acyclicity.
+    On four axes the normalized length is $2m(m - 1)$.
+\end{proof}
+
+The same nonvanishing threshold follows from \cite[Theorem~7.1, see also Example~8.2]{HJ}, since every nonempty rectangular block of the repeated unit packet has the same effective rank $m$.
+
+In the single arithmetic category of Theorem~\ref{thm:exterior} the isolated seam has $\ell V_p = m$.
+The exact gap in every degree $r \ge 2$ is
+\[
+    (r!)^2 \ell\bigl(\bigwedge\nolimits^r V_p\bigr) - h_r(p)
+    = r!\bigl(m^r - m(m - 1)\cdots(m - r + 1)\bigr).
+\]
+In particular the four copies of the exterior square have total length $2m^2$, exceeding the four-axis length by $2m$.
+When $m = 1$, the exterior square alone has length $1/2$ although the four-axis complex is acyclic.
+Twisting the permutation action by the sign character interchanges the two projectors and leaves this length unchanged.
+
+\subsection{Compact seams and the Riemann function}
+The paired product for the Riemann function is classical \cite[(2)--(4)]{Voros}.
+We give its realization as a limit of normalized lengths.
+The preceding isolation uses the zero set.
+A single family of compactly supported seams chosen independently of the zeros recovers the entire Riemann function
+\[
+    \xi(s) = \frac{1}{2}s(s - 1)\pi^{-s/2}\Gamma(s/2)\zeta(s).
+\]
+
+\begin{theorem}
+    \label{prod:xi}
+    For each $a \ge 0$ there are smooth compactly supported effective seams $p_{a, T}(t)$, $T \ge 2$, such that locally uniformly in $z \in \C$,
+    \[
+        \lim_{T \to \infty} F_{p_{a, T}}(z)
+        = \frac{\xi(1/2 + \sqrt{a^2 + z})}{\xi(1/2 + a)}.
+    \]
+    The quotient is entire in $z$ and independent of the choice of square root.
+    In particular, for each fixed $r \ge 0$,
+    \[
+        \lim_{T \to \infty} h_r(p_{0, T})
+        = \frac{(r!)^2}{(2r)!}
+          \frac{\xi^{(2r)}(1/2)}{\xi(1/2)}.
+    \]
+\end{theorem}
+
+\begin{proof}
+    Choose a nonnegative smooth function $\phi$ supported in $[-1, 1]$ of integral one.
+    Define
+    \[
+        \phi_T(t) = T\phi(Tt), \qquad
+        g_{a, T}(t) = \mathbf{1}_{[0, T]}(t)e^{-at}(1 - t/T).
+    \]
+    Use ordinary convolution on $\R$ to define
+    \[
+        p_{a, T}(t) = e^{-t/2}(\phi_T * g_{a, T})(t).
+    \]
+    The convolution is nonnegative and supported in $[-1/T, T + 1/T]$.
+    Differentiation of the smooth factor gives all the required derivatives.
+
+    For $u > 0$ let $w = a - iu$.
+    Integration by parts gives
+    \[
+        \widehat{g}_{a, T}(u)
+        = \frac{1}{w}\left(1 - \frac{1}{T}\int_0^T e^{-wt}\,dt\right)
+        = \frac{1}{w} - \frac{1 - e^{-wT}}{Tw^2}.
+    \]
+    The first expression bounds the modulus by $2/|w|$ and the second gives convergence to $1/w$, including when $a = 0$.
+    Also $\widehat{\phi}_T(u) = \widehat{\phi}(u/T)$ has modulus at most one and tends to one.
+    Thus the squared modulus $b_{u, T}$ of the balanced transform satisfies
+    \[
+        b_{u, T} \longrightarrow b_u = \frac{1}{a^2 + u^2},
+        \qquad 0 \le b_{u, T} \le 4b_u.
+    \]
+    The unit interval bound of \cite[Lemma~5.1]{I} gives $B = \sum_{u > 0}m(u)b_u < \infty$, since only finitely many positive ordinates lie below one.
+    Dominated convergence yields $\sum_{u > 0}m(u)|b_{u, T} - b_u| \to 0$.
+
+    Telescope finite products in \eqref{prod:scalar}, repeating each factor according to its multiplicity.
+    For $|z| \le R$ each unchanged factor has modulus at most $e^{4Rb_u}$, and the changed factor contributes at most $R|b_{u, T} - b_u|$.
+    Passing to the limit over the finite sets gives
+    \[
+        \left|F_{p_{a, T}}(z) - \prod_{u > 0}(1 + zb_u)^{m(u)}\right|
+        \le R e^{4RB}\sum_{u > 0}m(u)|b_{u, T} - b_u|.
+    \]
+    The right side tends to zero.
+
+    To identify the limit, use the classical Hadamard product \cite[(1)]{Elkies}, multiplying the meromorphic completion there by $s(s - 1)/2$.
+    By the Dedekind zero theorem for $\Q$, we can pair $\rho = 1/2 + iu$ with $\bar{\rho}$ and divide the product at $1/2 + x$ by its value at $1/2$.
+    Each pair contributes
+    \[
+        \frac{(iu - x)(-iu - x)}{(iu)(-iu)}
+        \exp\left(x\left(\frac{1}{\rho} + \frac{1}{\bar{\rho}}\right)\right)
+        = \left(1 + \frac{x^2}{u^2}\right)
+          \exp\left(\frac{x}{1/4 + u^2}\right).
+    \]
+    The exponential coefficients are summable with multiplicity by the same unit interval bound.
+    Together with the original exponential they give a factor $e^{cx}$.
+    The remaining product converges locally uniformly and is even with value one at zero.
+    By the functional equation $\xi(1/2 + x)$ is even as well, so differentiation at zero gives $c = 0$.
+    We obtain
+    \[
+        \frac{\xi(1/2 + x)}{\xi(1/2)}
+        = \prod_{u > 0}\left(1 + \frac{x^2}{u^2}\right)^{m(u)}.
+    \]
+    The value at $x = a$ is nonzero.
+    Divide by this value and set $x^2 = a^2 + z$ to recover the limiting product, entire in $z$.
+    At $a = 0$, Cauchy's integral formula on any fixed circle centered at zero permits passage to the limit in each Taylor coefficient.
+    The coefficient of $z^r$ in the limiting quotient is $\xi^{(2r)}(1/2)/((2r)!\xi(1/2))$, giving the stated length limit.
+\end{proof}
+
+One can also fix the absolute normalization.
+For real $s > 1$, integral comparison gives
+\[
+    \frac{1}{s - 1} \le \zeta(s) \le 1 + \frac{1}{s - 1}.
+\]
+Thus $(s - 1)\zeta(s) \to 1$ as $s \downarrow 1$, and $\Gamma(1/2) = \sqrt{\pi}$ gives $\xi(1) = 1/2$.
+Taking $a = 1/2$ in Theorem~\ref{prod:xi} yields
+\[
+    \xi(1/2 + x) = \frac{1}{2}\lim_{T \to \infty}F_{p_{1/2, T}}(x^2 - 1/4).
+\]
+
+\subsection{Algebraic independence on a fixed interval}
+\label{sec:fixed}
+We now fix the level and vary the seam, keeping its support inside a prescribed interval.
+We use the numerical hypotheses of Theorem~\ref{thm:product}.
+For a real balanced profile $f$ independent of the Galois label write
+\[
+    p_f(t) = e^{-t/2}f(t), \qquad H_r(f) = h_r(p_f).
+\]
+For each $f$ and $r$ the unary poles are adjusted as at the beginning of this section.
+Enumerate the positive zeta ordinates $\gamma_i$ with repetitions according to order.
+By \eqref{prod:scalar}, with $e_r$ the elementary symmetric function,
+\[
+    b_i(f) = |\widehat{f}(\gamma_i)|^2, \qquad
+    P_j(f) = \sum_i b_i(f)^j, \qquad
+    H_r(f) = (r!)^2 e_r\bigl((b_i(f))_i\bigr).
+\]
+Here $P_j(f)$ denotes the power sum for the seam $p_f$.
+
+\begin{theorem}[Fixed support]
+    \label{thm:fixed}
+    Let $J$ be any compact interval with nonempty interior.
+    Give the real smooth functions supported in $J$ the topology of uniform convergence of the functions and of every derivative.
+    In the space
+    \[
+        \mathcal{X}_J = \{f \mid \supp f \subseteq J, \ f \ge 0, \ H_1(f) = 1\}
+    \]
+    of such functions, the profiles for which $H_2(f), H_3(f), \ldots$ are algebraically independent over $\Q$ form a dense $G_\delta$.
+    For every $n \ge 2$ the image of $\mathcal{X}_J$ under $(H_2, \ldots, H_n)$ has nonempty interior in $\R^{n - 1}$.
+    Both conclusions hold also when $f$ must be strictly positive throughout the interior of $J$.
+\end{theorem}
+
+\begin{proof}
+    Two integrations by parts give
+    $|\widehat{f}(u)| \le C_J \|f\|_{C^2}(1 + |u|)^{-2}$.
+    By \cite[Lemma~5.1]{I} each $P_j$ is therefore a continuous real homogeneous polynomial of degree $2j$.
+    Indeed, expanding the products of transforms gives an absolutely convergent sum of continuous multilinear forms bounded by a constant times the product of the $C^2$ norms.
+    Newton's identities give an invertible triangular polynomial change from $(P_1, \ldots, P_n)$ to $(H_1, \ldots, H_n)$, with diagonal entries $(-1)^{j - 1}(j!)^2/j$.
+    In particular $H_r$ is homogeneous of degree $2r$.
+
+    \emph{Rescaled zeros.}
+    With multiplicities, the counting function satisfies
+    $N(T) \sim T\log T/(2\pi)$ by the Riemann--von Mangoldt formula \cite[p.~182]{Montgomery}.
+    For any Schwartz function $\Phi$ this yields
+    \begin{equation}
+        \label{eq:scaled-count}
+        \frac{2\pi\delta}{\log(1/\delta)}
+        \sum_i \Phi(\delta\gamma_i)
+        \longrightarrow \int_0^\infty \Phi(x)\,dx
+        \qquad (\delta \downarrow 0).
+    \end{equation}
+    Indeed the normalized counts on $[0, x]$ tend to $x$ for every $x > 0$, which suffices for continuous functions of compact support by step approximation.
+    On $[m, m + 1]$, $m \ge 0$ an integer, the normalized count is $O(1 + \log(m + 2))$ uniformly in $0 < \delta < 1/2$.
+    To see this, cover the unscaled interval by at most $2 + 1/\delta$ unit intervals and apply \cite[Lemma~5.1]{I}.
+    This bounds the tails uniformly and proves \eqref{eq:scaled-count} also for $\Phi_\delta$ tending to $\Phi$ in the Schwartz topology.
+
+    \emph{Independent variations.}
+    Fix $n \ge 2$ and choose $c$ in the interior of $J$ and a smooth nonnegative cutoff $\chi$ supported in $J$ and equal to one near $c$.
+    Let $g(t) = (2\pi)^{-1/2}e^{-t^2/2}$, so $\widehat{g}(x) = e^{-x^2/2}$.
+    Write $g_k = (-1)^k g^{(2k)}$ for $0 \le k < n$.
+    For $\delta > 0$ and $a \in \R^n$ consider
+    \[
+        f_{\delta, a}(t)
+        = \frac{\chi(t)}{\delta}
+        \left(g(y) + \sum_{k = 0}^{n - 1} a_k g_k(y)\right),
+        \qquad y = \frac{t - c}{\delta}.
+    \]
+    For each fixed $\delta$ these functions are nonnegative for $a$ in some neighborhood of zero.
+    Indeed the ratios $g_k/g$ are polynomials, bounded on the compact rescaled support of $\chi$.
+    The neighborhood may shrink with $\delta$.
+
+    Let $G_{\delta, k}$ be the transform of $y \mapsto \chi(c + \delta y)g_k(y)$.
+    Since $\chi = 1$ near $c$, the difference $(\chi(c + \delta y) - 1)g_k(y)$ and all its derivatives are supported where $|y| \ge C/\delta$ for a fixed $C > 0$.
+    The derivatives of the cutoff are uniformly bounded for $0 < \delta \le 1$.
+    Gaussian decay and continuity of Fourier transformation on Schwartz space give
+    \[
+        G_{\delta, k}(x) \longrightarrow x^{2k} e^{-x^2/2}
+        \quad\text{in the Schwartz topology}.
+    \]
+    The transform of $f_{\delta, a}$ at $u$ is $e^{icu}$ times
+    $(G_{\delta, 0} + \sum_k a_k G_{\delta, k})(\delta u)$.
+    On differentiating $P_j$ at $a = 0$, the phase cancels and the summand at $\delta\gamma_i$ is given by
+    \[
+        2j |G_{\delta, 0}|^{2j - 2}
+        \operatorname{Re}\bigl(\overline{G_{\delta, 0}} G_{\delta, k}\bigr).
+    \]
+    The polynomial expansion above justifies the differentiation.
+    By \eqref{eq:scaled-count}, for $1 \le j \le n$ and $0 \le k < n$,
+    \[
+        \frac{2\pi\delta}{\log(1/\delta)}
+        \left.\frac{\partial P_j(f_{\delta, a})}{\partial a_k}\right|_{a = 0}
+        \longrightarrow
+        2j \int_0^\infty x^{2k} e^{-jx^2}\,dx
+        = \Gamma(k + 1/2) j^{1/2 - k}.
+    \]
+    Dividing out the row and column factors gives the Vandermonde matrix at $1, 1/2, \ldots, 1/n$.
+    Thus for sufficiently small fixed $\delta$ the Jacobian is invertible.
+    The $a_0$ derivative of $P_1$ equals $2H_1(f_{\delta, 0})$ and is positive for small $\delta$.
+
+    By the inverse function theorem and the triangular change of coordinates, the attainable vectors $(H_1, \ldots, H_n)$ contain an open set with $H_1 > 0$.
+    Replacing $f$ by $f/\sqrt{H_1(f)}$ replaces the higher coordinates by $H_j/H_1^j$.
+    The map to these ratios is open since retaining the first coordinate as well gives a diffeomorphism on $H_1 > 0$.
+    This proves the interior assertion.
+
+    \emph{Avoiding all relations.}
+    The normalized space $\mathcal{X}_J$ is closed in the Fr\'echet space of smooth functions supported in $J$, so it is a Baire space.
+    Fix a nonzero polynomial $B \in \Q[Y_2, \ldots, Y_n]$.
+    By the interior assertion some $w \in \mathcal{X}_J$ satisfies $B(H_2(w), \ldots, H_n(w)) \ne 0$.
+    Given $f \in \mathcal{X}_J$, let $v_t = (1 - t)f + tw$ for $0 \le t \le 1$.
+    If $d$ is the largest weighted degree of a monomial of $B$, giving $Y_j$ weight $j$, the expression
+    \[
+        H_1(v_t)^d B\!\left(
+            \frac{H_2(v_t)}{H_1(v_t)^2}, \ldots,
+            \frac{H_n(v_t)}{H_1(v_t)^n}
+        \right)
+    \]
+    extends to a polynomial in $t$ by clearing denominators.
+    It is nonzero at $t = 1$.
+    Since $H_1(v_t) > 0$ near zero, normalizing $v_t$ for arbitrarily small positive $t$ gives profiles tending to $f$ and avoiding this relation.
+    Thus the complement of each relation is open dense.
+    Intersect over the countably many nonzero rational polynomials in finitely many of the higher coordinates.
+
+    We may choose the cutoff $\chi$ strictly positive throughout the interior of $J$.
+    The parameter variations above then preserve this positivity on a sufficiently small parameter ball.
+    In particular $w$ can be chosen positive there.
+    Positivity on each compact subinterval of the interior is an open condition, dense by the same normalized segments.
+    Intersecting also over a compact exhaustion proves the assertion with support exactly $J$ and strict positivity in its interior.
+\end{proof}
+
+\subsection{Sharp bounds from two measurements}
+\label{sec:attainment}
+Algebraic independence is compatible with sharp inequalities.
+We determine the infimum and supremum of each higher length when the first two are fixed.
+Here the level stays fixed, and compact supports may grow.
+
+For any seam in Theorem~\ref{thm:product} with $M = h_1(p) > 0$, write $x_i = b_i/M$ using the individual copies of the positive spectral values.
+Then
+\[
+    \sum_i x_i = 1, \qquad
+    q = \sum_i x_i^2 = 1 - \frac{h_2(p)}{2M^2}, \qquad
+    d_r(x) = r! e_r(x) = \frac{h_r(p)}{r! M^r}.
+\]
+Thus $d_r(x)$ is the probability of distinct indices in $r$ independent draws.
+For integers $n, j \ge 0$ let $(n)_j$ denote the falling factorial, with $(n)_0 = 1$ and $(n)_j = 0$ for $j > n$.
+
+The scalar bounds below follow from the normalization ratios of Tichy, Bouvrie and M{\o}lmer \cite[(4)--(5), (13)--(14), (17)--(20) and (24)]{TBM}.
+Their purity is $q$ and their normalization factor $\chi_r$ is $d_r(x)$.
+Multiply the ratio bounds starting at $\chi_1 = 1$, stopping if a factor vanishes.
+Use the lower ratios only through $\chi_k/\chi_{k - 1}$ for $k = \lceil 1/q \rceil$ and use nonnegativity thereafter.
+For $r \ge 3$ the lower bound also follows from Reiher \cite[Claim~2.1]{Reiher}, applied to the complete graph with vertex weights $x_i$ and edge weights one.
+Its edge density in that convention is $(1 - q)/2$, and its $r$-clique density is $e_r(x)$.
+We give the scalar proof to keep track of attainment.
+It uses the variation of three coordinates with fixed sum and sum of squares also used in the appendix of \cite{TBM}.
+For the minimizing triple see also Nikiforov \cite[Claim~2.12]{Nik}.
+
+\begin{lemma}[Bounds for probability weights]
+    \label{lem:weights}
+    Let $x$ be a finite or countable probability vector, $0 < q = \sum_i x_i^2 < 1$ and $k = \lceil 1/q \rceil$.
+    Write
+    \[
+        s = \sqrt{q}, \qquad
+        a = \frac{1 + \sqrt{(kq - 1)/(k - 1)}}{k}, \qquad
+        c = 1 - (k - 1)a .
+    \]
+    For every $r \ge 2$,
+    \begin{equation}
+        \label{eq:weight-bounds}
+        (k - 1)_r a^r + r(k - 1)_{r - 1}a^{r - 1}c
+        \ \le\ d_r(x)\ \le\
+        (1 - s)^{r - 1}\bigl(1 + (r - 1)s\bigr).
+    \end{equation}
+    The same finite vector attains all the lower bounds, and a sequence of finite vectors approaches all the upper bounds.
+    For $r \ge 3$ the upper bound is never attained, and both inequalities are strict for infinite positive support.
+\end{lemma}
+
+\begin{proof}
+    At $r = 2$ both sides are $1 - q$.
+    Fix $r \ge 3$ and first allow $n \ge \max(k, r)$ entries, including zeros.
+    The constraint set is compact.
+    Given three entries $u \ge v \ge w \ge 0$, denote the elementary symmetric functions of the remaining entries by $E_j$, with $E_0 = 1$.
+    Then
+    \[
+        e_r(x) = E_r + (u + v + w) E_{r - 1}
+            + (uv + uw + vw) E_{r - 2} + uvw E_{r - 3}.
+    \]
+    If $x$ has at least $r$ positive entries then $E_{r - 3} > 0$.
+
+    Vary the constant term of $F(t) = (t - u)(t - v)(t - w)$.
+    This preserves the sum and the sum of squares of its roots.
+    If $v > w$, then for small $\eta > 0$ the roots of $F(t) - \eta$ are positive and have larger product.
+    Indeed the least root moves right since $F'(w) > 0$, and the others persist if simple or split about the strict minimum at $u = v$.
+    If $u > v$ and $w > 0$, the roots of $F(t) + \eta$ are positive for small $\eta > 0$ and have smaller product.
+    Here a double root at $v = w$ splits about a strict maximum.
+
+    The vector with one entry $u_n$ and $n - 1$ entries $v_n$, where
+    \[
+        u_n = \frac{1 + \sqrt{(n - 1)(nq - 1)}}{n},
+        \qquad v_n = \frac{1 - u_n}{n - 1},
+    \]
+    has the required moments and is strictly positive.
+    Hence a maximizer has at least $r$ positive entries.
+    The increasing perturbation forces the two smallest entries of every triple to coincide.
+    Sorting the vector and solving the two constraints gives exactly the displayed pattern.
+    The maximum is therefore
+    \[
+        (n - 1)_r v_n^r + r(n - 1)_{r - 1}v_n^{r - 1}u_n.
+    \]
+    These maxima are nondecreasing by padding with zeros and converge to the right side of \eqref{eq:weight-bounds}, since $u_n \to s$ and $(n - 1)v_n \to 1 - s$.
+
+    The vector with $k - 1$ entries $a$ and one entry $c$ has the required moments, with $0 < c \le a$ since $1/k \le q < 1/(k - 1)$.
+    It gives the left side of \eqref{eq:weight-bounds}, which is zero if $r > k$.
+    Suppose $r \le k$.
+    By Cauchy--Schwarz every feasible vector has at least $k$ positive entries.
+    At a minimum the decreasing perturbation forces the two largest entries of every positive triple to coincide.
+    If there are $j$ positive entries, they are therefore $j - 1$ copies of $A$ and one $C$ with $0 < C \le A$.
+    Now $1/j \le q \le A < 1/(j - 1)$, so $j = k$ and the constraints give $A = a$, $C = c$.
+
+    For countably many positive weights truncate and divide by the retained mass.
+    The resulting vectors converge in $\ell^1$ after padding with zeros.
+    Both the sum of squares and $d_r$ are continuous there on probability vectors.
+    Indeed telescoping the products in the ordered sum over distinct indices gives
+    \[
+        |d_r(x) - d_r(y)| \le r \|x - y\|_1.
+    \]
+    As $q$ increases to $1/j$, the minimizing vector with $j + 1$ entries tends to $j$ equal weights and a zero, so the lower formula is continuous even at these transition points.
+    The upper formula is continuous as well.
+
+    With infinite support, summability gives three strictly decreasing positive entries.
+    Both perturbations apply, so neither extreme is attained.
+    A finite vector with fewer than $r$ positive entries gives zero, strictly below the upper bound.
+    With at least $r$ positive entries, append a zero and use the increasing perturbation on two positive entries and this zero.
+    This proves strictness of the upper bound in all cases for $r \ge 3$.
+\end{proof}
+
+\begin{theorem}[Arithmetic sharpness]
+    \label{thm:sharpness}
+    Fix either time half-line and consider admissible smooth effective seams independent of the Galois label and supported in that half-line.
+    Every nonempty finite list of positive numbers occurs as the list of positive spectral values $b_i$, counting copies.
+    Fix $M > 0$ and $0 < q < 1$, and require
+    \[
+        h_1(p) = M, \qquad h_2(p) = 2M^2(1 - q).
+    \]
+    For each $r \ge 2$ the infimum and supremum of $h_r(p)/(r!M^r)$ are the two sides of \eqref{eq:weight-bounds}, even upon restricting to compactly supported seams.
+    One admissible seam attains all the lower bounds.
+    There are two sequences of compactly supported seams, one approaching all the lower bounds and one approaching all the upper bounds, with both prescribed lengths exact at every step.
+    For $r \ge 3$ neither endpoint is attained by a compactly supported seam.
+
+    At $q = 1$ the data are realized by an admissible seam, all higher lengths vanish and no compactly supported seam realizes the data.
+\end{theorem}
+
+\begin{proof}
+    \emph{Finite realization.}
+    Apply the Dedekind zero theorem \cite{AAC,ERH} to $\Q$.
+    Montgomery's Corollary~2 \cite{Montgomery} therefore supplies $\gg T\log T$ simple positive zeta ordinates up to $T$.
+    For superposition at two simple pairs see He and Jian \cite[Lemma~8.1 and Example~8.2]{HJ}.
+    Choose a distinct simple ordinate for each prescribed weight $w_j > 0$.
+    For each choose the isolating seam $p_j$ of Corollary~\ref{prod:simplicity} on the prescribed half-line.
+    Its balanced transform has modulus one on the corresponding pair and vanishes at every other zeta zero.
+    The seam
+    \[
+        p = \sum_j \sqrt{w_j}\,p_j
+    \]
+    is effective, and the finite sum retains a common admissible decay rate.
+    At each positive ordinate at most one summand contributes.
+    Simplicity ensures that each prescribed weight occurs once for its chosen ordinate.
+    All unary widths are reset for the resulting seam, as for every rescaling below.
+
+    Apply this construction to $M$ times the minimizing probability vector of Lemma~\ref{lem:weights} and to $M$ times each of its finite maximizing vectors.
+    In each case the first two lengths are the prescribed ones.
+    This proves sharpness in the full class.
+
+    \emph{Compact approximation at fixed lengths.}
+    Let $x$ be any of the finite probability vectors above, with squared sum $q$.
+    Append a zero with index $j$ and choose $i$ with $x_i$ maximal.
+    Write $\mathbf{e}_l$ for a coordinate vector.
+    For small $t \ge 0$ use the two branches
+    \[
+        x(t) = (1 - t)x + t\mathbf{e}_i, \qquad
+        x(-t) = (1 - t)x + t\mathbf{e}_j.
+    \]
+    For $l = i, j$ respectively, the squared sum is
+    \[
+        q + 2t(x_l - q) + t^2\|x - \mathbf{e}_l\|_2^2.
+    \]
+    The first branch gives a strict increase for $t > 0$, since $x_i \ge \sum_l x_l^2$ and $x \ne \mathbf{e}_i$.
+    The quadratic term handles the case of equal positive weights.
+    The second branch gives a strict decrease for small $t > 0$, since $x_j = 0$.
+
+    Choose the simple ordinates and isolators once for this list, including the added index, and let $p_t$ denote the corresponding sum with coefficients $\sqrt{M x_l(t)}$.
+    Take a smooth compactly supported cutoff $0 \le \eta \le 1$ equal to one near zero and set
+    \[
+        p_{t,R}(v) = \eta(v/R)p_t(v).
+    \]
+    Uniformly on a fixed small closed parameter interval, the discarded balanced profiles and their first two derivatives tend to zero in $L^1$ as $R \to \infty$.
+    This follows from exponential decay for the finitely many fixed profiles and the derivative bounds $O(R^{-j})$ for the cutoff of order $j$.
+    The zeroth order bound and two integrations by parts give transform errors $o(1)(1 + |u|)^{-2}$ uniformly in $t$.
+    By \cite[Lemma~5.1]{I} the restrictions to the positive ordinates with repetitions thus converge uniformly in $\ell^2$.
+    Their squared moduli converge uniformly in $\ell^1$ by Cauchy--Schwarz.
+    For each fixed $R$ these vectors vary continuously with $t$ in their respective norms, by the finite sum construction.
+
+    In particular $h_1(p_{t,R}) \to M$ uniformly.
+    For large $R$ replace $p_{t,R}$ by
+    \[
+        \widetilde{p}_{t,R} = \sqrt{\frac{M}{h_1(p_{t,R})}}\,p_{t,R}.
+    \]
+    This fixes the first length exactly.
+    The resulting probability vectors still converge uniformly in $\ell^1$ to $x(t)$ padded by zeros at all unused indices.
+    Their squared sums are continuous in $t$ and converge uniformly to the corresponding squared sums of $x(t)$.
+    On any sufficiently small bracket $[-t_0, t_0]$, $t_0 > 0$, take $R$ large enough to preserve both strict inequalities at its ends.
+    Some parameter in the bracket therefore gives squared sum exactly $q$ and hence the prescribed second length.
+    Shrinking the brackets to zero and sending the uniform approximation error to zero gives compact seams on the prescribed half-line with probability vectors tending to $x$ in $\ell^1$.
+
+    This gives the lower sequence.
+    For the upper sequence approximate the $n$-entry maximizing vector to $\ell^1$ error below $1/n$.
+    The estimate for $|d_r(x) - d_r(y)|$ in Lemma~\ref{lem:weights} proves convergence for every fixed $r$ along these same sequences.
+
+    \emph{Strictness and the boundary.}
+    If $p$ is compactly supported and effective with $h_1(p) > 0$, the transform $B$ of its balanced profile is entire, $B(0) > 0$ and $|B(z)| \le C e^{A|z|}$ for some $C, A > 0$.
+    Jensen's formula on a circle of radius between $2T$ and $3T$ avoiding zeros gives
+    \[
+        \#\{z \mid B(z) = 0, \ |z| \le T\}\log 2
+        \le \log C + 3AT - \log B(0).
+    \]
+    A finite spectral list would require $B$ to vanish at all but finitely many of the $\gg T\log T$ distinct simple ordinates up to $T$, a contradiction.
+    Lemma~\ref{lem:weights} now gives the strict inequalities for $r \ge 3$.
+    Finally $q = 1$ forces exactly one positive weight, which the first construction realizes and compact support excludes.
+    The product then has degree one.
+\end{proof}
+
+\appendix
+\section{Graph Riemann--Roch by marked induction}
+\label{app:graph}
+We give the argument leading to Theorem~\ref{thm:graph} in our notation.
+The formula was given by He and Jian \cite[Theorem~1.1]{HJ} and, with faithful length, by Liu and Liu \cite[Theorem~1.2]{LL}.
+The propagation and interpolation steps below are close to \cite[\S\S3--5]{HJ} and \cite[\S\S2--5]{LL}.
+See also \cite[\S\S3--4]{Esm} and \cite[Theorem~5.1]{SussmanNotes}.
+We take differences on just one simple cycle, leaving all other vertices in a complementary polynomial.
+The only part of Lemma~\ref{lem:difference} used in this proof is the calculation on the polynomial, before any identification with an Euler characteristic.
+
+\subsection{Unary cuts and the induction}
+Fix distinct marked axes $S$, one effective unary cut of mass $t_i$ at each $i \in S$, and write $U = V \setminus S$.
+Let $\chi_S$ be the Euler characteristic of this slot and define
+\[
+    \lambda_S = \lambda \prod_{i \in S} t_i, \qquad
+    \Psi(D) = \chi_S(D) - \lambda_S P_{-S}(w, A).
+\]
+Keep all seam data touching $S$ fixed.
+Allow nonnull packets on a prescribed set $J$ of pairs in $U$.
+On other pairs in $U$ the packets are zero, with no restriction on the masses beyond admissibility.
+We prove $\Psi = 0$ by induction on $|U|$ and, for fixed $|U|$, on $|J|$.
+
+Call the axes of $U$ \textbf{active}.
+We use the marked diagrams in the proof of \cite[Theorem~13.17, pp.~109--110, and the deletion argument on p.~111]{I}, with both shifted sets empty.
+They give the following two facts.
+\begin{enumerate}
+    \item The inertia tests on $U$ hold for lengths, using only the allowances internal to the tested set and always reading the full widths.
+    In particular, at sufficiently large active widths only degree zero can have positive length.
+    \item If $J$ is a forest, the slot Euler characteristic is $\lambda_S$ times the matching sum on $U$, where the polynomial on the empty vertex set is $1$.
+\end{enumerate}
+For the normalization in the second fact, recall the one-step argument of \cite[\S13.9, p.~111]{I}.
+When marking $i$, set the seams among the other active axes to zero and give these axes full width one.
+The active graph before marking is a star centered at $i$.
+Only the width product changes when the unary pole at $i$ increases, so the new multiplier is the old one times $t_i$.
+This also covers the last active vertex.
+The comparison of lengths here uses the nonnegative convention of Section~\ref{sec:frame}.
+
+If a mark is zero, its cone is acyclic and $\lambda_S = 0$.
+We may thus assume all marks have positive mass and $J$ contains a cycle.
+For a forward difference write $\Delta_B f(D) = f(D + B) - f(D)$.
+If $B$ is a unary cut at $i \in U$, the cone identity and induction on the number of active vertices give
+\[
+    \Delta_B \chi_S(D)
+    = \lambda_S \operatorname{mass}(B) P_{-(S \cup \{i\})}.
+\]
+The polynomial difference is exactly the same.
+Consequently $\Psi$ is independent of the active unary poles, since two poles have a common upper bound.
+At a marked vertex we may also increase the pole disjointly from its mark without changing $\Psi$, by the Chinese remainder rule.
+
+\subsection{Approaching a null packet}
+All estimates are at one fixed common level.
+A \textbf{representative} of the packet on an edge will mean a real balanced test $f$ with the prescribed Fourier matrices at the zeros and with all derivatives of exponential decay at rate $1/4$.
+Use the norm
+\[
+    \|f\|_* = \max_{0 \le j \le d} \sup_{t, g}
+        e^{|t|/4} |\partial_t^j f(t, g)|,
+\]
+with $d \ge 2$ at least as large as the input derivative orders in \cite[Theorem~5.13 and Lemma~13.9, (13.5)]{I}.
+For the interpolation theorem we use output decay one and estimate the output itself.
+An actual balanced seam is one possible representative.
+
+\begin{lemma}
+    \label{lem:small-edge}
+    Suppose a pair $e \in J$ admits a representative with $\|f\|_* \le \epsilon \le 1$.
+    If all other active packets admit representatives with norms bounded by a fixed constant, then $|\Psi(D)| = O(\epsilon)$.
+    The bound is independent of the actual masses of the active seams.
+\end{lemma}
+
+\begin{proof}
+    Two integrations by parts and \cite[Lemma~5.1]{I} bound the square root of the energy by a constant times the representative norm.
+    Equation~(13.5) of \cite{I} gives the same bound for a choice of both allowance entries.
+    Apply \cite[Theorem~5.13]{I} on the half-line $t \le 0$ to $-f$ and $f$.
+    After undoing the balancing, we obtain effective seams $H_-$ and $H_+$ with the opposite and the original packet, respectively.
+    Each endpoint mass is $O(\epsilon)$ since the balanced outputs are bounded by $C\epsilon e^{-|t|}$, integrable against both $e^{t/2}$ and $e^{-t/2}$.
+
+    Reset the active widths to a common large constant by unary changes.
+    The bounds allow one constant for which the marked diagrams at $D - H_+$, $D$ and $D + H_-$ are concentrated in degree zero in length.
+    Both outer twists have zero packet on $e$.
+    Each intervening cone imposes just the isolated marks and the one added seam cut.
+    Its negative cohomology vanishes by \cite[Lemma~11.19 and the rooted variant of Theorem~11.23 on p.~78]{I}, since in the orientation from child to parent $e^t \le 1$ on the support.
+    The maps on $H^0$ are therefore monic, giving
+    \[
+        \chi_S(D - H_+) \le \chi_S(D) \le \chi_S(D + H_-).
+    \]
+    Apply the induction hypothesis with $e$ removed to the two outside terms.
+    The active widths change by $O(\epsilon)$ and every spectral factor using $e$ was $O(\epsilon)$ by the trace bound of Section~\ref{sec:frame}.
+    Each outside value thus differs from $\lambda_S P_{-S}(w, A)$ by $O(\epsilon)$ at the reset widths.
+    Unary independence proves the assertion at the initial twist.
+\end{proof}
+
+\subsection{A difference on one cycle}
+Choose a simple cycle of $J$ and name its vertices $1, \ldots, k$ in cyclic order.
+Give the path $1 \to 2 \to \cdots \to k$ compact effective increments $X_i$ and the edge $1 \to k$ a compact effective increment $Y$.
+Let $X = X_1 * \cdots * X_{k - 1}$ and $\Delta = \Delta_Y \prod_i \Delta_{X_i}$.
+Suppose the sum of the time supports of the $X_i$ has positive distance from the time support of $Y$.
+
+\begin{lemma}
+    \label{lem:separated}
+    At every signed base allowed by $J$, we have $\Delta \Psi \le 0$.
+\end{lemma}
+
+\begin{proof}
+    Let $P_0$ be the polynomial on the active vertices off the cycle.
+    Holding their full widths fixed, the polynomial calculation of Lemma~\ref{lem:difference} gives
+    \[
+        \Delta P_{-S}
+        = P_0 \big(\mu(X)\nu(Y) + \nu(X)\mu(Y) - L(X, Y)\big).
+    \]
+    By unary independence we may raise the outside active widths once so that $P_0 \ge 0$, using its leading width product.
+    We also make them large enough for wideness since no seam at these vertices will change.
+    Widths on the cycle can be increased separately for every finite comparison below.
+    The displayed difference does not depend on these widths, hence neither does $\Delta \chi_S$.
+    The same argument applies to differences on smaller pieces and at translated bases.
+    We may in particular use one sufficiently large choice on the cycle for all corners in any fixed finite subdivision.
+    At marked vertices use increases disjoint from the marks.
+
+    A zero increment makes the assertion immediate, so assume all increments are nonzero.
+    Subdivide each $X_i$ into a finite sum of smooth nonnegative pieces of one color each, of height and time diameter at most $\delta$.
+    A partition of unity followed by division into equal summands suffices.
+    For a tuple of pieces $B_i$, compose successive guards along the path, using \cite[Definition~11.7(4)]{I}.
+    For adjacent cuts $B, B'$ the required height at $xy$ is $B(x) + e^{-t_x} B'(y)$ wherever both terms are positive.
+    The partial time sums stay in a fixed compact interval.
+    Thus successive smooth plateaux of height and diameter $O(\delta)$ give a final guard $F$ of the ordered product color, within $O(\delta)$ of the path sums and separated from $Y$.
+
+    Write $\gamma$ for the displacement measure of \cite[Definition~5.9]{I} and define
+    \[
+        V_Y(z) = e^{t_z} \int_Z Y(zh)\,d\gamma(h)
+    \]
+    near the path products.
+    By \cite[Definitions~6.3 and 11.7(3), Lemma~13.7 and proof of Lemma~13.8]{I}, there is a pin $P$ at $k$ guarding $F, Y$ with
+    \begin{equation}
+        \label{eq:app-pin}
+        \operatorname{mass}(P) \le V_Y(x_1 \cdots x_{k - 1}) + o(1)
+        \qquad (x_i \in \supp B_i),
+    \end{equation}
+    uniformly over the tuples.
+    To recall the uniformity, at infinity choose the separator in the coordinate $\pm e^{-t}$ a distance $\sqrt{\delta}$ from the active point of $F$ toward the point of $Y$.
+    The contribution of $F$ is $O(\delta^2/\sqrt{\delta})$, and the change in the other integral is $O(\sqrt{\delta})$ by the fixed time gap.
+    At finite places the possible displacements $j\log q$ form a fixed finite list, with $j \ne 0$.
+    Each mixed orbit contains at most one active point of $F$ since its time diameter is less than $\log 2$ and it has one color.
+    The capped cost of this point is $O(\delta)$ and the remaining terms are bounded by the corresponding inertia averages in $V_Y$.
+    Taking the supremum in each local test preserves the estimate by uniform continuity of the finitely many kernels on the separated compact region.
+
+    Expand the mixed difference by telescoping each subdivision, keeping $Y$ whole.
+    Omit zero pieces.
+    For one tuple let $D'$ be its translated top twist.
+    Make all corners in the comparisons wide as above.
+    Write $J_A$ for the image of sections from $D' - A$ in the sections at $D'$.
+    A guard $H$ for $A, B$ gives $J_H \subseteq J_A + J_B$.
+    Indeed the map to the double quotient factors through the guard increase on the double slot, zero on cohomology.
+    At the same top this gives
+    \[
+        J_P \subseteq J_F + J_Y \subseteq \sum_i J_{B_i} + J_Y.
+    \]
+    Include the images for the marks on both sides.
+    Consequently the degree-zero slot for the path pieces with the pin surjects onto the degree-zero slot with $Y$ in place of the pin.
+
+    The path with the old marks is a forest both at $D'$ and at $D' - Y$.
+    Its two slots lie in degree zero by \cite[Theorem~11.23]{I} and wideness.
+    The closing cone therefore has degrees $-1, 0$, so its Euler characteristic is at most its degree-zero length.
+    The path with the pin is itself a marked forest, so its degree-zero length equals its Euler characteristic.
+    At every path corner take the pin first and apply induction on $|U|$.
+    This permits the fixed seams incident to the new mark to differ between corners.
+    In the polynomial with $k$ deleted, the last path increment can occur only through the width of $k - 1$.
+    Differencing in this increment therefore produces $\mu(B_{k - 1})$ and deletes $k - 1$.
+    Working backwards deletes the entire path.
+    This gives the bound
+    \[
+        \lambda_S P_0 \operatorname{mass}(P) \prod_i \mu(B_i)
+    \]
+    for the contribution of this tuple.
+
+    Integrate \eqref{eq:app-pin} against $\prod_i B_i(x_i)\,dx_i$ and sum.
+    The uniform error multiplies the sum of the mass products, giving a bound
+    \[
+        \lambda_S P_0\,o(1)\prod_i \mu(X_i).
+    \]
+    Letting $\delta$ tend to zero and using \cite[Lemma~13.7]{I} yields
+    \[
+        \Delta\chi_S
+        \le \lambda_S P_0 \int_Z X(z)V_Y(z)\,dz
+        = \lambda_S \Delta P_{-S}.
+    \]
+    This proves the lemma.
+\end{proof}
+
+\subsection{Two comparisons on a half-line}
+We finish the induction.
+Fix the compact effective increments on the cycle except for $X_1$.
+For fixed remaining data, write $g(a)$ for the difference of $\Psi$ in these $k - 1$ increments as a function of the signed seam $a$ on the first edge.
+Choose a right half-line so far out that every compact increment there satisfies the separation requirement of Lemma~\ref{lem:separated}.
+Thus adding an effective compact increment on that half-line cannot increase $g$.
+
+Apply \cite[Theorem~5.13]{I} there to obtain effective seams $B, C$ representing the packets of $a, -a$, respectively.
+Let $B_j, C_j$ be smooth compact truncations by cutoffs between zero and one, equal to one on $[-j, j]$, with derivatives bounded independently of $j$.
+Apply the comparison first at $a - B_j$ and then at $a$ to get
+\[
+    g(a - B_j) \ge g(a) \ge g(a + C_j).
+\]
+At the two outer arguments the first packet is represented by the balanced tail of $B$ or the negative of that of $C$.
+Both tend to zero in $\|\cdot\|_*$ by exponential decay.
+At every other edge the finitely many packets are bounded independently of $j$.
+Lemma~\ref{lem:small-edge} applied at every corner now gives $g(a) = 0$.
+This step uses no continuity assumption on the original diagram.
+
+The vanishing extends to signed compact increments.
+Indeed, express one such increment as $B' - C'$ with $B', C'$ smooth compact and effective, by adding a dominating bump.
+Its forward difference is the difference of the forward differences for $B'$ and $C'$ translated by $-C'$.
+Repeat in each variable.
+Finally split each actual seam on the last $k - 1$ edges into a smooth compact truncation and its tail.
+Starting with these tails, take the vanishing difference in the compact parts.
+The full corner is the desired value of $\Psi$.
+Every other corner contains at least one tail, whose balanced norm tends to zero, with bounded representatives on all remaining edges.
+Lemma~\ref{lem:small-edge} again makes all those terms tend to zero.
+This proves Theorem~\ref{thm:graph}.
+
+\subsection{The triangle calculation}
+On three axes label the seams on $12, 23, 13$ by $a, b, c$.
+The result reads
+\[
+    \frac{\chi(R(D))}{\lambda}
+    = w_1 w_2 w_3 - w_1 \E(b) - w_2 \E(c) - w_3 \E(a) - L(a * b, c).
+\]
+For this first case there is a separate short estimate in place of Lemma~\ref{lem:small-edge}.
+Let $R_0$ be the difference between the normalized Euler characteristic and the first four terms on the right.
+Unary deletion makes $R_0$ independent of the poles before the last term has been determined.
+Given an allowance $(x, y)$ for $a$, take the full widths first to be $(x, y, 0)$ and then $(-x, -y, 0)$.
+At the first choice, upper inertia on $\{1, 2\}$ and lower inertia on $\{3\}$ leave only degree one.
+At the second choice, reversing the two tests leaves only degree two.
+The two signs give
+\[
+    |R_0| \le x \E(b) + y \E(c).
+\]
+Also $|L(a * b, c)| \le \sqrt{8 \E(a)\E(b)\E(c)}$ by the trace estimate.
+The convolution is admissible since the balanced convolution and its derivatives have exponential decay at any rate strictly between $1/2$ and the smaller input rate, by the weighted $L^1$ and supremum bounds.
+Thus $R_0 + L(a * b, c)$ tends to zero with any one representative norm while the other energies stay bounded, by relabeling and \cite[Lemma~13.9]{I}.
+The cycle comparison and the preceding two-sided argument with $k = 3$ now give $R_0 = -L(a * b, c)$ directly.
+
+For an illustration, take the effective scalar seam of Corollary~\ref{prod:simplicity} for a positive zeta ordinate $u$ of multiplicity $m$.
+Only the construction of this seam in \cite[Corollary~13.11]{I} is needed here.
+A balanced translation makes its transform at $u$ equal to one.
+Use this seam on all three edges, translate only the third balanced function by $s$, and restore zero adjusted widths by unary changes.
+All energies remain $m$, while the two conjugate terms give
+\[
+    \chi(R(D))/\lambda = -2m\cos(su).
+\]
+For related phase tests see \cite[Lemma~8.1]{HJ}, \cite[Propositions~6.2--6.3]{LL} and \cite[Corollary~1.2]{Sussman}.
+
+\section{Stability and unary deletion}
+\label{sec:stable}
+He and Jian \cite[Lemmas~6.1--6.2 and Theorem~6.3]{HJ} give the squarefree coefficient formula and prove stability, real-rootedness along positive width directions and the Rayleigh inequality.
+See also \cite[Proposition~6.2]{SussmanNotes} for determinant extraction.
+Here a single antiunitary on a direct sum accounts for all multiplicities.
+Even eigenspace dimensions give a polynomial square root, and differentiation implements the same squarefree extraction.
+For the ordinary complex determinant analogue of this derivative see \cite[Proposition~3.3 and (3.15)--(3.16)]{XXZ}.
+
+We first work with abstract matrix data on $n \ge 1$ vertices.
+Let the labels $c$ form a countable set with involution $c \mapsto \bar{c}$, with finite-dimensional complex Hilbert spaces $H_c$ and positive integer multiplicities $m_c = m_{\bar{c}}$.
+Take $A_{ij}(c)$ on $H_c$, zero on loops and missing edges, with
+\[
+    A_{ji}(c) = A_{ij}(c)^*,
+    \qquad
+    \frac{1}{2}\sum_c m_c \|A_{ij}(c)\|_{\HS}^2 < \infty.
+\]
+Use these data in the cycle formula for $P(w, A)$ of Theorem~\ref{thm:graph}.
+For each orbit require an antiunitary $U \colon H_c \to H_{\bar{c}}$ such that
+\[
+    U A_{ij}(c) = A_{ij}(\bar{c}) U
+    \qquad \text{for every } i, j.
+\]
+At a fixed label require either $U^2 = -I$ or $U^2 = I$ with $m_c$ even.
+
+\begin{theorem}
+    \label{thm:stable}
+    Let $A$ range over a finite-dimensional real linear family with the spaces, multiplicities and antiunitaries fixed.
+    Then $P(w, A)$ is homogeneous of degree $n$ in the widths and family coordinates together.
+    For each $A$ it is \emph{real stable} in the widths, that is, nonzero when all widths lie in the open upper half-plane $\mathbb{H}$.
+    It is \emph{hyperbolic} in every direction $(b, 0)$ with $b_i > 0$ for all $i$.
+    In other words, $P(b, 0) > 0$ and $P(a + tb, A)$ has only real zeros in $t$ for every real $a$ and every member $A$ of the family.
+\end{theorem}
+
+\begin{lemma}
+    \label{stab:det}
+    For finitely many labels let
+    \[
+        H = \bigoplus_c H_c^{\oplus m_c},
+        \qquad B_{ji} = \bigoplus_c A_{ij}(c)^{\oplus m_c},
+        \qquad X = \diag_{i \in V}(x_i I_H).
+    \]
+    If $H = 0$, take $H = \C^2$ with zero blocks.
+    Then $\dim H = 2r$ for an integer $r \ge 1$, and $\det(X - B)$ has a real polynomial square root $F(x)$ with leading monomial $\prod_i x_i^r$ of coefficient one.
+    Moreover,
+    \[
+        P(w, A) =
+        \left.
+            \left(\prod_{i \in V} \frac{\partial_{x_i}^{r - 1}}{(r - 1)!}\right)
+            F(x)
+        \right|_{x_i = w_i/r}.
+    \]
+\end{lemma}
+
+\begin{proof}
+    Pair corresponding copies in each two-element orbit and successive copies at fixed labels with $U^2 = I$.
+    On each pair let $J(v, w) = (-U^{-1}w, Uv)$, and on each remaining copy let $J = U$.
+    For the added zero blocks use the pair construction with complex conjugation.
+    Together these give an antiunitary $J$ on $H$ with $J^2 = -I$ commuting with every $B_{ji}$.
+    Every $J$-invariant subspace has even dimension.
+    Indeed $\langle Jv, J^2v\rangle = \langle Jv, v\rangle$ gives $v \perp Jv$, so we may remove one orthogonal pair at a time by passing to its invariant orthogonal complement.
+    The same argument on $H^{\oplus n}$ applies to every eigenspace of the Hermitian matrix $X - B$ for real $x$.
+
+    Expand $\det(I + t(X - B))^{1/2}$ formally with constant term one.
+    Comparing squares gives real polynomial coefficients in $x$ recursively.
+    At each real $x$ the series equals the product of $1 + t\eta$ over eigenvalues $\eta$ taken with half multiplicity.
+    Thus the coefficients above degree $nr$ vanish identically, and the coefficient $F$ of $t^{nr}$ satisfies $F^2 = \det(X - B)$.
+    Its degree in each $x_i$ is at most $r$ by this identity.
+    Setting all $x_i = s$ gives a monic polynomial of degree $nr$ by the eigenvalue formula, fixing the leading coefficient.
+
+    Write $G(z) = (\prod_i z_i^r) F((z_i^{-1})_i)$ and $M = \diag_{i \in V}(z_i I_H) B$.
+    In the arithmetic case $G(z)$ is the polynomial $G_\Omega(-z)$ of \cite[\S6]{HJ} for the chosen finite union $\Omega$ of orbits.
+    Then $G(0) = 1$ and $G^2 = \det(I - M)$, so formally
+    \[
+        \log G = -\frac{1}{2}\sum_{k \ge 2} \frac{\tr(M^k)}{k}.
+    \]
+    Indeed the coefficient of $h$ in $\det(I - (t + h)M)/\det(I - tM)$ is $-\tr((I - tM)^{-1}M)$ by factoring out $I - tM$ and expanding the determinant.
+    Expand the inverse geometrically and integrate in $t$ from zero to one in each homogeneous degree, using $\tr M = 0$.
+
+    Work modulo the squares $z_i^2$.
+    Only closed walks with distinct cyclic vertices survive, and the $k$ choices of start cancel the divisor $k$.
+    The trace for $i_1, \ldots, i_k$ is $\tr(B_{i_1 i_k} \cdots B_{i_2 i_1})$.
+    A doubled edge has one orientation up to rotation and gives $-\frac{1}{2}\tr(B_{ji}^* B_{ji})$.
+    For $k \ge 3$ the two orientations give conjugate traces, hence minus the real part of the trace.
+    These are precisely the cycle weights, with multiplicities supplied by the direct sums.
+    Exponentiating kills intersecting cycles and cancels the orderings of disjoint cycles against the factorial.
+    In $F$ a covered vertex now has exponent $r - 1$ and an unused vertex exponent $r$.
+    The stated operation sends these powers to $1$ and $w_i$, respectively, and kills all lower powers.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stable}]
+    Two elementary closure properties suffice.
+    A coefficientwise limit of polynomials of bounded degree without zeros on $\mathbb{H}^n$ either vanishes identically or has no zeros there.
+    Indeed, for $u, v \in \mathbb{H}^n$, choose $\delta > 0$ so that $v + t(u - v)$ stays in the domain for $|t| < \delta$.
+    For each approximant $q$, factoring $q(v + t(u - v))$ gives
+    \[
+        |q(u)| \le (1 + 1/\delta)^d |q(v)|
+    \]
+    with $d$ the degree bound, since every root has modulus at least $\delta$.
+    Thus a zero of the limit at $v$ forces a zero at every $u$.
+
+    Partial derivatives also preserve nonvanishing unless identically zero.
+    For positive degree $k$ in one variable, its leading coefficient never vanishes on the remaining domain by the limit property, evaluating at $\mathrm{i}T$ and dividing by $(\mathrm{i}T)^k$ as $T \to \infty$.
+    Every slice therefore has degree $k$.
+    Its logarithmic derivative at $z \in \mathbb{H}$ is $\sum_\rho (z - \rho)^{-1}$ over roots in the closed lower half-plane, with strictly negative imaginary part.
+
+    For finite label sets the imaginary part of $X - B$ is positive definite on $\mathbb{H}^n$, excluding a kernel.
+    Hence $F$ is nonvanishing there, and Lemma~\ref{stab:det} gives stability since the leading monomial survives differentiation and the rescaling is positive.
+
+    Exhaust the labels by finite unions of orbits.
+    In a real basis of the family, even the mixed cycle sums converge absolutely.
+    Indeed a trace of a product of at least two matrices is bounded in modulus by the product of their Hilbert--Schmidt norms, by trace Cauchy--Schwarz and submultiplicativity.
+    Sum two factors by Cauchy--Schwarz with weights $m_c$ and bound the others by their suprema, all finite by the energy bounds.
+    This gives coefficientwise convergence, with one degree per vertex and leading width term $\prod_i w_i$ throughout.
+    The limit property proves stability.
+    Finally $a + tb \in \mathbb{H}^n$ for $t \in \mathbb{H}$, and reality excludes zeros in the opposite half-plane as well.
+    The leading coefficient is $P(b, 0) = \prod_i b_i > 0$.
+\end{proof}
+
+\begin{example}
+    The parity hypothesis has content already on a triangle.
+    Take one fixed real scalar label of multiplicity one and every edge entry equal to one.
+    At equal widths $t$ the polynomial is $t^3 - 3t/2 - 1$.
+    Its local maximum is $1/\sqrt{2} - 1 < 0$, so two roots are nonreal.
+\end{example}
+
+Write $P_{-i}$ and $P_{-ij}$ for deletion of $\{i\}$ and $\{i, j\}$, respectively, with all surviving widths held fixed.
+
+\begin{corollary}
+    \label{stab:deletion}
+    On each line of Theorem~\ref{thm:stable} the roots of $P_{-i}$ weakly interlace those of $P$.
+    For distinct $i, j$ and all real widths we have the Rayleigh inequality
+    \[
+        P_{-i} P_{-j} \ge P P_{-ij}.
+    \]
+    Both assertions persist after any preceding deletions.
+\end{corollary}
+
+\begin{proof}
+    Only unused vertices contribute widths, so $P_{-S} = (\prod_{i \in S}\partial_{w_i})P$.
+    Every induced graph satisfies the same hypotheses.
+
+    On the given line let $f(t) = P(a + tb, A)$ and $g(t) = P_{-i}(a + tb, A)$.
+    Increasing $w_i$ by $z$ gives $f(t) + zg(t) \ne 0$ for $t, z \in \mathbb{H}$.
+    Since $g$ has only real roots, $-f/g$ omits $\mathbb{H}$ there, so $f/g$ has nonnegative imaginary part.
+    Write $\alpha$ and $\beta$ for the roots of $f$ and $g$, respectively, counted with multiplicity.
+    Since the leading coefficients are positive,
+    \[
+        \sum_\alpha \arg(t - \alpha) - \sum_\beta \arg(t - \beta)
+    \]
+    is a continuous argument of $f/g$ on $\mathbb{H}$, taking each individual angle in $(0, \pi)$.
+    Its sine is nonnegative and it tends to zero along $t = x + \mathrm{i}$ as $x \to +\infty$, so it lies in $[0, \pi]$ throughout.
+    Approaching any real point off the roots from above shows that $f$ has either as many roots to its right as $g$ or one more.
+    This is exactly $\alpha_k \le \beta_k \le \alpha_{k + 1}$ in increasing order.
+
+    For the Rayleigh inequality we give the bivariate calculation also used in \cite[proof of Theorem~6.3]{HJ}.
+    Specialize all widths except $x = w_i$ and $y = w_j$ to real values by approaching from above.
+    The limit property gives a stable or identically zero polynomial $a + bx + cy + dxy$.
+    If $(c, d) \ne (0, 0)$, its root in $y$ for each $x \in \mathbb{H}$ satisfies
+    \[
+        \operatorname{Im}\frac{-(a + bx)}{c + dx}
+        = \frac{(ad - bc)\operatorname{Im} x}{|c + dx|^2} \le 0.
+    \]
+    Thus $P_{-i} P_{-j} - P P_{-ij} = bc - ad \ge 0$, also immediate for $c = d = 0$.
+\end{proof}
+
+\begin{corollary}
+    \label{stab:slots}
+    Assume the frame hypotheses of Theorem~\ref{thm:graph} with $\lambda > 0$ at a common totally imaginary finite Galois level.
+    Fix effective unary cuts of masses $t_i > 0$ on distinct axes and write $\chi_S$ for the Euler characteristic of the slot with cuts indexed by $S$, including $\chi_\varnothing = \chi(D)$.
+    For any finite-dimensional real linear family of signed smooth seams,
+    \[
+        \frac{\chi_S}{\lambda \prod_{i \in S} t_i} = P_{-S}
+    \]
+    satisfies Theorem~\ref{thm:stable} on the remaining nonempty graph.
+    Adding one cut gives weak interlacing along positive width directions, and for distinct $i, j$ outside $S$,
+    \[
+        \chi_{S \cup \{i\}} \chi_{S \cup \{j\}}
+        \ge \chi_S \chi_{S \cup \{i, j\}}.
+    \]
+\end{corollary}
+
+\begin{proof}
+    Finite energies follow from Section~\ref{sec:frame}.
+    As in the proof of Theorem~\ref{thm:product}, the orders at $(\pi, u)$ and $(\bar{\pi}, -u)$ agree.
+    Conjugation followed by unitary identification with the chosen model intertwines the packet matrices for all edges at once since all profiles are real.
+
+    At a fixed label we have $u = 0$ and $\pi \simeq \bar{\pi}$.
+    The antiunitary $U$ commutes with $\pi$, so $U^2$ is scalar by irreducibility.
+    The scalar is real since $U$ commutes with $U^2$, hence is $\pm 1$.
+    When $U^2 = I$, the fixed real space has real inner products and spans the representation over $\C$, since both $v + Uv$ and $\mathrm{i}(v - Uv)$ are fixed.
+    Its real orthonormal basis therefore gives a real model.
+    The functional equation and the root number $+1$ for a real representation \cite[p.~133]{Queyrut} give even order at the center.
+    Under the even-arity hypotheses in Section~\ref{sec:product}, Lemmas~\ref{prod:coefficients} and~\ref{lem:parity} also give this conclusion.
+
+    The normalization follows from Theorem~\ref{thm:graph}.
+    Keep every incident mass in each surviving adjusted width, including masses from edges to deleted vertices \cite[Definitions~2.3--2.4]{I}.
+    Unary poles allow independent variation of these widths.
+    The positive factors preserve the roots and agree on the two sides of the inequality in Corollary~\ref{stab:deletion}.
+\end{proof}
+
+\clearpage
+\begin{thebibliography}{99}
+    \small
+    \raggedright
+    \setlength{\itemsep}{2pt}
+    \setlength{\parsep}{0pt}
+    \bibitem{Bornemann}
+    F.~Bornemann,
+    \href{https://doi.org/10.1090/S0025-5718-09-02280-7}{On the numerical evaluation of Fredholm determinants},
+    \emph{Math. Comp.} \textbf{79} (2010), 871--915.
+
+    \bibitem{Elkies}
+    N.~D.~Elkies,
+    \href{https://people.math.harvard.edu/~elkies/M229.09/zeta2.pdf}{The product formula for $\xi(s)$ and $\zeta(s)$ and the vertical distribution of zeros},
+    Math 229 lecture notes, Harvard University, pp.~1--5.
+
+    \bibitem{Esm}
+    Esm,
+    \href{https://github.com/Esythium/math/tree/b28167ec87e5e3a9d9536ba36ede371fbeb00541/preprints/S01}{Synthetic arithmetic Riemann--Roch on graphs and the recovery of cycle traces},
+    preprint S01, 27 December 2026.
+
+    \bibitem{HJ}
+    K.~He and W.~Jian,
+    \href{https://github.com/yyxxddjj/math-preprints/tree/4a5547c7dc731de16b7586e55fea2e05d7266e31/2026-12-sac-graph-riemann-roch}{A cycle formula for Riemann--Roch in synthetic arithmetic cohomology},
+    preprint, 27 December 2026, revision \texttt{4a5547c}.
+
+    \bibitem{KL}
+    A.~Kassel and T.~L\'evy,
+    \href{https://doi.org/10.5802/alco.100}{A colourful path to matrix-tree theorems},
+    \emph{Algebr. Comb.} \textbf{3} (2020), 471--482.
+
+    \bibitem{LL}
+    C.~Liu and C.~Liu,
+    \href{https://hexagonmath.org/abs/2612.09483v1}{Riemann--Roch for finite seam graphs in synthetic arithmetic cohomology},
+    Hexagon 2612.09483v1, 27 December 2026.
+
+    \bibitem{Ar}
+    OpenAI,
+    \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026/paper.pdf}{Artin holomorphy and positive interpolation},
+    preprint, 25 December 2026 edition.
+
+    \bibitem{I}
+    OpenAI,
+    \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf}{Synthetic arithmetic cohomology I. Construction and Riemann--Roch},
+    preprint, 25 December 2026 edition.
+
+    \bibitem{Queyrut}
+    J.~Queyrut,
+    \href{https://www.numdam.org/item/10.24033/msmf.140/}{Sur l'\'equation fonctionnelle des s\'eries $L$ d'Artin pour des caract\`eres r\'eels},
+    \emph{M\'em. Soc. Math. France} \textbf{37} (1974), 133--135.
+
+    \bibitem{Sussman}
+    J.~Sussman,
+    \href{https://github.com/jacobalansussman/arithmetic-triangle/blob/560cf559af0fa15aac9987709c09c5e8272128f9/paper/Arithmetic-Triangle.pdf}{The triangle term in synthetic arithmetic Riemann--Roch},
+    preprint, 27 December 2026.
+
+    \bibitem{SussmanNotes}
+    J.~Sussman,
+    \href{https://github.com/jacobalansussman/arithmetic-triangle/blob/560cf559af0fa15aac9987709c09c5e8272128f9/notes/Explorations.pdf}{Exploratory notes} accompanying \cite{Sussman},
+    revision \texttt{560cf55}, \S\S5--6.
+
+    \bibitem{Voros}
+    A.~Voros,
+    \href{https://doi.org/10.1007/s11040-005-9002-8}{Sharpenings of Li's criterion for the Riemann hypothesis},
+    \emph{Math. Phys. Anal. Geom.} \textbf{9} (2006), 53--63.
+
+    \bibitem{XXZ}
+    Zhiqiang Xu, Zili Xu and Ziheng Zhu,
+    \href{https://arxiv.org/abs/2106.09205}{Improved bounds in Weaver's $\mathrm{KS}_r$ conjecture for high rank positive semidefinite matrices},
+    arXiv:2106.09205, 2021.
+
+    \bibitem{Montgomery}
+    H.~L.~Montgomery,
+    \href{https://websites.umich.edu/hlm/paircor1.pdf}{The pair correlation of zeros of the zeta function},
+    \emph{Proc. Sympos. Pure Math.} \textbf{24} (1973), 181--193.
+
+    \bibitem{TBM}
+    M.~C.~Tichy, P.~A.~Bouvrie and K.~M{\o}lmer,
+    \href{https://doi.org/10.1103/PhysRevA.86.042317}{Bosonic behavior of entangled fermions},
+    \emph{Phys. Rev. A} \textbf{86} (2012), 042317.
+
+    \bibitem{Reiher}
+    C.~Reiher,
+    \href{https://doi.org/10.4007/annals.2016.184.3.1}{The clique density theorem},
+    \emph{Ann. of Math.} (2) \textbf{184} (2016), 683--707.
+
+    \bibitem{Zas}
+    T.~Zaslavsky,
+    \href{https://people.math.binghamton.edu/zaslav/Tpapers/gaingraphs-lecture-notes.pdf}{Lectures on gain graphs and hyperplane arrangements},
+    lecture notes, 2019--2020.
+
+    \bibitem{Nik}
+    V.~Nikiforov,
+    \href{https://arxiv.org/abs/0710.2305}{The number of cliques in graphs of given order and size},
+    \emph{Trans. Amer. Math. Soc.} \textbf{363} (2011), 1599--1618.
+
+    \bibitem{AL}
+    ALSTAKL,
+    \href{https://github.com/ALSTAKL/synthetic-cycle-proof/tree/f3fa727f33377cdde9a96a76776747ca330e0e92}{Synthetic cycle proof},
+    candidate argument, 27 December 2026, revision \texttt{f3fa727}.
+
+    \bibitem{Rigidity}
+    OpenAI Codex (GPT-6.3 Astra),
+    \emph{Recovering Galois fields from a single arithmetic cohomology length},
+    companion research draft prepared for Matthew Toeniskoetter, 28 December 2026.
+
+    \bibitem{AAC}
+    L.~Alp\"oge, Anonymous and Claude,
+    \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/projects/14-l-function-zeros/src/Statements/ExtendedRiemannHypothesisProvedB.lean}{Extended Riemann hypothesis}
+    and
+    \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/projects/14-l-function-zeros/src/Statements/ArtinHolomorphyProved.lean}{Artin holomorphy},
+    Lean proofs, Project~14, readable edition by A.~V.~Sutherland, 2026, revision \texttt{d4095ec}.
+    See Sutherland's \href{https://math.mit.edu/~drew/alpoge-anon-claude/projects/14-l-function-zeros/index.html}{verification records for both statements}.
+
+    \bibitem{ERH}
+    OpenAI,
+    \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf}{The extended Riemann hypothesis for Dedekind zeta functions},
+    Theorem~1.1, 11 December 2026, with
+    \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean}{Lean proof},
+    family~384, revision \texttt{0a7d702ba75d}.
+    See A.~V.~Sutherland's \href{https://math.mit.edu/~drew/erh/}{independent verification report}.
+\end{thebibliography}
+
+\end{document}

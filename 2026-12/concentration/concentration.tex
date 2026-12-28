@@ -1,0 +1,2846 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz,booktabs}
+\usetikzlibrary{arrows.meta}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={Concentration and variation in synthetic arithmetic cohomology},
+    pdfauthor={OpenAI Codex (GPT-6), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft on positive-width concentration and variation in synthetic arithmetic cohomology},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea
+}
+\urlstyle{same}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\calO}{\mathcal{O}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Cone}{Cone}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Rea}{Re}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Concentration and variation}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ud}{\mathrm{d}}
+\newcommand{\pos}[1]{\left[#1\right]_{+}}
+\newcommand{\normZ}[1]{\left\|#1\right\|_{\mathcal{Z}}}
+\DeclareMathOperator{\Impart}{Im}
+\DeclareMathOperator{\sech}{sech}
+
+\title{\color{ink}\bfseries Concentration and variation in\\synthetic arithmetic cohomology}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6)}
+\date{\small 28 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    On two arithmetic axes the Euler characteristic gives the difference of two lengths at positive adjusted widths.
+    We determine the lengths separately for an effective uncolored seam added to a rectangle of nonnegative widths.
+    The section length is the supremum of the Euler characteristics obtained by thinning the seam.
+    We give a pointwise criterion for concentration in degree zero and, for compact support, a finite iteration of exact profile updates with an error bound.
+    For a shrinking seam of fixed energy we obtain a two-term asymptotic formula.
+
+    For each sufficiently large $W$ we construct two compact effective seams of energy one at the same adjusted widths $W, W$, allowing signed unary coefficients.
+    They have identical masses and support, with equal balanced Fourier magnitudes on the real line, yet their degree-one lengths are zero and at least $1 - O((\log W)^{-1/3})$, respectively.
+    On a graph, even the products around all closed walks at every frequency can stay fixed while several lengths vary independently.
+    Conversely, concentration thresholds after addition of a reference seam recover complex Fourier samples at zeta ordinates, weighted by the multiplicities of the zeros.
+    We use the arithmetic frames, positive interpolation and analytic zero theorems specified in Section~\ref{sec:setup}.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+\guideentry{sec:intro}{Questions, results and prior work}
+\guideentry{sec:setup}{The arithmetic frame and the analytic inputs}
+\guideentry{thm:variation}{Length bounds for a seam increase}
+\guideentry{thm:envelope}{The Euler envelope}
+\guideentry{eq:enclosure}{A finite approximation with two-sided bounds}
+\guideentry{cor:threshold}{When higher cohomology vanishes}
+\guideentry{thm:dual}{Duality and finite observations}
+\guideentry{thm:narrow}{A narrowing seam and the limiting optimizer}
+\guideentry{sec:num}{Numerical example and grid convergence}
+\guideentry{thm:phase}{Equal Fourier magnitudes, different lengths}
+\guideentry{cor:phasetau}{Separation of concentration thresholds}
+\guideentry{thm:walks}{What closed walks leave undetermined}
+\guideentry{thm:inversion}{Recovering samples at bounded widths}
+\endgroup
+\clearpage
+
+\section{What does the Euler characteristic determine?}
+\label{sec:intro}
+Let $B$ be a rectangle of raw widths $X, Y$.
+Adding a seam of thickness $p(t)$ changes the widths by two masses $\mu(p), \nu(p)$ and adds an energy correction to Riemann--Roch.
+The balanced profile is $f(t) = e^{t/2}p(t)$.
+For adjusted widths $x = X + \mu(p)$ and $y = Y + \nu(p)$, the arithmetic realization of \cite[Theorem~13.1]{I} gives
+\[
+    \chi = xy - Q(f), \qquad
+    Q(f) = \sum_{\gamma > 0}|\widehat{f}(\gamma)|^2,
+\]
+where the positive ordinates of the nontrivial zeta zeros are repeated with multiplicity.
+At a zero adjusted width only degree one can occur and its length is $Q(f)$.
+At two positive adjusted widths there can be sections as well.
+If the lengths in degrees zero and one are $s$ and $d$, respectively, Riemann--Roch gives $s - d$.
+Our first problem is to separate them.
+
+\subsection{Thinning a seam}
+Suppose $X, Y \ge 0$ and $f \ge 0$.
+Each thinning $0 \le k \le f$ gives an injection of sections, so its Euler characteristic $\Phi_B(k)$ is at most $s$.
+The main result is that these numerical lower bounds suffice.
+\begin{quote}
+    \textbf{Euler envelope (Theorem~\ref{thm:envelope}).}
+    For a smooth admissible uncolored profile added to the rectangle as above,
+    \[
+        s = \sup_{0 \le k \le f}\Phi_B(k), \qquad
+        d = \sup_{0 \le k \le f}\Phi_B(k) - \Phi_B(f).
+    \]
+    Smooth compactly supported competitors suffice in both suprema.
+\end{quote}
+A positive degree-one length measures exactly the improvement in the Euler characteristic available by thinning.
+The raw rectangle stays fixed in this optimization.
+Theorem~\ref{thm:dual} gives a second formula using finite spectral tests, while Theorem~\ref{thm:finite} gives a limitation on finitely many linear readings of an unknown profile.
+In particular the two adjusted widths of each competitor must be recomputed.
+
+The proof uses the variation of both lengths along an increase.
+In Section~\ref{sec:variation} we estimate the two cohomology lengths of its mapping cone by integrating opposite parts of the first variation of $\Phi_B$.
+Even the negative part can be large when the total Euler characteristic is positive.
+We decrease the seam where the Euler marginal is negative.
+A truncated operator with nonnegative off-diagonal weights keeps each decrease within the available thickness.
+After finitely many steps the lost section length and the remaining degree-one length have simultaneous upper bounds.
+Equation~\eqref{eq:enclosure} gives the error, including the dependence on the integration cutoff.
+
+A consequence is a pointwise test for concentration, the vanishing of all cohomology above degree zero.
+For the same raw sign assumptions, this happens precisely when
+\[
+    2\Rea\sum_{\gamma > 0}\widehat{f}(\gamma)e^{-i\gamma t}
+    \le ye^{-t/2} + xe^{t/2}\quad\text{for every }t \in \R .
+\]
+The left side retains phases.
+When the profile is compressed to a window of length $\delta$ starting at zero and normalized to energy one, the threshold in the two equal adjusted widths has scale $\sqrt{\log(1/\delta)/\delta}$.
+At this scale the limiting optimizer caps the original shape at a height determined by the widths.
+Sections~\ref{sec:narrow} and~\ref{sec:num} give the correction term and a numerical example.
+
+\subsection{Keeping or losing the phases}
+Suppose now that we specify positive adjusted widths, allowing signed raw coefficients.
+The distinction is important for the second problem.
+At zero adjusted widths the complete bipartite lengths from \cite[Theorem~5.3]{Graphs} depend only on the sampled magnitudes.
+How much do even the full real-frequency magnitudes determine at positive widths?
+
+\begin{quote}
+    \textbf{Ambiguity (Theorems~\ref{thm:phase} and~\ref{thm:walks}).}
+    At equal adjusted widths $W$ the degree-one length for energy one lies between zero and one.
+    For every sufficiently large $W$ a pair of compact profiles with the same support, masses and Fourier magnitude on the whole line has lengths separated by at least $1 - O((\log W)^{-1/3})$.
+    For a graph with matching number $k > 0$, the highest nonvanishing degree can take every value from zero through $k$ with all real-frequency closed walk products fixed.
+\end{quote}
+The profiles and the common interval of support may depend on $W$.
+The ratio of the two concentration thresholds can also be arbitrarily large.
+On the graph, allowing strictly positive profiles on the whole line gives open sets of length vectors in $k$ dimensions.
+This conclusion concerns individual cohomology groups of twists.
+It does not require changing the graph polynomial or any of its unary deletions.
+
+In the opposite direction, adding a known reference seam before measuring a threshold allows recovery of the phases of nonzero samples.
+Section~\ref{sec:recover} gives an inversion formula involving a local infimum, with a stability bound on each compact window.
+For an aligned isolated sample of order $m$, the threshold shifts by exactly $m$.
+This gives a criterion for simplicity conditional on a vanishing test.
+We do not prove that vanishing for every zero.
+
+\subsection{Relation to earlier work}
+OpenAI's construction \cite[Theorem~13.1 and Corollary~13.2]{I} supplies the Euler formula, the cases of opposite width signs and a sufficient allowance condition at positive widths.
+The wide section bounds of \cite[Definition~7.3 and Proposition~7.8]{I} concern effective conditions \emph{subtracted} from a rectangle.
+The variational problem here adds an effective seam and computes the individual lengths even below a sufficient allowance.
+The proof of \cite[Lemma~13.8]{I} is the source of our local guard comparison.
+The explicit formula and its off-diagonal sign enter through \cite[Lemma~5.6 and Corollary~5.10]{I}.
+For a related optimization on arithmetic surfaces, Moriwaki \cite[Theorems~9.2.1 and 9.3.4]{Moriwaki} studies the greatest nef minorant and arithmetic volume.
+Here we maximize the Euler characteristic over seam profiles to compute a single two-axis section length.
+The correction operator on the shrinking interval is a shifted logarithmic Laplacian in the normalization of Chen and Weth \cite[Theorem~1.1]{CW}.
+
+The graph Riemann--Roch formula is due in this setting to He and Jian \cite[Theorem~1.1]{HJ} and Liu and Liu \cite[Theorem~1.2]{LL}.
+For their section comparisons see \cite[Lemma~3.3]{HJ} and \cite[Lemma~2.2]{LL}.
+He and Jian \cite[Lemma~8.1 and Example~8.2]{HJ} vary phases at fixed energies.
+Liu and Liu \cite[Proposition~6.3]{LL} translate compact effective seams on a triangle at zero adjusted widths.
+The translations preserve the balanced Fourier magnitudes while changing the cycle trace and the Euler characteristic.
+S.~Li \cite[Theorems~1--3 and \S8]{Li} studies common lengths on the three four-cycles of $K_{2, 3}$ at zero adjusted widths, with a shared choice of phases.
+See also Helminen \cite[Proposition~7.1 and Theorem~7.2]{Helminen} on the triangle and Esm \cite[Theorems~5.1, 6.1 and 6.2]{Esm} on realization and recovery of cycle traces.
+Our graph examples keep the closed walk data fixed, including their frequency dependence.
+
+The Fourier ambiguity used in Section~\ref{sec:phase} is classical.
+For a continuous factorization statement see Beinert \cite[Theorem~3.3 and Proposition~3.4]{Beinert} and for the zero-reflection theorem of Akutowicz, Walther and Hofstetter see \cite[\S1]{JKP}.
+At a fixed frequency the graph operation is switching by vertex phases, as in the theory of gain graphs \cite[\S2]{Reff}.
+The point of the construction is to control the two cohomological lengths while realizing these ambiguities by smooth positive arithmetic seams.
+
+The isolation and translation methods in \cite[Corollaries~13.11 and 13.13]{I} already recover orders at selected zeros and the whole labeled zero divisor at a level.
+X.~Li \cite[Theorems~8.1 and~9.6]{XLi} studies which arithmetic data can be distinguished using compactly supported probes of the quadratic length at zero adjusted width.
+The reference-seam experiment below changes the observable to the onset of concentration at positive widths.
+In the companion draft \cite{Rigidity} the field varies and a seam is fixed in advance.
+Here the arithmetic level is fixed and we vary the seam.
+We use the bipartite formula and graph conventions of \cite{Graphs}.
+The proofs of the two-axis envelope and its narrowing law are independent of the graph formula.
+
+\paragraph{Provenance.}
+OpenAI Codex (GPT-6) wrote this research draft for Matthew Toeniskoetter.
+Separate AI agents checked the proofs against the stated inputs.
+The computations in Section~\ref{sec:num} concern one family of profiles.
+No Lean formalization of the results of this paper is claimed.
+
+\section{Arithmetic and analytic inputs}
+\label{sec:setup}
+
+\subsection{Seams and widths}
+Fix a totally imaginary finite Galois extension of $\Q$ with group $G$.
+Use the arithmetic realization of \cite[Theorems~2.8, 2.9 and 53.1, Corollary~35.5]{I} throughout, with unit rectangle multiplier.
+The scalar length $\ell$ is faithful, nonnegative, finite and additive in the length category, and multiplicative under its separately exact tensor product.
+The finite \v{C}ech comparison of \cite[Lemma~11.9]{I} computes each finite diagram used below by finite complexes in this category.
+All comparisons below concern scalar lengths and the indicated maps on finite diagrams.
+
+A seam on two ordered axes is a real thickness $p(t, g)$ in relative time and relative Galois label.
+Call it \emph{effective} if $p \ge 0$ and \emph{uncolored} if it is independent of $g$.
+Its \emph{balanced profile} is $f(t, g) = e^{t/2}p(t, g)$.
+We require smoothness in time and, for one $\sigma > 1/2$,
+\[
+    \sup_{t, g} e^{\sigma|t|}|\partial_t^j f(t, g)|<\infty
+    \quad (j \ge 0).
+\]
+Use Lebesgue measure in time and uniform probability on $G$.
+Unless explicitly indicated, the profiles in our statements are uncolored.
+The two masses are
+\[
+    \mu(p) = m_{-}(f) = \int_{\R}e^{-t/2}f(t)\,\ud t, \qquad
+    \nu(p) = m_{+}(f) = \int_{\R}e^{t/2}f(t)\,\ud t .
+\]
+For a colored profile average the integrands over $G$.
+Reversal replaces the balanced profile by $f(-t, g^{-1})$ and exchanges the masses.
+
+A rectangle $B$ has two unary poles, with widths $X, Y$ equal to their masses \cite[Definitions~2.2--2.4]{I}.
+A uniform pin of duration $u$ above a rational place contributes $u$ to the width.
+At the twist $D_B(f)$ the seam enters with sign $+p$.
+Write
+\[
+    x = X + m_{-}(f), \qquad y = Y + m_{+}(f), \qquad
+    s_B(f) = \ell H^0 R(D_B(f)), \qquad d_B(f) = \ell H^1 R(D_B(f)).
+\]
+Here $R$ is the cohomology diagram, $s_B$ is the section length and $d_B$ is the degree-one length.
+The lower-case variables are the \emph{adjusted widths}.
+For $d_{x, y}(f)$ choose a unit pin on each axis once and take coefficients $x - m_{-}(f), y - m_{+}(f)$ there.
+Write $d_W(f) = d_{W, W}(f)$.
+These raw coefficients may be negative even for $x, y > 0$.
+
+\subsection{Spectral and arithmetic expressions}
+Use \cite[\S5.1]{I} and \cite[Theorem~1.1]{Ar} for the completed Artin functions, including holomorphy for nontrivial irreducible types and the location of the zeros on the critical line.
+For the Dedekind zero theorem see also the Lean proofs in \cite{AAC,ERH}, and for Artin holomorphy see \cite{AAC}.
+These statements enter as inputs.
+The recovery result in Section~\ref{sec:recover} concerns the information in a family of lengths under those inputs.
+
+At an irreducible unitary type $\pi$ and a zero ordinate $u$, the \emph{packet} of $f$ has matrix
+\[
+    \int_{\R\times G} f(t, g)e^{iut}\pi(g)^{-1}\,\ud t\,\ud g .
+\]
+The energy $Q(f)$ is half the sum of the squared Hilbert--Schmidt norms over all such pairs, repeated with the orders of the zeros \cite[Definitions~5.2--5.4]{I}.
+For uncolored $f$, only the trivial representation survives, so its energy samples just the Riemann zeta zeros.
+The subdivision by label in Section~\ref{sec:variation} also produces colored intermediate profiles.
+For these profiles the proof uses the full Artin packets and the critical-line input of \cite[\S5.1]{I}.
+The alternating series for $(1 - 2^{1 - s})\zeta(s)$ excludes a central zeta zero.
+Pair conjugates and write
+\[
+    \widehat{f}(u) = \int_{\R} f(t)e^{iut}\,\ud t, \qquad
+    Q(f) = \sum_{\gamma > 0}|\widehat{f}(\gamma)|^2, \qquad
+    S_f(t) = 2\Rea\sum_{\gamma > 0}\widehat{f}(\gamma)e^{-i\gamma t}.
+\]
+Throughout, sums over positive zeta ordinates count multiplicities unless we specify distinct ordinates.
+The unit interval estimate of \cite[Lemma~5.1]{I} and repeated integration by parts give absolute uniform convergence for $S_f$ and all its derivatives.
+
+For real compact smooth $f$ the explicit formula of \cite[Lemma~5.6]{I} reads
+\begin{equation}
+    \label{eq:explicit}
+    \begin{aligned}
+        Q(f) = {}&m_{-}(f)m_{+}(f) +
+        \int_{\R}|\widehat{f}(u)|^2\Rea\frac{\Gamma_{\R}'}{\Gamma_{\R}}(1/2 + iu)
+        \,\frac{du}{2\pi}\\
+        &-\sum_{n \ge 2}\frac{\Lambda(n)}{\sqrt{n}}
+        \int_{\R} f(t)f(t + \log n)\,\ud t .
+    \end{aligned}
+\end{equation}
+Here $\Gamma_{\R}(s) = \pi^{-s/2}\Gamma(s/2)$ and $\Lambda$ denotes the von Mangoldt function.
+On any time interval of length $L$, \cite[Proposition~5.7]{I} gives $Q(f) \ge c_L\|f\|_2^2$ for profiles supported there, with $c_L > 0$.
+This is a bound on a fixed interval.
+It does not extend with the same constant to all admissible profiles.
+
+For the Euler characteristic, the alternating sum of cohomology lengths, use \cite[Theorem~13.1 and Corollary~13.2]{I}.
+\begin{equation}
+    \label{eq:rr}
+    \chi(D_B(f)) = \Phi_B(f):=xy - Q(f).
+\end{equation}
+At fixed $B$, the derivative against a balanced increment $h$ is
+\begin{equation}
+    \label{eq:marginal}
+    \left.\frac{d}{du}\right|_{u = 0}\Phi_B(f + uh)
+    =\int_{\R}h(t)g_{B, f}(t)\,\ud t, \qquad
+    g_{B, f}(t) = ye^{-t/2} + xe^{t/2} - S_f(t).
+\end{equation}
+Indeed the derivative of the energy pairs $h$ with $S_f$ and both masses enter the derivative of the width product.
+
+We also compare measurements in different arities.
+For a common uncolored profile $f$ on all edges of the complete bipartite graph $K_{r, r}$ oriented from left to right, choose unary poles canceling all incident masses.
+Only cohomological degree $r$ can occur.
+Write $h_r(f)$ for its length and $h_0(f) = 1$.
+Then \cite[Theorem~5.3]{Graphs} gives
+\begin{equation}
+    \label{eq:product}
+    F_f(z):=\sum_{r \ge 0}\frac{h_r(f)}{(r!)^2}z^r
+    =\prod_{\gamma > 0}(1 + z|\widehat{f}(\gamma)|^2).
+\end{equation}
+In particular $h_1(f) = Q(f)$ and $h_2(f) = 2(Q(f)^2 - \sum_{\gamma > 0}|\widehat{f}(\gamma)|^4)$.
+These are zero-adjusted-width measurements.
+For the related determinant extraction and bipartite minor formulas see \cite[Lemmas~6.1 and 7.2, Theorem~7.1]{HJ}.
+
+\subsection{The frame rules used below}
+We recall the following consequences and conventions of \cite[Definitions~11.1--11.7, Lemma~11.9 and Theorem~12.3]{I}.
+
+\begin{enumerate}
+    \item For each packet an \emph{allowance} is a pair of endpoint costs.
+    Take two effective null seams, called \textbf{switches}, with disjoint positivity sets, each the sum of effective representatives of the packet and its negative.
+    Use the two masses of the sum of both null seams.
+    Null means that all packet matrices vanish.
+    The pair of zero costs is allowed for a null packet.
+    A twist is \emph{wide} if its adjusted widths pay all the incident costs of a choice of allowances.
+    \item In the inertia bounds on $n$ axes, count a subset $U$ using only allowances for internal pairs.
+    Write $a_i$ for the sum of these costs on axis $i$.
+    If every $w_i \ge a_i$ on $U$, cohomology vanishes above $n - |U|$.
+    If every $w_i \le - a_i$ on $U$, it vanishes below $|U|$.
+    Always keep all incident masses in the $w_i$.
+    In particular a wide twist has only sections and a two-axis twist with nonnegative adjusted widths satisfies
+    \begin{equation}
+        \label{eq:sd}
+        s_B(f) - d_B(f) = \Phi_B(f).
+    \end{equation}
+    Opposite weak signs on the two widths leave only degree one.
+    If either width is zero, its length is $Q(f)$.
+    \item An effective increment $q$ on one axis or one pair gives a \emph{slot}
+    \[
+        K_q R(D) = \Cone\big(R(D - q)\longrightarrow R(D)\big)
+    \]
+    at top twist $D$.
+    Cohomology of a single slot lies in $[0, n - 1]$, so sections inject under the increase.
+    Iterating gives the total cone of a cube, with the usual signs.
+    A double slot for a seam and an endpoint pin or for pins on distinct axes has cohomology in $[0, n - 2]$.
+    Disjoint pins on the same axis have acyclic double slot.
+    \item A \emph{guard} for a pair of cuts is an increase inducing zero on the cohomology of their double slot at every twist.
+    We use the guards for compact seams on one pair with separated time supports and the guards for a compact seam and a pin.
+    The local duration rules are \cite[Definition~6.3 and Definition~11.7(3)]{I}.
+    The estimates that we need are given in Section~\ref{sec:variation}.
+\end{enumerate}
+
+Positive interpolation \cite[Theorem~5.13]{I}, using \cite[Corollary~6.5]{Ar}, gives an effective representative on either prescribed time half-line.
+The output balanced profile can have any prescribed exponential decay rate greater than $1/2$.
+It can also be required to dominate a specified smooth nonnegative lower bound of that decay supported in the allowed half-line.
+For uncolored input and lower bound, averaging the output over $G$ retains all these properties.
+When their supports are free to vary, finitely many representatives can be chosen on mutually separated supports.
+Either one of the endpoint costs of an allowance can be made arbitrarily small, at the expense of the other \cite[discussion following Definition~11.2]{I}.
+In particular a fixed seam with positive second width becomes wide on increasing the first width sufficiently.
+
+\section{Variation of a seam}
+\label{sec:variation}
+A seam increase from $f$ to $f + h$ changes both adjusted widths.
+Its Euler difference is an integral of the marginal $g_{B, f + uh}$.
+For the two individual slot lengths we must take the positive or negative part \emph{before} integration.
+
+\begin{theorem}[Integrated slot bounds]
+    \label{thm:variation}
+    Let $f$ be a real admissible balanced profile and $h$ a nonnegative smooth compactly supported balanced profile, both uncolored.
+    Write $q(t) = e^{-t/2}h(t)$, $D = D_B(f + h)$.
+    For $j = 0, 1$ and arbitrary raw widths,
+    \begin{equation}
+        \label{eq:slot}
+        \ell H^j K_q R(D)
+        \le \int_{\R} h(t)\int_0^1
+        \pos{(-1)^j g_{B, f + uh}(t)}\,\ud u\,\ud t .
+    \end{equation}
+    In particular
+    \begin{equation}
+        \label{eq:variation}
+        \begin{aligned}
+            0 \le s_B(f + h) - s_B(f)&\le \int h(t)\int_0^1\pos{g_{B, f + uh}(t)}\,\ud u\,\ud t, \\
+            d_B(f + h) - d_B(f)&\le \int h(t)\int_0^1\pos{-g_{B, f + uh}(t)}\,\ud u\,\ud t.
+        \end{aligned}
+    \end{equation}
+\end{theorem}
+
+We follow the local subdivision in the proof of \cite[Lemma~13.8]{I}.
+There the background can be made wide before extracting a mixed Euler coefficient.
+Here we need the actual slot at the prescribed widths.
+We subtract a remote seam and transfer unary mass to make the first width zero.
+The small residual packet enters the resulting estimate quadratically.
+
+\subsection{Two guard comparisons}
+All cuts in this subsection are in thickness units.
+Write $Z_r(T) = \ell H^0 K_r R(T)$ for a compact effective seam cut $r$ and a top twist $T$.
+Suppose a pin divisor $P$ guards $r$ and a second cut $H$.
+Then
+\begin{equation}
+    \label{eq:transfer}
+    Z_r(T) \le Z_r(T + P - H).
+\end{equation}
+Indeed, the increase by $P$ injects degree zero of the $r$-slot by the double-slot bound, applied successively for a sum of pins.
+The composite from this degree zero to $H^0 K_{r, H}R(T + P)$ factors through the guard arrow on the double slot by naturality.
+It therefore vanishes.
+By the exact sequence of the $H$ increase on the $r$-slot, the injected object lies in the image from $H^0 K_r R(T + P - H)$.
+The inequalities use the actual maps even when the lower corners have negative widths.
+
+Fix a compact time window $J$ containing the support of $q$.
+Suppose $r$ has just one color and time support of diameter at most $\rho < \log 2$ in $J$.
+Take $t$ in that support.
+Write $a = \mu(r)$ and $b = \nu(r)$.
+An increase adding $r$ starts at widths $x', y'$ with incoming balanced profile $F$, possibly colored.
+Suppose a pin divisor of mass $p_0$ on the second axis guards $r$ and a compact effective auxiliary seam $H$ on separated time support.
+By \eqref{eq:transfer} we can bound the slot length using a top with adjusted widths
+\[
+    X'=x'+a - \mu(H), \qquad Y'=y'+b - \nu(H) + p_0 ,
+\]
+and bottom profile $F - e^{t/2}H$.
+The subtraction need not be a subtraction from an effective background.
+
+Transfer once more, this time using a fixed finite rational prime on both axes.
+If $X'\ge 0$, subtract a first pin of duration $X'$ using a second-axis guard of duration $e^{t + \rho} X'+O_J(\|r\|_{C^1})$.
+This is \cite[Lemma~11.19]{I}, whose additive bound is linear in the uniform profile and first derivative bounds on the fixed window.
+For $X'<0$, use the reverse orientation with a first-axis guard of duration $-X'$ and subtract a second pin of duration
+\[
+    e^{t - \rho}\pos{-X'-C_J\|r\|_{C^1}} .
+\]
+If this is zero, merely raise the first width.
+Indeed the reverse transfer multiplier is at most $e^{-t + \rho}$ and reversal on $J$ changes the norm bound by a fixed factor.
+The new top widths are zero and
+\[
+    Y''=Y'+e^t X'+O_J(\rho|X'|+\|r\|_{C^1}).
+\]
+Finally raise the second axis on both corners by $\pos{b - Y''}$, which again injects degree zero of the slot.
+Top sections now vanish while the bottom widths are $-a, \pos{Y''-b}$.
+By \cite[Corollary~13.2(3)]{I} the bottom has only degree one.
+The cone sequence therefore gives
+\begin{equation}
+    \label{eq:residual}
+    Z_r(T) \le a\pos{Y''-b} + Q(F - e^{t/2}H).
+\end{equation}
+Here and below $e^{t/2}H$ inside a function argument denotes the profile obtained by multiplying the thickness by the exponential in its own variable.
+
+\subsection{The local cost on a fixed window}
+For each uncolored effective $H$ supported at distance at least one to the right of $J$, set
+\[
+    V_H(t) = \nu(H) + e^t\mu(H) - e^{t/2} S_{e^{t/2}H}(t)\qquad(t \in J).
+\]
+For compact $H$, the polarized explicit formula \cite[Lemma~13.7]{I} gives
+\begin{equation}
+    \label{eq:local}
+    V_H(t) =
+    \frac{1}{2}\sum_{\pm}\int_{\R}\frac{H(s)}{|e^{-t}\pm e^{-s}|}\,\ud s
+       + e^t\sum_{p\ \mathrm{prime}}\log p \sum_{k \ge 1} H(t + k\log p).
+\end{equation}
+To see the normalization, pair both sides against an arbitrary smooth nonnegative thickness on the window.
+On the spectral side, the cross term of the energy pairs this thickness with $e^{t/2}S_{e^{t/2}H}(t)$.
+On the local side the two archimedean orientations give the two denominators.
+All finite displacements to $H$ are positive, and on uncolored thickness the Frobenius coset average is the value of $H$.
+Continuity yields the pointwise identity.
+
+We use compact truncations at $T_N = (\log N)/4$ of profiles supported on the right half-line as above.
+Assume that $e^{s/2}H(s)$ and its first derivative are $O(e^{-20s})$ there, uniformly in $N$, and that $H$ vanishes beyond $T_N + 1$.
+For a piece $r$ as above with $\|r\|_{C^1} = O_\rho(1/N)$ there is a guarding pin divisor on the second axis of mass
+\begin{equation}
+    \label{eq:cost}
+    p_0 \le V_H(t) + O_J(\sqrt{\rho}) + o_{N \to \infty, \rho}(1)
+\end{equation}
+throughout the support of $r$.
+The constants can depend on the uniform bounds for $H$ and the fixed level.
+The last term tends to zero for each fixed $\rho$.
+
+Here are the details of the uniformity in \eqref{eq:cost}.
+We use \cite[Definition~6.3, Definition~11.7(3) and proof of Lemma~13.8, p.~101]{I}.
+At infinity, orient the point of the small piece as $e^{-t}$.
+The other cut is at a fixed positive distance in both signs.
+In the infimum defining the cost choose the separating point at distance $\sqrt{\rho}$ toward the other cut.
+For sufficiently small $\rho$ the denominators for the entire small piece are at least $\sqrt{\rho}/2$, since its coordinate diameter is $O_J(\rho)$.
+Its contribution tends to zero with $N$ at fixed $\rho$.
+In the integral for $H$ the displacement of the separating point changes the denominators' reciprocals by $O_J(\sqrt{\rho})$, giving the first term of \eqref{eq:local} to this accuracy.
+
+At a finite prime $p$ each orbit contains at most one active point of $r$, since the color is fixed and $\rho < \log 2$.
+A point of $H$ in the orbit occurs at $t + k\log p$, $k \ge 1$.
+Its contribution in the capped local cost is bounded by its thickness times $e^t\log p$ divided by the inertia order, as in the proof of \cite[Lemma~13.8]{I}.
+Summing over that coset cancels the inertia order.
+The cap on the point of $r$ itself costs $O_{J, \rho}((\log p)/N)$.
+Only primes $p \le C_J e^{T_N}$ need a duration, so the sum of these extra costs is $O_{J, \rho}((1 + T_N)e^{T_N}/N) = o(1)$.
+The prime terms in \eqref{eq:local} and their derivatives are bounded by a constant times $(\log p)p^{-10}$ using the uniform decay.
+The archimedean main term also has uniformly bounded derivative on $J$.
+We may thus take suprema over the pieces at each place and compare to any one $t$ in the piece at total extra cost $O_J(\rho)$.
+Above a given rational place the main bound is the same at each place of the level.
+Uniform pins with these durations have the required mass, proving \eqref{eq:cost}.
+
+\subsection{Summing the comparisons}
+\begin{proof}[Proof of Theorem~\ref{thm:variation}]
+    Split $q$ into finitely many nonnegative smooth pieces $q_i$ of time diameter at most $\rho$ and one color each by a partition of unity and subdivision by label.
+    Add $q$ in $N$ rounds, each adding all the $q_i/N$ in a fixed order.
+    At round $l$, $0 \le l < N$, write $u = l/N$.
+    Before the step adding $r = q_i/N$, the incoming profile $F$ differs from $f + uh$ by a fixed partial sum of balanced pieces divided by $N$.
+    Its widths differ from $x_u = x + u m_{-}(h)$ and $y_u = y + u m_{+}(h)$ by $O(1/N)$.
+
+    By positive interpolation choose effective uncolored balanced representatives $U, V$ of the packets of $f, h$ on the right half-line at distance at least one from $J$, with decay exponent $20$.
+    Fix a smooth cutoff between zero and one, equal to one to the left of $T_N$ and zero to the right of $T_N + 1$, translated from a fixed function.
+    Write $e^{t/2}H$ for the product of this cutoff and $U + uV$.
+    The discarded balanced tails and their first two derivatives have $L^1$ norms $O(e^{-20T_N})$.
+    Two integrations by parts and the unit interval count give
+    \[
+        \sqrt{Q(F - e^{t/2}H)} \ll e^{-18T_N} + O_\rho(1/N),
+        \qquad
+        S_{e^{t/2}H} = S_{f + uh} + O(e^{-18T_N}).
+    \]
+    In the first bound the colored partial sums form a finite list for each $\rho$.
+    The second bound concerns only the two uncolored representatives.
+    Thus the sum of the residual energies over all steps is $O_\rho(1/N)$.
+
+    Apply \eqref{eq:residual} and \eqref{eq:cost}.
+    The masses of $H$ cancel in $Y''-b$ and $X'$ stays bounded by a constant independent of $\rho$ as $N \to \infty$.
+    Since $a = O(1/N)$ we obtain, for every $t$ in the piece,
+    \[
+        Y''-b \le e^t x_u + y_u - e^{t/2}S_{f + uh}(t)
+                  +O_J(\sqrt{\rho}) + o_{N \to \infty, \rho}(1).
+    \]
+    The leading term is $e^{t/2}g_{B, f + uh}(t)$.
+    Integrate the positive part of the bound against the piece $r$, whose total mass is $a$.
+    For a composite of two increases the two factor slots and the composite slot form a triangle, with the composite in the middle.
+    Thus the sum of the degree-zero bounds on the pieces bounds the degree-zero length of the entire slot.
+    The pieces sum to $e^{-t/2}h(t)/N$ per round, canceling the factor $e^{t/2}$ in the leading term.
+    First let $N \to \infty$ in the Riemann sum, then let $\rho\downarrow0$.
+    This proves \eqref{eq:slot} in degree zero.
+
+    The slot has only degrees zero and one.
+    Their length difference is the Euler difference, which by \eqref{eq:marginal} is the same integral without the positive part.
+    Subtracting this equality yields the degree-one estimate.
+    The long exact sequence gives \eqref{eq:variation}.
+\end{proof}
+
+\begin{corollary}[Bounds at positive widths]
+    \label{cor:bound}
+    At nonnegative adjusted widths one has $0 \le d_B(f) \le Q(f)$.
+    For $x, y \ge 0$, the function $d_{x, y}(f)$ is separately nonincreasing and locally Lipschitz.
+    Its symmetric zero set is $[\tau(f), \infty)$ for some $\tau(f) \ge \sqrt{Q(f)}$.
+    For any compact effective balanced cut $q$ with $m_{-}(q) \le x$ and $m_{+}(q) \le y$,
+    \begin{equation}
+        \label{eq:cut}
+        d_B(f) \ge \Phi_B(f - q) - \Phi_B(f).
+    \end{equation}
+    Consequently at $x, y > 0$ concentration in degree zero requires $g_{B, f} \ge 0$ everywhere.
+\end{corollary}
+
+\begin{proof}
+    Increase the first width by a pin of duration $u$ at fixed $y > 0$.
+    A disjoint first-axis pin can make both corners wide by the allowance property.
+    It preserves the slot up to quasi-isomorphism by the Chinese remainder rule.
+    Hence the original slot has no positive degree, and the increase is epic on $H^1$ and monic on $H^0$.
+    The drop of degree-one length lies between zero and $uy$ by \eqref{eq:sd}.
+    When $y = 0$ the length is constant.
+    Apply the same argument on the other axis.
+    For an arbitrary initial pole subtract a pin of mass $x$ and apply the increase argument from first width zero to bound $d_B(f)$ by $Q(f)$.
+    The symmetric function is eventually zero by wideness, and a negative Euler characteristic precludes concentration.
+
+    Subtract $q$ at fixed unary poles.
+    The lower widths are nonnegative, so sections there have length at least $\Phi_B(f - q)$ and inject into the original sections.
+    Equation~\eqref{eq:sd} gives \eqref{eq:cut}.
+    If $g_{B, f}$ is negative somewhere, choose a nonzero nonnegative smooth bump supported in the strict negative set.
+    For sufficiently small positive multiples the linear gain from \eqref{eq:marginal} dominates the quadratic term and both mass constraints hold.
+\end{proof}
+
+\section{The Euler envelope and the concentration threshold}
+\label{sec:envelope}
+Keep the rectangle $B$ of nonnegative raw widths fixed and allow the thickness of an effective seam to decrease independently at each time.
+The Euler characteristic of each resulting twist bounds the original section length from below.
+We show that these bounds exhaust the section length.
+
+\begin{theorem}[Euler envelope]
+    \label{thm:envelope}
+    Suppose $X, Y \ge 0$ and $f \ge 0$ is admissible.
+    Then
+    \[
+        s_B(f) = \sup_{0 \le k \le f} \Phi_B(k), \qquad
+        d_B(f) = \sup_{0 \le k \le f} \big(\Phi_B(k) - \Phi_B(f)\big).
+    \]
+    Either supremum can be taken over all smooth admissible $k$ or just the smooth compactly supported ones.
+    For compactly supported $f$, the iteration below gives both lengths to additive error $\delta$ in $O_{B, f}(\delta^{-2})$ function updates as $\delta \downarrow 0$.
+\end{theorem}
+
+Indeed, $D_B(k) \to D_B(f)$ increases the seam by the effective cut $e^{-t/2}(f - k)$.
+Its slot has no negative cohomology by \cite[Definitions~11.1 and~11.7(2)]{I}, so the map on sections is injective.
+As the adjusted widths of $D_B(k)$ are nonnegative, \eqref{eq:rr} gives
+\[
+    s_B(f) \ge s_B(k) = \Phi_B(k) + d_B(k) \ge \Phi_B(k).
+\]
+For the reverse inequality we will decrease $f$ where the Euler marginal is negative.
+The two bounds in Theorem~\ref{thm:variation} will control the sections lost along the way and the degree-one length left at a suitable step.
+
+\subsection{The marginal on an interval}
+Fix a compact interval $J$ of positive length and $L > |J|$.
+Write $l(t) = Ye^{-t/2} + Xe^{t/2}$ for the marginal at the rectangle.
+For any real smooth $k$ supported in $J$, the marginal at $t \in J$ is
+\begin{equation}
+    \label{eq:operator}
+    \begin{aligned}
+        g_{B, k}(t) &= l(t) - \mathcal{L} k(t), \\
+        \mathcal{L} k(t)
+        &= c_0 k(t) + \int_0^L \big(2k(t) - k(t + z) - k(t - z)\big) K(z)\,\ud z \\
+        &\quad - \sum_{2 \le n \le e^L} \frac{\Lambda(n)}{\sqrt{n}}
+            \big(k(t + \log n) + k(t - \log n)\big), \\
+        K(z) &= \frac{e^{-z/2}}{1 - e^{-2z}}, \qquad
+        c_0 = \psi(1/4) - \log\pi + 2\int_L^\infty K(z)\,\ud z .
+    \end{aligned}
+\end{equation}
+Here $\psi = \Gamma'/\Gamma$ and $\Lambda$ is the von Mangoldt function.
+
+To see this, differentiate $Q(k) - m_{-}(k)m_{+}(k)$ against smooth tests supported in the interior of $J$.
+In \eqref{eq:explicit} the pole term cancels and differentiating each prime power correlation gives the two indicated shifts.
+The gamma term gives the Fourier multiplier $-\log\pi + \Rea\psi(1/4 + iu/2)$ by Plancherel.
+Subtract the digamma integral at $1/4$ from the one at $1/4 + iu/2$ in \cite[(5.9.16)]{DLMF} and change variables by $x = 2z$ to obtain
+\[
+    \Rea\psi(1/4 + iu/2) - \psi(1/4)
+    = 2\int_0^\infty (1 - \cos(uz))K(z)\,\ud z .
+\]
+The multiplier $2(1 - \cos(uz))$ acts by the second difference in \eqref{eq:operator}.
+We can first truncate away from zero, then pass to the limit since the difference is bounded by $2z\|k'\|_\infty$ and $zK(z)$ is integrable.
+On the Fourier side the bound $2(1 - \cos(uz)) \le u^2z^2$ suffices by rapid decay.
+Shifts of size greater than $L$ miss the support on $J$, leaving only the diagonal tail in $c_0$.
+This proves \eqref{eq:operator} by \eqref{eq:marginal} and continuity, including at the endpoints.
+Integrating the marginal from zero to $k$ gives
+\[
+    \Phi_B(k) = XY + \int_J k(t)l(t)\,\ud t
+        - \frac{1}{2}\int_J k(t)\mathcal{L} k(t)\,\ud t .
+\]
+
+\subsection{A decreasing sequence of profiles}
+Suppose $\supp f \subseteq J$.
+For $0 < \epsilon < L$ replace the lower integration limit in \eqref{eq:operator} by $\epsilon$.
+The resulting formula defines an operator on the whole line,
+\[
+    \mathcal{L}_\epsilon k = c_\epsilon k - \kappa_\epsilon * k,
+    \qquad c_\epsilon = c_0 + 2\int_\epsilon^L K(z)\,\ud z .
+\]
+The measure $\kappa_\epsilon$ has density $K(|z|)$ for $\epsilon \le |z| \le L$, zero elsewhere, and atoms of mass $\Lambda(n)/\sqrt{n}$ at both signs of $\log n$ for the indicated $n$.
+It is positive, and the difference of its mass and the diagonal coefficient is independent of the truncation.
+Write
+\[
+    D = \pos{\kappa_\epsilon(\R) - c_\epsilon}
+      = \pos{2\sum_{2 \le n \le e^L} \frac{\Lambda(n)}{\sqrt{n}} - c_0}.
+\]
+
+Fix $\eta > 0$ and convolve the positive part with a smooth probability density supported in $(0, \eta)$.
+The resulting function $F_\eta$ satisfies
+\[
+    0 \le F_\eta' \le 1, \qquad 0 \le \pos{a} - F_\eta(a) \le \eta,
+    \qquad F_\eta(a) = 0 \quad (a \le 0).
+\]
+Fix $H > 0$ and choose an integer $N \ge 1$ so that $r = H/N$ satisfies $r\pos{c_\epsilon} \le 1$.
+Define
+\[
+    k_0 = f, \qquad u_j = F_\eta(\mathcal{L}_\epsilon k_j - l),
+    \qquad k_{j + 1} = k_j - r u_j \quad (0 \le j < N).
+\]
+For $k_j \ge 0$, positivity of $\kappa_\epsilon$ and $l \ge 0$ give $0 \le u_j \le \pos{c_\epsilon}k_j$.
+Hence all iterates are smooth and $0 \le k_{j + 1} \le k_j \le f$.
+
+The derivative estimate must remain uniform as $\epsilon$ decreases.
+With $\theta_j = F_\eta'(\mathcal{L}_\epsilon k_j - l)$, differentiation gives
+\[
+    k_{j + 1}' = (1 - r c_\epsilon\theta_j) k_j'
+        + r\theta_j(\kappa_\epsilon * k_j' + l').
+\]
+The coefficient of $k_j'$ is nonnegative.
+Adding $r\theta_j\kappa_\epsilon(\R)$ to that coefficient gives at most $1 + rD$ pointwise.
+Since each iterate vanishes off $J$, it follows that
+\[
+    \|k_{j + 1}'\|_\infty \le (1 + rD)\|k_j'\|_\infty + r\|l'\|_{\infty, J}.
+\]
+Every iterate and every segment between consecutive iterates therefore has derivative bounded by
+\[
+    M_H = e^{DH}\big(\|f'\|_\infty + H\|l'\|_{\infty, J}\big).
+\]
+On these functions the error of replacing $\mathcal{L}$ by $\mathcal{L}_\epsilon$ on $J$ is at most
+\[
+    A = 2M_H\int_0^\epsilon zK(z)\,\ud z .
+\]
+
+\subsection{Enclosure of both lengths}
+Write $P_N = \max_{0 \le j < N}\Phi_B(k_j)$.
+We claim that
+\begin{equation}
+    \label{eq:enclosure}
+    0 \le s_B(f) - P_N \le
+    A\|f\|_1 + \frac{\|f\|_\infty}{2}
+        \left(\frac{\|f\|_1}{H} + |J|(\eta + A)\right).
+\end{equation}
+Subtracting $\Phi_B(f)$ from the approximant gives the same bound for $d_B(f)$ by \eqref{eq:rr}.
+
+First bound the loss of sections in one step.
+At each point with $u_j > 0$ we have $\mathcal{L}_\epsilon k_j - l \ge u_j$.
+For $0 \le v \le 1$ this gives
+\[
+    \mathcal{L}_\epsilon(k_j - vr u_j) - l
+    \ge (1 - vr c_\epsilon)u_j + vr\,\kappa_\epsilon * u_j \ge 0.
+\]
+Thus $g_{B, k_j - vr u_j} \le A$ wherever the profile changes.
+Apply Theorem~\ref{thm:variation} to the increase from $k_{j + 1}$ to $k_j$ to get
+\[
+    s_B(k_j) - s_B(k_{j + 1}) \le rA\|u_j\|_1 .
+\]
+The total loss is at most $A\|f\|_1$ since $r\sum_{j < N}\|u_j\|_1 = \|f - k_N\|_1 \le \|f\|_1$.
+
+The same sum gives an index $j < N$ with $\|u_j\|_1 \le \|f\|_1/H$.
+For that index the smoothing and truncation errors give
+\[
+    \int_J \pos{-g_{B, k_j}(t)}\,\ud t
+        \le \frac{\|f\|_1}{H} + |J|(\eta + A).
+\]
+We have $d_B(0) = 0$ by \cite[Definition~11.5]{I}.
+Along the increase from zero to $k_j$ the marginal is $(1 - v)l + v g_{B, k_j}$, whose negative part is at most $v\pos{-g_{B, k_j}}$.
+The degree-one bound of Theorem~\ref{thm:variation} yields
+\[
+    d_B(k_j) \le \frac{\|f\|_\infty}{2}\int_J \pos{-g_{B, k_j}(t)}\,\ud t .
+\]
+Adding this to the loss up to step $j$ bounds $s_B(f) - \Phi_B(k_j)$, proving \eqref{eq:enclosure}.
+
+Taking $H$ large and then $\eta, \epsilon$ small proves the compact case of Theorem~\ref{thm:envelope}.
+More precisely, take $H = C/\delta$, $\eta = c\delta$ and $\epsilon = c\delta/(1 + M_H)$.
+For fixed input and interval, sufficiently large $C$ and sufficiently small $c > 0$ give error at most $\delta$ for all small $\delta$, since $zK(z)$ is bounded near zero.
+Then $\log(1/\epsilon) = O(\delta^{-1})$ and $c_\epsilon = O(\delta^{-1})$.
+We may take $N = \max\{1, \lceil H\pos{c_\epsilon}\rceil\} = O(\delta^{-2})$.
+This counts exact function updates only.
+Any numerical use of \eqref{eq:enclosure} must also bound the errors in evaluating the updates and Euler characteristics.
+
+\subsection{Removal of the support restriction}
+Let $f \ge 0$ be admissible and take $f_R = \rho_R f$ with smooth $0 \le \rho_R \le 1$ equal to one on $[-R, R]$, vanishing off $[-R - 1, R + 1]$ and with derivatives of every fixed order bounded uniformly in $R$.
+We show that $s_B(f_R) \to s_B(f)$.
+
+At the fixed level, all $f_R$ and $f$ have uniformly bounded seminorms of \cite[Definition~5.3]{I} at decay rate $1/4$.
+They admit uniformly bounded allowances by \cite[Lemma~13.9, (13.5)]{I}, which uses \cite[Theorem~5.13]{I} and \cite[Corollary~6.5]{Ar}.
+Choose two auxiliary uniform pin increases at distinct rational places on each axis, each large enough that all terms of the finite \v{C}ech comparison are wide.
+Use these same pins for each diagram $D_B(f_R) \to D_B(f)$ in \cite[Lemma~11.9 and Corollary~35.5(2)]{I}.
+The map of section complexes is termwise injective by the single-slot bound, since the omitted tail is effective.
+The length of each quotient term is consequently a sum of differences of wide Euler characteristics.
+
+Both masses of $f_R$ converge to those of $f$ by decay at a rate greater than $1/2$.
+The tail and its first two derivatives tend to zero in $L^1$, so two integrations by parts give
+\[
+    |\widehat{f - f_R}(u)| \le o(1)(1 + |u|)^{-2}
+\]
+uniformly in $u$.
+Hence $Q(f_R) \to Q(f)$ by \cite[Lemma~5.1]{I}.
+By \eqref{eq:rr} the total length of the quotient terms tends to zero.
+It bounds the length of the cokernel on sections by the long exact sequence, proving the asserted convergence.
+Every compact competitor for $f_R$ is also a competitor for $f$.
+Passing to the limit and using the initial lower bound for all admissible competitors completes the proof of Theorem~\ref{thm:envelope}.
+
+\subsection{A pointwise test}
+For a real admissible profile write
+\[
+    m(f) = \sup_{t \in \R} \frac{S_f(t)}{2\cosh(t/2)} .
+\]
+This is finite and nonnegative since $S_f$ is bounded and the ratio tends to zero at both ends.
+
+\begin{corollary}[Concentration threshold]
+    \label{cor:threshold}
+    Suppose $f \ge 0$ and $X, Y \ge 0$.
+    Then $R(D_B(f))$ is concentrated in degree zero if and only if
+    \[
+        S_f(t) \le ye^{-t/2} + xe^{t/2} \qquad (t \in \R).
+    \]
+    For effective $f$ the symmetric threshold satisfies
+    \[
+        \max\{\sqrt{Q(f)}, m(f)\} \le \tau(f)
+        \le \max\{m_{-}(f), m_{+}(f), m(f)\}.
+    \]
+    In particular, $\tau(f) = m(f)$ whenever $m(f) \ge \max\{m_{-}(f), m_{+}(f)\}$.
+\end{corollary}
+
+\begin{proof}
+    Necessity at positive adjusted widths follows from Corollary~\ref{cor:bound}.
+    If an adjusted width is zero, our raw width assumptions force $f = 0$ and the claim follows from inertia.
+
+    Conversely, assume $g_{B, f} \ge 0$.
+    Integrating \eqref{eq:marginal} along the segment from zero to $f$ gives
+    \[
+        \Phi_B(f) = XY + \frac{1}{2}\int_{\R} f(t)\big(l(t) + g_{B, f}(t)\big)\,\ud t \ge 0 .
+    \]
+    Consider any competitor $k \ne f$ and write $q = f - k$.
+    Both masses of $q$ are strictly positive.
+    The quadratic $u \mapsto \Phi_B(f - uq)$ has initial derivative $-\int qg_{B, f} \le 0$.
+    Continue to $u_* = \min\{x/m_{-}(q), y/m_{+}(q)\} \ge 1$, where one adjusted width vanishes and the Euler characteristic is $-Q(f - u_*q) \le 0$.
+    If the quadratic is concave it is nonincreasing on this segment.
+    If convex it is bounded above by its larger endpoint value, $\Phi_B(f)$.
+    In either case $\Phi_B(k) \le \Phi_B(f)$.
+    Theorem~\ref{thm:envelope} gives $d_B(f) = 0$, and faithfulness and inertia give concentration.
+
+    At symmetric adjusted width $W > 0$, vanishing of $d_W(f)$ requires both $W^2 \ge Q(f)$ and $W \ge m(f)$ by \eqref{eq:rr} and Corollary~\ref{cor:bound}, even if a raw width is negative.
+    At $W = 0$ vanishing forces $Q(f) = 0$ by inertia and hence $S_f = 0$.
+    At the stated upper bound both raw widths on the fixed pins are nonnegative and the pointwise test holds.
+\end{proof}
+
+\begin{corollary}
+    \label{cor:autocorrelation}
+    Let $k \in C_c^\infty(\R)$ be nonnegative and nonzero.
+    Assume $m_{-}(k)m_{+}(k) \le Q(k)$.
+    Then $\tau(k * \check{k}) = Q(k)$, where $\check{k}(t) = k(-t)$.
+\end{corollary}
+
+\begin{proof}
+    For $h = k * \check{k}$ both masses equal $m_{-}(k)m_{+}(k)$.
+    Since $\widehat{h} = |\widehat{k}|^2$, we have $S_h(t) \le S_h(0) = 2Q(k)$.
+    Thus $m(h) = Q(k)$ and Corollary~\ref{cor:threshold} applies.
+\end{proof}
+
+\subsection{A dual formula with finitely supported tests}
+The envelope also admits an upper description.
+It uses only finitely many spectral coordinates in each test, with no common bound on their number.
+For signed data it evaluates the best lower bound supplied by effective decrements.
+
+Use one complex coordinate per \emph{distinct} positive ordinate, with real inner product
+\[
+    \langle A, Z\rangle = \Rea\sum_{\gamma > 0}^{*}m(\gamma) A_\gamma\overline{Z_\gamma},
+\]
+where the star indicates distinct ordinates and $m(\gamma)$ is the order.
+Let $\mathcal{H}$ be the corresponding real Hilbert space.
+Write $D = (x, y, A)$ for the two adjusted widths and the packet $A_\gamma = \widehat{f}(\gamma)$.
+On $\R^2\oplus\mathcal{H}$ define
+\[
+    \phi(D) = xy - \|A\|^2, \qquad
+    B_0(D, T) = xv + yu - 2\langle A, Z\rangle, \qquad T = (u, v, Z).
+\]
+For $q \ge 0$ smooth and compactly supported write $Cq = (m_{-}(q), m_{+}(q), \widehat{q}|_{\{\gamma\}})$.
+The closure of these triples is a convex cone $\mathcal{K}$.
+
+\begin{theorem}[Dual tests]
+    \label{thm:dual}
+    Let $x, y > 0$ and allow $f$ to be signed.
+    Define $M(D)$ as the supremum of zero and all $\phi(D - Cq)$ with $m_{-}(q) \le x$, $m_{+}(q) \le y$.
+    Then $M(D) \le s_B(f)$, with equality if $f \ge 0$ and the two raw widths are nonnegative.
+    In both cases
+    \begin{equation}
+        \label{eq:dual}
+        \sqrt{M(D)} = \inf_T\pos{\tfrac{1}{2} B_0(D, T)},
+    \end{equation}
+    with the infimum over $u, v > 0$, $\phi(T) = 1$, $Z$ of finite support and
+    \[
+        v e^{-t/2} + u e^{t/2} >
+        2\Rea\sum_{\gamma > 0}^{*}m(\gamma) Z_\gamma e^{-i\gamma t}
+        \quad(t \in \R).
+    \]
+\end{theorem}
+
+\begin{proof}
+    The section injection and singleton inertia give the upper bound on $M$.
+    For equality use Theorem~\ref{thm:envelope}, taking $q = f - k$ for each competitor.
+    Such a difference may be noncompact, but its triple belongs to $\mathcal{K}$ by smooth cutoff convergence in both masses and packet norm.
+    More generally, allowing any $K \in \mathcal{K}$ with nonnegative residual widths does not change $M$.
+    A strictly positive residual value forces both residual widths to be positive, so close approximants remain feasible.
+
+    Write $a_D = (x + y)/2$ and $b_D = ((x - y)/2, A)$, so $\phi(D) = a_D^2 - \|b_D\|^2$.
+    For triples $P, R$ in the open cone $a > \|b\|$ we have
+    \[
+        B_0(P, R) \ge 2\sqrt{\phi(P)\phi(R)},
+    \]
+    with equality only for proportional triples.
+    This follows from Cauchy--Schwarz and the identity
+    \[
+        (a_P a_R - \|b_P\|\|b_R\|)^2 - \phi(P)\phi(R)
+        =(a_P\|b_R\|-a_R\|b_P\|)^2 .
+    \]
+    Initially allow any test in this open cone with $\phi(T) = 1$ and $B_0(T, \mathcal{K}) \ge 0$.
+    Pairing such a test with a feasible residual proves the lower bound on the infimum.
+
+    If $M > 0$, a maximizing sequence of positive objectives has bounded widths and bounded packet norms.
+    Take a weakly convergent subsequence.
+    The norm-closed convex cone $\mathcal{K}$ is weakly closed and $\phi$ is weakly upper semicontinuous.
+    Thus an optimal residual $P = D - K$ exists, with strictly positive widths.
+    Vary $K$ by positive multiples of any element of $\mathcal{K}$ and differentiate at zero to get $B_0(P, \mathcal{K}) \ge 0$.
+    Vary the coefficient of $K$ itself in both directions to get $B_0(P, K) = 0$.
+    Now $P/\sqrt{M}$ attains the required value and the equality condition proves uniqueness among the enlarged tests.
+
+    If $M = 0$, separate $D$ from the open convex cone $\mathcal{K} + \{a > \|b\|\}$.
+    The separating functional can be written $B_0(T, \cdot)$ with $T \ne 0$.
+    Homogeneity gives $B_0(T, D) \le 0$ and nonnegativity on both cones, the latter by continuity.
+    Testing against the open cone gives $a_T \ge \|b_T\|$, in particular $a_T > 0$.
+    Add $(\epsilon, \epsilon, 0)$ to $T$ and divide by the square root of the new quadratic value.
+    That value is at least $2\epsilon a_T$, so the positive part of the normalized pairing with $D$ tends to zero.
+
+    Finally $B_0(T, \mathcal{K}) \ge 0$ is precisely nonnegativity of the difference of the two sides of the test inequality as a distribution.
+    The spectral sum defines a distribution by Cauchy--Schwarz and the zero count.
+    Convolve with an even smooth compactly supported probability kernel shrinking to the origin.
+    This multiplies both widths by the kernel's integral against $\cosh(t/2)$ and each sample by its Fourier multiplier.
+    The resulting triples converge in norm and their inequalities hold pointwise.
+    At each fixed smoothing scale the weighted absolute sum of the new samples is finite by rapid decay and Cauchy--Schwarz.
+    Truncate with omitted weighted sum below $\epsilon$, and add $2\epsilon$ to each width to obtain strict inequality.
+    The resulting tests converge to the original test after normalization to $\phi = 1$.
+    This proves \eqref{eq:dual}.
+\end{proof}
+
+\subsection{Two restrictions on recovering the length}
+The four-axis length in \eqref{eq:product} constrains the possible degree-one length at positive widths.
+Here the support interval stays fixed.
+
+\begin{proposition}
+    \label{prop:four}
+    Let $f \ge 0$ be supported in a compact interval $J = [a, b]$ of length $L > 0$ and let $E = Q(f) > 0$.
+    At fixed $x, y > 0$,
+    \[
+        0 \le E - d_{x, y}(f)\le
+        C_{J, x, y, E}\left(E^2 - \tfrac{1}{2} h_2(f)\right)^{1/4}.
+    \]
+    For a sequence at these fixed data, $h_2(f) \to 2E^2$ if and only if $\int f \to 0$, equivalently $F_f(z) \to e^{Ez}$ locally uniformly.
+\end{proposition}
+
+\begin{proof}
+    Write $m = \int f$, $\Delta = E^2 - h_2(f)/2 = \sum_{\gamma > 0}|\widehat{f}(\gamma)|^4$.
+    For $k = f*\check{f}$ with $\check{f}(t) = f(-t)$ we have $Q(k) = \Delta$, $\int k = m^2$ and support in $[-L, L]$.
+    By \cite[Proposition~5.7]{I} and Cauchy--Schwarz,
+    \[
+        \frac{c_{2L}}{2L}m^4 \le \Delta \le m^2 E ,
+    \]
+    using $|\widehat{f}|\le m$ on the right.
+    If both masses fit, subtract all of $f$ in \eqref{eq:cut} to get $E - d_{x, y}(f) \le xm_{+}(f) + ym_{-}(f)$.
+    Otherwise this last sum exceeds $xy$, and $E - d_{x, y}(f) \le E$.
+    The sum is bounded by $(xe^{b/2} + ye^{-a/2})m$, proving the estimate.
+
+    Draw $r$ indices independently with probabilities $|\widehat{f}(\gamma)|^2/E$, distinguishing repeated copies.
+    The probability of a collision is $1 - h_r(f)/(r!E^r)$ by \eqref{eq:product}.
+    It is at most $\binom{r}{2}\Delta/E^2$ by the union bound.
+    Thus for $|z|\le R$,
+    \[
+        |F_f(z) - e^{Ez}|\le R^2 e^{ER}\Delta/2 .
+    \]
+    Conversely, local uniform convergence gives convergence of the quadratic coefficient.
+\end{proof}
+
+Even exact knowledge of both endpoint masses and finitely many further linear observations can leave nearly the whole interval of possible lengths.
+The next statement allows the readings to depend on the widths.
+It applies to arbitrary real linear functionals on the space $V$ of real smooth profiles supported in $J$.
+
+\begin{theorem}[Finite observations]
+    \label{thm:finite}
+    Fix $J = [a, b]$ with $a < b$, $E > 0$, $0 < \theta < 1$ and a positive integer $k$.
+    For all sufficiently large adjusted widths $x, y$, any deterministic procedure using at most $k$ adaptive real linear observations admits a single sequence of answers consistent with every value of $d_{x, y}(f)$ in $[0, \theta E]$.
+    The profiles have energy $E$, are positive precisely in the interior of $J$ and have the same two masses.
+    The procedure may know these data in advance.
+    The raw poles are common and have positive widths.
+\end{theorem}
+
+\begin{proof}
+    Fix $p \in V$ positive throughout the interior, scaled to energy $0 < e < (1 - \theta)E$ by \cite[Proposition~5.7]{I}.
+    For any linear $L:V \to \R^m$ with $m = k + 2$ including the masses we will keep $L(f) = L(p)$.
+    A smooth nonnegative partition of unity on $J$ splits $p$ into a sum of nonzero pieces $p_j$ of support diameter at most $\delta$.
+    There is a nonnegative combination $g$ of at most $m$ pieces with $L(g) = L(p)$.
+    Indeed start with all coefficients one.
+    While more than $m$ remain, take a dependence among their image vectors, oriented to have a positive coefficient.
+    Subtract the largest multiple preserving nonnegativity of the current coefficients.
+    This removes at least one term.
+    Each surviving coefficient is bounded by $m_{-}(p)/m_{-}(p_j)$.
+
+    By Cauchy--Schwarz a nonnegative $g$ with the prescribed masses supported on a set of measure at most $u$ in $J$ has
+    \[
+        Q(g) \ge c_{b - a}e^{a}m_{-}(p)^2/u .
+    \]
+    Choose a fixed coarse partition at scale $\delta_0$ so this bound exceeds $E$ even at $u = 2m\delta_0$.
+    Form $g_0$ as above and $g_1$ from any finer partition at scale $\delta < \delta_0$.
+    Write $G_t = (1 - t)g_0 + tg_1$ for $0 \le t \le 1$.
+    The support bound gives $Q(G_t) > E$.
+    There is a continuous choice $0 < r_t < 1$ such that
+    \[
+        f_t = (1 - r_t)p + r_t G_t, \qquad Q(f_t) = E .
+    \]
+    Indeed the quadratic in $r$ for $Q((1 - r)p + rG_t) - E$ has positive leading coefficient, is negative at zero and positive at one.
+    The original term in $p$ preserves the full positivity set.
+
+    All possible $f_0$ are bounded combinations of the same coarse pieces, independently of $L$.
+    They have uniformly bounded allowances by \cite[Lemma~13.9, (13.5)]{I} using the actual profiles.
+    Choose $x, y$ above these bounds and the prescribed masses.
+    This makes $d_{x, y}(f_0) = 0$.
+    At the other endpoint,
+    \[
+        r_1\sqrt{Q(g_1)} \le \sqrt{E} + \sqrt{e}, \qquad r_1 = O(\sqrt{\delta}).
+    \]
+    Subtract only $r_1g_1$ in \eqref{eq:cut} to obtain
+    \[
+        d_{x, y}(f_1) \ge E - (1 - r_1)^2e - r_1(xm_{+}(p) + ym_{-}(p))
+        \ge E - e - O_{x, y}(\sqrt{\delta}).
+    \]
+    The last bound exceeds $\theta E$ for sufficiently small $\delta$.
+
+    For each fixed choice of the two partitions the path has continuous coefficients on finitely many smooth nonnegative generators.
+    On a bounded coefficient box the section length is Lipschitz.
+    Indeed one coordinate increase of size $u$ gives a section gain bounded by $O(u)$ by \eqref{eq:variation}, since the marginals are uniformly bounded on $J$ and the raw widths are positive.
+    Compare two vectors through their coordinatewise maximum.
+    The Euler formula now gives continuity of $d_{x, y}$ along the path.
+    The intermediate value theorem gives every required length.
+
+    Answer each query by its value on $p$ while supplying the target energy $E$ and the masses of $p$.
+    At every stage the preceding construction applies to the queries so far, padding the list by zeros.
+    Hence every prefix is consistent with a legitimate input.
+    Applying it once more to the final list gives the desired family following the same deterministic sequence.
+\end{proof}
+
+\section{Concentration for a narrowing seam}
+\label{sec:narrow}
+We compress a fixed shape to an interval of length $\delta$ and keep its energy equal to one.
+The two masses tend to zero, yet the width required for concentration tends to infinity.
+At the scale of this width, the Euler envelope has a simple limiting optimizer obtained by cutting the shape off at a constant height.
+
+Fix $t_0 \in \R$ and a nonnegative shape $F \in C_c^\infty(0, 1)$ with $\|F\|_2 = 1$.
+Extend shapes by zero to the line.
+For $0 < \delta < \log 2$ write
+\[
+    \ell = \log(1/\delta), \qquad U = \sqrt{\ell/\delta}, \qquad
+    V_\delta(t) = V\big((t - t_0)/\delta\big).
+\]
+Here $\ell$ denotes the logarithm.
+For all sufficiently small $\delta$, let $f_\delta = A_\delta F_\delta$ with $A_\delta > 0$ chosen so that $Q(f_\delta) = 1$.
+The lemma below justifies this choice.
+For Lipschitz shapes supported in $\supp F$ define
+\begin{equation}
+    \label{eq:narrowform}
+    \begin{aligned}
+        PV(s) &= \int_0^1 \frac{2V(s) - V(s + r) - V(s - r)}{2r}\,\ud r, \\
+        C &= -\gamma_{\mathrm{E}} - \log(2\pi), \qquad
+        D(V) = C\|V\|_2^2 + \langle V, PV\rangle,
+    \end{aligned}
+\end{equation}
+where $\gamma_{\mathrm{E}}$ is Euler's constant.
+In the normalization of Chen and Weth \cite[Theorem~1.1, (1.4)--(1.5)]{CW},
+$P + CI = L_\Delta/2 - \log(2\pi)I$ on the unit interval for smooth shapes extended by zero.
+Indeed their one-dimensional constants are $c_1 = 1$ and $\rho_1 = -2\gamma_{\mathrm{E}}$, and the integral over distances greater than one vanishes on the interval.
+Unless otherwise specified, integrals and inner products of shapes are over $[0, 1]$.
+
+\begin{lemma}
+    \label{lem:narrow}
+    On $0 \le s \le 1$ the operator in \eqref{eq:operator} satisfies
+    \[
+        (\mathcal{L} V_\delta)(t_0 + \delta s) = (\mathcal{B}_\delta V)(s), \qquad
+        \mathcal{B}_\delta = \ell I + CI + P + \mathcal{R}_\delta,
+    \]
+    where $\|\mathcal{R}_\delta\|_{2 \to 2} + \|\mathcal{R}_\delta\|_{\infty \to \infty} = O(\delta)$.
+    In particular, as $\delta \downarrow 0$,
+    \begin{equation}
+        \label{eq:narrowamp}
+        A_\delta = \sqrt{\frac{2}{\delta\ell}}
+        \left(1 - \frac{D(F)}{2\ell} + O(\ell^{-2})\right), \qquad
+        m_\pm(f_\delta) = O(U^{-1}).
+    \end{equation}
+\end{lemma}
+
+\begin{proof}
+    Start with a cutoff $L > \delta$ in \eqref{eq:operator} on $[t_0, t_0 + \delta]$.
+    Every prime power shifts the argument by at least $\log 2$, so its contribution vanishes.
+    For shifts of size at least $\delta$ only the diagonal term remains, which lets us shorten the cutoff to $\delta$.
+    The resulting constant involves
+    \[
+        2\int_\delta^\infty K(z)\,\ud z
+        = \int_{2\delta}^\infty \frac{e^{-u/4}}{1 - e^{-u}}\,\ud u
+        = -\log(1 - e^{-2\delta}) + \psi(1) - \psi(1/4) + O(\delta).
+    \]
+    Indeed, subtract $e^{-u}/(1 - e^{-u})$ from the integrand.
+    The difference is bounded at zero and its integral from zero to infinity is the digamma difference by the geometric series.
+    Adding $\psi(1/4) - \log\pi$ gives $\ell + C + O(\delta)$.
+
+    In the remaining integral use $z = \delta r$.
+    Uniformly for $0 < r \le 1$ we have $\delta K(\delta r) = 1/(2r) + O(\delta)$.
+    Translation with zero extension followed by restriction has norm at most one on both spaces, proving the bounds for $\mathcal{R}_\delta$.
+    Opposite shifts are adjoint on $L^2$.
+    In particular the form is symmetric, and
+    \begin{equation}
+        \label{eq:narrowdiff}
+        \langle V, PV\rangle
+        = \int_0^1 \|V(\cdot + r) - V\|_{L^2(\R)}^2\,\frac{\ud r}{2r} \ge 0.
+    \end{equation}
+    Lipschitz continuity justifies the integrals.
+
+    By the quadratic formula of Section~\ref{sec:envelope},
+    \[
+        Q(F_\delta) = m_{-}(F_\delta)m_{+}(F_\delta)
+        + \frac{\delta}{2}\big(\ell + D(F) + O(\delta)\big).
+    \]
+    Each mass here is $O(\delta)$.
+    The energy is therefore positive for small $\delta$, and taking its inverse square root proves \eqref{eq:narrowamp}.
+\end{proof}
+
+\subsection{The limiting length}
+In this section $X, Y$ denote scale factors for the adjusted widths.
+We write $X', Y'$ for the raw widths at the fixed pins.
+
+\begin{theorem}
+    \label{thm:narrow}
+    Let $x = XU$ and $y = YU$ with $X, Y > 0$ fixed.
+    Write
+    \[
+        c = \frac{Xe^{t_0/2} + Ye^{-t_0/2}}{\sqrt{2}}, \qquad
+        V_* = \min(F, c).
+    \]
+    Then
+    \begin{equation}
+        \label{eq:narrowlength}
+        \begin{aligned}
+            d_{x, y}(f_\delta)
+            &= \int (F - c)_{+}^2 \\
+            &\quad + \frac{D(F)\big(\|V_*\|_2^2 + c\int (F - V_*)\big) - D(V_*)}{\ell}
+            + O(\ell^{-2}).
+        \end{aligned}
+    \end{equation}
+    The error is uniform on compact subsets of the positive $(X, Y)$ quadrant.
+    Every smooth competitor $A_\delta V_\delta$ within $O(\ell^{-2})$ of the Euler supremum satisfies $\|V - V_*\|_2 = O(\ell^{-1})$.
+\end{theorem}
+
+\begin{proof}
+    The raw widths $X' = x - m_{-}(f_\delta)$ and $Y' = y - m_{+}(f_\delta)$ are positive for small $\delta$ by \eqref{eq:narrowamp}.
+    In Theorem~\ref{thm:envelope} the competitors are $A_\delta V_\delta$ with $0 \le V \le F$ smooth.
+    With $t = t_0 + \delta s$, write
+    \[
+        \begin{aligned}
+            z_\delta &= \delta A_\delta^2/2
+            = \ell^{-1}\big(1 - D(F)/\ell + O(\ell^{-2})\big), \\
+            a_\delta(s) &= \delta A_\delta(Y'e^{-t/2} + X'e^{t/2})
+            = 2c - cD(F)/\ell + O(\ell^{-2}).
+        \end{aligned}
+    \]
+    The second expansion holds uniformly on $[0, 1]$ since the exponentials vary by $O(\delta)$ and both mass corrections are $O(U^{-1})$.
+    Subtracting $X'Y'$ from the Euler characteristic gives the objective
+    \[
+        J_\delta(V) = \langle a_\delta, V\rangle
+        - z_\delta\langle V, \mathcal{B}_\delta V\rangle, \qquad
+        d_{x, y}(f_\delta) = \sup_V J_\delta(V) - J_\delta(F).
+    \]
+
+    We first bound the error in evaluating the supremum at the Lipschitz shape $V_*$.
+    By \eqref{eq:narrowdiff} and Lemma~\ref{lem:narrow},
+    $z_\delta\langle w, \mathcal{B}_\delta w\rangle \ge \tfrac{1}{2}\|w\|_2^2$
+    for all Lipschitz shapes supported in $\supp F$ once $\delta$ is small.
+    The Lipschitz constant of $V_*$ is at most $\|F'\|_\infty$, so $PV_*$ is uniformly bounded.
+    Consequently
+    \[
+        \|a_\delta - 2z_\delta\mathcal{B}_\delta V_* - 2(c - V_*)\|_2 = O(\ell^{-1}).
+    \]
+    For $w = V - V_*$ we have $(c - V_*)w \le 0$ pointwise, since wherever $V_* < c$ we have $V_* = F$.
+    Expanding the quadratic exactly gives a constant $C_1$ such that
+    \[
+        J_\delta(V) - J_\delta(V_*)
+        \le \frac{C_1}{\ell}\|w\|_2 - \frac{1}{2}\|w\|_2^2
+        \le \frac{C_1^2}{2\ell^2}.
+    \]
+
+    For the reverse bound average $\min(F, c - h)$ against a smooth probability density supported in $0 < h < \epsilon < c$.
+    This gives a smooth function of $F$ between zero and $F$, with the same Lipschitz bound.
+    As $\epsilon \downarrow 0$ these competitors converge uniformly to $V_*$.
+    Their difference forms converge by dominated convergence in \eqref{eq:narrowdiff}, since the squared translation differences are $O(r^2)$.
+    Thus $\sup_V J_\delta(V) \ge J_\delta(V_*)$.
+    The quadratic bound now also proves the asserted distance estimate.
+
+    Only $V = F$ and $V = V_*$ require a second term.
+    At both shapes,
+    \[
+        J_\delta(V) = 2c\int V - \|V\|_2^2
+        + \frac{D(F)\|V\|_2^2 - D(V) - cD(F)\int V}{\ell}
+        + O(\ell^{-2}).
+    \]
+    Subtract the value at $F$ from the value at $V_*$.
+    The leading difference is $(F - c)^2$ integrated over $F > c$, giving \eqref{eq:narrowlength}.
+    The bounds used above are uniform when $X, Y$ range over a compact subset of the positive quadrant.
+\end{proof}
+
+\subsection{The threshold and a small first width}
+The limiting length is zero for $c \ge \max F$.
+To locate the exact threshold we use the pointwise criterion of Section~\ref{sec:envelope}.
+
+\begin{corollary}
+    \label{cor:narrowthreshold}
+    Let $M = \max F$ and $B_M = \{s : F(s) = M\}$.
+    The symmetric concentration threshold satisfies
+    \[
+        \tau(f_\delta) = \frac{U}{\sqrt{2}\cosh(t_0/2)}
+        \left(M + \frac{\max_{B_M} PF + (C - D(F)/2)M}{\ell}
+        + o(\ell^{-1})\right).
+    \]
+\end{corollary}
+
+\begin{proof}
+    Comparing \eqref{eq:marginal} and \eqref{eq:operator} gives
+    \[
+        S_{f_\delta}(t) = \mathcal{L} f_\delta(t)
+        + m_{+}(f_\delta)e^{-t/2} + m_{-}(f_\delta)e^{t/2}.
+    \]
+    For any $t$ outside $[t_0, t_0 + \delta]$ apply \eqref{eq:operator} on an interval containing both $t$ and the support, with the corresponding larger cutoff.
+    The diagonal vanishes and every translated term has nonpositive sign.
+    Thus $S_{f_\delta}(t)/(2\cosh(t/2))$ is at most the larger mass, which is $O(U^{-1})$.
+
+    Inside the interval Lemma~\ref{lem:narrow} gives, uniformly in $s$,
+    \[
+        \frac{S_{f_\delta}(t_0 + \delta s)}{\sqrt{2}U}
+        = F(s) + \ell^{-1}\big(PF(s) + (C - D(F)/2)F(s)\big) + O(\ell^{-2}).
+    \]
+    The relative variation of $\cosh(t/2)$ is $O(\delta)$.
+    Since $M > 0$, the maximum of the quotient by $2\cosh(t/2)$ dominates both masses for small $\delta$, so Corollary~\ref{cor:threshold} identifies it with $\tau(f_\delta)$.
+    Every cluster point of the rescaled maximizers belongs to $B_M$ by uniform convergence.
+    The correction is continuous by dominated convergence in \eqref{eq:narrowform}.
+    Using $F \le M$ at the maximizers gives the upper bound for the second term, and evaluating at a maximizer of $PF$ on $B_M$ gives the reverse bound.
+\end{proof}
+
+When one adjusted width is comparable to a mass, its raw coefficient can be negative.
+We can still compute the length in the following range.
+
+\begin{proposition}
+    \label{prop:narrowsmall}
+    Let $x = \xi/U$ and $y = YU$ with $\xi, Y > 0$ fixed, and write $c_* = Ye^{-t_0/2}/\sqrt{2}$.
+    If
+    \[
+        \xi < \sqrt{2}e^{-t_0/2}\int (F - c_*)_{+},
+    \]
+    then for all sufficiently small $\delta$ the section object is zero and $d_{x, y}(f_\delta) = 1 - \xi Y$.
+\end{proposition}
+
+\begin{proof}
+    Choose $\eta > 0$ small enough that the strict inequality persists with $c_* + \eta$.
+    By smoothing the positive part from below, choose a smooth shape $R$ with $0 \le R \le (F - c_* - \eta)_{+}$ and $\sqrt{2}e^{-t_0/2}\int R > \xi$.
+    By \eqref{eq:narrowamp},
+    \[
+        U m_{-}(A_\delta R_\delta) \longrightarrow \sqrt{2}e^{-t_0/2}\int R.
+    \]
+    Thus for small $\delta$ we can choose $\lambda_\delta \in (0, 1)$ so that the balanced cut $q = \lambda_\delta A_\delta R_\delta$ has $m_{-}(q) = x$.
+
+    Hold the raw pins of $B$ fixed along $f_\delta - vq$, $0 \le v \le 1$.
+    The adjusted widths are $(1 - v)x$ and $y - vm_{+}(q)$, the latter positive since $m_{+}(q) = O(U^{-1})$.
+    On the support of $q$, Lemma~\ref{lem:narrow} applied to the uniformly Lipschitz shapes $F - v\lambda_\delta R$ gives
+    \[
+        \frac{g_{B, f_\delta - vq}(t_0 + \delta s)}{A_\delta\ell}
+        = c_* - \big(F(s) - v\lambda_\delta R(s)\big) + O(\ell^{-1})
+        \le -\eta + O(\ell^{-1}).
+    \]
+    Here the first raw width is $O(U^{-1})$, the second is $YU + O(U^{-1})$, and $A_\delta\ell \sim \sqrt{2}U$.
+    Theorem~\ref{thm:variation} therefore gives zero section gain in the increase from $f_\delta - q$ to $f_\delta$.
+    At the lower endpoint the zero first width excludes sections by singleton inertia \cite[Definition~11.5]{I}.
+    Faithfulness gives vanishing at the upper endpoint as well.
+    There inertia excludes degree two, so \eqref{eq:rr} gives the claimed degree-one length.
+\end{proof}
+
+\section{A numerical test of the envelope}
+\label{sec:num}
+For the finite element analysis of the one-dimensional Dirichlet problem for the logarithmic Laplacian see \cite[Theorem~1.2]{FEM}.
+Our grid argument uses positivity of the diagonal excess on a short interval and estimates the optimized quadratic value.
+We evaluate both lengths for one fixed shape and compare the transition with the two terms in Theorem~\ref{thm:narrow}.
+The calculation uses \eqref{eq:operator} without a list of zeros.
+The short interval also eliminates every prime-power shift.
+Choose $t_0 = 0$, $\delta = e^{-\ell}$, $\ell \ge 3$, and let
+\[
+    F(s) =
+    \begin{cases}
+        C_F\exp(1 - 1/(1 - u^2)), & |u|<1, \\
+        0, & |u|\ge 1,
+    \end{cases}
+    \qquad u = \tfrac{8}{3}(s - 1/2), \qquad \int F^2 = 1,
+\]
+where $C_F > 0$.
+Set $x = y = cU/\sqrt{2}$, $1/4 \le c \le 7/4$, and report the threshold $T = \sqrt{2}\,\tau(f_\delta)/U$ in the same units as $c$.
+For the exact profile $f_\delta = A_\delta F_\delta$ we have $s_B(f_\delta) = x^2 - 1 + d_{x, y}(f_\delta)$.
+
+\subsection{Normalization and the grid problem}
+On $[0, 1]$ use the operator $\mathcal{B}_\delta$ in Lemma~\ref{lem:narrow} with zero extension.
+Let $k(r) = \delta K(\delta r)$, $v_0 = \tanh(\delta/4)$ and $C = -\gamma_{\mathrm{E}} - \log(2\pi)$.
+Then
+\begin{align*}
+    \mathcal{B}_\delta v(s)&=\beta v(s) +
+        \int_0^1 \big(2v(s) - v(s + r) - v(s - r)\big)k(r)\,\ud r, \\
+    \beta&=\ell + C + \log\frac{\delta/4}{v_0} - 2\arctan v_0 .
+\end{align*}
+Indeed $y = e^{-z/2}$ gives $2\int_\delta^\infty K(z)\,\ud z = 4\int_0^{e^{-\delta/2}}(1 - y^4)^{-1}\,\ud y$.
+Evaluation and the duplication and reflection formulas for $\psi(1/4)$ yield the displayed constant.
+In particular $\beta \ge \ell + C - \delta/2 > \ell/6$ and $\beta = O(\ell)$.
+
+Define $E_\pm(s) = e^{\pm\delta s/2}$ and $I_\pm = \int_0^1 E_\pm F$.
+With the real $L^2[0, 1]$ pairing, write
+\[
+    z = (\langle F, \mathcal{B}_\delta F\rangle + 2\delta I_{+}I_{-})^{-1},
+    \quad p = \delta(I_{+}E_{-}+I_{-}E_{+}), \quad
+    a_0 = \tfrac{1}{2}\sqrt{\ell/z}\,(E_{-}+E_{+}), \quad b = ca_0 - p .
+\]
+Thus $A_\delta = \sqrt{2z/\delta}$ and both mass terms are included in $b$.
+Theorem~\ref{thm:envelope} and Corollary~\ref{cor:threshold} give
+\begin{equation}
+    \label{eq:computable}
+    \begin{aligned}
+        J(v)&=z\langle v, 2b - \mathcal{B}_\delta v\rangle, \qquad
+        d_{x, y}(f_\delta) = \sup_{0 \le v \le F} J(v) - J(F), \\
+        T&=\max_{s \in[0, 1]}\frac{\mathcal{B}_\delta F(s) + p(s)}{a_0(s)} .
+    \end{aligned}
+\end{equation}
+Here the supremum uses smooth competitors extended by zero.
+For the width checks, $\mathcal{B}_\delta \ge \beta I$ as a form and $I_\pm \le e^{\delta/2}$, so $z \le 6/\ell$.
+In units of $c$ the two masses are $2\delta\sqrt{z/\ell}\,I_\pm < 0.09$.
+The maximum in \eqref{eq:computable} is at least
+$1/(z\langle F, a_0\rangle) \ge e^{-\delta/2}/\sqrt{6} > 0.39$ by integrating against $F$.
+Outside the interval the off-support bound in the proof of Corollary~\ref{cor:narrowthreshold} gives at most the larger rescaled mass.
+This justifies the use of the pointwise test.
+
+Use an even number $n$ of equal subintervals, $h = 1/n$, and extend interior grid vectors by zero.
+Use the trapezoid rule in both variables.
+For the integral of second differences take $w_j = h k(jh)$ for $1 \le j < n$, $w_n = h k(1)/2$, omitting the zero shift.
+This gives
+\[
+    \mathcal{B}_n = aI - W_n, \qquad
+    a = \beta + 2\sum_{j = 1}^n w_j, \qquad
+    (W_n v)_i = \sum_{j = 1}^n w_j(v_{i + j} + v_{i - j}).
+\]
+The scalar product is $h\sum_{i = 1}^{n - 1}u_i v_i$.
+Subscripts $n$ on the remaining quantities denote the corresponding quadratures.
+One may first normalize the sampled shape in this scalar product.
+This factor cancels in $T_n$ and the objective gain by homogeneity.
+The grid mass estimates above still hold with this normalization.
+In particular $b_n > 0$.
+The unique grid maximizer is the fixed point of
+\begin{equation}
+    \label{eq:grid}
+    v\longmapsto\min\{F, (b_n + W_nv)/a\}
+\end{equation}
+coordinate by coordinate.
+Indeed $\mathcal{B}_n \ge \beta I$, the map preserves the box and is a contraction in the supremum norm with factor at most $1 - \beta/a$.
+At a fixed point the gradient of the objective vanishes off the upper contact set and is nonnegative there, proving optimality by strict concavity.
+Starting with $F$ gives a decreasing sequence.
+The implementation uses a symmetric convolution padded to length $2n$, which gives the indicated shifts on all interior nodes without wraparound.
+
+\begin{proposition}[Consistency of the grid]
+    \label{prop:grid}
+    For the stated shape, uniformly for $\ell \ge 3$ and $1/4 \le c \le 7/4$, the exact grid threshold and exact maximum gain satisfy
+    \[
+        |T_n - T|+|d_n - d_{x, y}(f_\delta)|=O(n^{-2}).
+    \]
+    If one stops after an update of size at most $\epsilon$ in supremum norm, the additional error in the grid maximum in exact arithmetic is at most $z_n(a - \beta)^2\epsilon^2/\beta$.
+\end{proposition}
+
+\begin{proof}
+    Sample the original normalized $F$ directly.
+    The constants below are uniform over the displayed range.
+    Write $k(r) = \kappa(\delta r)/r$ where $\kappa$ extends smoothly to zero.
+    On $F$ the differenced integrand extends smoothly with value zero at zero and uniformly bounded first two derivatives in $r$.
+    Hence $\mathcal{B}_n F = \mathcal{B}_\delta F + O(h^2)$ at grid points, $z_n/z = 1 + O(h^2)$ and $b_n - b = O(\ell h^2)$.
+    Here $1/z \asymp \ell$ and $\|\mathcal{B}_\delta F\|_{C^2} \ll \ell$ by the same difference estimate.
+    The quotient defining $T$ has bounded second derivative and an interior maximum since at the endpoints $\mathcal{B}_\delta F \le 0$.
+    Sampling near a maximizer gives the threshold estimate.
+
+    \emph{Regularity of the grid maximizers.}
+    Let $V_n$ interpolate the fixed point linearly with zero extension.
+    Write $M_1$ for the largest absolute first difference of the nodal values and $M_2$ for the largest \emph{signed} centered second difference.
+    For the minimum of two functions, an absolute first difference is bounded by the larger of the two absolute differences.
+    A centered second difference is bounded above by that of the branch active at the center.
+    Since the obstacle vanishes near both endpoints, one can use the full shifted sum on the zero-extended lattice.
+    The neighboring values outside the interval still satisfy the minimum rule with a positive extension of $b_n$.
+    Taking maxima gives, for $j = 1, 2$,
+    \[
+        M_j \le \max\left\{O(h^j), \frac{O(\ell h^j) + (a - \beta)M_j}{a}\right\}.
+    \]
+    Since $\beta > \ell/6$ we have $M_j = O(h^j)$.
+    The interpolants are uniformly Lipschitz.
+    The signed second differences sum to zero, so the variation of the slopes is uniformly bounded as well.
+
+    \emph{Quadrature of the form.}
+    For uniformly bounded Lipschitz functions $v$ supported in $[0, 1]$ with uniformly bounded variation of their derivatives, we claim that
+    \[
+        J_n(v|_{\mathrm{grid}}) = J(v) + O(h^2).
+    \]
+    The trapezoid error for a function with derivative of bounded variation is bounded by $h^2$ times that variation, by integrating the deviation from the secant on each cell.
+    This deals with the local terms since $z = O(1/\ell)$.
+    For the difference form let $D_r(s) = v(s + r) - v(s)$ and $q(r) = \int_\R D_r(s)^2\,\ud s$.
+    The grid form uses the double trapezoid sum for $\int_0^1 k(r)q(r)\,\ud r$ by the exact lattice shifts.
+    Since $\|D_r'\|_1 \le r\Var(v')$,
+    \[
+        \Var((D_r^2)')\le
+        2\|D_r'\|_\infty\|D_r'\|_1 + 2\|D_r\|_\infty\Var(D_r') = O(r).
+    \]
+    The inner errors $O(rh^2)$ therefore sum to $O(h^2)$ against the weights.
+    Differentiating the correlation on opposite factors gives
+    $q''(r) = 2\int_\R v'(s + r)v'(s)\,\ud s$, first distributionally, then continuously.
+    This is Lipschitz by the same translation estimate.
+    Thus $k(r)q(r) = \kappa(\delta r)\int_0^1 q'(tr)\,\ud t$ vanishes at zero and has Lipschitz derivative.
+    This proves the claim for the integrated form, even at corners of the optimizer.
+
+    \emph{Comparison of maxima.}
+    For each fixed $\ell, c$ a subsequence of $V_n$ converges uniformly to a feasible $v$ with the same bounds by compactness and lower semicontinuity of variation of the slopes.
+    The continuum form passes to the limit by dominated convergence.
+    Sampling each fixed smooth competitor and using the quadrature claim gives $J(v)$ at least the smooth supremum.
+    Conversely, any feasible Lipschitz function can be approximated from below by smooth competitors of uniformly bounded slope.
+    Mollify at radius $\epsilon$, subtract $\epsilon$ times the Lipschitz constant, then take a smooth approximation to the positive part from below as in Section~\ref{sec:envelope}.
+    This proves equality with the smooth supremum.
+    Sampling $v$ now gives the lower bound for the grid maximum with uniform error $O(h^2)$ since its slope bounds are uniform.
+    For the upper bound replace $V_n$ by $\min(V_n, F)$.
+    This changes the interpolant by $O(h^2)$ in supremum norm since the interpolated obstacle differs from $F$ by that much.
+    It costs $O(h^2)$ in $J$ by symmetry and the bound $\|\mathcal{B}_\delta v\|_\infty = O(\ell)$ on these Lipschitz families.
+    Apply the quadrature claim to $V_n$ itself and subtract the value at $F$.
+
+    Finally, if the last iterate is $v$ and the preceding one is $u$, the vector $b_n + W_nu - av$ is nonnegative and supported where $v = F$.
+    The residual $W_n(v - u)$ has norm at most $(a - \beta)\epsilon$.
+    Expanding the quadratic at $v$ in a feasible direction of grid $L^2$ norm $t$ thus bounds the gain by $z_n(2t(a - \beta)\epsilon - \beta t^2)$.
+    Maximizing in $t$ proves the stopping bound.
+\end{proof}
+
+\subsection{Computed values}
+The calculation uses $n = 1024, 4096, 16384$ and stops \eqref{eq:grid} at a successive difference of at most $10^{-13}$.
+For $\ell = 3$ the last grid gives $\tau\simeq7.94269$.
+At $c = 1$ the two lengths are approximately $29.17634$ and $0.04803$.
+At $c = 1.5$ the same grid gives a zero gain for $\ell = 4$ and a gain of about $0.0003993$ for $\ell = 8$.
+Figure~\ref{fig:transition} shows why a single value of $c$ need not give the same concentration behavior at every scale.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[font=\small]
+        \begin{scope}[x=6.3cm,y=1.52cm]
+            \foreach \v in {0.5,1,1.5}{
+                \draw[ink!13] (0,\v)--(1,\v);
+                \node[left,ink] at (0,\v) {$\v$};
+            }
+            \fill[sea!10] (0,0) -- plot coordinates {(0.00000,0.000000)
+                (0.01000,0.000000)
+                (0.02000,0.000000)
+                (0.03000,0.000000)
+                (0.04000,0.000000)
+                (0.05000,0.000000)
+                (0.06000,0.000000)
+                (0.07000,0.000000)
+                (0.08000,0.000000)
+                (0.09000,0.000000)
+                (0.10000,0.000000)
+                (0.11000,0.000000)
+                (0.12000,0.000000)
+                (0.13000,0.000000)
+                (0.14000,0.000013)
+                (0.15000,0.001912)
+                (0.16000,0.016235)
+                (0.17000,0.053193)
+                (0.18000,0.113032)
+                (0.19000,0.190226)
+                (0.20000,0.278320)
+                (0.21000,0.371932)
+                (0.22000,0.467129)
+                (0.23000,0.561234)
+                (0.24000,0.652518)
+                (0.25000,0.739925)
+                (0.26000,0.822857)
+                (0.27000,0.901021)
+                (0.28000,0.974326)
+                (0.29000,1.000000)
+                (0.30000,1.000000)
+                (0.31000,1.000000)
+                (0.32000,1.000000)
+                (0.33000,1.000000)
+                (0.34000,1.000000)
+                (0.35000,1.000000)
+                (0.36000,1.000000)
+                (0.37000,1.000000)
+                (0.38000,1.000000)
+                (0.39000,1.000000)
+                (0.40000,1.000000)
+                (0.41000,1.000000)
+                (0.42000,1.000000)
+                (0.43000,1.000000)
+                (0.44000,1.000000)
+                (0.45000,1.000000)
+                (0.46000,1.000000)
+                (0.47000,1.000000)
+                (0.48000,1.000000)
+                (0.49000,1.000000)
+                (0.50000,1.000000)
+                (0.51000,1.000000)
+                (0.52000,1.000000)
+                (0.53000,1.000000)
+                (0.54000,1.000000)
+                (0.55000,1.000000)
+                (0.56000,1.000000)
+                (0.57000,1.000000)
+                (0.58000,1.000000)
+                (0.59000,1.000000)
+                (0.60000,1.000000)
+                (0.61000,1.000000)
+                (0.62000,1.000000)
+                (0.63000,1.000000)
+                (0.64000,1.000000)
+                (0.65000,1.000000)
+                (0.66000,1.000000)
+                (0.67000,1.000000)
+                (0.68000,1.000000)
+                (0.69000,1.000000)
+                (0.70000,1.000000)
+                (0.71000,1.000000)
+                (0.72000,0.974326)
+                (0.73000,0.901021)
+                (0.74000,0.822857)
+                (0.75000,0.739925)
+                (0.76000,0.652518)
+                (0.77000,0.561234)
+                (0.78000,0.467129)
+                (0.79000,0.371932)
+                (0.80000,0.278320)
+                (0.81000,0.190226)
+                (0.82000,0.113032)
+                (0.83000,0.053193)
+                (0.84000,0.016235)
+                (0.85000,0.001912)
+                (0.86000,0.000013)
+                (0.87000,0.000000)
+                (0.88000,0.000000)
+                (0.89000,0.000000)
+                (0.90000,0.000000)
+                (0.91000,0.000000)
+                (0.92000,0.000000)
+                (0.93000,0.000000)
+                (0.94000,0.000000)
+                (0.95000,0.000000)
+                (0.96000,0.000000)
+                (0.97000,0.000000)
+                (0.98000,0.000000)
+                (0.99000,0.000000)
+                (1.00000,0.000000)} -- (1,0) -- cycle;
+            \fill[rust!18] plot coordinates {(0.28500,1.000000)
+                (0.29000,1.042809)
+                (0.30000,1.106585)
+                (0.31000,1.165817)
+                (0.32000,1.220692)
+                (0.33000,1.271406)
+                (0.34000,1.318156)
+                (0.35000,1.361134)
+                (0.36000,1.400521)
+                (0.37000,1.436487)
+                (0.38000,1.469191)
+                (0.39000,1.498776)
+                (0.40000,1.525373)
+                (0.41000,1.549099)
+                (0.42000,1.570059)
+                (0.43000,1.588343)
+                (0.44000,1.604034)
+                (0.45000,1.617197)
+                (0.46000,1.627891)
+                (0.47000,1.636161)
+                (0.48000,1.642043)
+                (0.49000,1.645563)
+                (0.50000,1.646734)
+                (0.51000,1.645563)
+                (0.52000,1.642043)
+                (0.53000,1.636161)
+                (0.54000,1.627891)
+                (0.55000,1.617197)
+                (0.56000,1.604034)
+                (0.57000,1.588343)
+                (0.58000,1.570059)
+                (0.59000,1.549099)
+                (0.60000,1.525373)
+                (0.61000,1.498776)
+                (0.62000,1.469191)
+                (0.63000,1.436487)
+                (0.64000,1.400521)
+                (0.65000,1.361134)
+                (0.66000,1.318156)
+                (0.67000,1.271406)
+                (0.68000,1.220692)
+                (0.69000,1.165817)
+                (0.70000,1.106585)
+                (0.71000,1.042809)
+                (0.71500,1.000000)} -- cycle;
+            \draw[ink,line width=1pt] plot coordinates {(0.00000,0.000000)
+                (0.01000,0.000000)
+                (0.02000,0.000000)
+                (0.03000,0.000000)
+                (0.04000,0.000000)
+                (0.05000,0.000000)
+                (0.06000,0.000000)
+                (0.07000,0.000000)
+                (0.08000,0.000000)
+                (0.09000,0.000000)
+                (0.10000,0.000000)
+                (0.11000,0.000000)
+                (0.12000,0.000000)
+                (0.13000,0.000000)
+                (0.14000,0.000013)
+                (0.15000,0.001912)
+                (0.16000,0.016235)
+                (0.17000,0.053193)
+                (0.18000,0.113032)
+                (0.19000,0.190226)
+                (0.20000,0.278320)
+                (0.21000,0.371932)
+                (0.22000,0.467129)
+                (0.23000,0.561234)
+                (0.24000,0.652518)
+                (0.25000,0.739925)
+                (0.26000,0.822857)
+                (0.27000,0.901021)
+                (0.28000,0.974326)
+                (0.29000,1.042809)
+                (0.30000,1.106585)
+                (0.31000,1.165817)
+                (0.32000,1.220692)
+                (0.33000,1.271406)
+                (0.34000,1.318156)
+                (0.35000,1.361134)
+                (0.36000,1.400521)
+                (0.37000,1.436487)
+                (0.38000,1.469191)
+                (0.39000,1.498776)
+                (0.40000,1.525373)
+                (0.41000,1.549099)
+                (0.42000,1.570059)
+                (0.43000,1.588343)
+                (0.44000,1.604034)
+                (0.45000,1.617197)
+                (0.46000,1.627891)
+                (0.47000,1.636161)
+                (0.48000,1.642043)
+                (0.49000,1.645563)
+                (0.50000,1.646734)
+                (0.51000,1.645563)
+                (0.52000,1.642043)
+                (0.53000,1.636161)
+                (0.54000,1.627891)
+                (0.55000,1.617197)
+                (0.56000,1.604034)
+                (0.57000,1.588343)
+                (0.58000,1.570059)
+                (0.59000,1.549099)
+                (0.60000,1.525373)
+                (0.61000,1.498776)
+                (0.62000,1.469191)
+                (0.63000,1.436487)
+                (0.64000,1.400521)
+                (0.65000,1.361134)
+                (0.66000,1.318156)
+                (0.67000,1.271406)
+                (0.68000,1.220692)
+                (0.69000,1.165817)
+                (0.70000,1.106585)
+                (0.71000,1.042809)
+                (0.72000,0.974326)
+                (0.73000,0.901021)
+                (0.74000,0.822857)
+                (0.75000,0.739925)
+                (0.76000,0.652518)
+                (0.77000,0.561234)
+                (0.78000,0.467129)
+                (0.79000,0.371932)
+                (0.80000,0.278320)
+                (0.81000,0.190226)
+                (0.82000,0.113032)
+                (0.83000,0.053193)
+                (0.84000,0.016235)
+                (0.85000,0.001912)
+                (0.86000,0.000013)
+                (0.87000,0.000000)
+                (0.88000,0.000000)
+                (0.89000,0.000000)
+                (0.90000,0.000000)
+                (0.91000,0.000000)
+                (0.92000,0.000000)
+                (0.93000,0.000000)
+                (0.94000,0.000000)
+                (0.95000,0.000000)
+                (0.96000,0.000000)
+                (0.97000,0.000000)
+                (0.98000,0.000000)
+                (0.99000,0.000000)
+                (1.00000,0.000000)};
+            \draw[sea,line width=1.1pt] plot coordinates {(0.00000,0.000000)
+                (0.01000,0.000000)
+                (0.02000,0.000000)
+                (0.03000,0.000000)
+                (0.04000,0.000000)
+                (0.05000,0.000000)
+                (0.06000,0.000000)
+                (0.07000,0.000000)
+                (0.08000,0.000000)
+                (0.09000,0.000000)
+                (0.10000,0.000000)
+                (0.11000,0.000000)
+                (0.12000,0.000000)
+                (0.13000,0.000000)
+                (0.14000,0.000013)
+                (0.15000,0.001912)
+                (0.16000,0.016235)
+                (0.17000,0.053193)
+                (0.18000,0.113032)
+                (0.19000,0.190226)
+                (0.20000,0.278320)
+                (0.21000,0.371932)
+                (0.22000,0.467129)
+                (0.23000,0.561234)
+                (0.24000,0.652518)
+                (0.25000,0.739925)
+                (0.26000,0.822857)
+                (0.27000,0.901021)
+                (0.28000,0.974326)
+                (0.29000,1.000000)
+                (0.30000,1.000000)
+                (0.31000,1.000000)
+                (0.32000,1.000000)
+                (0.33000,1.000000)
+                (0.34000,1.000000)
+                (0.35000,1.000000)
+                (0.36000,1.000000)
+                (0.37000,1.000000)
+                (0.38000,1.000000)
+                (0.39000,1.000000)
+                (0.40000,1.000000)
+                (0.41000,1.000000)
+                (0.42000,1.000000)
+                (0.43000,1.000000)
+                (0.44000,1.000000)
+                (0.45000,1.000000)
+                (0.46000,1.000000)
+                (0.47000,1.000000)
+                (0.48000,1.000000)
+                (0.49000,1.000000)
+                (0.50000,1.000000)
+                (0.51000,1.000000)
+                (0.52000,1.000000)
+                (0.53000,1.000000)
+                (0.54000,1.000000)
+                (0.55000,1.000000)
+                (0.56000,1.000000)
+                (0.57000,1.000000)
+                (0.58000,1.000000)
+                (0.59000,1.000000)
+                (0.60000,1.000000)
+                (0.61000,1.000000)
+                (0.62000,1.000000)
+                (0.63000,1.000000)
+                (0.64000,1.000000)
+                (0.65000,1.000000)
+                (0.66000,1.000000)
+                (0.67000,1.000000)
+                (0.68000,1.000000)
+                (0.69000,1.000000)
+                (0.70000,1.000000)
+                (0.71000,1.000000)
+                (0.72000,0.974326)
+                (0.73000,0.901021)
+                (0.74000,0.822857)
+                (0.75000,0.739925)
+                (0.76000,0.652518)
+                (0.77000,0.561234)
+                (0.78000,0.467129)
+                (0.79000,0.371932)
+                (0.80000,0.278320)
+                (0.81000,0.190226)
+                (0.82000,0.113032)
+                (0.83000,0.053193)
+                (0.84000,0.016235)
+                (0.85000,0.001912)
+                (0.86000,0.000013)
+                (0.87000,0.000000)
+                (0.88000,0.000000)
+                (0.89000,0.000000)
+                (0.90000,0.000000)
+                (0.91000,0.000000)
+                (0.92000,0.000000)
+                (0.93000,0.000000)
+                (0.94000,0.000000)
+                (0.95000,0.000000)
+                (0.96000,0.000000)
+                (0.97000,0.000000)
+                (0.98000,0.000000)
+                (0.99000,0.000000)
+                (1.00000,0.000000)};
+            \draw[rust,dashed] (0,1)--(1,1) node[above left] {$c=1$};
+            \draw[ink!65] (0,1.87)--(0,0)--(1,0);
+            \foreach \x in {0,0.5,1}{\node[below,ink] at (\x,0) {$\x$};}
+            \node[ink,above] at (.5,1.87) {\textbf{Shape and limiting optimizer}};
+            \node[ink] at (.5,-.57) {Rescaled time $s$};
+        \end{scope}
+        \begin{scope}[xshift=8.15cm,x=3.55cm,y=3.85cm]
+            \foreach \v in {0.2,0.4,0.6}{
+                \draw[ink!13] (0.2,\v)--(1.8,\v);
+                \node[left,ink] at (0.2,\v) {$\v$};
+            }
+            \draw[ink!65] (.2,.74)--(.2,0)--(1.8,0);
+            \foreach \x in {0.25,0.75,1.25,1.75}{\node[below,ink] at (\x,0) {$\x$};}
+            \draw[sea,line width=1pt] plot coordinates {(0.25000,0.668186)
+                (0.27500,0.639301)
+                (0.30000,0.611167)
+                (0.32500,0.583777)
+                (0.35000,0.557124)
+                (0.37500,0.531203)
+                (0.40000,0.506005)
+                (0.42500,0.481525)
+                (0.45000,0.457756)
+                (0.47500,0.434691)
+                (0.50000,0.412325)
+                (0.52500,0.390650)
+                (0.55000,0.369659)
+                (0.57500,0.349347)
+                (0.60000,0.329706)
+                (0.62500,0.310729)
+                (0.65000,0.292410)
+                (0.67500,0.274741)
+                (0.70000,0.257717)
+                (0.72500,0.241328)
+                (0.75000,0.225570)
+                (0.77500,0.210433)
+                (0.80000,0.195911)
+                (0.82500,0.181995)
+                (0.85000,0.168680)
+                (0.87500,0.155955)
+                (0.90000,0.143814)
+                (0.92500,0.132249)
+                (0.95000,0.121250)
+                (0.97500,0.110810)
+                (1.00000,0.100920)
+                (1.02500,0.091570)
+                (1.05000,0.082752)
+                (1.07500,0.074457)
+                (1.10000,0.066673)
+                (1.12500,0.059393)
+                (1.15000,0.052605)
+                (1.17500,0.046299)
+                (1.20000,0.040463)
+                (1.22500,0.035088)
+                (1.25000,0.030160)
+                (1.27500,0.025668)
+                (1.30000,0.021599)
+                (1.32500,0.017940)
+                (1.35000,0.014677)
+                (1.37500,0.011796)
+                (1.40000,0.009281)
+                (1.42500,0.007117)
+                (1.45000,0.005285)
+                (1.47500,0.003768)
+                (1.50000,0.002547)
+                (1.52500,0.001599)
+                (1.55000,0.000902)
+                (1.57500,0.000428)
+                (1.60000,0.000147)
+                (1.62500,0.000022)
+                (1.65000,0.000000)
+                (1.67500,0.000000)
+                (1.70000,0.000000)
+                (1.72500,0.000000)
+                (1.75000,0.000000)};
+            \draw[rust,line width=.9pt] plot coordinates {(0.25000,0.627424)
+                (0.50000,0.341461)
+                (1.00000,0.048030)
+                (1.25000,0.005554)
+                (1.50000,0.000000)
+                (1.60000,0.000000)
+                (1.75000,0.000000)};
+            \foreach \x/\y in {0.25/0.627423578,0.5/0.34146139,1.0/0.048029958,1.25/0.005553796,1.5/0.0,1.6/0.0,1.75/0.0}{\fill[rust] (\x,\y) circle (1.5pt);}
+            \draw[sea,line width=1.3pt] (1,.61)--(1.15,.61) node[right,ink] {Limit};
+            \draw[rust,line width=1.3pt] (1,.52)--(1.15,.52) node[right,ink] {$\ell=3$};
+            \node[ink,above] at (1,.74) {\textbf{Degree-one length}};
+            \node[ink] at (1,-.225) {Scaled width $c$};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Left, the prescribed shape $F$ and its cap $\min(F,1)$.
+    The limiting degree-one length integrates the \emph{square} of the excess above the cap.
+    Right, the grid values at $\ell=3$ (marked points joined by segments) and the limiting length as functions of $c$.}
+    \label{fig:transition}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Threshold and degree-one length at $c = 1$ on the finest grid.
+    The approximation columns use the constant and $1/\ell$ terms of Section~\ref{sec:narrow}.}
+    \label{tab:compare}
+    \begin{tabular}{r r r r r}
+        \toprule
+        $\ell$ & $T_n$ & $T_0 + T_1/\ell$ & $d_n$ & $d_0 + d_1/\ell$\\
+        \midrule
+        3   & 1.4470398 & 1.4490351 & 0.0480300 & 0.0438653 \\
+        4   & 1.4947796 & 1.4984598 & 0.0593374 & 0.0581289 \\
+        8   & 1.5711187 & 1.5725970 & 0.0795029 & 0.0795243 \\
+        16  & 1.6092954 & 1.6096656 & 0.0902033 & 0.0902220 \\
+        32  & 1.6281080 & 1.6281999 & 0.0955649 & 0.0955708 \\
+        64  & 1.6374441 & 1.6374670 & 0.0982436 & 0.0982452 \\
+        128 & 1.6420949 & 1.6421006 & 0.0995820 & 0.0995824 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+In Table~\ref{tab:compare} the limiting coefficients are approximately
+\[
+    (T_0, T_1) = (1.646734, -0.593097), \qquad
+    (d_0, d_1) = (0.100920, -0.171163).
+\]
+Across the seven tabulated scales and the tested values of $c$, the largest changes from $n = 4096$ to $n = 16384$ were below $5.6\cdot10^{-9}$ for $T$ and $2.3\cdot10^{-9}$ for the length.
+A separate dense calculation at $n = 80$ using direct quadrature for the diagonal tail and a linear solve on the free indices agreed to within $10^{-11}$.
+The printed values are numerical diagnostics.
+Proposition~\ref{prop:grid} concerns exact arithmetic, and we have not evaluated its uniform error constant or bounded floating-point roundoff.
+
+\section{Equal magnitudes and different lengths}
+\label{sec:phase}
+For a real function $H$, write $\check{H}(t) = H(-t)$.
+Replacing one factor of $H * H$ by $\check{H}$ changes the Fourier transform from $\widehat{H}^2$ to $|\widehat{H}|^2$.
+This is a classical ambiguity in one-dimensional phase retrieval.
+For factor reflection and the description by complex zeros see \cite[Proposition~3.4]{Beinert} and \cite[\S1]{JKP}.
+We ask how far apart the two degree-one lengths can be when both profiles are effective and their endpoint masses agree.
+
+\begin{theorem}
+    \label{thm:phase}
+    For every sufficiently large $W$ there are a real smooth function $H$ supported on a compact symmetric interval, positive throughout its interior, and a constant $c > 0$ with the following properties.
+    We have $m_{-}(H) = m_{+}(H)$, and the profiles
+    \[
+        a = c(H * H), \qquad b = c(H * \check{H})
+    \]
+    have unit energy, the same endpoint masses and the same Fourier magnitude on $\R$.
+    They are positive throughout the interior of their common compact support.
+    The packet of $a$ admits an allowance with both costs at most $W/2$, and
+    \[
+        d_W(a) = 0, \qquad d_W(b) \ge 1 - O\big((\log W)^{-1/3}\big).
+    \]
+    There is a smooth compactly supported $q \ge 0$ with $Q(q) = 1$ such that
+    \begin{equation}
+        \label{eq:phasecut}
+        Q(b - q) \ll (\log W)^{-1/3}, \qquad
+        m_\pm(q) \ll \frac{1}{W(\log W)^{1/3}}.
+    \end{equation}
+\end{theorem}
+
+The interval may grow with $W$.
+We use common raw pins with coefficients $W - m_{-}(a)$ and $W - m_{+}(a)$, allowing either sign.
+The construction starts with a signed factor $f$.
+Random phases on frequency intervals reduce the cost of representing the packet of $f * f$.
+The phases cancel in $f * \check{f}$, whose packet approximates that of a narrow effective cut.
+We impose positivity at the end, preserving exact equality of magnitudes.
+
+\subsection{An allowance from the zeta function}
+For $a_0 \in C_c^\infty((0, 1/2))$ define
+\[
+    \mathcal{D}a_0(t) = \sum_{n \ge 1} n^{-1/2}a_0(t - \log n),
+    \qquad g = \mathcal{D}a_0 - a_0.
+\]
+The sum is locally finite and $g$ vanishes for $t < \log 2$.
+Write $M_r = 2e^r$ and $U_r = \sup_{0 \le s \le 1}|g(\log M_r + s)|$ for integers $r \ge 0$.
+
+\begin{lemma}
+    \label{lem:phaseallow}
+    If $a_0$ is real and $m_{-}(a_0) = 0$, its packet admits an allowance with both costs bounded by
+    \begin{equation}
+        \label{eq:phaseallow}
+        C\left(\|a_0\|_\infty + \sum_{r \ge 0}\sqrt{M_r}\, U_r\right).
+    \end{equation}
+    The two effective null seams defining the allowance, called switches, may be supported respectively in $E_- = (-\infty, 0.55]$ and $E_+ = [\log 2 - 0.05, \infty)$ in time.
+\end{lemma}
+
+\begin{proof}
+    Extend $z^{-1/2}a_0(t - \log z)$ by zero to $z \le 0$.
+    Its integral is $e^{t/2}m_{-}(a_0) = 0$.
+    Scaling $z$ by $e^t$ shows that its $k$th derivative in $z$ has $L^1$ norm $O_{k, a_0}(e^{(1/2 - k)t})$.
+    The same estimates and integral cancellation hold after any fixed number of time derivatives.
+    Poisson summation and $k \ge 2$ integrations by parts in the nonzero modes thus give decay faster than any exponential for $\mathcal{D}a_0$ and its derivatives at $+\infty$.
+    The function vanishes on the negative half-line.
+    For $\Impart u > 1/2$, absolute convergence gives
+    \[
+        \widehat{\mathcal{D}a_0}(u) = \zeta(1/2 - iu)\widehat{a_0}(u).
+    \]
+    The left side is entire, and $\widehat{a_0}(i/2) = m_{-}(a_0) = 0$ cancels the pole on the right.
+    The identity therefore continues to real $u$.
+    At every positive ordinate the conjugate zero makes the product vanish.
+    Thus $-g$ and $a_0$ have the same packet.
+
+    Use \cite[Definition~5.12 and Theorem~5.13]{I} on half-lines, with zero input, output decay one and smooth nonnegative compact lower bounds.
+    Averaging over labels preserves the trivial packet and kills every nontrivial type.
+    Obtain a nonnegative balanced null function $N_{-}$ supported in $E_{-}$ with $N_- \ge 1$ on $[0, 1/2]$.
+    Likewise obtain $N_{+}$ supported in $[-0.05, \infty)$ with $N_+ \ge 1$ on $[0, 1]$.
+    The functions
+    \[
+        A = \|a_0\|_\infty N_{-}, \qquad
+        D = \sum_{r \ge 0} U_r N_{+}(\cdot - \log M_r)
+    \]
+    dominate $|a_0|$ and $|g|$.
+    The series converges with all derivatives in the weight $e^{|t|}$ by the decay just proved.
+    Translation preserves nullity, so $D$ is null.
+    The two sums
+    \[
+        (A + a_0) + (A - a_0), \qquad (D - g) + (D + g)
+    \]
+    have disjoint supports since $\log 2 - 0.05 > 0.55$.
+    In each sum the two packets are that of $a_0$ and its negative in that order.
+    After multiplication by $e^{-t/2}$ these give the switches of \cite[Definition~11.2]{I}.
+    Translation by $\log M_r$ multiplies $m_\pm$ by $M_r^{\pm 1/2}$, giving \eqref{eq:phaseallow}.
+\end{proof}
+
+\subsection{A compact factor with prescribed approximate magnitude}
+Let $T$ be large and $\Delta = (\log T)^{1/3}$.
+Fix a smooth even $w \ge 0$ supported in $[-1, 1]$ with $w(0) = 1$ and nonnegative inverse Fourier transform.
+For example, take the autocorrelation of a nonzero smooth nonnegative bump supported in $(-1/2, 1/2)$, normalized at zero.
+
+Divide $(0, T]$ into consecutive intervals $I_j$ of length $\Delta$, starting with $j = 1$ and allowing a shorter last interval.
+Use right-closed intervals and set $I_{-j} = -I_j$.
+Let the $z_j$ for $j > 0$ be independent and uniform on $\{1, -1, i, -i\}$ and let $z_{-j} = \overline{z_j}$.
+Define $m(u) = z_j w(u/T)$ on $I_j$ and zero elsewhere.
+The value at zero is immaterial since there is no central zeta zero.
+
+Let $t_0 = 1/8$ and choose a real $\chi \in C_c^\infty((0, 1/4))$ equal to one near $t_0$.
+Using two fixed smooth nonzero nonnegative bumps $\psi_1, \psi_2$ on ordered disjoint subintervals of $(0, 1/4)$, define
+\[
+    F_u(t) = \chi(t)e^{-iu(t - t_0)} + \sum_{l = 1}^2 c_l(u)\psi_l(t),
+    \qquad m_\pm(F_u) = 0.
+\]
+The conditions determine both coefficients since $m_{+}(\psi_l)/m_{-}(\psi_l)$ averages $e^t$ on the respective subinterval.
+Integration by parts gives $c_l(u) \ll_N (1 + |u|)^{-N}$ for every $N$, and $F_{-u} = \overline{F_u}$.
+Define
+\[
+    f_j = \frac{1}{2\pi}\int_{I_j}w(u/T)F_u\,\ud u,
+    \qquad f = \sum_j z_j f_j,
+    \qquad a_0 = f * f, \qquad b_0 = f * \check{f}.
+\]
+Here and below the sum runs over both signs.
+Then $f$ is real, smooth and supported inside $(0, 1/4)$.
+Both masses vanish, so $a_0$ satisfies Lemma~\ref{lem:phaseallow} by multiplicativity of the masses under convolution.
+
+For frequency functions write $\normZ{v}^2 = \sum_{\gamma > 0}|v(\gamma)|^2$, counting repetitions.
+Uniformly in the phases we have
+\begin{align}
+    \|\widehat{f}\|_\infty &\ll 1, &
+    \normZ{\widehat{f} - e^{it_0\cdot}m}^2 &\ll T\log T/\Delta, \label{eq:phasesample}\\
+    Q(f) \asymp Q(a_0) &= Q(b_0) \asymp T\log T, &
+    \normZ{\widehat{b_0} - w(\cdot/T)^2}^2 &\ll T\log T/\Delta. \label{eq:phaseenergy}
+\end{align}
+Indeed, $e^{-it_0v}\widehat{f}(v)$ is the convolution of $m$ with the Schwartz kernel $e^{-it_0v}\widehat{\chi}(v)/(2\pi)$ of integral one, plus a uniformly rapidly decreasing error from the two bumps.
+This proves the supremum bound.
+Write $\mathcal{B}$ for all interval endpoints including $0, \pm T$.
+For $0 \le v \le 2T$ the convolution differs from $m(v)$ by at most
+\[
+    C/T + C_N(1 + \dist(v, \mathcal{B}))^{-N}.
+\]
+Within a single interval use the derivative bound for $w(v/T)$ and the first absolute moment of the kernel.
+Crossing an endpoint costs at most a constant times the kernel tail.
+By \cite[Lemma~5.1]{I} the squared tail costs $O(\log T)$ at sampled ordinates per endpoint, and there are $O(T/\Delta)$ endpoints.
+For $v > 2T$ the distance to the multiplier support is at least $v/2$, giving arbitrary power decay.
+This proves \eqref{eq:phasesample}.
+
+Since $\widehat{b_0} = |\widehat{f}|^2 = |\widehat{a_0}|$, the supremum bound transfers the squared error estimate to $\widehat{b_0}$.
+The Riemann--von Mangoldt count $N(t) \sim t\log t/(2\pi)$ \cite[p.~182]{Montgomery} and $w(0) = 1$ give squared sample norms $\asymp T\log T$ for both $w(\cdot/T)$ and its square.
+The triangle inequality now gives \eqref{eq:phaseenergy}.
+
+\subsection{A square sum for each frequency offset}
+To use \eqref{eq:phaseallow} we need uniform estimates in time on the quadratic sum $\mathcal{D}a_0$.
+For $M = M_r$ and $\log M \le t \le \log M + 1$, write
+\[
+    L_{j, k} = \mathcal{D}(f_j * f_k), \qquad
+    R(M) =
+    \begin{cases}
+        1 & M \le C_0 T, \\
+        M^{-3/2} & M > C_0 T,
+    \end{cases}
+\]
+where $C_0$ is a sufficiently large absolute constant.
+On the initial interval $[0, 1/2]$ we instead use $L_{j, k} = f_j * f_k$ and $R = 1$.
+
+\begin{lemma}
+    \label{lem:phaseoffset}
+    For every integer $h$, omitting missing indices, and $\ell = 0, 1$, we have
+    \begin{equation}
+        \label{eq:phaseoffset}
+        \left(\sum_j |L_{j, j + h}^{(\ell)}(t)|^2\right)^{1/2}
+        \ll_N (1 + |h|)^{-N} T^\ell \sqrt{\Delta T}\, R(M)
+    \end{equation}
+    for each $N \ge 1$, with the same estimate in the initial interval convention.
+\end{lemma}
+
+\begin{proof}
+    For $u \in I_j$ write
+    \[
+        (F_u * f_k)^{(\ell)}(s) = e^{-iu(s - 2t_0)} A_{u, k, \ell}(s).
+    \]
+    The amplitude is supported inside $(0, 1/2)$ and for every $d \ge 0$ satisfies
+    \begin{equation}
+        \label{eq:phaseamp}
+        \|\partial_s^d A_{u, k, \ell}\|_\infty
+        \ll_{d, N} T^\ell(1 + |j - k|)^{-N}.
+    \end{equation}
+    Indeed, before integrating over $v \in I_k$, the main amplitude for $\ell = 0$ is, up to a factor of modulus one independent of $s$,
+    \[
+        \int \chi(s - r)\chi(r)e^{i(u - v)r}\,\ud r.
+    \]
+    Differentiating in $s$ and integrating by parts in $r$ gives arbitrary decay in $u - v$.
+    In a term with one correction, its coefficient gives rapid decay in one frequency.
+    Write the oscillatory factor as a function of $r$ and integrate by parts against the smooth bumps for rapid decay in the other frequency.
+    This absorbs all powers of $u$ from differentiating the compensating exponential.
+    A term with two corrections already has both decays.
+    Integrating in $v$ preserves arbitrary decay in $j - k$ since $\Delta \ge 1$ and nonadjacent bands are separated by the intervening full intervals.
+    The two bands meeting at zero have indices $-1, 1$, a bounded change in the index difference.
+    Differentiating the original oscillation costs at most $T$ for $\ell = 1$.
+
+    First let $M \le C_0 T$.
+    Only $n$ in $\mathcal{N}_t = [e^{t - 1/2}, e^t] \cap \N$ enter the sum, so $n \asymp M$.
+    Expand $A_{u, k, \ell}$ on $[-1, 1]$ in modes $e^{i\pi m' s}$.
+    By integration by parts each coefficient is bounded by the right side of \eqref{eq:phaseamp} times $C(1 + |m'|)^{-2}$.
+    Substitution of $s = t - \log n$ gives in each mode the common polynomial
+    \[
+        P_{m'}(u) = \sum_{n \in \mathcal{N}_t} n^{-1/2} e^{i(u - \pi m')\log n}.
+    \]
+    We claim $\int_{-T}^T |P_{m'}(u)|^2\,\ud u \ll T$ uniformly in $m'$.
+    Majorize the indicator by $\rho(u/T)$ with a smooth compactly supported nonnegative $\rho$ at least one on $[-1, 1]$.
+    The absolute kernel entries after expansion are at most
+    \[
+        C T(1 + T|\log n - \log n'|)^{-2}.
+    \]
+    Their row sums are $O(T)$ since $|\log n - \log n'| \gg |n - n'|/M$ and $T/M \ge 1/C_0$.
+    Bounding each product of absolute coefficients by half the sum of their squares proves the claim since $\sum_{n \in \mathcal{N}_t} n^{-1} \ll 1$.
+    For $k = j + h$ apply Cauchy--Schwarz to the integral over $I_j$ in each mode, then sum squares over the disjoint bands.
+    Apart from the squared coefficient bound the cost is at most $\Delta \int_{-T}^T |P_{m'}(u)|^2\,\ud u$.
+    Summing the mode norms proves \eqref{eq:phaseoffset}.
+    On the initial interval the same argument uses only $n = 1$.
+
+    For $M > C_0 T$ apply Poisson summation to the dilation sum for $(F_u * f_k)^{(\ell)}$ before the $u$ integration.
+    The zero mode vanishes since $m_{-}(F_u * f_k) = 0$ and $m_{-}(v') = m_{-}(v)/2$ for compact smooth $v$.
+    Scaling the integration variable by $M$ gives a factor $\sqrt{M}$ and, up to an additive constant, the phase
+    \[
+        u\log z - 2\pi l M z, \qquad e^{-1/2} \le z \le e, \qquad l \ne 0.
+    \]
+    Its derivative has modulus $\gg |l|M$ and every higher derivative is $O_d(|l|M)$.
+    The amplitude $z^{-1/2}A_{u, k, \ell}(t - \log M - \log z)$ and its first two derivatives obey the bound in \eqref{eq:phaseamp}.
+    Two integrations by parts with the reciprocal phase derivative therefore cost $O((|l|M)^{-2})$ times that bound.
+    Summing over $l \ne 0$ leaves a factor $O(M^{-3/2})$.
+    Cauchy--Schwarz on the bands and $\sum_j |I_j| = 2T$ give \eqref{eq:phaseoffset}.
+\end{proof}
+
+\subsection{Choosing the phases}
+On each interval of Lemma~\ref{lem:phaseoffset} the sum $\sum_{j, k} z_j z_k L_{j, k}$ is $g$ or, on the initial interval, $a_0$.
+Fix an offset $k = j + h$.
+Each absolute index occurs in at most four pairs, so greedy coloring partitions the pairs into a bounded number of classes with disjoint sets of absolute indices within each class.
+There is at most one pair with $k = -j$.
+Bound it directly by \eqref{eq:phaseoffset}.
+Within each class the remaining terms are independent and symmetric about zero, including the diagonal since $z_j^2$ is a uniform sign.
+This last property is why we use fourth roots of unity.
+
+Let $V(t)$ denote the real or imaginary part of one such class sum.
+For real $\lambda$, symmetry, independence and $\cosh x \le e^{x^2/2}$ give
+\[
+    \mathbb{E} e^{\lambda V(t)}
+    \le \exp\left(\frac{\lambda^2}{2}\sum_j |L_{j, j + h}(t)|^2\right)
+    \le \exp(\lambda^2 D_h^2/2)
+\]
+with $D_h = C(1 + |h|)^{-2}\sqrt{\Delta T}\,R(M)$ by \eqref{eq:phaseoffset}.
+On a grid of mesh at most $T^{-2}$ with $n \ll T^2$ points, summing both signs and using Jensen's inequality bounds the expected maximum of $|V|$ by
+$\lambda^{-1}\log(2n) + \lambda D_h^2/2$ for $\lambda > 0$.
+Minimizing gives $O(D_h\sqrt{\log T})$.
+Between grid points, Cauchy--Schwarz over $O(T)$ pairs and \eqref{eq:phaseoffset} for $\ell = 1$ bound the change by $O(T^{-2}\sqrt{T}\,T D_h) = O(T^{-1/2}D_h)$.
+Summing over classes and offsets gives
+\[
+    \mathbb{E} U_r \ll \sqrt{\Delta T\log T}\, R(M_r), \qquad
+    \mathbb{E}\|a_0\|_\infty \ll \sqrt{\Delta T\log T}.
+\]
+The geometric sums on either side of $C_0 T$ give $\sum_r \sqrt{M_r}\, R(M_r) \ll \sqrt{T}$.
+Taking expectation in \eqref{eq:phaseallow} therefore gives a single choice of all phases with both costs at most $C T\sqrt{\Delta\log T}$.
+By \eqref{eq:phaseenergy} the normalized profile $a_0/\sqrt{Q(a_0)}$ has both costs $O(\sqrt{T\Delta})$, scaling all four summands of the switches together.
+Choose a sufficiently small fixed $c_0 > 0$ and use
+\begin{equation}
+    \label{eq:phasetime}
+    T = c_0 W^2/(\log W)^{1/3}.
+\end{equation}
+Then both normalized costs are at most $W/4$ for all sufficiently large $W$.
+
+\subsection{The comparison cut and the positive factor}
+Let $\beta$ be the inverse transform of $w^2$.
+It is the convolution of two nonnegative Schwartz functions and has integral one.
+Take $q_T(t) = \chi_0(t)T\beta(Tt)$ with a smooth compactly supported nonnegative $\chi_0$ equal to one near zero.
+Both masses stay bounded.
+The discarded tails and their first two derivatives have $L^1$ norm $O_N(T^{-N})$ for every $N$, so
+\[
+    \widehat{q_T}(u) = w(u/T)^2 + O_N\big(T^{-N}(1 + |u|)^{-2}\big).
+\]
+By \cite[Lemma~5.1]{I} and \eqref{eq:phaseenergy}, $Q(q_T) \asymp T\log T$.
+Let $q = q_T/\sqrt{Q(q_T)}$.
+The distance between two normalized nonzero vectors is at most twice their original distance divided by the norm of the first, by the reverse triangle inequality.
+Thus
+\begin{equation}
+    \label{eq:phaseapprox}
+    Q\left(\frac{b_0}{\sqrt{Q(b_0)}} - q\right) \ll \Delta^{-1},
+    \qquad m_\pm(q) \ll (T\log T)^{-1/2}.
+\end{equation}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:phase}]
+    Fix $W, T$ and the phases just chosen.
+    Apply \cite[Theorem~5.13]{I} on the whole line to zero input with a strictly positive Gaussian lower bound and output decay one.
+    Average over labels and then average with the reflection to obtain an even, strictly positive, balanced null function $U$.
+    Reflection conjugates the samples and so preserves nullity.
+    Take an even smooth cutoff $\chi_*$ equal to one on $[-1, 1]$, positive on $(-2, 2)$ and zero outside.
+    Define
+    \[
+        H_R = f + K\chi_*(\cdot/R)U, \qquad H_\infty = f + KU.
+    \]
+    A sufficiently large fixed $K$ makes $H_R$ positive on $(-2R, 2R)$ for all $R > 1$ since $U$ has a positive minimum on the support of $f$.
+    The masses of $H_R$ agree exactly by evenness of the added term and $m_\pm(f) = 0$.
+    For
+    \[
+        a_R = H_R * H_R, \qquad b_R = H_R * \check{H_R}
+    \]
+    this gives equal masses by multiplication.
+    Both profiles are positive on $(-4R, 4R)$ and vanish elsewhere for finite $R$.
+    Their Fourier magnitudes agree identically, and at $R = \infty$ their packets are those of $a_0, b_0$ respectively.
+
+    As $R \to \infty$, $H_R \to H_\infty$ with every derivative in supremum and $L^1$ norms weighted by $e^{\sigma|t|}$ for each $0 < \sigma < 1$.
+    This follows from the tail bound on $U$ and uniform bounds on cutoff derivatives.
+    Submultiplicativity of the weight gives the same convergence for both convolutions.
+    Two integrations by parts and \cite[Lemma~5.1]{I} give convergence of all three packets in square sum.
+
+    We need an exact allowance for the truncated construction.
+    On each of $E_{-}, E_{+}$ in Lemma~\ref{lem:phaseallow}, interpolate both $a_R - a_\infty$ and its negative by nonnegative functions using \cite[Theorem~5.13]{I}.
+    Each half-line contains intervals of every length with midpoint at half that distance from its endpoint.
+    At these fixed centers, input decay $1/4$ and output decay one give costs tending to zero.
+    Indeed, the weighted supremum of each output with weight $e^{|t|}$ is bounded by a constant times finitely many input derivative norms with weight $e^{|t|/4}$, and $e^{\pm t/2 - |t|}$ is integrable.
+    Add the two representatives on each half-line to the corresponding positive and negative packet summands of the switch there.
+    The switches remain disjoint and realize the packet of $a_R$ exactly.
+
+    For sufficiently large finite $R$ take $H = H_R$, $c = Q(a_R)^{-1/2} = Q(b_R)^{-1/2}$ and $a = ca_R$, $b = cb_R$.
+    Since $c \to Q(a_0)^{-1/2}$, the normalized costs for $a$ are now at most $W/2$.
+    We may simultaneously ensure
+    \[
+        Q(b - q) \ll \Delta^{-1}, \qquad Q(H_R) \asymp T\log T,
+        \qquad Q(a_R) \asymp T\log T
+    \]
+    by \eqref{eq:phaseapprox}, \eqref{eq:phaseenergy} and packet convergence.
+    The first bound and the mass estimate give \eqref{eq:phasecut} by \eqref{eq:phasetime}.
+
+    The allowance gives $d_W(a) = 0$ by \cite[Corollary~13.2(1)]{I}.
+    For $b$, subtract the effective seam $e^{-t/2}q(t)$, keeping the raw poles fixed.
+    Both residual adjusted widths are positive by \eqref{eq:phasecut}.
+    Corollary~\ref{cor:bound} yields
+    \begin{align*}
+        d_W(b)
+        &\ge (W - m_{-}(q))(W - m_{+}(q)) - Q(b - q) - (W^2 - 1)\\
+        &\ge 1 - Q(b - q) - W\big(m_{-}(q) + m_{+}(q)\big)
+        \ge 1 - O\big((\log W)^{-1/3}\big).
+    \end{align*}
+\end{proof}
+
+\subsection{What the magnitude determines}
+\begin{corollary}
+    \label{cor:phasemax}
+    On smooth compactly supported nonnegative profiles of unit energy, the optimal worst-case absolute error of a deterministic estimate of $d_W$ tends to $1/2$ as $W \to \infty$.
+    The data supplied are the full balanced Fourier magnitude on $\R$, the support, both masses, the adjusted widths and all the lengths $h_r$ of \eqref{eq:product}.
+    For sufficiently large $W$ these data cannot decide concentration in degree zero on this class.
+\end{corollary}
+
+\begin{proof}
+    The profiles of Theorem~\ref{thm:phase} agree on all data, including $h_r$ by \eqref{eq:product}.
+    Any common estimate misses at least one length by at least half their difference.
+    Conversely the constant $1/2$ always has error at most $1/2$ by Corollary~\ref{cor:bound}.
+    Singleton inertia excludes degree two, and faithfulness identifies vanishing in degree one with zero length.
+\end{proof}
+
+\begin{corollary}
+    \label{cor:phasetau}
+    For a smooth admissible real profile $v$ of energy $E > 0$, the threshold $\tau(v)$ exists and is at least $\sqrt{E}$.
+    If all $\widehat{v}(\gamma)$ are real and nonnegative, then
+    \[
+        \tau(v) \ge \sum_{\gamma > 0}|\widehat{v}(\gamma)|
+        \ge \frac{E^{3/2}}{\sqrt{E^2 - h_2(v)/2}}.
+    \]
+    In this case equality $\tau(v) = \sqrt{E}$ requires exactly one nonzero sample among the positive ordinates, at a zero of multiplicity one.
+    For the pair constructed in Theorem~\ref{thm:phase} we have
+    \[
+        \tau(a) \le W/2, \qquad \tau(b) \gg W(\log W)^{1/3}.
+    \]
+    Thus no universal multiplicative factor suffices to estimate the threshold from the same data.
+\end{corollary}
+
+\begin{proof}
+    Along the fixed pins the section maps for increasing widths are monic.
+    By \eqref{eq:rr} and Corollary~\ref{cor:bound}, for $0 \le w \le w'$,
+    \[
+        d_w(v) \ge E - w^2, \qquad
+        0 \le d_w(v) - d_{w'}(v) \le (w')^2 - w^2.
+    \]
+    A finite allowance exists by \cite[Theorem~5.13 and Definition~11.2]{I} using two disjoint half-lines as above.
+    Hence $d_w(v)$ eventually vanishes by \cite[Corollary~13.2(1)]{I}, and the first vanishing width is attained by continuity.
+
+    For nonnegative samples apply the necessary pointwise inequality of Corollary~\ref{cor:bound} at $t = 0$ and $w = \tau(v)$.
+    It gives $2w \ge S_v(0) = 2\sum_i x_i$ for $x_i = |\widehat{v}(\gamma_i)|$.
+    H\"older's inequality and the coefficient of $z^2$ in \eqref{eq:product} give
+    \[
+        E^3 = \left(\sum_i x_i^2\right)^3
+        \le \left(\sum_i x_i\right)^2\sum_i x_i^4, \qquad
+        \sum_i x_i^4 = E^2 - h_2(v)/2.
+    \]
+    If $w = \sqrt{E}$, the sum of the $x_i$ equals their Euclidean norm.
+    Only one entry can then be nonzero, counting repetitions.
+
+    Finally the allowance for $a$ gives $\tau(a) \le W/2$ by \cite[Corollary~13.2(1)]{I}.
+    For $b$ the samples are nonnegative, and the choice of $R$ gives
+    \[
+        \sum_{\gamma > 0}\widehat{b}(\gamma)
+        = \frac{Q(H_R)}{\sqrt{Q(a_R)}} \gg \sqrt{T\log T}
+        \asymp W(\log W)^{1/3}
+    \]
+    by \eqref{eq:phasetime}.
+    This proves the claimed separation.
+\end{proof}
+
+\section{Fixed products around closed walks}
+\label{sec:walks}
+On a triangle, the Euler characteristic involves the real part of a product of three Fourier entries.
+We now vary the phases at vertices so that they cancel around every closed walk.
+This is the usual switching operation for complex unit gains after division by the nonzero magnitudes at each frequency \cite[\S2]{Reff}.
+The cohomology lengths can still vary independently in several degrees.
+
+Order the vertices of a finite simple graph and use a balanced profile $P_{ij}$ for the seam $+e^{-t/2}P_{ij}(t)$ on each edge $i < j$ of the twist.
+Set $P_{ji} = \check{P}_{ij}$, with $\check{P}(t) = P(-t)$, and use zero profiles on all other pairs and the diagonal.
+Write
+\[
+    A(u) = \big(\widehat{P}_{ij}(u)\big)_{i, j}, \qquad
+    b_j(D) = \ell H^j R(D), \qquad B_D(z) = \sum_{j = 0}^{n} b_j(D)z^j.
+\]
+Here $n$ is the number of vertices.
+To give each vertex adjusted width $W$, use a fixed unit pin at $i$ with coefficient $W - \sum_j m_{-}(P_{ij})$.
+Reflection includes the second endpoint masses in this sum.
+The coefficients may be signed.
+
+\begin{theorem}
+    \label{thm:walks}
+    Fix a maximum matching $M$ of size $k > 0$.
+    For every sufficiently large $W$ there are two families of twists of adjusted widths $W$, with edge energies one on $M$ and $\varepsilon^2$ elsewhere for sufficiently small $\varepsilon > 0$.
+    Within each family the unary poles and both masses on each edge are fixed.
+    At each real $u$ the matrices $A(u)$ are conjugate by diagonal unitaries.
+    Thus all closed walk products at $u$, all individual bipartite products \eqref{eq:product} and the Euler polynomial in independent adjusted widths and edge scalings, including all its unary deletions, agree within the family.
+    Each twist lies in the hyperbolicity cone containing the unit rectangle in its scaling family.
+    \begin{enumerate}
+        \item With all edge profiles positive throughout the interior of a common compact interval and zero outside, every highest nonvanishing degree $0, \ldots, k$ occurs.
+        \item With all edge profiles strictly positive on $\R$, for each $1 \le r \le k$ the vectors $(b_1, \ldots, b_r)$ attained with $b_0, \ldots, b_r > 0$ and vanishing above $r$ contain a nonempty open subset of $\R^r$.
+        Concentration in degree zero also occurs.
+    \end{enumerate}
+    The fixed data, including the support interval in the first case, may depend on $W$ and the construction.
+\end{theorem}
+
+Under $A_{ij} \mapsto \xi_i A_{ij}\overline{\xi_j}$ with $|\xi_i| = 1$, the phases cancel around every closed walk, even with repeated vertices.
+This preserves individual magnitudes, hence \eqref{eq:product}.
+By \cite[Theorem~2.1]{Graphs} the Euler polynomial sums products over vertex-disjoint cycles, with the remaining vertices contributing their adjusted widths.
+For edge scalings $t_{ij} = t_{ji}$ write $T_{ij}(u) = t_{ij} A_{ij}(u)$.
+A doubled edge contributes $-t_{ij}^2 Q(P_{ij})$ and a longer cycle $i_1, \ldots, i_h, i_1$ contributes
+\[
+    -2\Rea\sum_{\gamma > 0}
+    T_{i_h i_1}(\gamma) T_{i_{h - 1} i_h}(\gamma) \cdots T_{i_1 i_2}(\gamma).
+\]
+This is the ordered trace in the trivial type, pairing opposite ordinates and retaining every multiplicity.
+The cancellation preserves each summand.
+Unary differences delete vertices with the surviving adjusted widths held fixed.
+
+\subsection{Two facts about lengths on graphs}
+We give the details needed to pass from isolated pairs to the full graph.
+
+\begin{lemma}
+    \label{lem:walklength}
+    If seams between different blocks of a partition of the axes are identically zero, $B_D$ is the product of the block polynomials.
+    On a compact parameter box, suppose the pin coefficients are Lipschitz and the balanced profiles are Lipschitz in each seminorm
+    \[
+        \sup_t e^{\alpha |t|}|P^{(j)}(t)|, \qquad j \ge 0,
+    \]
+    for a common $\alpha > 1/2$.
+    Then every $b_j$ is Lipschitz.
+\end{lemma}
+
+\begin{proof}
+    Take the two pin increases for the finite \v{C}ech comparison separately on each block.
+    Their union computes the whole twist by the total tensor product of the block complexes.
+    Indeed the wide sections are exterior products compatibly with increases, with the usual totalization signs \cite[Lemma~11.9, end of \S11.3 after Proposition~11.18, Corollary~35.5(1)--(2) and proof of Theorem~2.8]{I}.
+
+    For two bounded complexes $A, C$ in the length category let $Z^i, U^i$ be the cycles and boundaries of $A$.
+    Tensor $0 \to Z \to A \to A/Z \to 0$ by $C$ and totalize, preserving exactness by \cite[Theorem~2.9]{I}.
+    Both outer complexes before tensoring have zero differential and $(A/Z)^i \simeq U^{i + 1}$.
+    The connecting map in degree $m$ is the sum over $i + j = m$ of
+    \[
+        U^{i + 1} \otimes H^j C \longrightarrow Z^{i + 1} \otimes H^j C
+    \]
+    induced by inclusion, up to signs.
+    This follows by precomposing with the epimorphisms from $A^i \otimes Z^j(C)$, where the total differential reduces to the first differential.
+    Exact tensor makes the connecting map monic, so the preceding connecting map presents the degree $m$ cohomology as its cokernel $\bigoplus_{i + j = m} H^i A \otimes H^j C$.
+    Multiplicativity of length and iteration give the first assertion.
+
+    For two parameters at distance $h$, take the larger pin coefficient on each axis and add $C h G_1$ to each balanced edge profile of the first twist, where
+    \[
+        G_L(t) = \exp(-\alpha\sqrt{L^2 + t^2}).
+    \]
+    Since $G_1(t) \ge e^{-\alpha} e^{-\alpha |t|}$, a fixed $C$ gives a common upper twist.
+    From either endpoint increase one component at a time.
+    Every step has size $O(h)$ in the stated norms.
+    Widths are uniformly bounded and \cite[Lemma~13.9, (13.5)]{I} with input decay $1/4$ gives uniformly bounded allowances.
+    Thus the same two sufficiently large disjoint pin increases per axis work in every comparison by \cite[Lemma~11.9]{I}.
+
+    Each step gives a termwise injection of the resulting complexes of wide sections.
+    Indeed the single slot has no negative cohomology even for noncompact seam increases \cite[Definitions~11.1 and~11.7(2)]{I}.
+    Each cokernel has length $O(h)$ by the Euler formula on the wide terms.
+    The masses change by $O(h)$ and two integrations by parts bound the Fourier entries by $O((1 + |u|)^{-2})$ and their changes by $O(h)(1 + |u|)^{-2}$.
+    Telescope each ordered product and sum using \cite[Lemma~5.1]{I}.
+    For the quotient complex $C^\bullet$ the long exact sequence bounds the change in $b_j$ by $\ell C^{j - 1} + \ell C^j$.
+    Summing the finitely many steps proves the claim.
+\end{proof}
+
+\subsection{Varying vertex phases}
+\begin{proof}[Proof of Theorem~\ref{thm:walks}]
+    Use $H, c, a = c(H * H), b = c(H * \check{H})$ of Theorem~\ref{thm:phase}.
+    On the disjoint ordered pairs of $M$ use the same pin places as in the two-axis construction.
+    Let $\lambda_{ij}$ equal one on $M$ and $\varepsilon$ on the other edges.
+    We first construct the two families and then prove the assertions about degrees.
+
+    \emph{Compact profiles.}
+    At each vertex choose $H_i$ equal to $H$ or $\check{H}$ and set
+    \[
+        P_{ij} = \lambda_{ij} c(H_i * \check{H}_j).
+    \]
+    The support and interior positivity follow from the common symmetric interval for the factors.
+    Their two masses agree, so the convolution masses are fixed.
+    The entry at $u$ is $\lambda_{ij} c\,\widehat{H}_i(u)\overline{\widehat{H}_j(u)}$.
+    Relative to choosing $H$ everywhere, the diagonal phases are $\widehat{H}_i(u)/\widehat{H}(u)$, arbitrary at common zeros.
+    On a matching edge $i < j$ we can realize $a$ by $(H, \check{H})$ or $b$ by $(H, H)$ independently of the other matching edges.
+
+    \emph{A path on the line.}
+    Write $\delta = (\log W)^{-1/3}$.
+    Choose finitely many distinct positive zeta ordinates $v_j$ so that the contribution of all omitted ordinates to $Q(a)$, counted with multiplicity, is at most $\delta$.
+    Choose real $\theta_j$ with $e^{i\theta_j}\widehat{a}(v_j) = \widehat{b}(v_j) = |\widehat{a}(v_j)|$.
+    There is a finite real odd atomic signed measure $\sigma$ with
+    \[
+        \widehat{\sigma}(v_j) = i\theta_j, \qquad m_\pm(\sigma) = 0.
+    \]
+    Indeed the functions $\sin(v_j t)$ and $\sinh(t/2)$ on $t > 0$ are linearly independent by independence of distinct complex exponentials.
+    Their evaluation vectors therefore span the target space, so a linear combination of $(\delta_t - \delta_{-t})/2$ gives the required data.
+
+    Define $K_s = \sum_{h \ge 0} s^h \sigma^{*h}/h!$ with $\sigma^{*0} = \delta_0$.
+    For every $d > 0$ the norm $\int e^{d|t|}\,\ud|\sigma|(t)$ is submultiplicative under convolution.
+    Thus the series and its first parameter derivative converge uniformly in each such norm for $|s| \le 2$.
+    We have $m_\pm(K_s) = 1$ and $\widehat{K}_s(u) = \exp(s\widehat{\sigma}(u))$ has modulus one for real $u$.
+
+    To ensure positivity throughout the path, fix $\alpha > 1/2$ and use $G_L$ from the preceding proof.
+    Let $\beta_t = \alpha t/\sqrt{L^2 + t^2}$.
+    The first two derivatives of $\log G_L$ have absolute values at most $\alpha$ and $\alpha/L$.
+    Taylor's theorem followed by the mean value theorem gives
+    \[
+        \left|\frac{(K_s * G_L)(t)}{G_L(t)} -
+        \int e^{\beta_t y}\,\ud K_s(y)\right|
+        \le \frac{\alpha}{2L} \int y^2 e^{\alpha |y|}\,\ud|K_s|(y).
+    \]
+    Indeed both the log ratio for translation by $y$ and its linear approximation are bounded in modulus by $\alpha |y|$.
+    The integral on the left equals $\exp(s\int e^{\beta_t y}\,\ud\sigma(y))$, uniformly bounded away from zero.
+    The weighted second moment on the right is uniformly bounded.
+    Fix $L$ large enough that $K_s * G_L \ge c_1 G_L$ for some $c_1 > 0$ throughout $|s| \le 2$.
+
+    By \cite[Theorem~5.13]{I} with zero input, full support allowed and a nonzero nonnegative compact smooth lower bound, obtain a nonnegative balanced null function $U$ of decay strictly greater than $\alpha$, averaging over the labels.
+    Then $N = U * G_L$ is null and $K_s * N \ge c_1 N \ge c_2 e^{-\alpha |t|}$ for some $c_2 > 0$ by integration over a compact set of positive $U$-mass.
+    Every derivative of $G_L$ is $O(e^{-\alpha |t|})$, hence so is every derivative of $N$.
+    The weighted measure bounds give the same estimates for $K_s * a$ uniformly in $s$ since $a$ is compact.
+    Thus for one sufficiently large $R$ the profiles
+    \[
+        P_s = K_s * (a + R N), \qquad |s| \le 2,
+    \]
+    are strictly positive and Lipschitz in every seminorm of Lemma~\ref{lem:walklength}.
+    Both masses and the full Fourier magnitude are constant along this path.
+
+    At the sampled ordinates the null addition vanishes.
+    Thus $Q(P_s) = 1$, the packet of $P_0$ has the allowance of $a$ with costs at most $W/2$, and $Q(P_1 - b) \le 4\delta$ by the omitted sum.
+    Consequently $d_W(P_0) = 0$ by wideness.
+    For the compact comparison cut $q$ in \eqref{eq:phasecut} we have $Q(P_1 - q) \le 2Q(P_1 - b) + 2Q(b - q) = O(\delta)$ and $W(m_{-}(q) + m_{+}(q)) = O(\delta)$.
+    Both residual widths are positive, so Corollary~\ref{cor:bound} gives
+    \[
+        d_W(P_1) \ge 1 - Q(P_1 - q) - W(m_{-}(q) + m_{+}(q)) + m_{-}(q)m_{+}(q)
+        \ge 1 - O(\delta).
+    \]
+
+    For each matching edge $i < j$ allow $s_i \in [0, 1]$ independently, setting all other vertex parameters to zero.
+    On every edge $i < j$ take $P_{ij} = \lambda_{ij} P_{s_i - s_j}$ and use reflection in reverse.
+    The diagonal phases relative to zero parameters are $\exp(s_i\widehat{\sigma}(u))$.
+    This proves the asserted invariances for both constructions.
+
+    \emph{From the matching to the graph.}
+    Choose $r$ active matching edges.
+    Use $a$ or $P_0$ on inactive matching edges and $b$ or the variable $P_s$ on active ones, respectively.
+    First let $\varepsilon = 0$, always compensating the pins to retain adjusted widths $W$.
+    As $\varepsilon$ varies the coefficients are affine in $\varepsilon$, since each edge has constant masses before scaling.
+    Write $C = W^2 - 1 > 0$ and let $u_i$ denote the separate degree-one lengths on the $r$ active pairs.
+    The two-axis formula \eqref{eq:rr}, vanishing in degree two at positive widths and Lemma~\ref{lem:walklength} give
+    \[
+        B_D(z) = W^{n - 2k} C^{k - r}
+        \prod_{i = 1}^r \big(C + (1 + z)u_i\big).
+    \]
+    Each isolated vertex contributes $W$ by the one-axis formula \cite[Theorem~2.9]{I}.
+
+    Omit one endpoint of each active edge in the upper inertia bound \cite[Definition~11.5]{I}.
+    At each remaining vertex the internal matching edges cost at most $W/2$ and the other internal edges cost $O_W(\varepsilon)$ in total by \cite[Lemma~13.9]{I}, uniformly in the parameters.
+    Hence all degrees above $r$ vanish for sufficiently small $\varepsilon$.
+    Scaling all seams by $t \in [0, 1]$ at adjusted widths $W$ gives Euler value $W^{n - 2k}(W^2 - t^2)^k$ at $\varepsilon = 0$.
+    Uniform positivity persists for small $\varepsilon$ by continuity.
+    At $t = 0$ one can move through positive widths to the unit rectangle.
+    This gives the claimed component in each finite-dimensional scaling family, hyperbolic by \cite[Theorem~B.1]{Graphs} with complex conjugation pairing the two signs of each ordinate.
+
+    In the compact family all coefficients through $r$ are positive at $\varepsilon = 0$ by Theorem~\ref{thm:phase}.
+    They remain positive by Lemma~\ref{lem:walklength}, which also applies to $r = 0$ in both families.
+    In the continuous family with $r > 0$, choose disjoint closed intervals $[l_i, h_i] \subseteq (0, 1/2)$ of positive length and $t_i \in (l_i, h_i)$.
+    Each $u_i$ runs continuously from zero to above $1/2$ for large $W$.
+    Restrict its parameter from the last hit of $l_i$ before the first hit of $h_i$ to that first hit, and rescale to $[0, 1]$.
+    On the resulting cube $u_i$ stays in its interval.
+    At $z_i = -1 - C/t_i$ the $i$th factor is $C(1 - u_i/t_i)$ and all others have fixed strict signs.
+    Thus $B_D(z_i)$ has opposite strict signs on the two $i$-faces.
+    By compactness and Lemma~\ref{lem:walklength} these signs and positivity of all coefficients through $r$ persist uniformly for small positive $\varepsilon$.
+
+    For any target $y$ sufficiently near zero orient each $F_i = \pm(B_D(z_i) - y_i)$ to be negative on the lower face and positive on the upper.
+    By Brouwer's theorem the projection of $s - F(s)$ to the cube has a fixed point.
+    The signs exclude the boundary, so the fixed point lies in the interior and satisfies $F(s) = 0$.
+    As $B_D(-1)$ is fixed and the degree is at most $r$, interpolation at $-1, z_1, \ldots, z_r$ identifies the evaluation vector affinely and invertibly with $(b_1, \ldots, b_r)$.
+    This yields the open set.
+    One small positive $\varepsilon$ works for the finitely many choices of $r$.
+\end{proof}
+
+\subsection{Rigidity of connected families with compact support}
+\begin{proposition}
+    \label{prop:walkcompact}
+    Let a connected space parametrize nonzero nonnegative smooth compactly supported balanced profiles continuously in $L^1$.
+    If the magnitude at each labeled positive zeta ordinate and one fixed endpoint mass are constant, then the family is constant.
+\end{proposition}
+
+\begin{proof}
+    For any two members $f, g$ the compact function $f * \check{f} - g * \check{g}$ has zero packet by reality and the assumed magnitudes.
+    It vanishes by \cite[Proposition~5.7]{I}.
+    Hence all real Fourier magnitudes agree, including the positive ordinary integral at zero.
+    The right endpoint of the autocorrelation support equals the diameter of the support of $f$.
+    Indeed one can choose points of positivity arbitrarily near each extreme and the autocorrelation is positive at their difference.
+    This fixes the diameter.
+    The fixed mass divided by the ordinary integral lies between the extreme values of the corresponding exponential weight on the support.
+    Thus every support interval from minimum to maximum contains the same point, giving a common compact bound.
+
+    We use the classical zero-flipping argument of Akutowicz, Walther and Hofstetter reviewed in \cite{JKP}.
+    The entire transforms $F_s$ are of exponential type and vary locally uniformly by the common bound on support and $L^1$ continuity.
+    The identity theorem fixes $F_s(z)F_s(-z)$.
+    Around each zero of this product take a small circle enclosing no other zero.
+    By Rouch\'e's theorem the number of zeros of $F_s$ inside, with multiplicity, is locally constant and hence constant.
+    All such zeros must be at the center, so the individual zero divisors agree.
+    Hadamard factorization with common factors of genus one gives the quotient of two transforms as $\exp(Az + B)$.
+    Its value at zero is one and its modulus on $\R$ is one, so it equals $e^{i\lambda z}$ for real $\lambda$.
+    Fourier uniqueness identifies the profiles up to translation by $\lambda$.
+    This multiplies the fixed positive endpoint mass by $e^{\pm\lambda/2}$, forcing $\lambda = 0$.
+\end{proof}
+
+In particular no continuous path of such compact profiles joins the pair of Theorem~\ref{thm:phase} with these data fixed.
+The proposition allows the support to vary along the proposed path.
+
+\section{Recovering Fourier samples from concentration thresholds}
+\label{sec:recover}
+Fix an effective profile $f$ and translate it in balanced coordinates by $f_A(t) = f(t + A)$.
+We add $f_A$ to a fixed reference profile, varying the relative size of the two summands.
+The resulting thresholds recover the phase of each nonzero sample of $\widehat{f}$ at a zeta ordinate.
+In \cite[Corollary~13.13]{I} translated probes recover zero data from degree-one lengths at a zero adjusted width.
+Here both raw widths will be strictly positive at every threshold used for recovery.
+We retain the analytic inputs of Section~\ref{sec:setup}, in particular the zero location in \cite[Theorem~1.1]{Ar}.
+
+\subsection{A reference profile}
+Choose a smooth nonnegative function $k$ of integral one supported in $(0, \delta)$.
+Write $\check{k}(t) = k(-t)$ and let
+\[
+    b = k * \check{k}, \qquad L = Q(k), \qquad
+    M = m_{-}(k)m_{+}(k) = m_{-}(b) = m_{+}(b).
+\]
+We can take $2\delta < \log 2$ and $L > M$.
+Indeed, on a fixed interval containing the shrinking supports, \cite[Proposition~5.7]{I} gives
+\[
+    L \ge c\int_{\R} k(t)^2\,\ud t \ge c/\delta
+    \qquad\text{while}\qquad M \le e^{\delta/2},
+\]
+with $c > 0$ independent of $\delta$.
+Define
+\[
+    j(t) = \frac{1}{\cosh(t/2)}, \qquad
+    H(t) = \frac{1}{2}j(t)S_b(t), \qquad P(t) = \frac{1}{2}S_f(t).
+\]
+Since $\widehat{b} = |\widehat{k}|^2$, we have $H(0) = L$ and $H(t) \le Lj(t)$ everywhere.
+In particular $\tau(Cb) = CL$ for $C > 0$ by Corollary~\ref{cor:threshold}.
+
+The reference can be evaluated near zero without knowing the ordinates.
+Indeed, $\widehat{k_t}(u) = e^{-iut}\widehat{k}(u)$, so
+\[
+    S_b(t) = Q(k + k_t) - 2Q(k).
+\]
+If $2(\delta + \rho) < \log 2$, then for $|t| \le \rho$ both profiles on the right are supported in $[-\delta - \rho, \delta + \rho]$.
+All prime-power translates miss this interval, and the trivial conductor is one.
+Thus only the pole and real gamma terms of \eqref{eq:explicit} enter.
+
+\subsection{Two ways to measure the response}
+Write $B_f = \max\{m_{-}(f), m_{+}(f)\}$.
+Translation gives
+\[
+    S_{f_A}(t) = 2P(t + A), \qquad
+    m_\pm(f_A) = e^{\mp A/2}m_\pm(f).
+\]
+We adjust the coefficients on the same two pins throughout.
+All derivatives of $P$ and $H$ are bounded, since repeated integration by parts gives rapid Fourier decay and \cite[Lemma~5.1]{I} bounds the number of ordinates per unit interval.
+
+\begin{theorem}[Response to translation]
+    \label{thm:response}
+    There are constants $C_f, K_f > 0$ depending only on the profile and the reference such that
+    \[
+        0 \le \tau(Cb + f_A) - CL - P(A) \le K_f/C
+        \qquad \big(C \ge C_f e^{|A|/2}\big).
+    \]
+\end{theorem}
+
+\begin{proof}
+    Choose $C_f$ so that $C_f(L - M) > B_f + \|P\|_\infty$.
+    The function
+    \[
+        t \longmapsto CH(t) + j(t)P(A + t)
+    \]
+    has value $CL + P(A)$ at zero, strictly greater than the upper bound $CM + e^{|A|/2}B_f$ for both endpoint masses.
+    By Corollary~\ref{cor:threshold} its supremum is the threshold.
+    This proves the lower bound.
+
+    Let $r = \min\{|t|, 1\}$.
+    Since $j''(0) = -1/4$ and $j$ decreases on the positive half-line, $L - H(t) \ge L(1 - j(t)) \ge c_1 r^2$ for some $c_1 > 0$.
+    Boundedness of $P$ and $P'$ gives $|j(t)P(A + t) - P(A)| \le c_2 r$ uniformly in $A$.
+    The gain over the value at zero is therefore at most
+    \[
+        -c_1 C r^2 + c_2 r \le \frac{c_2^2}{4c_1 C}.
+    \]
+\end{proof}
+
+We can also keep the widths bounded by attenuating the translated profile.
+In this case a local infimum replaces the limit in $C$.
+
+\begin{theorem}[Inversion at bounded widths]
+    \label{thm:inversion}
+    For sufficiently small $\rho > 0$ and then sufficiently small $\epsilon > 0$, let
+    \[
+        \lambda(A) = \epsilon j(A), \qquad
+        U(A) = \tau\big(b + \lambda(A) f_A\big).
+    \]
+    The thresholds satisfy $|U(A) - L| \le \epsilon\|P\|_\infty$, with both raw widths positive at $U(A)$.
+    For every real $z$,
+    \begin{equation}
+        \label{eq:response-inverse}
+        P(z) = \inf_{\substack{A \in \Q \\ |A - z| \le \rho}}
+        \frac{U(A) - H(z - A)}{\lambda(A)j(z - A)}.
+    \end{equation}
+    An error at most $\xi$ in each $U(A)$ for $|A| \le R + \rho$ changes the right side by at most $\xi/(\epsilon j(R + \rho)j(\rho))$ on $|z| \le R$.
+\end{theorem}
+
+\begin{proof}
+    The even function $S_b$ has a maximum at zero, so $H''(0) \le -L/4$.
+    Choose $\rho > 0$ with $2(\delta + \rho) < \log 2$ and $H'' \le -2c_0 < 0$ on $[-\rho, \rho]$.
+    Choose $\epsilon > 0$ satisfying
+    \[
+        \begin{aligned}
+            \epsilon(2B_f + \|P\|_\infty) &< L - M, \\
+            2\epsilon\|P\|_\infty &< L(1 - j(\rho)), \\
+            \epsilon\sup_{t, A}|\partial_t^2(j(t)P(A + t))| &< c_0.
+        \end{aligned}
+    \]
+    Since $j(A)e^{|A|/2} \le 2$, both masses are at most $M + 2\epsilon B_f$.
+    By the first inequality this is less than the value at zero of
+    \[
+        V_A(t) = H(t) + \lambda(A)j(t)P(A + t).
+    \]
+    Thus $U(A) = \sup_t V_A(t)$ by Corollary~\ref{cor:threshold}.
+    Comparing $V_A(0)$ with the upper bound $L + \epsilon\|P\|_\infty$ gives the stated range.
+
+    For $|t| \ge \rho$ the second inequality gives
+    \[
+        V_A(t) \le Lj(\rho) + \epsilon\|P\|_\infty < V_A(0).
+    \]
+    On $[-\rho, \rho]$ the third inequality gives $V_A'' < -c_0$.
+    Hence each $V_A$ has a unique maximizer $t_A$ in $(-\rho, \rho)$.
+    As $A_n \to A$, every limit point of $t_{A_n}$ maximizes $V_A$ by joint continuity.
+    Compactness and uniqueness give $t_{A_n} \to t_A$, and $U$ is continuous as well.
+
+    The continuous function $A \mapsto A + t_A$ takes every real value since it stays within $\rho$ of the identity.
+    For each $A$, the inequality $U(A) \ge V_A(z - A)$ bounds $P(z)$ above by the quotient in \eqref{eq:response-inverse}.
+    Equality holds at some real $A$ with $A + t_A = z$.
+    Since $|z - A| < \rho$ there, rational approximation gives the formula.
+    The denominator is at least $\epsilon j(R + \rho)j(\rho)$ on the indicated range, so the same error bound holds after taking the infimum.
+\end{proof}
+
+\subsection{Orders of zeros}
+The error bound in Theorem~\ref{thm:inversion} controls the response on each fixed window.
+The next step takes means on arbitrarily large windows using exact data.
+Dividing by the transform of the probe need not be uniformly stable.
+
+For $v > 0$ let $m(v)$ be the order of vanishing of $\zeta$ at $1/2 + iv$, including $m(v) = 0$ when $\zeta(1/2 + iv) \ne 0$.
+
+\begin{corollary}
+    Either family of exact thresholds determines $m(v)\widehat{f}(v)$ for each $v > 0$.
+    A single compact effective profile chosen independently of the zeros suffices to determine all positive ordinates and their multiplicities.
+\end{corollary}
+
+\begin{proof}
+    The limit in Theorem~\ref{thm:response} or the infimum in Theorem~\ref{thm:inversion} gives $S_f = 2P$ after doubling.
+    Absolute convergence permits taking the mean term by term, giving
+    \[
+        \lim_{R \to \infty}\frac{1}{2R}\int_{-R}^{R} S_f(A)e^{ivA}\,\ud A
+        = m(v)\widehat{f}(v).
+    \]
+    Indeed, only the terms with frequency $-v$ survive.
+    Following \cite[Corollary~13.13]{I}, take a smooth compactly supported nonnegative probability density $a$ and let
+    \[
+        a_r(t) = r^{-1}a(t/r), \qquad
+        f_* = \int_1^2 a_r * \check{a}_r\,\ud r.
+    \]
+    This profile is smooth and effective with compact support.
+    Its transform $\int_1^2 |\widehat{a}(rv)|^2\,\ud r$ is strictly positive since $\widehat{a}$ is entire and $\widehat{a}(0) = 1$.
+    Division recovers $m(v)$, after which the same mean recovers the complex Fourier samples of any effective $f$ at the ordinates.
+\end{proof}
+
+\begin{corollary}[A test at one ordinate]
+    Fix a positive zeta ordinate $v$.
+    There is an effective profile $f$ with $\widehat{f}(v) = 1$ and zero samples at every other positive ordinate.
+    For such a profile and $C > 0$ satisfying $C(L - M) \ge B_f$,
+    \[
+        \tau(Cb + f) = CL + m(v).
+    \]
+    The zero is simple exactly when $H^1$ vanishes at equal adjusted widths $CL + 1$ for this profile $Cb + f$.
+\end{corollary}
+
+\begin{proof}
+    Apply \cite[Corollary~13.11 and Example~13.12]{I} at the trivial representation and average over the group.
+    This preserves effectiveness and the trivial transform, whose sample at $v$ has modulus one.
+    A balanced translation multiplies this value by $e^{-ivA}$, so we can make it equal to one.
+    Now $P(t) = m(v)\cos(vt)$, and $CH(t) + j(t)P(t)$ attains its maximum $CL + m(v)$ at zero.
+    Both endpoint masses are at most $CM + B_f \le CL$, so Corollary~\ref{cor:threshold} gives the formula.
+    At the proposed test width both raw widths are at least one.
+    By faithfulness and closedness of the vanishing range, $H^1$ vanishes there exactly when $m(v) \le 1$.
+\end{proof}
+
+\clearpage
+\begin{thebibliography}{99}
+    \small
+    \raggedright
+    \setlength{\itemsep}{3pt}
+    \setlength{\parsep}{0pt}
+    \bibitem{I}
+    OpenAI,
+    \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf}{Synthetic arithmetic cohomology I. Construction and Riemann--Roch},
+    preprint, 25 December 2026 edition.
+
+    \bibitem{Ar}
+    OpenAI,
+    \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026/paper.pdf}{Artin holomorphy and positive interpolation},
+    preprint, 25 December 2026 edition.
+
+    \bibitem{HJ}
+    K.~He and W.~Jian,
+    \href{https://github.com/yyxxddjj/math-preprints/tree/4a5547c7dc731de16b7586e55fea2e05d7266e31/2026-12-sac-graph-riemann-roch}{A cycle formula for Riemann--Roch in synthetic arithmetic cohomology},
+    preprint, 27 December 2026, revision \texttt{4a5547c}.
+
+    \bibitem{LL}
+    C.~Liu and C.~Liu,
+    \href{https://hexagonmath.org/abs/2612.09483v1}{Riemann--Roch for finite seam graphs in synthetic arithmetic cohomology},
+    Hexagon 2612.09483v1, 27 December 2026.
+
+    \bibitem{Esm}
+    Esm,
+    \href{https://github.com/Esythium/math/tree/b28167ec87e5e3a9d9536ba36ede371fbeb00541/preprints/S01}{Synthetic arithmetic Riemann--Roch on graphs and the recovery of cycle traces},
+    preprint S01, 27 December 2026.
+
+    \bibitem{Montgomery}
+    H.~L.~Montgomery,
+    \href{https://websites.umich.edu/hlm/paircor1.pdf}{The pair correlation of zeros of the zeta function},
+    \emph{Proc. Sympos. Pure Math.} \textbf{24} (1973), 181--193.
+
+    \bibitem{AAC}
+    L.~Alp\"oge, Anonymous and Claude,
+    \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/projects/14-l-function-zeros/src/Statements/ExtendedRiemannHypothesisProvedB.lean}{Extended Riemann hypothesis}
+    and
+    \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/projects/14-l-function-zeros/src/Statements/ArtinHolomorphyProved.lean}{Artin holomorphy},
+    Lean proofs, Project~14, readable edition by A.~V.~Sutherland, 2026, revision \texttt{d4095ec}.
+    See Sutherland's \href{https://math.mit.edu/~drew/alpoge-anon-claude/projects/14-l-function-zeros/index.html}{verification records for both statements}.
+
+    \bibitem{ERH}
+    OpenAI,
+    \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf}{The extended Riemann hypothesis for Dedekind zeta functions},
+    Theorem~1.1, 11 December 2026, with
+    \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean}{Lean proof},
+    family~384, revision \texttt{0a7d702ba75d}.
+    See A.~V.~Sutherland's \href{https://math.mit.edu/~drew/erh/}{independent verification report}.
+
+    \bibitem{Rigidity}
+    OpenAI Codex (GPT-6.3 Astra),
+    \href{https://github.com/mtoenisk/math-drafts/blob/285d142b040b6cba64b357ac57a99387a5d5e19f/2026-12/galois-rigidity/galois-rigidity.pdf}{Recovering Galois fields from a single arithmetic cohomology length},
+    companion research draft prepared for Matthew Toeniskoetter, 28 December 2026.
+
+    \bibitem{Beinert}
+    R.~Beinert,
+    \href{https://arxiv.org/abs/1604.04489}{One-dimensional phase retrieval with additional interference measurements},
+    arXiv:1604.04489, 2016.
+
+    \bibitem{CW}
+    H.~Chen and T.~Weth,
+    \href{https://arxiv.org/abs/1710.03416v6}{The Dirichlet problem for the logarithmic Laplacian},
+    arXiv:1710.03416v6, 2019.
+
+    \bibitem{DLMF}
+    NIST Digital Library of Mathematical Functions,
+    \href{https://dlmf.nist.gov/5.9#E16}{\S5.9, Integral representations},
+    equation (5.9.16).
+
+    \bibitem{Helminen}
+    J.~Helminen,
+    \href{https://hexagonmath.org/abs/2612.10132v1}{Cycle traces and hyperbolicity on products of curves, with applications to synthetic arithmetic Riemann--Roch},
+    Hexagon 2612.10132v1, 28 December 2026.
+
+    \bibitem{JKP}
+    P.~Jaming, K.~Kellay and R.~Perez,
+    \href{https://arxiv.org/abs/2103.05937}{On the effect of zero-flipping on the stability of the phase retrieval problem in the Paley--Wiener class},
+    arXiv:2103.05937, 2021.
+
+    \bibitem{Li}
+    S.~Li,
+    \href{https://hexagonmath.org/abs/2612.10071v1}{Exact common lengths on $K_{2,3}$ with fixed energy splits},
+    Hexagon 2612.10071v1, 2026.
+
+    \bibitem{Reff}
+    N.~Reff,
+    \href{https://arxiv.org/abs/1110.4554}{Spectral properties of complex unit gain graphs},
+    arXiv:1110.4554, 2011.
+
+    \bibitem{Graphs}
+    OpenAI Codex (GPT-6.3 Astra),
+    \href{https://github.com/mtoenisk/math-drafts/blob/285d142b040b6cba64b357ac57a99387a5d5e19f/2026-12/seam-graphs/seam-graphs.pdf}{Regular intersections and spectral products for arithmetic seam graphs},
+    companion research draft prepared for Matthew Toeniskoetter, 28 December 2026.
+
+    \bibitem{Moriwaki}
+    A.~Moriwaki,
+    \href{https://arxiv.org/abs/0911.2951v4}{Zariski decompositions on arithmetic surfaces},
+    \emph{Publ. Res. Inst. Math. Sci.} \textbf{48} (2012), 799--898.
+
+    \bibitem{FEM}
+    V.~Hern\'andez-Santamar\'ia, S.~Jarohs, A.~Salda\~na and L.~Sinsch,
+    \href{https://arxiv.org/abs/2311.13079v3}{FEM for 1D-problems involving the logarithmic Laplacian: error estimates and numerical implementation},
+    arXiv:2311.13079v3, 2025.
+
+    \bibitem{XLi}
+    X.~Li,
+    \href{https://www.alphaxiv.org/abs/2612.sampling-spectral-recovery-arithmetic-cohomology}{Sampling and spectral recovery in synthetic arithmetic cohomology},
+    preprint, 28 December 2026, doi:10.83249/yv3q-ng81.
+\end{thebibliography}
+
+\end{document}

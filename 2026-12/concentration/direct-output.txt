@@ -1,0 +1,2 @@
+limiting operator max diff 5.329070518200751e-15
+max errors operator, threshold, length [1.13686838e-13 8.88178420e-16 8.78962701e-16]

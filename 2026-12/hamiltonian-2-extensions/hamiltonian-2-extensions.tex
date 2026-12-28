@@ -1,0 +1,1466 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern,microtype,xcolor,fancyhdr,enumitem,booktabs}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\hypersetup{
+    pdftitle={Simultaneous Simple Central Zeros in Hamiltonian 2-Extensions},
+    pdfauthor={OpenAI Codex (GPT-6), prepared for Matthew Toeniskoetter},
+    pdfsubject={AI-written research draft on quadratic twists of Artin L-functions and field counts by discriminant},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea
+}
+\urlstyle{same}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\e}{\mathrm{e}}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Rea}{Re}
+\DeclareMathOperator{\Ima}{Im}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Simultaneous simple central zeros}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\title{\color{ink}\bfseries Simultaneous Simple Central Zeros\\in Hamiltonian 2-Extensions}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6)}
+\date{\small 28 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    Fix an integer $r \ge 0$ and let $G = Q_8 \times C_2^r$ be the Hamiltonian $2$-group of order $2^{r + 3}$.
+    We count totally imaginary $G$-extensions of $\Q$ in which all $2^r$ irreducible Artin $L$-functions of degree two vanish simply at the center.
+    We prescribe the field fixed by the center of $G$ to be $\Q(\sqrt{5}, \sqrt{41})$.
+    In the absolute discriminant interval $(B, 2B]$ we obtain $B^{2/|G| + o(1)}$ fields, even with a simultaneous positive lower bound of order $\log B$ on the derivatives.
+    Using the extended Riemann hypothesis for Dedekind zeta functions, for which we cite two Lean proofs, we obtain a positive lower proportion of all $G$-extensions in this interval with simultaneous simplicity and no other completed zero of any of these functions at height at most $\pi |G|/(5\log B)$.
+    For these fields the derivatives are simultaneously of size $(\log B)^{1/2 + o(1)}$.
+    The proof for large derivatives combines a first moment with prescribed prime divisors and a product selection inequality.
+    The positive-proportion argument uses a one-level density estimate and hypergraph removal to retain the full logarithmic factor in the field count.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+For an irreducible symplectic Artin representation whose $L$-function is holomorphic at the center, root number $-1$ forces a central zero.
+The expectation that the zero is simple is recorded, for example, in Serre's letter of 3 December 2022 \cite[Addendum]{Serre}.
+We ask how many Galois fields have this minimal order of vanishing simultaneously for all their nonlinear irreducible characters.
+
+A finite nonabelian group is \emph{Hamiltonian} if every subgroup is normal.
+We call a finite Galois extension with a Hamiltonian $2$-group as its Galois group a \textbf{Hamiltonian $2$-extension}.
+Every intermediate field is then Galois over the base.
+The Hamiltonian $2$-groups are precisely the finite nonabelian groups whose nonlinear irreducible complex representations are all symplectic of degree two, as we show in Proposition~\ref{prop:hamiltonian}.
+
+Let $Q_8$ be the quaternion group of order eight and $C_2$ the cyclic group of order two.
+Throughout the paper fix an integer $r \ge 0$ and write
+\[
+    G_r = Q_8 \times C_2^r, \quad n = |G_r|, \quad a = n/2, \quad
+    K = \Q(\sqrt{5}, \sqrt{41}).
+\]
+The group $G_r$ has $2^r$ nonlinear irreducible complex representations.
+For a Galois field $F/\Q$ with group $G_r$, let $\mathcal{D}(F)$ denote this set of representations of $\Gal(F/\Q)$, up to equivalence.
+Their Artin functions are entire since they are induced from nontrivial characters of index-two subgroups.
+
+For $B > 1$ let $\mathcal{F}_r(B)$ consist of the totally imaginary $G_r$-extensions $F/\Q$, up to $\Q$-isomorphism, for which
+\[
+    B < |\disc F| \le 2B, \qquad
+    F^{Z(\Gal(F/\Q))} = K, \qquad
+    \ord_{s = 1/2} L(s, \tau) = 1 \quad(\tau \in \mathcal{D}(F)).
+\]
+\newpage
+\begin{theorem}
+    \label{thm:main}
+    For each fixed $r$ the following statements hold.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item There is a constant $c_r > 0$ such that
+        \[
+            \#\{F \in \mathcal{F}_r(B) :
+                L'(1/2, \tau) \ge c_r \log B
+                \text{ for every } \tau \in \mathcal{D}(F)\}
+            = B^{1/a + o(1)} .
+        \]
+        \item We have
+        \[
+            \#\mathcal{F}_r(B)
+            \asymp_r B^{1/a}(\log B)^{2^{r + 1} - 2}.
+        \]
+        The same bounds hold with both of the following requirements for a fixed $C_r > 0$ sufficiently large.
+        For each $\tau \in \mathcal{D}(F)$ the only completed zero with $|\Ima s| \le 2\pi a/(5\log B)$ is $1/2$, and
+        \[
+            L'(1/2, \tau) > 0,\qquad
+            \left|\log L'(1/2, \tau) - \tfrac{1}{2} \log\log B\right|
+            \le C_r \sqrt{\log\log B} .
+        \]
+    \end{enumerate}
+\end{theorem}
+
+The exponent in (i) is the full discriminant exponent for $G_r$.
+Indeed all $2^{r + 1} - 1$ involutions are central, so the theorem of Koymans and Pagano \cite[Theorem~1.1]{KP} gives
+\begin{equation}
+    \label{eq:kp}
+    \#\{F/\Q : \Gal(F/\Q) \simeq G_r, \ |\disc F| \le B\}
+    \sim c_r' B^{1/a}(\log B)^{2^{r + 1} - 2}
+\end{equation}
+for some $c_r' > 0$.
+This supplies both upper bounds.
+Taking the difference at $2B$ and $B$ shows that (ii) gives a positive lower proportion even among all $G_r$-extensions in the interval.
+The two statements address different derivative sizes.
+Part (i) gives derivatives at least of order $\log B$ without using the Dedekind zero theorem.
+Part (ii) uses the Dedekind zero theorem \cite{AAC,ERH} through Lemma~\ref{lem:location}.
+It gives a positive lower proportion of fields with derivatives of size $(\log B)^{1/2 + o(1)}$ and controls the neighboring zeros.
+
+For example, when $r = 2$ we impose simplicity on four degree-two functions in each field of degree $32$.
+The discriminant power is $1/16$ and the logarithmic power in (ii) is $6$.
+In general Artin factorization gives
+\[
+    \ord_{s = 1/2}\zeta_F(s) \ge 2^{r + 1} = [F:\Q]/4
+    \qquad (F \in \mathcal{F}_r(B)).
+\]
+Each nonlinear irreducible occurs twice in the regular representation.
+The linear factors may contribute further zeros.
+
+\subsection{The counting problem}
+Alberts and O'Dorney \cite[Corollary~1.2]{AO} count extensions with fixed quotient and abelian kernel, here $Z(G_r)$, without the conditions on zeros.
+Proposition~\ref{prop:fields} supplies a totally imaginary lift.
+All quotient markings are equivalent since automorphisms of $Q_8$ permute the three order-four subgroups arbitrarily.
+The additional conditions concern $2^r$ quadratic twists of a single representation.
+For $r > 0$ the twisting parameters in our construction share prime factors.
+
+In Section~\ref{sec:unconditional} we prove (i) by prescribing $r$ prime divisors of a twisting parameter and then duplicating each prime coordinate.
+The uniform first moment in Section~\ref{sec:moment} and the quadratic large sieve give many choices with all derivatives large and positive.
+The degree-two Artin conductors within each resulting field are comparable.
+
+For (ii) we allow the individual scales to vary subject to one product constraint from the discriminant.
+A one-level estimate gives a success probability strictly larger than $1/2$ for a single twist, uniformly over small multipliers.
+By repeating all but one pair of entries when $r > 0$, we can start with at most two distinct tests.
+A union bound and hypergraph removal then give many successful configurations with distinct entries without assuming independence of the central derivatives.
+
+\newpage
+The representation criterion below also follows from the classification of groups for which Haar measure has no nontrivial convolution square root.
+See Diaconis and Shahshahani \cite[Theorem~1 and Lemmas~2--3]{DS} and the real algebra formulation in \cite[Theorems~2.7, 4.1 and Proposition~4.2]{FST}.
+We give the finite-group argument to explain which twists occur in the count.
+
+\begin{proposition}[Characterization of the groups]
+    \label{prop:hamiltonian}
+    For a finite nonabelian group $G$ the following are equivalent.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item Every nonlinear irreducible complex representation of $G$ is symplectic of degree two.
+        \item $G$ is a Hamiltonian $2$-group.
+        \item $G \simeq Q_8 \times C_2^r$ for some integer $r \ge 0$.
+    \end{enumerate}
+    In \textup{(iii)} the nonlinear irreducibles are the $2^r$ twists of the faithful irreducible of $Q_8$ by the characters of $C_2^r$.
+\end{proposition}
+
+\begin{proof}
+    In dimension two, preserving a nondegenerate alternating form is equivalent to having determinant one, by the action on the top exterior power.
+    Assume (i) and let $H$ be any subgroup of $G$.
+    The element
+    \[
+        e_H = \frac{1}{|H|}\sum_{h \in H} h \in \C[G]
+    \]
+    acts on every representation as a projection onto its $H$-fixed vectors.
+    Indeed, left multiplication by $H$ permutes the summands, and the average fixes every $H$-fixed vector.
+    If $H$ fixes a nonzero vector in a nonlinear irreducible, every $h \in H$ has eigenvalue one and determinant one, so both eigenvalues equal one.
+    Since $h$ has finite order, it acts diagonally in a suitable basis and therefore acts as the identity.
+    Thus $e_H$ acts as zero or the identity on each irreducible, including the one-dimensional ones.
+    Its commutator with any $g \in G$ vanishes on every irreducible, hence on the faithful regular representation by complete reducibility.
+    Comparing supports in $e_{gHg^{-1}} = g e_H g^{-1} = e_H$ gives $gHg^{-1} = H$.
+
+    Since $G$ is nonabelian, it has a nonlinear irreducible $\tau$, for otherwise the regular representation would have abelian image.
+    For each linear character $\chi$ the twist $\tau \otimes \chi$ has the same invariant subspaces as $\tau$.
+    Applying (i) to both gives
+    \[
+        1 = \det(\tau \otimes \chi) = \det(\tau)\chi^2 = \chi^2 .
+    \]
+    By Dedekind's classification \cite[p.~175]{BC}, every finite Hamiltonian group is a direct product $Q_8 \times C_2^r \times A$ with $A$ abelian of odd order, and conversely.
+    If $A$ were nontrivial, projection onto a nontrivial cyclic factor of $A$ would give a character of odd order greater than one.
+    This proves (i) implies (ii), and the classification also gives the equivalence of (ii) and (iii).
+
+    Finally assume (iii) and represent the two quaternion generators by
+    \[
+        \begin{pmatrix}
+            i & 0 \\ 0 & -i
+        \end{pmatrix}
+        \qquad\text{and}\qquad
+        \begin{pmatrix}
+            0 & 1 \\ -1 & 0
+        \end{pmatrix}.
+    \]
+    These matrices square to $-I$, anticommute and generate eight distinct matrices of determinant one.
+    The second interchanges the two eigenlines of the first, proving irreducibility.
+    The abelianization of $Q_8$ is $C_2^2$, so the four linear characters and this representation exhaust the irreducibles by $4 + 2^2 = 8$.
+    By Schur's lemma the central factor $C_2^r$ acts on any irreducible of the product through a sign character.
+    The restriction to $Q_8$ is therefore irreducible.
+    Conversely each of the $2^r$ sign characters extends the displayed representation to a distinct irreducible of the product, still of determinant one.
+\end{proof}
+
+Adjoining each independent quadratic factor doubles the number of nonlinear Artin functions while keeping their degree equal to two.
+The root number is an arithmetic input.
+Lemma~\ref{lem:seed} supplies the sign $-1$ for the twists in our construction.
+
+\subsection{Earlier results}
+Martinet \cite[\S IV, Example~3]{M71} constructed the totally real octic quaternion field used here.
+Serre computed its root number, as Martinet records in \cite[\S VI]{M72}.
+Fiorilli and Jouve \cite[Example~1.3]{FJ} discuss its central zero and the factorization of its Dedekind zeta function.
+Fr\"ohlich \cite[p.~82]{Fro} obtained infinitely many tame octic quaternion fields of either sign.
+Omar \cite{Omar} studied central vanishing and low zeros of quaternionic Artin functions by the explicit formula.
+Shankar, S\"odergren and Templier \cite[\S8]{SST} studied quaternionic twists over a fixed biquadratic field, including sign invariance and one-level density.
+They discuss the expectation of simplicity for the negative-sign family on p.~8.
+Their Theorem~8.6 uses Fourier support inside $(-4/11, 4/11)$.
+They describe the extensions to support inside $(-1/2, 1/2)$ by Rubinstein and, under GRH, inside $(-1, 1)$ by Katz and Sarnak in unpublished work \cite[p.~57]{SST}.
+Our density estimate requires uniformity in a multiplier which can grow with the averaging range.
+We give the argument with its hypotheses in Section~\ref{sec:density}.
+
+Qualitative infinitude of simple central zeros in suitable quadratic twist families follows from the nonvanishing results of Friedberg and Hoffstein \cite[Theorem~B]{FH}, applied using quadratic automorphic induction.
+For an application with local conditions see \cite[\S2.2]{DT}.
+For large central orders of Dedekind zeta functions in dicyclic fields under a simplicity hypothesis see Hu, Kaneko, Martin and Schildkraut \cite[Theorem~6.8]{HKMS}.
+In our family the nonlinear contribution to the order is at least $[F:\Q]/4$ already from the signs.
+The simplicity statement makes that contribution exact.
+
+For elliptic curves, Perelli and Pomyka{\l}a \cite[Theorems~1 and~3]{PP} combine derivative moments to count twists with nonzero central derivative, and Munshi \cite[Theorem~1]{Munshi} imposes a varying divisor of the twisting parameter in a first moment.
+For holomorphic forms see also Petrow \cite[Theorem~3, under GRH]{Petrow} and Shen \cite[Theorems~1.2 and~1.4]{Shen}.
+In Section~\ref{sec:moment} we prove a prescribed-divisor estimate for the dihedral Artin representation of Lemma~\ref{lem:seed}, using Heath-Brown's quadratic large sieve \cite{HB} in the form stated in \cite[Theorem~2.4]{SY}.
+
+For derivatives we adapt the short prime approximation of Wong \cite[Proposition~3.1]{Wong}, which extends the method of Radziwi{\l}{\l} and Soundararajan \cite[Proposition~1]{RS} for central values.
+Under GRH, Wong \cite[Theorem~1.1, Proposition~2.1 and Lemma~3.2]{Wong} studies the joint distribution of the logarithms of absolute central derivatives for up to three fixed holomorphic newforms with a common quadratic twist.
+His density estimate allows a varying squarefree divisor.
+For a mixed moment of two derivatives see Zhou \cite[Theorem~1.1]{Zhou}.
+For simultaneous central orders in fixed lists of elliptic curves or holomorphic forms see Diaconu \cite[Proposition~5.4.1]{Diaconu} and Martin \cite[Corollary~1.7]{Martin} under their respective hypotheses.
+
+Here the family of twisting characters itself varies with the field.
+In part (ii) we need all $2^r$ of them to satisfy both the derivative bound and the zero exclusion on the scale $1/\log B$, while their joint ramification places the field in a prescribed discriminant interval.
+The estimates for a single twist and the selection of these families are the subjects of Sections~\ref{sec:density} and~\ref{sec:removal}.
+
+\subsection{Notation}
+We write $\e(x) = \exp(2\pi i x)$, and use $\chi_D$ for the primitive quadratic character of fundamental discriminant $D$, including the trivial character at $D = 1$.
+An asterisk on a sum of integers restricts it to positive squarefree integers.
+Implicit constants may depend on the fixed group and on fixed test functions.
+All logarithms are natural.
+
+\section{A family of fields and its discriminant}
+\label{sec:fields}
+
+Let $M = 8 \cdot 205$.
+We will use the progression $1 \bmod M$ in the first moment and the larger class $1 \bmod 8$ prime to $205$ in the density argument.
+
+\begin{lemma}
+    \label{lem:seed}
+    Let $E$ be generated by a root of
+    \[
+        x^8 - 205 x^6 + 13940 x^4 - 378225 x^2 + 3404025 .
+    \]
+    This is a totally real $Q_8$-extension whose maximal abelian subextension is $K$.
+    Its faithful irreducible representation $\rho$ has degree two, determinant one, conductor $205^2$ and sign $-1$.
+    For positive squarefree $d \equiv 1 \pmod{8}$ prime to $205$, define
+    \[
+        L_d(s) = L(s, \rho \otimes \chi_{-4d}) .
+    \]
+    The conductor of $L_d$ is $(820d)^2$ and
+    \[
+        \Lambda_d(s) = (820d/\pi)^s
+        \Gamma\left(\frac{s + 1}{2}\right)^2 L_d(s)
+        = -\Lambda_d(1 - s).
+    \]
+\end{lemma}
+
+\begin{proof}
+    For the field, subfields, sign and conductor see \cite[Example~1.3]{FJ} and \cite[\S5.3.3]{Ng}.
+    To identify the field with Martinet's example, both fields are totally real, have biquadratic quotient $K$ and are unramified outside $5$ and $41$.
+    After aligning their quotient maps by an automorphism of $Q_8$, the two surjections differ by a character with values in the center.
+    This character is unramified at $2$ and at every odd prime outside $\{5, 41\}$, and is trivial at infinity.
+    Its square class lies in $\{1, 5, 41, 205\}$, so it factors through $\Gal(K/\Q)$.
+    Hence the two surjections have the same kernel.
+
+    The faithful two-dimensional representation of $Q_8$ is symplectic.
+    At both $5$ and $41$ the exponent of the conductor is two and inertia invariants vanish, since every nontrivial subgroup contains the central involution acting as $-1$.
+    An unramified quadratic twist at either prime leaves the conductor unchanged and multiplies the local sign by the square of a sign.
+    At each other finite prime $\rho$ is a sum of two unramified characters with product one.
+    The local exponent after twisting is twice that of $\chi_{-4d}$, and the unramified multipliers in the two local root numbers cancel.
+    At infinity the two trivial constituents both become odd.
+    Thus the net multiplier in the global root number is the square of the global quadratic root number, equal to one.
+    This is the coprime twisting calculation of \cite[Proposition~8.7]{SST}.
+    Since $-4d$ is fundamental, the conductor and the two archimedean factors are as stated.
+\end{proof}
+
+Write $L(s, \rho) = \sum_{j \ge 1} \lambda(j) j^{-s}$ in the half-plane of absolute convergence.
+The Euler factors give $|\lambda(j)| \le \tau(j)$, where $\tau$ is the divisor function, and $\lambda(j) = 0$ when $(j, 205) > 1$.
+The three quadratic subfields of $E$ have primitive characters $\chi_5$, $\chi_{41}$ and $\chi_{205}$.
+
+\begin{proposition}
+    \label{prop:fields}
+    Let $I \subseteq \F_2^r \setminus \{0\}$ contain the standard basis, with $I = \varnothing$ if $r = 0$.
+    Take pairwise coprime, positive squarefree integers
+    \[
+        m, \qquad b_{u, j} \quad(u \in I, \ j \in \{0, 1\})
+    \]
+    all congruent to $1$ modulo $8$ and prime to $205$, with $b_{u, j} > 1$.
+    Define
+    \[
+        d_\omega = m\prod_{u \in I} b_{u, \omega \cdot u}
+        \quad(\omega \in \F_2^r), \qquad
+        R_0 = m\prod_{u \in I} b_{u, 0} b_{u, 1}.
+    \]
+    There is a totally imaginary $G_r$-extension $F/\Q$ whose center fixes $K$, with
+    \begin{equation}
+        \label{eq:disc}
+        |\disc F| = (820\sqrt{205}\,R_0)^a, \qquad
+        \{L(s, \tau) : \tau \in \mathcal{D}(F)\}
+        = \{L_{d_\omega}(s) : \omega \in \F_2^r\}
+    \end{equation}
+    as multisets in the second identity.
+    For fixed $I$ at most $(2^r)!$ ordered parameter tuples give the same isomorphism class.
+\end{proposition}
+
+\begin{proof}
+    Let $E'$ be the field cut out by $\rho \otimes \chi_{-4d_0}$.
+    Since $E$ is totally real, it is disjoint from $\Q(\sqrt{-d_0})$.
+    On the product group the map $(g, s) \mapsto sg$ onto $Q_8$ identifies the sign with the central involution.
+    Complex conjugation acts by this involution, and the quotient by the center still cuts out $K$.
+
+    For $1 \le i \le r$ define
+    \[
+        t_i = \prod_{u \in I : u_i = 1} b_{u, 0} b_{u, 1}, \qquad
+        F = E'(\sqrt{t_1}, \ldots, \sqrt{t_r}).
+    \]
+    The primes in the factors indexed by the standard basis show that these square classes are independent modulo the subgroup generated by $5$ and $41$.
+    Hence the multiquadratic extension they generate is disjoint from $E'$.
+    Indeed a nontrivial intersection would contain a quadratic field.
+    This proves the group and center assertions.
+    The degree-two representations are obtained by twisting the faithful one from $E'$ by all characters of the multiquadratic factor.
+    For the character indexed by $\omega$, the square class of the total twist of $\rho$ is
+    \[
+        -d_0 \prod_{i = 1}^r t_i^{\omega_i}
+        \equiv -d_\omega \pmod{\Q^{\times 2}}.
+    \]
+    This gives the function identity.
+
+    Write $b_* = \prod_{u \in I} b_{u, 0} b_{u, 1}$.
+    For a fixed $\omega$, the positive squarefree representative of the class of $\prod_i t_i^{\omega_i}$ is
+    \[
+        \prod_{u \in I : \omega \cdot u = 1} b_{u, 0} b_{u, 1}.
+    \]
+    This is its own fundamental discriminant.
+    Each prime dividing $b_*$ thus appears for exactly half the $\omega$.
+    The linear characters multiply these characters by those of $K$, of conductors $1, 5, 41, 205$.
+    Write $N_\tau$ for the conductor of $\tau$.
+    The conductor--discriminant formula \cite[(78)]{FJ} now gives the two contributions
+    \begin{align*}
+        \prod_{\dim \tau = 1} N_\tau
+        &= 205^{2 \cdot 2^r} b_*^{2^{r + 1}}, \\
+        \prod_{\dim \tau = 2} N_\tau^2
+        &= \prod_\omega (820 d_\omega)^4
+        = (820m)^{4 \cdot 2^r} b_*^{2^{r + 1}} .
+    \end{align*}
+    Their product proves \eqref{eq:disc}, including the case $r = 0$ of empty products.
+
+    Finally the field determines the multiset of degree-two conductors, hence the multiset of $d_\omega$.
+    Choose a labeling by $\omega$.
+    The greatest common divisor is $m$.
+    For each remaining prime the set of $\omega$ for which it occurs is the affine hyperplane $\omega \cdot u = j$.
+    Its indicator determines $u$ and $j$ uniquely over $\F_2$, recovering each $b_{u, j}$.
+    There are at most $(2^r)!$ choices of labeling.
+\end{proof}
+
+We use throughout the discriminant scale
+\[
+    Y = \frac{B^{1/a}}{820\sqrt{205}} .
+\]
+By \eqref{eq:disc} the required interval is $Y < R_0 \le 2^{1/a}Y$.
+
+\section{A derivative moment with prescribed divisors}
+\label{sec:moment}
+
+The divisor restriction in the following proposition allows us to construct many tuples in Proposition~\ref{prop:fields}.
+Write $\mu$ for the M\"obius function and let $\omega(P)$ denote the number of distinct primes dividing $P$.
+
+\begin{proposition}
+    \label{prop:moment}
+    Fix $r \ge 0$ and a nonnegative, nonzero $W \in C_c^\infty((1, 2))$.
+    For squarefree $P \le X^{1/200}$ with $(P, M) = 1$ and $\omega(P) \le r$, we have
+    \begin{equation}
+        \label{eq:moment}
+        \sum_{\substack{d \equiv 1 \bmod M \\ P \mid d}}^{*}
+            W(d/X) L'_d(1/2)
+        = \frac{X}{\prod_{p \mid P}(p + 1)}
+            \left(C_P \log X + O_{r, W}(1)\right),
+        \qquad C_P \asymp_{r, W} 1 .
+    \end{equation}
+    In particular the sum is $\gg_{r, W} X\log X/P$.
+    For every $\eps > 0$ we also have
+    \begin{equation}
+        \label{eq:second}
+        \sum_{\substack{d \le 2X \\ d \equiv 1 \bmod M}}^{*}
+        |L'_d(1/2)|^2 \ll_{\eps} X^{1 + \eps}.
+    \end{equation}
+\end{proposition}
+
+\subsection{A second moment on vertical shifts}
+For $e$ squarefree, positive, congruent to $1$ modulo $8$ and prime to $205$, write
+\[
+    G(z) = \left(\frac{820}{\pi}\right)^z
+    \frac{\Gamma(3/4 + z/2)^2}{\Gamma(3/4)^2},
+    \qquad
+    \Phi_e(z) = e^z G(z) L_e(1/2 + z).
+\]
+Here the base of the power $e^z$ is the integer $e$.
+The entire function $\Phi_e$ is odd and $\Phi'_e(0) = L'_e(1/2)$.
+For $0 < \alpha < 1/20$, $v \in \R$ and $T \ge 2$ we claim that
+\begin{equation}
+    \label{eq:shift}
+    \sum_{\substack{e \le T, \ e \equiv 1 \bmod 8 \\ (e, 205) = 1}}^{*}
+    \bigl(|\Phi_e(\alpha + iv)|^2 + |\Phi'_e(0)|^2\bigr)
+    \ll_\alpha T^{1 + O(\alpha)} .
+\end{equation}
+All constants multiplying $\alpha$ in the exponents below are absolute.
+This estimate gives \eqref{eq:second} by taking $\alpha$ sufficiently small.
+
+Write $\int_{(b)}$ for the upward integral on $\Rea w = b$.
+For $z = \alpha + iv$, shifting the contour from $2$ to $-2$ and using oddness gives
+\begin{align}
+    \Phi_e(z)
+    &= \frac{1}{2\pi i}\int_{(2)}
+    \bigl(\Phi_e(z + w) - \Phi_e(-z + w)\bigr)
+    \exp(w^2)\,\frac{\dd w}{w}, \label{eq:afe}\\
+    \Phi'_e(0)
+    &= \frac{2}{2\pi i}\int_{(2)}
+    \Phi_e(w)\exp(w^2)\,\frac{\dd w}{w^2}.
+    \label{eq:derivative}
+\end{align}
+For the second formula use the residue at zero of the integrand with the double denominator.
+The completed functions have order one, so the horizontal integrals vanish.
+
+For $e \asymp T$ split the absolutely convergent Dirichlet series in each integral into intervals $N \le j < 2N$ of dyadic length.
+Move the integral of each finite polynomial to $\Rea w = 2\alpha$ for $N \le T$, retaining $\Rea w = 2$ for $N > T$.
+There are no poles between the two lines.
+Let $z'$ be $z$, $-z$ or $0$, and set $\sigma = \Rea(w + z')$.
+With the same restrictions on $e$ as in \eqref{eq:shift}, the estimate we need at fixed $w$ is
+\begin{equation}
+    \label{eq:dyadic}
+    \left(\sum_{e \asymp T}^{*}
+    \left|e^{w + z'}\sum_{N \le j < 2N}
+    \frac{\lambda(j)\chi_{-4e}(j)}{j^{1/2 + w + z'}}\right|^2\right)^{1/2}
+    \ll_\alpha (T/N)^\sigma (T + N)^{1/2}(TN)^{O(\alpha)} .
+\end{equation}
+
+Only odd $j$ occur.
+Write $j = b h^2$ with $b$ squarefree, allowing $(b, h) > 1$.
+For each fixed $h$ restrict to $(e, h) = 1$.
+The character is then $\left(\frac{-4}{b}\right)\left(\frac{e}{b}\right)$, in Jacobi notation.
+The quadratic large sieve \cite[Theorem~2.4]{SY}, by duality, gives
+\[
+    \sum_{e \le 2T}^{*}
+    \left|\sum_{b \le Z}^{*} a_b \left(\frac{e}{b}\right)\right|^2
+    \ll_\alpha (T + Z)(TZ)^\alpha \sum_{b \le Z}^{*}|a_b|^2
+\]
+for odd squarefree indices in both sums.
+Take $Z = 2N/h^2$.
+After factoring out $N^{-\sigma}$ the coefficient norm is $O_\alpha(N^\alpha/h)$ by the divisor bound.
+Sum the resulting norms over $h \le \sqrt{2N}$ and use $|e^{w + z'}| \ll T^\sigma$ to obtain \eqref{eq:dyadic}.
+For $N \le T$ we have $\alpha \le \sigma \le 3\alpha$.
+For $N > T$ we have $\sigma \ge 2 - \alpha$, and we may use the sieve with a smaller fixed multiple of $\alpha$ to ensure convergence.
+On both lines the gamma factors are bounded independently of $v$, and the Gaussian makes the integrals absolutely convergent.
+The triangle inequality in the square-mean norm, followed by summation over dyadic $e$-ranges, proves \eqref{eq:shift}.
+
+\subsection{Removing square factors}
+Define
+\[
+    V(y) = \frac{1}{2\pi i}\int_{(2)} G(z) \exp(z^2)y^{-z}\,\frac{\dd z}{z^2}.
+\]
+For every fixed $j \ge 0$, $(y\partial_y)^j V(y)$ is $O_j(1+|\log y|)$ at zero and decreases faster than any negative power at infinity.
+These estimates follow by moving the line to $-1/8$ or arbitrarily far to the right.
+
+For each positive $d \equiv 1 \bmod M$ define
+\[
+    S(d) = 2\sum_{\substack{j \ge 1\\ (j, M) = 1}}
+        \frac{\lambda(j)}{\sqrt{j}}\left(\frac{-4d}{j}\right)V(j/d).
+\]
+For squarefree $d$ this is $L'_d(1/2)$ by \eqref{eq:derivative}.
+For the first moment insert $\mu^2(d) = \sum_{u^2 \mid d}\mu(u)$ into the sum of $W(d/X)S(d)$ over all $d \equiv 1 \bmod M$ divisible by $P$.
+Use the parameters
+\[
+    D = X^{1/100}, \qquad D_* = D\sqrt{P} \le X^{1/80}.
+\]
+We take $\alpha$ sufficiently small in the remainder of this section.
+
+For $u > D$ write $d = e l^2$ with $e$ squarefree.
+Then $u \mid l$ and $e$ satisfies the hypotheses of \eqref{eq:shift}, since every odd square is $1$ modulo $8$.
+In \eqref{eq:derivative} replace $\Phi_e(z)$ by
+\[
+    \Phi_e(z) l^{2z}
+    \prod_{p \mid l} L_{e, p}(1/2 + z)^{-1},
+\]
+where $L_{e, p}$ is the local Euler factor of $L_e$.
+This gives $S(d)$ since the imprimitive symbol deletes precisely those terms sharing a prime with $l$.
+Move the integral to $\Rea z = \alpha$.
+The finite product is $\ll_\alpha l^\alpha$, by the bound $(1 + p^{-1/2})^2$ on each factor.
+Dropping the restriction $P \mid d$ in the absolute estimate and counting at most $\tau(l)$ choices of $u$, we obtain by \eqref{eq:shift} and Cauchy--Schwarz the bound
+\begin{equation}
+    \label{eq:tail}
+    \ll_\alpha \sum_{D < l \le \sqrt{2X}}
+        l^{4\alpha} (2X/l^2)^{1 + O(\alpha)}
+    \ll_\alpha X^{1 + O(\alpha)}/D .
+\end{equation}
+We use $T = 2$ in \eqref{eq:shift} for the last range of bounded $e$.
+
+\subsection{The square contribution}
+For $u \le D$ set
+\[
+    H_u = \lcm(u^2, P) = u^2 P/(u, P) .
+\]
+We may require $(u, M) = 1$.
+Write $j = b h^2$ as in \eqref{eq:dyadic}.
+First consider $b = 1$.
+We need $(h, M P u) = 1$ and the Jacobi symbol imposes $(d, h) = 1$.
+Insert $\sum_{\ell \mid (h, d)}\mu(\ell)$.
+The conditions on $d$ now specify one class modulo $M H_u\ell$.
+Ordinary summation on the progression replaces its weight by
+\[
+    \frac{1}{M H_u \ell} \int_0^\infty W(t/X) V(h^2/t)\,\dd t .
+\]
+For any fixed $A > 0$ the error is at most the integral of the absolute derivative of the weight, hence is $\ll_{A, W}(1 + \log X)(1 + h^2/X)^{-A}$.
+After multiplication by $2\lambda(h^2)/h$ the sum of the errors over $u, h, \ell$ is $\ll_{\alpha, W} D X^{O(\alpha)}$.
+Extending the density sum to all $u$ costs $\ll_{\alpha, W} X^{1 + O(\alpha)}/D$ since $H_u \ge u^2$.
+
+Let
+\[
+    D_0 = \frac{1}{M}\prod_{p \nmid M}(1 - p^{-2}),
+    \qquad
+    A_P(s) = \sum_{\substack{h \ge1\\(h, MP) = 1}}
+        \frac{\lambda(h^2)}{h^s}\prod_{p \mid h}\frac{p}{p + 1}.
+\]
+Summing the local densities gives $D_0 \prod_{p \mid P}(p + 1)^{-1}\prod_{p \mid h} p/(p + 1)$.
+Indeed at $p \mid P$ the factor $1 - p^{-2}$ becomes $p^{-1} - p^{-2}$, while at $p \mid h$ it becomes $1 - p^{-1}$.
+With $\widetilde{W}(s) = \int_0^\infty W(x)x^{s - 1}\,\dd x$, the square main term is
+\begin{equation}
+    \label{eq:square}
+    \frac{2D_0 X}{\prod_{p \mid P}(p + 1)}
+    \frac{1}{2\pi i}\int_{(2)}
+        G(z)\exp(z^2)X^z \widetilde{W}(1 + z)
+        A_P(1 + 2z)\,\frac{\dd z}{z^2}.
+\end{equation}
+
+For $p \nmid M$, set $t = p^{-s}$.
+Before the weight $p/(p + 1)$ on the positive powers, the local series for $\lambda(p^{2j})$ is
+\[
+    \sum_{j \ge 0}\lambda(p^{2j})t^j =
+    \begin{cases}
+        (1 + t)/(1 - t)^2 & \text{for central Frobenius}, \\
+        1/(1 + t) & \text{otherwise}.
+    \end{cases}
+\]
+Indeed the eigenvalues are a repeated sign in the first case and $i, -i$ in the second.
+The linear coefficient in this series is $\chi_5(p) + \chi_{41}(p) + \chi_{205}(p)$.
+Hence after extracting the three corresponding Dirichlet $L$-functions from $A_P(s)$ the remaining local factors for $p \nmid MP$ are
+\[
+    1 + O\bigl(p^{-1 - \Rea s} + p^{-2\Rea s}\bigr)
+    \qquad (\Rea s \ge 3/4).
+\]
+At $p \mid MP$ use the inverse local factors of the extracted functions.
+There are at most $r + 3$ such primes.
+These facts give holomorphy and polynomial vertical growth in this region uniformly in $P$, with fixed $r$.
+At $s = 1$ the weighted local series is a convex combination of one and the displayed positive series.
+The three Dirichlet functions are positive there.
+Consequently $A_P(1) \asymp_r 1$ and $A_P'(1) \ll_r 1$, by absolute convergence of the remaining product and its differentiated series near one.
+
+Shifting \eqref{eq:square} to $\Rea z = -1/8$ gives an integral of size $O_{r, W}(X^{7/8})$ and a residue of the form in \eqref{eq:moment}, with
+\[
+    C_P = 2D_0\widetilde{W}(1) A_P(1) .
+\]
+
+\subsection{Nonsquares and the dual sum}
+Suppose $b > 1$, $(b h, M P u) = 1$ and $u \le D$.
+Insert $\sum_{\ell \mid(h, d)}\mu(\ell)$ as above and write $d = H_u\ell m$, with
+\[
+    m \equiv v = (H_u\ell)^{-1} \pmod{M} .
+\]
+After imposing the coprimality with $h$ by this expansion, the character in $S(d)$ contributes
+$\left(\frac{-4\ell P/(u, P)}{b}\right)\left(\frac{m}{b}\right)$.
+Terms with $(\ell, b) > 1$ vanish.
+Define
+\[
+    \mathcal{V}(y, \xi) =
+    \int_0^\infty W(x) V(y/x)\e(-x\xi)\,\dd x .
+\]
+At fixed $b, h, u, \ell$, the sum over $m$ including the character factors, before multiplication by $2\mu(u)\mu(\ell)\lambda(j)/\sqrt{j}$, becomes
+\begin{equation}
+    \label{eq:poisson}
+    \frac{X}{M H_u \ell\sqrt{b}}
+    \sum_{k \ne 0}\epsilon_b\,
+    \e\left(\frac{k v\overline{b}}{M}\right)
+    \left(\frac{-4\ell M k P/(u, P)}{b}\right)
+    \mathcal{V}\left(\frac{j}{X}, \frac{kX}{M H_u\ell b}\right),
+\end{equation}
+where $\overline{b}$ denotes inversion modulo $M$ and $\epsilon_b$ is $1$ or $i$ according as $b$ is $1$ or $3$ modulo four.
+Indeed Poisson summation with modulus $Mb$ gives the exponential at $M$ and a primitive quadratic Gauss sum at $b$.
+Its zero frequency vanishes.
+
+Let $g = (b, h)$ and write $b = g l$, so $g \mid h$ is squarefree, $(l, M P u h) = 1$, and
+\[
+    \lambda(j) = \lambda(g h^2)\lambda(l).
+\]
+Expand $\epsilon_b\e(kv\overline{b}/M)$ in characters in $l$ on the units modulo $M$.
+Quadratic reciprocity combines these characters with the Jacobi symbol in \eqref{eq:poisson} to give Dirichlet characters $\xi_0(l)$ of modulus $q \ll_M P\ell |k|$.
+The other factors of this expansion have bounded modulus.
+
+Apply a smooth dyadic partition in $l$, with $l \asymp Z$.
+For $y \gg 1/X$ and any fixed number of derivatives in $y\partial_y$ and $\xi\partial_\xi$, the resulting derivatives of $\mathcal{V}$ are
+\[
+    \ll_{A, W} (1 + \log X)(1 + y)^{-A}(1+|\xi|)^{-A}
+\]
+for every $A > 0$, by integration by parts.
+Consequently it suffices to keep whole dyadic blocks and frequencies satisfying
+\begin{equation}
+    \label{eq:ranges}
+    g Z h^2 \ll X^{1 + \alpha}, \qquad
+    |k|X \ll M H_u\ell g Z X^\alpha .
+\end{equation}
+Indeed the discarded terms have total $O_{\alpha, W}(X^{-10})$.
+From the large argument we may extract an arbitrarily high power saving while retaining fourth powers of decay in both arguments.
+The remaining frequency sum costs $O(1 + M H_u\ell b/X)$.
+With $H_u \le D_*^2$, $\ell \le h \le \sqrt{j}$, the divisor bound leaves at most polynomial growth in $X$ after summing the remaining weights.
+
+Since $k \ne 0$ and $\ell \mid h$, \eqref{eq:ranges} gives
+\begin{equation}
+    \label{eq:short}
+    h|k| \ll_M D_*^2 X^{2\alpha}, \qquad
+    Z \gg_M X^{1 - 5\alpha}D_*^{-6}, \qquad
+    q \ll_M D_*^4 X^{2\alpha}.
+\end{equation}
+For the middle bound use $Z \gg_M X^{1 - \alpha}/(H_u\ell g)$ with $\ell g \le h^2$.
+In particular $Z$ tends to infinity, so the condition $b = gl > 1$ is automatic on the retained blocks.
+Let $V_0(x)$ denote the dyadic cutoff times the weight $\mathcal{V}$ in \eqref{eq:poisson} evaluated at $l = Zx$.
+It has fixed compact support away from zero, with each fixed derivative $O_W(1 + \log X)$.
+We claim
+\begin{equation}
+    \label{eq:mellin}
+    \sum_{\substack{l \ge 1\\(l, M P u h) = 1}}^{*}
+        \frac{\lambda(l)\xi_0(l)}{l} V_0(l/Z)
+    \ll_{\alpha, W} Z^{-1/4} q^2 (M P u h q)^\alpha (1 + \log X).
+\end{equation}
+Let $\xi_0^*$ induce $\xi_0$ primitively.
+The Dirichlet series with coefficients $\mu^2(l)\lambda(l)\xi_0(l)$ and the indicated coprimality restriction equals $L(s, \rho \otimes\xi_0^*)$ times an Euler product.
+For $\Rea s \ge 3/4$ the correction factors away from $M P u h q$ are $1 + O(p^{-2\Rea s})$.
+At the exceptional primes their product is $\ll_\alpha (M P u h q)^\alpha$ by the bound on inverse Euler factors.
+The twist is irreducible and induced from a nontrivial character of the same quadratic subfield as $\rho$.
+It is therefore entire, even when the twist is isomorphic to $\rho$.
+Its conductor is $O_\rho(q^2)$, as one sees by multiplying the inducing character by the pullback of $\xi_0^*$ under the quadratic norm.
+The latter character has conductor dividing the extension of $(q)$, of norm $q^2$.
+The functional equation, Stirling's estimate and the Phragm\'en--Lindel\"of principle between $-1/4$ and $5/4$ give the crude bound
+\[
+    |L(3/4 + it, \rho \otimes\xi_0^*)| \ll_\rho q^2 (2+|t|)^2 .
+\]
+Mellin inversion and a shift to the line where the argument of the Dirichlet series has real part $3/4$ prove \eqref{eq:mellin}.
+The factor $1/l$ in \eqref{eq:mellin} comes from $1/\sqrt{b}$ in \eqref{eq:poisson} and $1/\sqrt{j}$ in the derivative sum.
+
+All factors outside \eqref{eq:mellin} for one block are bounded in modulus by
+\[
+    \ll_M \frac{X |\lambda(g h^2)|}{H_u\ell g h}
+    \ll_{\alpha, M} X^{1 + O(\alpha)} .
+\]
+There are at most $D_*$ choices for $u$, and $O_M(D_*^2 X^{2\alpha})$ choices each for $h$ and $k$.
+The divisors $g, \ell$ and dyadic blocks together cost a factor $X^{O(\alpha)}$.
+Using \eqref{eq:short}, the total nonsquare contribution is
+\[
+    \ll_{\alpha, W} X^{3/4 + O(\alpha)}D_*^{15}
+    \ll_{\alpha, W} X^{15/16 + O(\alpha)}.
+\]
+The largest remaining error is $O_{\alpha, W}(X^{99/100 + O(\alpha)})$ from \eqref{eq:tail} and the extension of the diagonal.
+Since $X/P \ge X^{199/200}$ and $\omega(P) \le r$, taking $\alpha$ sufficiently small proves Proposition~\ref{prop:moment}.
+
+\section{Selecting simultaneous positive derivatives}
+\label{sec:unconditional}
+
+We prove Theorem~\ref{thm:main}(i).
+Fix $1 < \alpha_0 < \beta_0 < 2$ and $1 < \lambda < 2$ so close to one that
+\[
+    (\beta_0/\alpha_0)\lambda^r < 2^{1/a}.
+\]
+Choose $W$ as in Proposition~\ref{prop:moment} with support in $(\alpha_0, \beta_0)$.
+Call a positive squarefree $d$ \textbf{good at scale $X$} if
+\[
+    d \equiv 1 \pmod{M}, \qquad W(d/X) > 0, \qquad L'_d(1/2) > c\log X
+\]
+for a sufficiently small fixed $c > 0$.
+For every $P$ as in Proposition~\ref{prop:moment} we have
+\begin{equation}
+    \label{eq:good}
+    \sum_{\substack{d\ \mathrm{good}\\P \mid d}} W(d/X)L'_d(1/2)
+    \gg_{r, W} X\log X/P .
+\end{equation}
+Indeed the removed terms in \eqref{eq:moment} contribute at most $2c\|W\|_\infty X\log X/P$ from above.
+
+If $r = 0$, take $P = 1$ and $X = Y/\alpha_0$.
+Cauchy--Schwarz with \eqref{eq:second} gives $\gg_\eps X^{1 - \eps}$ good integers for every $\eps > 0$.
+Proposition~\ref{prop:fields} with $m = d$ proves the lower bound in this case.
+
+For $r \ge 1$ determine $X$ and $U$ by
+\[
+    U = X^{1/(200r)}/2, \qquad \alpha_0 X U^r = Y .
+\]
+Partition the primes in $[U, \lambda U)$ congruent to $1$ modulo $M$ into $r$ disjoint sets $\mathcal{P}_i$ of size $\asymp_r U/\log U$ by the prime number theorem for fixed progressions.
+For $p_i \in\mathcal{P}_i$ the product $P = \prod_i p_i$ satisfies $P \le X^{1/200}$.
+Summing \eqref{eq:good} over these choices gives a lower bound $\gg_r X(\log X)^{1 - r}$.
+Each $d \le 2X$ has at most $201r$ prime factors at least $U$ for sufficiently large $X$, so the multiplicity of $d$ in this sum is bounded in terms of $r$.
+Cauchy--Schwarz and \eqref{eq:second} now give, for every $\xi > 0$,
+\[
+    \#\left\{(m, p_1, \ldots, p_r) : 1 \le m \le 2X/U^r, \
+        p_i \in\mathcal{P}_i, \ m\prod_i p_i\text{ good}\right\}
+    \gg_{r, \xi} X^{1 - \xi}.
+\]
+
+Sample $m$ and all the primes independently and uniformly in these sets.
+The good event has probability $\delta \gg_{r, \xi} X^{-\xi}$.
+Sample two primes $p_{i, 0}, p_{i, 1}$ with replacement in each coordinate, still using a single $m$.
+We have
+\[
+    \Pr\left(m\prod_i p_{i, \omega_i}\text{ good for every }\omega \in\F_2^r\right)
+    \ge \delta^{2^r}.
+\]
+Indeed, duplicate the coordinates one at a time.
+Conditioning on all the other variables, the probability of the new event is the square of the conditional probability of the previous event.
+Jensen's inequality then gives the bound by induction.
+This is the complete multipartite counting inequality, for which see also \cite{Wig}.
+
+The probability of any equality $p_{i, 0} = p_{i, 1}$ is $O_r(\log X/U)$.
+Given $\eps > 0$, choose $\xi > 0$ with $2^r\xi < \min(1/(200r), \eps/2)$.
+After discarding coincidences, the number of successful tuples is at least
+\[
+    \gg_{r, \eps} \frac{X}{U^r}
+    \left(\frac{U}{\log U}\right)^{2r} X^{-2^r\xi}
+    \gg_{r, \eps} Y^{1 - \eps}.
+\]
+All selected primes are distinct, and squarefreeness at every corner forces $m$ to be squarefree and prime to them all.
+Also $m \equiv 1 \pmod{M}$.
+Use Proposition~\ref{prop:fields} with $I$ the standard basis and $b_{u_i, j} = p_{i, j}$ for its $i$th vector $u_i$.
+The all-zero corner and the other $r$ primes give
+\[
+    Y < R_0 = d_0\prod_i p_{i, 1} < \beta_0 X(\lambda U)^r < 2^{1/a}Y .
+\]
+The multiplicity bound, $\log X \asymp_r \log B$ and \eqref{eq:kp} finish the proof.
+
+\section{A uniform estimate for one twist}
+\label{sec:density}
+
+The prime sums after Poisson summation will involve twists ramified at the primes of the original conductor.
+We first describe the probability space, then establish the zero-location statement for every auxiliary twist.
+
+Fix $\lambda > 1$, a nonzero nonnegative smooth function $W$ compactly supported in $(1, \lambda)$, and a cutoff $R \ge 41$.
+For $J = 8$ or $M$, let $\mathcal{S}_{R, J}$ consist of the positive squarefree integers congruent to $1$ modulo $J$ with no prime factor at most $R$.
+We use the elementary estimate
+\begin{equation}
+    \label{eq:rough-count}
+    \begin{aligned}
+        \sum_{m \in \mathcal{S}_{R, J}} W(m/H)
+        &= c_{R, J} H \int_{\R} W(x)\,\dd x + O_{R, W}(\sqrt{H}), \\
+        c_{R, J} &= \frac{1}{2\varphi(J)}
+        \prod_{2 < p \le R} (1 - p^{-1})
+        \prod_{p > R} (1 - p^{-2}).
+    \end{aligned}
+\end{equation}
+The same formula holds for the indicator of $[1, \lambda)$.
+Indeed, the congruence and the small prime exclusions give a fixed union of residue classes of density $(2\varphi(J))^{-1} \prod_{2 < p \le R} (1 - p^{-1})$.
+Inserting $\mu^2(m) = \sum_{l^2 \mid m} \mu(l)$, only $l$ prime to the modulus occur, and the density for each such $l$ gains a factor $l^{-2}$.
+The bounded errors per progression for $l \le \sqrt{\lambda H}$ and the tail of the density sum give the stated error.
+
+\begin{proposition}
+    \label{prop:marginal}
+    Choose $m \in \mathcal{S}_{R, 8}$ with probability proportional to $W(m/H)$.
+    For all sufficiently large $H$ depending on $R$ and $W$, uniformly for positive integers $A \le H^{1/250}$ congruent to $1$ modulo $8$ and prime to $205$, the quadratic twist of $\rho$ by the square class $-Am$ has probability at least $5/9$ of having just one completed zero, counted with multiplicity, in
+    \[
+        |\Ima s| \le \frac{2\pi}{5 \log H}.
+    \]
+    This zero is at $1/2$.
+    We may require at the same time that the twist $L_d$ associated with $-Am$ satisfy
+    \begin{equation}
+        \label{eq:derivativesize}
+        L'_d(1/2) > 0,\qquad
+        \left|\log L'_d(1/2) - \tfrac{1}{2}\log\log H\right|
+        \le C_{R, W} \sqrt{\log\log H}
+    \end{equation}
+    for a sufficiently large constant $C_{R, W}$ independent of $A$ and $H$.
+    Neither squarefreeness of $A$ nor coprimality with $m$ is required.
+\end{proposition}
+
+\subsection{An explicit formula and a bound for prime sums}
+For a nonzero integer $b$, write $\rho_b$ for the twist of $\rho$ by the quadratic character of the square class of $b$.
+Write $C_b$ for its conductor, $1/2 + i\gamma_b$ for its completed zeros counted with multiplicity, and $t_b(p^j)$ for the trace of the $j$th power of Frobenius on the inertia invariants.
+Thus $|t_b(p^j)| \le 2$.
+We have $C_b \ll |b|^2$ by the conductor formula at unramified primes and finiteness of the local quadratic characters at the remaining primes.
+As for the original representation, a scalar twist preserves irreducibility and the induction from a character of a quadratic field.
+Consequently its completed function is entire of order one.
+The gamma factor, up to a constant, is $\Gamma_{\R}(s + \delta_b)^2$ with $\delta_b \in \{0, 1\}$ and $\Gamma_{\R}(s) = \pi^{-s/2} \Gamma(s/2)$.
+
+\begin{lemma}
+    \label{lem:location}
+    For every nonzero integer $b$, all zeros of the completed function of $\rho_b$ lie on $\Rea s = 1/2$.
+\end{lemma}
+
+\begin{proof}
+    We use the extended Riemann hypothesis for Dedekind zeta functions in its open-strip form.
+    For every number field $L$, a zero of $\zeta_L(s)$ with $0 < \Rea s < 1$ has $\Rea s = 1/2$.
+    We cite the Lean proofs of Alp\"oge, Anonymous and Claude \cite{AAC} and of OpenAI \cite{ERH}.
+    The first uses the entire continuation of $(s - 1)\zeta_L(s)$, and the second allows any holomorphic continuation of the series off $1$.
+    These formulations give the same assertion in the open strip by uniqueness of continuation.
+
+    Identify $Q_8$ with the image of $\rho$.
+    The scalar signs belong to its center, so the image of $\rho_b$ is contained in $Q_8$ and maps onto the same quotient by the center.
+    No proper subgroup of $Q_8$ surjects onto this quotient.
+    Thus the field $E_b$ cut out by $\rho_b$ has group $Q_8$ with maximal abelian subfield $K$.
+    Artin factorization, including the ramified factors, gives
+    \[
+        \zeta_{E_b}(s) = \zeta_K(s) L(s, \rho_b)^2 .
+    \]
+    Every zero of $L(s, \rho_b)$ in the open strip is therefore a zero of $\zeta_{E_b}(s)$.
+    This argument includes the trivial twist and twists ramified at $5$ or $41$.
+
+    The Euler product gives nonvanishing to the right of the strip.
+    At $s = 1$ compare the simple poles of the two zeta functions.
+    At $1 + it$ with $t \ne 0$, the function $\zeta_{E_b}$ is nonzero by the classical zero-free line.
+    Indeed for $\sigma > 1$ the Euler logarithms and $3 + 4\cos x + \cos(2x) \ge 0$ give
+    \[
+        \zeta_{E_b}(\sigma)^3
+        |\zeta_{E_b}(\sigma + it)|^4 |\zeta_{E_b}(\sigma + 2it)| \ge 1 .
+    \]
+    A zero at $1 + it$ would make the left side tend to zero as $\sigma \downarrow 1$.
+    The gamma factors are holomorphic and nonzero in $\Rea s > 0$.
+    The completed functional equation handles $\Rea s \le 0$.
+\end{proof}
+
+For even $g \in C_c^\infty(\R)$ let $U(t) = \int_{\R} g(u) \exp(itu)\,\dd u$.
+The explicit formula in this normalization is
+\begin{equation}
+    \label{eq:twist-explicit}
+    \begin{aligned}
+        \sum_{\gamma_b} U(\gamma_b)
+        &= g(0) \log C_b
+        + \frac{2}{\pi} \int_{\R}
+        U(t)\Rea \frac{\Gamma_{\R}'}{\Gamma_{\R}}
+        \left(\frac{1}{2} + \delta_b + it\right)\,\dd t \\
+        &\quad - 2 \sum_{p, \, j \ge 1}
+        \frac{t_b(p^j)\log p}{p^{j/2}}\,g(j\log p),
+    \end{aligned}
+\end{equation}
+where $p$ runs over primes.
+Compare \cite[(3.65)]{Rubinstein}.
+Indeed, integrate the completed logarithmic derivative against $U((s - 1/2)/i)$ on the lines of real part $2$ and $-1$.
+The functional equation doubles the right line.
+Move the conductor and gamma terms to the center and use Fourier inversion on the absolutely convergent Euler series.
+The horizontal segments disappear along a sequence of heights for each $b$.
+To see this, in the order-one Hadamard product there are $O_b(T^{3/2})$ zeros of modulus at most $4T$.
+At some height in $[T, 2T]$ all these zeros are at distance at least $T^{-2}$ from both horizontal segments, by exclusion of intervals.
+Farther zeros contribute $O_b(T \sum_{|1/2 + i\gamma_b| > 4T} |1/2 + i\gamma_b|^{-2})$ to the genus-one logarithmic derivative.
+The resulting polynomial bound suffices by rapid decay of the test.
+
+By Lemma~\ref{lem:location}, pairing the ordinates $\gamma_b$ and $-\gamma_b$ in the Hadamard product about the center gives
+\[
+    \sum_{\gamma_b} \frac{3/2}{(3/2)^2 + \gamma_b^2} \ll \log(2C_b).
+\]
+In fact the functional equation removes the linear exponential factor after pairing, and the sum equals the completed logarithmic derivative at $2$.
+The latter estimate follows from the gamma factors and absolute convergence.
+
+For $P \ge 2$, $V \in C_c^\infty((1/2, 2))$ and an integer $D \ge 1$ we deduce
+\begin{equation}
+    \label{eq:prime-grh}
+    \left|\sum_{p \nmid 410D} \lambda(p)
+    \left(\frac{b}{p}\right) (\log p)\,V(p/P)\right|
+    \ll \|V\|_{C^2} \sqrt{P}\log(2P|b|D).
+\end{equation}
+Take $g(u) = \exp(|u|/2)V(\exp(|u|)/P)$ in \eqref{eq:twist-explicit}.
+We have $g(0) = 0$, and two integrations by parts give $|U(t)| \ll \sqrt{P}\|V\|_{C^2}/(1 + t^2)$.
+This bounds the zero sum and the gamma integral by the right side of \eqref{eq:prime-grh}.
+The higher powers cost $O(\|V\|_\infty \sqrt{P}\log(2P))$ by summing over bases at most $\sqrt{2P}$.
+Omissions and possible discrepancies between $\lambda(p)(b/p)$ and $t_b(p)$ involve only primes dividing $410Db$, with total log weight $O(\log(2D|b|))$.
+This proves \eqref{eq:prime-grh}.
+
+\subsection{Averaging over the large factor}
+Write $\widehat{f}(v) = \int_{\R} f(x)\e(-vx)\,\dd x$ and let $\mathcal{L} = 2\log H$.
+For even nonnegative Schwartz $f$ with $f(0) = 1$ and $\supp \widehat{f} \subseteq [-\alpha, \alpha]$, $0 < \alpha < 1$, we claim, uniformly in the multipliers $A$ of Proposition~\ref{prop:marginal},
+\begin{equation}
+    \label{eq:zero-budget}
+    \mathbb{E}_m \sum_{\gamma_{-Am}} f\left(\frac{\mathcal{L}\gamma_{-Am}}{2\pi}\right)
+    \le \frac{251}{250}\widehat{f}(0) + \frac{1}{2} + o_{R, W, f}(1).
+\end{equation}
+Write $d$ for the positive squarefree part of $Am$ modulo squares.
+Since odd squares are $1$ modulo $8$, $d \equiv 1 \pmod{8}$ and $(d, 205) = 1$.
+The associated twist is $L_d$ with sign $-1$ by Lemma~\ref{lem:seed}.
+Apply \eqref{eq:twist-explicit} with $b = -Am$ and $g(u) = \widehat{f}(u/\mathcal{L})/\mathcal{L}$.
+The conductor term is at most $(251/250 + O_W(1/\mathcal{L}))\widehat{f}(0)$ since $C_{-Am} = (820d)^2$ and $d \le \lambda H^{251/250}$.
+The gamma integral and the sum over powers of exponent at least three are $O_f(1/\mathcal{L})$.
+
+In the square terms the primes dividing $410Am$ cost $O_f(\log\log H / \mathcal{L})$.
+Indeed split the sum of $(\log p)/p$ over those primes at $\log H$ and use the prime number theorem below the split.
+At the other primes we have
+\[
+    t_{-Am}(p^2) = -1 + \chi_5(p) + \chi_{41}(p) + \chi_{205}(p).
+\]
+Both sides are $2$ for central Frobenius in $Q_8$ and $-2$ otherwise.
+The prime number theorem for fixed progressions and partial summation therefore give a square contribution $\int_0^\infty\widehat{f}(v)\,\dd v + o(1) = 1/2 + o(1)$.
+For the first powers we can omit primes dividing $410A$ since the same split gives $\sum_{p \mid 410A}(\log p)/\sqrt{p} \ll \sqrt{\log H}$.
+At every remaining prime the trace equals $\lambda(p)(-Am/p)$, including when $p \mid m$ since $m$ is squarefree.
+It remains to bound the average first-power sum
+\[
+    \mathbb{E}_m\sum_{p \nmid 410A} \frac{\lambda(p)\log p}{\sqrt{p}}
+    \left(\frac{-Am}{p}\right)\widehat{f}\left(\frac{\log p}{\mathcal{L}}\right).
+\]
+
+Separate primes with a smooth dyadic partition at scales $2 \le P \ll H^{2\alpha}$.
+Expand the squarefree condition by $m = l^2 n$, keeping the congruence and prime exclusions.
+Thus $l$ is prime to $\prod_{p \le R} p$ and $n \equiv 1 \pmod{8}$.
+For $l > (\log H)^5$, apply \eqref{eq:prime-grh} with twist parameter $-An$ and $D = Al$.
+After extracting $P^{-1/2}$, the rescaled dyadic weight has bounded $C^2$ norm.
+The prime sum over all blocks is $O_f((\log H)^2)$ per pair $(l, n)$.
+There are $O_W(H/(\log H)^5)$ such pairs, so their contribution after normalization by \eqref{eq:rough-count} is $o(1)$.
+
+For $l \le (\log H)^5$, exclude odd primes up to $R$ from $n$ by inclusion-exclusion, writing $n = d_0 v$ for $d_0 \mid \prod_{2 < p \le R} p$.
+Expand the condition $v \equiv d_0^{-1} \pmod{8}$ using the four characters modulo $8$.
+Each nonprincipal character is induced by a primitive quadratic character of conductor $4$ or $8$.
+For the principal character write the odd sum as the full sum minus the even sum.
+Thus with $p \nmid 410Al$, each term up to bounded constants has the form
+\[
+    \left(\frac{-Ad_0 j}{p}\right)
+    \sum_{k \in \Z} \psi(k)\left(\frac{k}{p}\right) W(k/T),
+    \qquad T = \frac{H}{l^2 d_0 j},
+\]
+where $j = 1, 2$ and $\psi$ is primitive of conductor $F = 1, 4$ or $8$, with $j = 2$ used only for $F = 1$.
+The summand is zero if $p \mid d_0$.
+The primitive real character modulo $Fp$ occurring in the inner sum is nontrivial.
+Poisson summation and the quadratic Gauss sum formula give for that sum
+\[
+    \frac{T}{Fp}\,\tau(\psi)\psi(p)
+    \left(\frac{F}{p}\right)\varepsilon_p \sqrt{p}
+    \sum_{k \ne 0} \psi(k)\left(\frac{k}{p}\right)
+    \widehat{W}\left(\frac{kT}{Fp}\right),
+\]
+where $\tau(\psi)$ denotes the Gauss sum, normalized to $1$ for $F = 1$, and $\varepsilon_p$ is $1$ or $i$ according as $p \equiv 1$ or $3 \pmod{4}$.
+On the odd primes $\psi(p)(F/p)\varepsilon_p$ is a fixed linear combination of $(u/p)$ with $u \in \{1, -1, 2, -2\}$.
+This is the reason for retaining the congruence modulo $8$ in the average over $m$.
+
+For each $k \ne 0$ apply \eqref{eq:prime-grh} with $b = -Ad_0 j k u$ and $D = Al$.
+After extracting $T/P$ up to a constant, the weight as a function of $x = p/P$ contains $x^{-1}\widehat{W}(kT/(FPx))$.
+Its $C^2$ norm on the block is $O_W((1 + |k|T/P)^{-4})$ by rapid decay.
+The resulting unnormalized bound per $P$ and $l$ is
+\[
+    \ll_{R, W, f} \frac{T}{\sqrt{P}}\sum_{k \ne 0}
+    (1 + |k|T/P)^{-4}\log(2H|k|)
+    \ll_{R, W, f} \sqrt{P}\log H.
+\]
+For the last step, $P/T$ is at most a fixed power of $H$.
+Sum first to $P/T$ if this is at least one and use fourth-power decay thereafter.
+Summing over the blocks and $l$ and dividing by the weight in \eqref{eq:rough-count} gives $O_{R, W, f}(H^{\alpha - 1}(\log H)^7) = o(1)$.
+This concludes the proof of \eqref{eq:zero-budget}.
+
+\begin{proof}[Proof of the zero estimate in Proposition~\ref{prop:marginal}]
+    Choose a real even smooth function $g$ compactly supported in $(-1/2, 1/2)$, with integral one and sufficiently close in $L^2$ to the indicator of that interval.
+    For $f = |\widehat{g}|^2$ we have $f(0) = 1$ and $\supp \widehat{f} \subseteq [-\alpha, \alpha]$ for some $\alpha < 1$.
+    By Plancherel and uniform convergence of the transforms we can ensure
+    \[
+        \widehat{f}(0) < 1.001, \qquad
+        \min_{|x| \le 2/5} f(x) \ge 0.57,
+    \]
+    since the limiting squared sinc function has minimum $(\sin(2\pi/5)/(2\pi/5))^2 > 0.572$ on that interval.
+    By \eqref{eq:zero-budget} the mean zero sum is at most $1.506$ for sufficiently large $H$.
+    The sign forces at least one central zero, and a failure of the desired condition contributes at least two more zeros in the indicated window, by reflection and odd central order.
+    Each of those zeros contributes at least $0.57$.
+    All terms are nonnegative by Lemma~\ref{lem:location} and the choice of $f$.
+    Thus the failure probability is at most $(1.506 - 1)/1.14 < 4/9$.
+\end{proof}
+
+\subsection{The size of the central derivative}
+We finish the proof of Proposition~\ref{prop:marginal}.
+All expectations use the same $m$ as in that proposition.
+Let $a_0$ be the squarefree part of $A$ modulo squares and $d$ the squarefree part of $a_0m$.
+Abbreviate the traces and zero ordinates of $L_d$ to $t(p^j)$ and $\gamma$.
+Write
+\[
+    T = \frac{\log H}{10},\qquad u = 1/T,\qquad
+    Z = \sum_{\gamma} \frac{1}{1 + T^2\gamma^2}.
+\]
+
+For complex coefficients with $|c_p| \le C/\sqrt{p}$ we first show
+\begin{equation}
+    \label{eq:shortprimes}
+    \mathbb{E}_m\left|\sum_{p \le \exp(T)} c_p t(p)\right|
+    \ll_{C, R, W} 1 + \left(\sum_{p \le \exp(T)} |c_p|^2\right)^{1/2}.
+\end{equation}
+Primes dividing $410$ have bounded cost.
+For $p \mid a_0$, the trace vanishes unless $p \mid m$, an event of probability $O_{R, W}(1/p)$ by \eqref{eq:rough-count} and counting multiples.
+These primes therefore cost $O_{C, R, W}(1)$ in mean by convergence of $\sum_p p^{-3/2}$.
+At all remaining primes we have $t(p) = \lambda(p)(-a_0 m/p)$, including when $p \mid m$.
+Bound the mean square of this part by a constant times $H^{-1}$ times the sum of the squared modulus of the symbol sum over all $1 \le m \le \lambda H$.
+Its diagonal is $O(\sum_p |c_p|^2)$.
+For distinct odd primes the product of the two symbols has period $pq$ and mean zero.
+The resulting off-diagonal bound is
+\[
+    \ll_C H^{-1} \left(\sum_{p \le \exp(T)} \sqrt{p}\right)^2 = o(1).
+\]
+This proves \eqref{eq:shortprimes}.
+
+The explicit formula \eqref{eq:twist-explicit} extends to even continuous, compactly supported, piecewise smooth tests with derivative of bounded variation.
+Convolve with a smooth even nonnegative approximate identity.
+The transform has quadratic decay by two integrations by parts, and the same bound holds after smoothing.
+It is summable over zeros by the order-one product and integrable against the gamma logarithmic derivative.
+The prime sums involve a fixed finite set throughout the approximation.
+
+Apply the formula with $g(x) = T^{-1}(1 - |x|/T)_+^2$, where $y_+ = \max(y, 0)$.
+The transform is $4(y - \sin y)/y^3$ at $y = Tt$, with the removable value at zero.
+It is comparable to $(1 + y^2)^{-1}$.
+The conductor and gamma terms are bounded.
+The first powers have bounded mean absolute contribution by \eqref{eq:shortprimes} and $\sum_{p \le \exp(T)}(\log p)^2/p \ll T^2$.
+The prime squares cost $O(1)$ since $\sum_{p \le \exp(T)}(\log p)/p \ll T$, and the higher powers give an absolutely convergent majorant.
+It follows that
+\begin{equation}
+    \label{eq:mass}
+    \mathbb{E}_m Z \ll_{R, W} 1 .
+\end{equation}
+
+Fix an even smooth cutoff $\psi$ supported in $[-1, 1]$ and equal to one on $[-1/2, 1/2]$.
+For a second application take
+\[
+    g(x) = \psi(x/T)\frac{\exp(-u|x|) - \exp(-|x|)}{|x|},
+    \qquad g(0) = 1 - u .
+\]
+Without the cutoff its transform is
+\[
+    \int_u^1 \frac{2v}{v^2 + t^2}\,\dd v
+    = \log\frac{1 + t^2}{u^2 + t^2}.
+\]
+The cutoff changes this by $O((1 + T^2 t^2)^{-1})$.
+Indeed after scaling $x = Ty$, the removed density
+\[
+    (1 - \psi(y))\frac{\exp(-|y|) - \exp(-T|y|)}{|y|}
+\]
+has bounded $L^1$ norms through two derivatives.
+The gamma term is bounded since $\log(1 + t^{-2})\log(2 + |t|)$ is integrable.
+
+Pairing opposite zeros about the center in the Hadamard product gives
+\begin{align*}
+    \sum_\gamma \log\frac{1 + \gamma^2}{u^2 + \gamma^2}
+    &= 2\log\frac{\Lambda_d(3/2)}{\Lambda_d(1/2 + u)} \\
+    &= (1 - u)\log C_{-Am} - 2\log L_d(1/2 + u) + O(1) .
+\end{align*}
+The functional equation removes the linear exponential factor.
+The real function $L_d$ is positive to the right of the center by Lemma~\ref{lem:location} and its positive Euler product at $3/2$, bounded above and away from zero uniformly.
+Cancelling the conductor terms in \eqref{eq:twist-explicit} yields
+\[
+    \log L_d(1/2 + u)
+    = \sum_{p,\, j \ge 1} \frac{t(p^j)\log p}{p^{j/2}} g(j\log p)
+    + O(1 + Z) .
+\]
+
+The first powers have mean absolute contribution $O_{R, W}(\sqrt{\log T})$ by \eqref{eq:shortprimes} and Mertens' theorem.
+The powers with $j \ge 3$ cost $O(1)$.
+For the squares, replacing
+\[
+    (p^{-2u} - p^{-2})\psi(2\log p/T)
+    \quad\text{by}\quad \mathbf{1}_{p \le \exp(T/2)}
+\]
+costs $O(1)$ in the sum weighted by $1/p$.
+Use $1 - p^{-2u} \le 2u\log p$ and Mertens' theorem between $\exp(T/4)$ and $\exp(T/2)$.
+The primes dividing $410 a_0 m$ have reciprocal sum $O(1 + \log\log T)$ by splitting at $T$ and using $\log(410 a_0 m) \ll T$.
+At the other primes the trace of the square is again $-1 + \chi_5(p) + \chi_{41}(p) + \chi_{205}(p)$.
+The square terms therefore contribute $-\tfrac{1}{2}\log T + O(1 + \log\log T)$ by Mertens' theorem in fixed progressions.
+Together with \eqref{eq:mass} this gives
+\[
+    \mathbb{E}_m \left|\log L_d(1/2 + u) + \tfrac{1}{2}\log T\right|
+    \ll_{R, W} \sqrt{\log T}.
+\]
+
+On the event $\mathcal{G}$ that the only zero in the stated interval is a simple central zero, $L'_d(1/2)$ is positive.
+On this event the paired product gives
+\[
+    \log\frac{\Lambda_d(1/2 + u)}{u\Lambda'_d(1/2)}
+    = \sum_{\gamma > 0} \log(1 + u^2/\gamma^2) \ll Z ,
+\]
+since $T\gamma > \pi/25$ at positive ordinates.
+The change in the conductor and gamma terms costs $O(1)$ because $u\log C_{-Am} = O(1)$.
+Thus
+\[
+    \mathbb{E}_m\left[\mathbf{1}_{\mathcal{G}}
+    \left|\log L'_d(1/2) - \tfrac{1}{2}\log\log H\right|\right]
+    \ll_{R, W} \sqrt{\log\log H},
+\]
+with the integrand defined to be zero outside $\mathcal{G}$.
+The difference $4/9 - 0.506/1.14$ equals $1/1710$.
+By Markov's inequality we may choose $C_{R, W}$ so that the extra failure probability on $\mathcal{G}$ is smaller than this difference.
+This proves the joint assertion of Proposition~\ref{prop:marginal}.
+
+\section{Simultaneous twists in a discriminant interval}
+\label{sec:removal}
+
+We now prove part (ii) of Theorem~\ref{thm:main}.
+The product of all the parameters must lie in a short multiplicative interval.
+Taking logarithms leaves a single additive constraint, while each twist depends on just one entry from every pair of parameters.
+We first count configurations in which all but one of the pairs have identical entries.
+This reduces the number of distinct twists to two, so that the strict majority in Proposition~\ref{prop:marginal} suffices.
+A removal argument then frees the repeated entries while preserving the sum.
+
+\subsection{Transversals with prescribed sum}
+For $h \ge 1$ let $V = \{1, \dots, h\} \times \{0, 1\}$.
+A \emph{transversal} $T \subseteq V$ selects one position from each pair.
+Write $J_N = \{0, \dots, N - 1\}$ and $x_T = (x_v)_{v \in T}$.
+
+\begin{lemma}
+    \label{lem:sum-transversal}
+    For each transversal fix a set $D_T \subseteq J_N^T$.
+    Let $0 \le S \le 2h(N - 1)$ be an integer and fix $c > 0$.
+    Suppose at least $cN^h$ tuples $x \in J_N^V$ satisfy
+    \begin{equation}
+        \label{eq:sum-transversal}
+        \sum_{v \in V} x_v = S, \qquad x_T \in D_T \quad\text{for every transversal } T,
+    \end{equation}
+    together with $x_{i, 0} = x_{i, 1}$ for $i < h$.
+    Then at least $c' N^{2h - 1}$ tuples satisfy \eqref{eq:sum-transversal}, with $c' > 0$ depending only on $h$ and $c$.
+\end{lemma}
+
+\begin{proof}
+    For $h = 1$ the assertion is immediate.
+    Suppose $h \ge 2$.
+    We use the partite hypergraph removal lemma in the following form \cite[Corollary~1.14]{Tao}.
+    Let $\mathcal{E}$ be a fixed uniform hypergraph on a set $J$ of coordinates of a finite product of nonempty finite sets, with uniform product measure.
+    For each $e \in \mathcal{E}$ prescribe an allowed set in the product on $e$.
+    For every $\eta > 0$ there is $\delta > 0$, depending only on $\eta$ and the hypergraph, such that if the probability of meeting all prescriptions is less than $\delta$, one can destroy every solution by deleting a set of relative measure at most $\eta$ in each of the products on $e$.
+    These relative measures are taken in the entire respective products.
+
+    Let $q = 2hN + 1$ and work in $C = \Z/q\Z$.
+    Take $J$ to be the edge set of the complete graph on $V$ and orient its edges arbitrarily.
+    For $w \in C^J$ define
+    \[
+        x_v = s_v + \sum_{j\text{ entering }v} w_j - \sum_{j\text{ leaving }v} w_j ,
+        \qquad \sum_{v \in V} s_v = S ,
+    \]
+    where the $s_v$ are fixed.
+    Uniform $w$ gives uniform $x$ of sum $S$ in $C$.
+    Indeed, on any connected graph, arbitrary values off a spanning tree extend uniquely on the tree for each prescribed vector of net flows of sum zero, by successively removing leaves.
+    For $x \in J_N^V$ the modular sum condition is the integer one.
+
+    For each $T$ let $e_T \subseteq J$ consist of the edges meeting $T$.
+    The sets $e_T$ have the same size and are distinct, since their complements are complete graphs on $h \ge 2$ vertices.
+    Impose $x_T \in D_T$ on $w_{e_T}$, viewing $J_N$ as a subset of $C$.
+    This also enforces $x_v \in J_N$ at every position when all prescriptions hold.
+
+    Choose $x$ uniformly among the solutions with the repetitions in the hypothesis and lift it uniformly to $w$.
+    For every $T$, projection of these solutions to $x_T$ is injective.
+    The first $h - 1$ pairs are determined by one entry each, and the remaining entry follows from the sum.
+    Hence the law of $x_T$ is bounded by $(2h + 1)^h/c$ times the uniform law on $C^T$.
+    This comparison also holds for the law of $w_{e_T}$ relative to uniform measure on $C^{e_T}$.
+    In fact, conditional on a full $x$, the restriction $w_{e_T}$ is uniform among the choices yielding $x_T$.
+    Each such choice has the same number of completions by the tree argument on $V \setminus T$, since the remaining net flows sum to zero.
+    This conditional law depends only on $x_T$ and coincides with that for independent uniform edge variables given $x_T$.
+
+    Choose $\eta > 0$ with $2^h (2h + 1)^h \eta < c$.
+    By a union bound, deleting sets of measure at most $\eta$ cannot destroy every lifted solution.
+    The removal lemma therefore gives at least $\delta q^{2h - 1}$ solutions in $x$, as required.
+\end{proof}
+
+\begin{remark}
+    Lemma~\ref{lem:sum-transversal} also follows from Vena's removal lemma for subgroups \cite[Theorem~4]{Vena}.
+    With $q = 2hN + 1$ and $C = \Z/q\Z$, the map $x \mapsto (x_T)_T$ sends the sum-$S$ hyperplane in $C^V$ injectively onto a coset of size $q^{2h - 1}$ in $\prod_T C^T$.
+    Its projection onto each $C^T$ is surjective.
+    If there were fewer than $\delta q^{2h - 1}$ solutions, that theorem would allow deletion of at most $\eta q^h$ elements of each $D_T$ to destroy them all.
+    Each deletion destroys at most one of the solutions with repetitions by the injectivity used above.
+    For $2^h (2h + 1)^h\eta < c$ this is impossible.
+\end{remark}
+
+\subsection{Counting the parameters}
+Let $I = \F_2^r \setminus \{0\}$ and $h = 2^r - 1$, and write
+\[
+    Y = \frac{B^{1/a}}{820\sqrt{205}} .
+\]
+Fix $\lambda > 1$ such that $\lambda^{2h + 1} < 2^{1/a}$, and choose a nonzero smooth nonnegative $W$ supported in a compact subinterval of $(1, \lambda)$.
+For a fixed cutoff $R \ge 41$, all sampled arithmetic parameters will be squarefree with every prime factor exceeding $R$.
+Draw $m \equiv 1 \pmod{8}$ with weights $W(m/H)$ at a scale $H$ to be specified.
+For a multiplier $A$, call the test at $(m, A)$ \textbf{successful} when the twist in Proposition~\ref{prop:marginal} has only its simple central zero through height $2\pi/(5\log H)$ and satisfies \eqref{eq:derivativesize}.
+Even before coprimality is imposed this test is defined using the square class of $-Am$.
+In all cases $Y^{0.996} \le H \le Y$.
+Thus $\log\log H = \log\log B + O_r(1)$ and the common height is at least $2\pi a/(5\log B)$.
+Once $R$ and $W$ have been fixed in terms of $r$, increasing $C_r$ in the theorem absorbs the change of scale in \eqref{eq:derivativesize}.
+
+For $r = 0$, use $H = Y$ and $A = 1$.
+Proposition~\ref{prop:marginal} gives success with probability at least $5/9$.
+Each integer has probability $O_R(1/Y)$ by \eqref{eq:rough-count}, with the fixed weight implicit, giving $\gg_R Y$ choices.
+These suffice by Proposition~\ref{prop:fields}, since $Y < m < 2^{1/a}Y$ and $H \le B^{1/a}$.
+
+Suppose $r \ge 1$ and write $I = \{u_1, \ldots, u_h\}$.
+Let
+\[
+    N = \left\lfloor \frac{\log Y}{1000h\log\lambda}\right\rfloor,
+    \qquad |S - hN| \le N/8, \qquad
+    H = Y \lambda^{-2hN - S} ,
+\]
+where $S$ runs over integers.
+In particular $Y^{0.996} \le H \le Y$.
+For each $i$ and $x \in J_N$, choose independently and uniformly an integer $b_i(x) \equiv 1 \pmod{M}$ under the same squarefreeness and prime restrictions, in the interval
+\[
+    [\lambda^{N + x}, \lambda^{N + x + 1}) .
+\]
+These choices are independent of $m$.
+Each interval grows by at least a fixed positive power of $Y$ in length, so the eligible sets are nonempty for all sufficiently large $Y$ by \eqref{eq:rough-count}.
+
+For $x \in J_N^V$ use the entries $b_{u_i, j} = b_i(x_{i, j})$.
+In particular the same table is used on both sides of a pair.
+Every transversal gives a multiplier $A_T = \prod_{(i, j) \in T} b_{u_i, j}$ with
+\[
+    A_T \le \lambda^{2hN} \le Y^{1/500} \le H^{1/250}.
+\]
+If $\sum_v x_v = S$, the product defining the discriminant lies in the desired interval, since
+\begin{equation}
+    \label{eq:product-window}
+    Y < m \prod_{i, j} b_{u_i, j} < \lambda^{2h + 1}Y < 2^{1/a} Y .
+\end{equation}
+
+\subsection{Freeing the repeated entries}
+Fix $S$ for the moment.
+There are $\gg_h N^h$ tuples of sum $S$ with $x_{i, 0} = x_{i, 1}$ for $i < h$.
+Indeed choose each $x_{i, 0}$ within $N/(16h)$ of $N/2$.
+The sum then determines $x_{h, 1}$ within $N/4$ of $N/2$.
+For each such tuple and each choice of the table there are at most two different $A_T$.
+By Proposition~\ref{prop:marginal} the probability over $m$ that both tests succeed is at least $2(5/9) - 1 = 1/9$.
+
+Thus with probability at least $1/18$ over $m$ and the table, at least $1/18$ of these tuples have every test successful, by averaging their fraction.
+For each realization in this event, take $D_T$ to be the set of inputs $x_T$ giving successful tests.
+This set can be defined on all of $J_N^T$ without reference to the remaining coordinates.
+Lemma~\ref{lem:sum-transversal} now yields
+\begin{equation}
+    \label{eq:mean-good-bins}
+    \sum_{\substack{x \in J_N^V \\ \sum_v x_v = S}}
+    \Pr\bigl(\text{all transversal tests succeed at }x\bigr)
+    \ \ge c_h N^{2h - 1}
+\end{equation}
+for some $c_h > 0$ independent of $R$.
+When $r = 1$, there is just one pair and the same estimate follows directly from the two-test bound on each tuple of sum $S$.
+No independence of the central vanishing events has been used.
+
+\subsection{Coprimality and the final count}
+Discard tuples with $x_{i, 0} = x_{i, 1}$ for any $i$.
+There are $O_h(N^{2h - 2})$ of them, since specifying the other $2h - 2$ entries and the sum determines the repeated entry.
+For each remaining tuple, all $2h$ table entries and $m$ are independent.
+By \eqref{eq:rough-count} and Mertens' product estimate, the probability at any one integer in an interval of scale $U$ is
+\[
+    \ll_{\lambda, W, M} \frac{\log R}{U}
+\]
+once $Y$ is large enough in terms of $R$.
+Here $U$ is $H$ or the left endpoint of the relevant interval for a table entry.
+For a prime $p > R$ there are at most $\lambda U/p$ positive multiples up to $\lambda U$.
+Consequently the probability of any common prime factor between two different entries, including $m$, is
+\[
+    \ll_{h, \lambda, W, M} (\log R)^2 \sum_{p > R} p^{-2}
+    \ll_{h, \lambda, W, M} \frac{(\log R)^2}{R}.
+\]
+There are at most $N^{2h - 1}$ tuples of sum $S$.
+We may therefore fix $R$ so large that this loss is at most $c_h N^{2h - 1}/4$ in \eqref{eq:mean-good-bins}.
+Then take $Y$ sufficiently large.
+We retain at least $c_h N^{2h - 1}/2$ in that sum with distinct indices in each pair and pairwise coprime integers.
+
+For each remaining index tuple the unconditional probability of sampling any particular ordered tuple of integers is
+\[
+    \ll_{r, R, \lambda, W, M}
+    \left(H \prod_{v \in V} \lambda^{N + x_v}\right)^{-1}
+    = Y^{-1}
+\]
+up to the indicated constant.
+Each tuple determines its indices by the disjoint intervals and hence determines $S$.
+Summing over $\gg N$ values of $S$ gives $\gg_r Y N^{2h}$ distinct tuples, with all auxiliary choices fixed in terms of $r$ and the seed.
+For every $\omega \in \F_2^r$, selecting the entries indexed by $(i, \omega \cdot u_i)$ gives one of the successful transversals.
+Coprimality now gives exactly the discriminant parameter $-4d_\omega$ for the quadratic character.
+Proposition~\ref{prop:fields} and \eqref{eq:product-window} give the required fields with bounded multiplicity, and $H \le B^{1/a}$ gives the stated common height.
+Since $2h = 2^{r + 1} - 2$ and $N \asymp_r \log Y$, this proves the lower bound in Theorem~\ref{thm:main}(ii).
+
+\begin{thebibliography}{99}
+    \small
+    \bibitem{AAC}
+    L.~Alp\"oge, Anonymous and Claude,
+    \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/projects/14-l-function-zeros/src/Statements/ExtendedRiemannHypothesisProvedB.lean}{Extended Riemann hypothesis},
+    Project~14, Lean proof, readable edition by A.~V.~Sutherland, revision \texttt{d4095ec} (2026).
+    See the \href{https://math.mit.edu/~drew/alpoge-anon-claude/projects/14-l-function-zeros/index.html}{verification records}.
+
+    \bibitem{AO}
+    B.~Alberts and E.~O'Dorney,
+    \href{https://arxiv.org/abs/2102.11223}{Harmonic analysis and statistics of the first Galois cohomology group},
+    Res. Math. Sci. \textbf{8} (2021), article~50.
+    \href{https://doi.org/10.1007/s40687-023-00380-4}{Correction}, Res. Math. Sci. \textbf{10} (2023), article~31.
+
+    \bibitem{DT}
+    A.~Diaconu and Y.~Tian,
+    \href{https://annals.math.princeton.edu/wp-content/uploads/annals-v162-n3-p06.pdf}{Twisted Fermat curves over totally real fields},
+    Ann. of Math. (2) \textbf{162} (2005), 1353--1376.
+
+    \bibitem{FJ}
+    D.~Fiorilli and F.~Jouve,
+    \href{https://arxiv.org/abs/2001.05428}{Distribution of Frobenius elements in families of Galois extensions},
+    arXiv:2001.05428.
+
+    \bibitem{FH}
+    S.~Friedberg and J.~Hoffstein,
+    \href{https://annals.math.princeton.edu/1995/142-2/p04}{Nonvanishing theorems for automorphic $L$-functions on $\mathrm{GL}(2)$},
+    Ann. of Math. (2) \textbf{142} (1995), 385--423.
+
+    \bibitem{HB}
+    D.~R.~Heath-Brown,
+    A mean value estimate for real character sums,
+    Acta Arith. \textbf{72} (1995), 235--275.
+
+    \bibitem{KP}
+    P.~Koymans and C.~Pagano,
+    \href{https://doi.org/10.1090/btran/140}{On Malle's conjecture for nilpotent groups},
+    Trans. Amer. Math. Soc. Ser. B \textbf{10} (2023), 310--354.
+
+    \bibitem{Ng}
+    N.~Ng,
+    \href{https://www.cs.uleth.ca/~nathanng/RESEARCH/phd.thesis.pdf}{Limiting distributions and zeros of Artin $L$-functions},
+    Ph.D. thesis, University of British Columbia, 2000.
+
+    \bibitem{Omar}
+    S.~Omar,
+    \href{https://doi.org/10.1080/10586458.2001.10504445}{On Artin $L$-functions for octic quaternion fields},
+    Experiment. Math. \textbf{10} (2001), 237--245.
+
+    \bibitem{ERH}
+    OpenAI,
+    \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf}{The extended Riemann hypothesis for Dedekind zeta functions},
+    Theorem~1.1, 11 December 2026.
+    See the \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean}{Lean proof}, family~384, revision \texttt{0a7d702ba75d}, and A.~V.~Sutherland's \href{https://math.mit.edu/~drew/erh/}{verification records}.
+
+    \bibitem{Petrow}
+    I.~Petrow,
+    \href{https://arxiv.org/abs/1208.4069}{Moments of $L'(1/2)$ in the family of quadratic twists},
+    arXiv:1208.4069.
+
+    \bibitem{RS}
+    M.~Radziwi{\l}{\l} and K.~Soundararajan,
+    \href{https://arxiv.org/abs/2308.00169}{Conditional lower bounds on the distribution of central values in families of $L$-functions},
+    arXiv:2308.00169.
+
+    \bibitem{Rubinstein}
+    M.~Rubinstein,
+    \href{https://www.math.uwaterloo.ca/~mrubinst/publications/DMJ.pdf}{Low-lying zeros of $L$-functions and random matrix theory},
+    Duke Math. J. \textbf{109} (2001), 147--181.
+
+    \bibitem{Serre}
+    J.-P.~Serre, letter of 3 December 2022, addendum to N.~Kandhil,
+    \href{https://arxiv.org/abs/2212.00324v2}{A note on Dedekind zeta values at $1/2$},
+    arXiv:2212.00324v2, p.~12.
+
+    \bibitem{SST}
+    A.~Shankar, A.~S\"odergren and N.~Templier,
+    \href{https://doi.org/10.1017/fms.2019.18}{Sato--Tate equidistribution of certain families of Artin $L$-functions},
+    Forum Math. Sigma \textbf{7} (2019), e23.
+
+    \bibitem{Shen}
+    Q.~Shen,
+    \href{https://arxiv.org/abs/2103.12284}{The first moment of quadratic twists of modular $L$-functions},
+    arXiv:2103.12284.
+
+    \bibitem{SY}
+    K.~Soundararajan and M.~P.~Young,
+    \href{https://arxiv.org/abs/0907.4747}{The second moment of quadratic twists of modular $L$-functions},
+    arXiv:0907.4747.
+
+    \bibitem{Tao}
+    T.~Tao,
+    \href{https://arxiv.org/abs/math/0503572}{A variant of the hypergraph removal lemma},
+    J. Combin. Theory Ser. A \textbf{113} (2006), 1257--1280.
+
+    \bibitem{Wig}
+    Y.~Wigderson,
+    \href{https://ywigderson.math.ethz.ch/math/static/HypergraphSidorenko.pdf}{Complete $r$-partite $r$-graphs are Sidorenko},
+    expository note.
+
+    \bibitem{Wong}
+    P.-J.~Wong,
+    \href{https://arxiv.org/abs/2403.18382v2}{On distributions of $L'$-values and orders of Sha groups in families of quadratic twists},
+    arXiv:2403.18382v2.
+
+    \bibitem{BC}
+    R.~A.~Bryce and J.~Cossey,
+    \href{https://www.numdam.org/article/RSMUP_1991__86__175_0.pdf}{A note on Hamiltonian $2$-groups},
+    Rend. Sem. Mat. Univ. Padova \textbf{86} (1991), 175--182.
+
+    \bibitem{DS}
+    P.~Diaconis and M.~Shahshahani,
+    \href{https://doi.org/10.1090/S0002-9939-1986-0854044-9}{On square roots of the uniform distribution on compact groups},
+    Proc. Amer. Math. Soc. \textbf{98} (1986), 341--348.
+
+    \bibitem{FST}
+    U.~Franz, A.~Skalski and R.~Tomatsu,
+    \href{https://arxiv.org/abs/1012.2004}{On square roots of the Haar state on compact quantum groups},
+    arXiv:1012.2004.
+
+    \bibitem{M71}
+    J.~Martinet,
+    \href{https://www.numdam.org/article/ASENS_1971_4_4_3_399_0.pdf}{Modules sur l'alg\`ebre du groupe quaternionien},
+    Ann. Sci. \'Ecole Norm. Sup. (4) \textbf{4} (1971), 399--408.
+
+    \bibitem{M72}
+    J.~Martinet,
+    \href{https://www.numdam.org/item/STNG_1971-1972__1__108_0.pdf}{Fonctions z\^eta au point $1/2$},
+    S\'eminaire de th\'eorie des nombres de Grenoble \textbf{1} (1971--1972), 108--116.
+
+    \bibitem{Fro}
+    A.~Fr\"ohlich,
+    \href{https://www.numdam.org/article/MSMF_1974__37__81_0.pdf}{The Galois module structure of algebraic integer rings in fields with generalised quaternion group},
+    M\'em. Soc. Math. France \textbf{37} (1974), 81--86.
+
+    \bibitem{HKMS}
+    D.~Hu, I.~Kaneko, S.~Martin and C.~Schildkraut,
+    \href{https://arxiv.org/abs/2109.06665}{On a Mertens-type conjecture for number fields},
+    arXiv:2109.06665.
+
+    \bibitem{PP}
+    A.~Perelli and J.~Pomyka{\l}a,
+    \href{https://doi.org/10.4064/aa-80-2-149-163}{Averages of twisted elliptic $L$-functions},
+    Acta Arith. \textbf{80} (1997), 149--163.
+
+    \bibitem{Munshi}
+    R.~Munshi,
+    \href{https://doi.org/10.4064/aa138-3-2}{The level of distribution of the special values of $L$-functions},
+    Acta Arith. \textbf{138} (2009), 239--257.
+
+    \bibitem{Zhou}
+    Z.~Zhou,
+    \href{https://arxiv.org/abs/2503.14680}{Moment of derivatives of quadratic twists of modular $L$-functions},
+    arXiv:2503.14680.
+
+    \bibitem{Diaconu}
+    A.~Diaconu,
+    \href{https://arxiv.org/abs/2612.09182v1}{Goldfeld's conjecture implies simultaneous non-vanishing},
+    arXiv:2612.09182v1.
+
+    \bibitem{Martin}
+    J.~Martin,
+    \href{https://hexagonmath.org/2612.05682v2}{Central orders of quadratic twists and the generalised Goldfeld conjecture},
+    Hexagon 2612.05682v2, 2026.
+
+    \bibitem{Vena}
+    L.~Vena,
+    \href{https://arxiv.org/abs/1505.02280}{On the removal lemma for linear configurations in finite abelian groups},
+    arXiv:1505.02280.
+\end{thebibliography}
+\end{document}

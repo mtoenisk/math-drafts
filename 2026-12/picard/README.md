@@ -2,11 +2,11 @@
 
 [Manuscript](picard.pdf) · [LaTeX](picard.tex) · [Lean sources](lean-picard.tar.gz) · [Worked examples](PicardExamples.lean) · [Checksums](SHA256SUMS)
 
-Let $D$ be an atomic Prüfer domain that is not a field. If its Picard group has bounded exponent, every maximal localization is a discrete valuation ring. If the subgroup of doubles $2\operatorname{Pic}(D)$ is finite, then $D$ is Dedekind. Both statements hold without a countability hypothesis.
+Let $D$ be an atomic Prüfer domain that is not a field. If its Picard group has bounded exponent, every maximal localization is a discrete valuation ring. If the subgroup of doubles $2\mathrm{Pic}(D)$ is finite, then $D$ is Dedekind. Both statements hold without a countability hypothesis.
 
 For a **countable abelian group** $G$, [Theorem 1.1](picard.pdf#page=2) gives four equivalent conditions.
 
-1. The subgroup $2G=\{2g:g\in G\}$ is infinite.
+1. The subgroup $2G = \lbrace 2g : g \in G \rbrace$ is infinite.
 2. $G$ is the Picard group of an atomic Prüfer domain that is neither a field nor Dedekind.
 3. $G$ is the Picard group of an atomic Prüfer domain failing the ascending chain condition on principal ideals (ACCP).
 4. $G$ is the Picard group of a hereditarily atomic Prüfer domain failing ACCP.

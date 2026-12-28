@@ -13,6 +13,8 @@ Research drafts collected by Matthew Toeniskoetter. Each monthly index gives aut
 
 - [Picard groups of atomic Prüfer domains](2026-12/picard/picard.pdf) · [Lean guide and sources](2026-12/picard/README.md)
 
+  A countable abelian group $G$ occurs as the Picard group of an atomic Prüfer domain that is neither a field nor Dedekind if and only if $2G$ is infinite.
+
 ### Polynomial factorization
 
 - [Counterexamples to two conjectures of Roitman on polynomial factorization](2026-12/roitman/roitman.pdf) · [Lean guide and sources](2026-12/roitman/README.md)

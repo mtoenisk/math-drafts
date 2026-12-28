@@ -15,6 +15,10 @@ Research drafts collected by Matthew Toeniskoetter. Each monthly index gives aut
 
   A countable abelian group $G$ occurs as the Picard group of an atomic Prüfer domain that is neither a field nor Dedekind if and only if $2G$ is infinite.
 
+- [Completely unbounded almost Dedekind domains and divisorial ideals](2026-12/unbounded/unbounded.pdf) · [LaTeX](2026-12/unbounded/unbounded.tex) · [Reading guide](2026-12/unbounded/README.md)
+
+  Every nonzero nonunit of the example has unbounded local orders, yet every nonzero element has only finitely many divisors.
+
 ### Polynomial factorization
 
 - [Counterexamples to two conjectures of Roitman on polynomial factorization](2026-12/roitman/roitman.pdf) · [Lean guide and sources](2026-12/roitman/README.md)

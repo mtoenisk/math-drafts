@@ -9,6 +9,12 @@ Research drafts collected by Matthew Toeniskoetter. Each monthly index gives aut
 - [A hereditarily atomic ring of algebraic integers without ACCP](2026-12/ha-integers/ha-integers.pdf) · [Lean guide and sources](2026-12/ha-integers/README.md)
 - [Hereditary atomicity without ACCP in every prime characteristic](2026-12/ha-prime/ha-prime.pdf) · [Lean guide and sources](2026-12/ha-prime/README.md)
 
+### Atomicity in local domains
+
+- [An atomic stable local domain without ACCP](2026-12/stable-local/stable-local.pdf) · [LaTeX](2026-12/stable-local/stable-local.tex) · [Reading guide](2026-12/stable-local/README.md)
+
+  In a two-dimensional seminormal stable local domain, one element is divisible by every power of a fixed atom and has every factorization length at least two.
+
 ### Picard groups and Prüfer domains
 
 - [Picard groups of atomic Prüfer domains](2026-12/picard/picard.pdf) · [Lean guide and sources](2026-12/picard/README.md)

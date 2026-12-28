@@ -23,6 +23,12 @@ Research drafts collected by Matthew Toeniskoetter. Each monthly index gives aut
 
 - [Counterexamples to two conjectures of Roitman on polynomial factorization](2026-12/roitman/roitman.pdf) · [Lean guide and sources](2026-12/roitman/README.md)
 
+### Ideal class groups and capitulation
+
+- [Capitulation over totally real fields by rational cyclic extensions](2026-12/capitulation/capitulation.pdf) · [LaTeX](2026-12/capitulation/capitulation.tex) · [Lean guide and sources](2026-12/capitulation/README.md)
+
+  For an odd prime $p$, a class of order $p^e$ over a totally real Galois field becomes principal in an extension of the least possible degree $p^e$ obtained by adjoining $e$ rational cyclic fields of degree $p$.
+
 ### Synthetic arithmetic cohomology
 
 - [Recovering Galois fields from a single arithmetic cohomology length](2026-12/galois-rigidity/galois-rigidity.pdf) · [LaTeX](2026-12/galois-rigidity/galois-rigidity.tex)

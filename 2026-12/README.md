@@ -21,7 +21,16 @@ These AI-authored research drafts were prepared for Matthew Toeniskoetter by Ope
 
 [PDF](picard/picard.pdf) · [LaTeX](picard/picard.tex) · [Lean guide](picard/README.md) · [Lean sources](picard/lean-picard.tar.gz) · [Worked examples](picard/PicardExamples.lean)
 
-An abelian group $G$ is the Picard group of a hereditarily atomic Prüfer domain failing ACCP exactly when $G$ is countable and $2G$ is infinite. Each eligible group occurs in an almost Dedekind overring of $\operatorname{Int}(\mathbb Z)$ in $\mathbb Q(t)$ with precisely one noninvertible maximal ideal. The subrings failing ACCP are exactly the subrings of finite additive index.
+For an atomic Prüfer domain $D$ that is not a field, bounded Picard exponent forces every maximal localization to be a discrete valuation ring. If $2\operatorname{Pic}(D)$ is finite, then $D$ is Dedekind.
+
+For a countable abelian group $G$, [Theorem 1.1](picard/picard.pdf#page=2) gives four equivalent conditions.
+
+1. $2G$ is infinite.
+2. $G$ is the Picard group of an atomic Prüfer domain that is neither a field nor Dedekind.
+3. $G$ is the Picard group of an atomic Prüfer domain failing ACCP.
+4. $G$ is the Picard group of a hereditarily atomic Prüfer domain failing ACCP.
+
+In the fourth condition, countability follows from the existence of the domain. [Theorem 1.2](picard/picard.pdf#page=3) realizes each eligible group by an almost Dedekind overring of $\operatorname{Int}(\mathbb Z)$ in $\mathbb Q(t)$. Its subrings failing ACCP are exactly those of finite additive index.
 
 OpenAI Codex obtained the structural results on 17 November 2026, the classification on 24 November and the Lean proofs on 1 December. OpenAI Codex (GPT-6.3 Astra) wrote this research draft for Matthew Toeniskoetter on 28 December 2026.
 

@@ -1,0 +1,1545 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs,array,longtable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={Picard groups of atomic Prüfer domains},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft in commutative algebra},
+    pdfkeywords={Picard group, ideal class group, Prüfer domain, almost Dedekind domain, hereditary atomicity, ACCP},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\F}{\mathbb{F}}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\Max}{Max}
+\DeclareMathOperator{\Inv}{Inv}
+\DeclareMathOperator{\Int}{Int}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\one}{\mathbf{1}}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\Z}{\mathbb{Z}}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Picard groups of atomic Prüfer domains}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries Picard groups of atomic Prüfer domains}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    An abelian group $G$ occurs as the Picard group of a hereditarily atomic Prüfer domain failing the ascending chain condition on principal ideals (ACCP) if and only if $G$ is countable and $2G$ is infinite.
+    For countable $G$ the same criterion characterizes realization by an atomic Prüfer domain that is neither a field nor Dedekind.
+    For necessity we prove that bounded Picard exponent forces every maximal localization of a nonfield atomic Prüfer domain to be a discrete valuation ring, and that finiteness of the subgroup of doubles forces the domain to be Dedekind.
+    For sufficiency we realize every eligible group by an almost Dedekind overring of the integer-valued polynomials in $\Q(t)$.
+    Every subring satisfies weak ACCP.
+    Precisely the subrings of finite additive index fail ACCP, and there is one of each positive finite index.
+    \par\smallskip
+    \noindent\emph{Keywords.} Picard group, ideal class group, Prüfer domain, almost Dedekind domain, hereditary atomicity, ACCP.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:classification}{The classification and its countability hypothesis}
+\guideentry{thm:realization}{Realization in the rational function field}
+\guideentry{thm:dvr}{Bounding the order of an atom at a maximal ideal}
+\guideentry{sec:necessary}{Why the image of doubling matters}
+\guideentry{sec:countable}{A countable field from a chain of principal ideals}
+\guideentry{sec:profiles}{Encoding the prescribed group by integer sequences}
+\guideentry{sec:interpolation}{Choosing the rational functions}
+\guideentry{sec:ring}{Maximal ideals and the Picard group}
+\guideentry{sec:subrings}{Recovering a subring from long decompositions}
+\guideentry{sec:finish}{Common divisors, strict chains and the classification}
+\guideentry{sec:examples}{Examples and sharpness}
+\guideentry{sec:credits}{Formalization and provenance}
+\endgroup
+\clearpage
+
+\section{Which groups occur?}
+\label{sec:intro}
+
+Consider the two countable groups
+\[
+    G_2 = \bigoplus_{n \ge 1} \Z / 2\Z,
+    \qquad
+    G_3 = \bigoplus_{n \ge 1} \Z / 3\Z .
+\]
+A nonfield atomic Prüfer domain with Picard group $G_2$ must be Dedekind.
+With Picard group $G_3$ there is an example in which every subring is atomic and some nonzero element can be divided by nonunits indefinitely.
+The distinction persists if we add any finite abelian group to $G_2$.
+What matters is the size of the image of doubling.
+
+All rings are commutative with identity and subrings contain the same identity.
+A \emph{Prüfer domain} is a domain in which every nonzero finitely generated ideal is invertible.
+Equivalently its localizations at maximal ideals are valuation domains.
+We write $\Pic(D)$ for the \emph{Picard group} of $D$, also called its \emph{ideal class group}.
+It is the group of invertible fractional ideals modulo nonzero principal fractional ideals, written additively.
+For any abelian group $G$ write $2G = \{2g : g \in G\}$.
+
+An \emph{atom} is a nonzero nonunit which is not a product of two nonunits.
+A domain is \emph{atomic} if every nonzero nonunit is a finite product of atoms, and \emph{hereditarily atomic} if each of its subrings is atomic.
+We always compute units and factorizations in the ring under consideration.
+The \emph{ascending chain condition on principal ideals} (ACCP) requires every ascending chain of principal ideals to stabilize.
+
+\begin{theorem}[Classification]
+    \label{thm:classification}
+    Let $G$ be an abelian group.
+    The following conditions are equivalent.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item $G$ is countable and $2G$ is infinite.
+        \item $G$ is the Picard group of a hereditarily atomic Prüfer domain failing ACCP.
+    \end{enumerate}
+    If $G$ is countable, these conditions are also equivalent to each of the following.
+    \begin{enumerate}[label=\textup{(\roman*)},resume]
+        \item $G$ is the Picard group of a nonfield atomic Prüfer domain which is not Dedekind.
+        \item $G$ is the Picard group of a nonfield hereditarily atomic Prüfer domain which is not Dedekind.
+    \end{enumerate}
+\end{theorem}
+
+The countability in (i) is forced in (ii).
+The ratios in one infinite strictly ascending chain of principal ideals generate a countable field over which the fraction field is algebraic.
+The proof of this fact uses hereditary atomicity.
+The obstruction from doubling uses only atomicity and applies to groups of any cardinality.
+
+\subsection{The two obstructions}
+
+First we show that a nonfield atomic Prüfer domain with Picard group of bounded exponent is \emph{almost Dedekind}, meaning that every maximal localization is a discrete valuation ring (DVR).
+If $h\Pic(D) = 0$ with $h \ge 1$, the order of every atom at every maximal ideal is at most $h$.
+We prove a version allowing a different bound for each atom in Theorem~\ref{thm:dvr}.
+
+Suppose next that $2\Pic(D)$ is finite.
+At places where an atom has order at least two we can use squares of invertible ideals to produce a principal divisor if there are sufficiently many such places.
+This leaves a second difficulty.
+An atom could have order one at infinitely many maximal ideals.
+We deal with these ideals by taking the set where a second atom has odd order.
+This set determines an ideal class in $2\Pic(D)$.
+Repeating the construction on smaller neighborhoods gives a proper principal divisor of the first atom.
+This proves the Dedekind criterion in Theorem~\ref{thm:dedekind}.
+
+\subsection{One realization with prescribed subrings}
+
+Write $\Int(\Z) = \{f \in \Q[t] : f(\Z) \subseteq \Z\}$.
+An \emph{SP-domain} is a domain in which every nonzero proper ideal is a finite product of radical ideals.
+A domain has \emph{weak ACCP} if it is atomic and, for every finite nonempty tuple of nonzero elements, there is a common divisor such that at least one of the resulting quotients starts no infinite strictly ascending chain of principal ideals~\cite[Proposition~3.5 and Definition~3.6]{GL}.
+A \emph{bounded factorization domain} (BFD) has a bound, for each nonzero element, on the lengths of its decompositions into nonunits.
+This is equivalent to atomicity with bounded lengths of factorizations into atoms.
+Indeed a longest decomposition of a nonunit is an atomic factorization, and in an atomic domain one can refine any decomposition into one using atoms.
+
+\begin{theorem}[Realization]
+    \label{thm:realization}
+    For every countable abelian group $G$ with $2G$ infinite there is an almost Dedekind SP-domain $D$ with
+    \[
+        \Int(\Z) \subseteq D \subseteq \Q(t), \qquad
+        \Frac D = \Q(t), \qquad \Pic(D) \cong G .
+    \]
+    The same $D$ satisfies all of the following.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item Its only units are $1$ and $-1$, and exactly one maximal ideal is noninvertible.
+        \item Every subring satisfies weak ACCP.
+        \item For each integer $m \ge 1$ there is exactly one subring of additive index $m$, namely $T_m = \Z + mD$.
+        Each $T_m$ fails ACCP, including $D = T_1$.
+        \item Every subring of infinite additive index is hereditarily a bounded factorization domain.
+    \end{enumerate}
+\end{theorem}
+
+Thus we can change the Picard group throughout the full range in Theorem~\ref{thm:classification} without changing which indices occur or which subrings fail ACCP.
+The arithmetic reason for the uniqueness in (c) is that reduction modulo $mD$ gives two copies of $\Z / m\Z$, with the integers on the diagonal.
+
+\subsection{Relation to earlier work}
+
+Hasenauer proved that an atomic non-Dedekind almost Dedekind domain with only finitely many noninvertible maximal ideals has infinite ideal class group~\cite[Theorem~3.7]{Hasenauer}.
+He also proved infinitude for one-dimensional non-Dedekind atomic Prüfer domains of finite character~\cite[Theorem~3.8]{Hasenauer}.
+Theorem~\ref{thm:dedekind} gives infinitely many \emph{doubles} of classes in every nonfield non-Dedekind atomic Prüfer domain.
+For instance, it excludes $G_2 \oplus \Z / 3\Z$, whose subgroup of doubles has order three.
+
+Class group realizations using polynomial overrings of $\Z[t]$ include Chang's almost Dedekind construction~\cite[Theorem~3.5]{Chang}.
+Chang and Geroldinger~\cite[Theorem~A]{CG} give the formulation for a countable family of finitely generated abelian groups.
+These realizations concern the ideal class group.
+Here we must also control decompositions of elements in arbitrary subrings.
+In the construction below the quotient by principal ideals can even be a group such as $(\Q, +)$.
+
+The example of Toeniskoetter~\cite[Theorems~1.1 and~1.2]{Toen} answers a conjecture of Coykendall, Gotti and Hasenauer~\cite[Conjecture~6.1]{CGH} by constructing a hereditarily atomic domain without ACCP in $\Q(t)$.
+Its Picard group is $G_3$ by~\cite[Proposition~8.4]{Toen}.
+We use the paired evaluations and the argument with the conductor from that paper.
+For the general setting of $p$-adic evaluation rings see Chabert and Peruginelli~\cite[\S 4]{CP}.
+
+We use two evaluations at each rational prime $p$.
+Their centers are maximal ideals whose product is $pD$, so their classes are negatives of one another.
+To prescribe $G$, we choose relations on the first class from each pair.
+Each relation has to be realized by a rational function.
+Moreover, a subring with long decompositions may give us only products of these functions with unknown exponents.
+Section~\ref{sec:profiles} chooses a basis which bounds the last exponent and reduces the problem at each step to finitely many products.
+Section~\ref{sec:interpolation} imposes value and derivative conditions on all those products at once.
+This is what allows the argument of~\cite[\S 6]{Toen} to work for the prescribed group.
+
+\section{The order of an atom}
+\label{sec:orders}
+
+Let $D$ be a nonfield Prüfer domain.
+For $M \in \Max D$ write $v_M$ for the valuation of $D_M$ with values in its full ordered abelian group $\Gamma_M$.
+If $I$ is an invertible fractional ideal, let $v_M(I)$ be the value of any generator of $ID_M$.
+These values add on products of ideals.
+We have $I \subseteq J$ if and only if $v_M(I) \ge v_M(J)$ at every maximal ideal $M$, since containment can be checked locally.
+For a finitely generated ideal the value is the least of the values of the nonzero generators.
+
+For an atom $a$, define
+\[
+    G_a = \langle [I] : aD \subseteq I \subseteq D,\ I \text{ invertible} \rangle
+    \subseteq \Pic(D).
+\]
+The specified generators are exactly the classes of invertible integral ideals dividing $aD$.
+We start with an inequality valid in any rank.
+
+\begin{lemma}
+    \label{lem:bound}
+    Suppose $a$ is an atom and $hG_a = 0$ for a positive integer $h$.
+    For each $M \in \Max D$ and every positive $g \in \Gamma_M$ we have
+    \[
+        v_M(a) \le hg .
+    \]
+\end{lemma}
+
+\begin{proof}
+    Choose $x \in D$ with $v_M(x) = g$.
+    Indeed, an element of the fraction field of value $g$ belongs to $D_M$, and its denominator in a local representation has value zero.
+    Consider the descending sequence $I_j$ and its successive quotients $K_j$, given by
+    \[
+        I_j = (a, x^j)D \quad (0 \le j \le h), \qquad
+        K_j = I_j I_{j - 1}^{-1} \quad (1 \le j \le h).
+    \]
+    All are invertible and integral.
+    At any maximal ideal $N$, write $A = v_N(a)$ and $B = v_N(x)$.
+    The increments
+    \[
+        \begin{aligned}
+            v_N(K_j)
+            &= \min(A, jB) - \min(A, (j - 1)B) \\
+            &= \min\{B, \max(0, A - (j - 1)B)\}
+        \end{aligned}
+    \]
+    decrease weakly as $j$ increases.
+    The last increment therefore gives an ideal containing all the others, and
+    \begin{equation}
+        \label{eq:last}
+        aD \subseteq I_h = K_1 \cdots K_h \subseteq K_h^h \subseteq K_h .
+    \end{equation}
+    Hence $[K_h] \in G_a$ and $K_h^h$ is principal.
+    If $hg < v_M(a)$ then all the increments at $M$ equal $g$.
+    A generator of $K_h^h$ divides $a$ and has value $hg$ strictly between $0$ and $v_M(a)$.
+    Both it and its cofactor are nonunits, a contradiction.
+\end{proof}
+
+\begin{theorem}
+    \label{thm:dvr}
+    Suppose $D$ is atomic and for every atom $a$ there exists a positive integer $h_a$ with $h_a G_a = 0$.
+    Then $D$ is almost Dedekind.
+    With the valuations normalized to have value group $\Z$,
+    \[
+        v_M(a) \le h_a \qquad (M \in \Max D).
+    \]
+    Equality implies that $M$ is invertible and $aD = M^{h_a}$.
+    In particular, a positive integer $h$ annihilating $\Pic(D)$ gives the uniform bound $h$.
+\end{theorem}
+
+\begin{proof}
+    Fix $M$ and factor a nonzero element of $M$ to obtain an atom $a \in M$.
+    If $\Gamma_M$ has no least positive element, each positive element splits as a sum of two positive ones.
+    Repeated splitting expresses $v_M(a)$ as a sum of $h_a + 1$ positive terms.
+    Their minimum $g$ satisfies $h_a g < v_M(a)$, contradicting Lemma~\ref{lem:bound}.
+
+    Let $\delta$ be the least positive element.
+    The existence of $\delta$ alone does not rule out higher rank.
+    For every atom $b$, Lemma~\ref{lem:bound} gives
+    \[
+        0 \le v_M(b) \le h_b \delta .
+    \]
+    Between successive multiples of $\delta$ there is no other value.
+    Thus every atom has value in $\Z\delta$, and atomicity gives the same conclusion for all nonzero elements of $D$.
+    Passing to fractions gives $\Gamma_M = \Z\delta$.
+    This proves the DVR assertion and the bound.
+
+    Suppose $v_M(a) = h_a = h$ after normalization.
+    Repeat the proof of Lemma~\ref{lem:bound} with $g = 1$.
+    We have $v_M(K_h) = 1$, so $K_h^h$ is a proper principal ideal containing $aD$ by~\eqref{eq:last}.
+    Irreducibility forces $K_h^h = aD$.
+    If $K_h \subsetneq M$, choose $z \in M \setminus K_h$ and let $J = K_h + zD$.
+    Both $J$ and $K_h J^{-1}$ are proper integral invertible ideals containing $K_h$.
+    Hence their classes belong to $G_a$.
+    Raising $K_h = J(K_h J^{-1})$ to the $h$th power factors $aD$ into two proper principal ideals.
+    This contradiction proves $K_h = M$.
+\end{proof}
+
+When $2\Pic(D) = 0$, the theorem gives a simple description of the principal ideal of each atom.
+Either all its orders are zero or one, in which case the ideal is radical, or it is the square of an invertible maximal ideal.
+The next section treats the case in which the set of doubles is finite and may be nonzero.
+
+\section{Finiteness of the doubled Picard group}
+\label{sec:necessary}
+
+We next use the bounded orders of atoms to study how many maximal ideals can contain a single atom.
+The group $2\Pic(D)$ enters twice.
+Squaring ideals will show that each atom has order at least two at only finitely many maximal ideals.
+Where the order is one, we will use the parity of the orders of other atoms.
+
+Throughout this section let $D$ be a nonfield atomic Prüfer domain and suppose that
+\[
+    H = 2\Pic(D) \quad\text{is finite}, \qquad r = |H|, \qquad h = 2r.
+\]
+Then $h\Pic(D) = 0$.
+By Theorem~\ref{thm:dvr}, $D$ is almost Dedekind and the normalized orders of each atom lie between zero and $h$.
+
+\subsection{Ideals supported on clopen sets}
+
+For nonzero $a \in D$, give
+\[
+    V(a) = \{M \in \Max D : a \in M\}
+\]
+the Zariski topology.
+Every nonzero prime is maximal, as one sees by localizing at a maximal ideal containing it.
+Thus $V(a) = \Spec(D / aD)$ is compact.
+Indeed, a cover by basic opens corresponds to elements generating the unit ideal modulo $aD$, and a finite subfamily suffices.
+
+For each nonzero $x \in D$, the set $V(a) \cap V(x)$ is both open and closed in $V(a)$.
+If $M$ belongs to this set, then $x^n \in aD_M$ for some $n \ge 1$, since $D_M$ is a DVR.
+Hence $sx^n \in aD$ for some $s \notin M$, and every point of $V(a)$ avoiding $s$ contains $x$.
+Consequently the basic opens are clopen, and distinct maximal ideals can be separated by clopen sets.
+In particular $V(a)$ is Hausdorff.
+
+If $C$ is clopen in $V(a)$, then
+\[
+    C = \{M \in \Max D : I \subseteq M\}
+\]
+for some finitely generated ideal $I$ containing $a$.
+To see this, cover the compact complement of $C$ in $V(a)$ by finitely many basic opens contained in that complement.
+Take $I$ generated by $a$ and the elements defining those opens.
+If $u \in D$ has order one at every point of $C$, the invertible ideal $J_C = I + uD$ satisfies
+\[
+    v_M(J_C) =
+    \begin{cases}
+        1 & M \in C, \\
+        0 & M \notin C .
+    \end{cases}
+\]
+Indeed, at each point of $C$ the ideal $I$ is locally contained in the maximal ideal and $u$ generates that maximal ideal.
+Off $C$ the ideal $I$ is locally the unit ideal.
+These orders determine $J_C$ uniquely.
+We take $J_{\varnothing} = D$.
+
+\begin{lemma}
+    \label{lem:indicator}
+    If $a$ is an atom, each nonempty open subset $O$ of $V(a)$ contains a nonempty clopen set $C$ for which the ideal $J_C$ above exists.
+\end{lemma}
+
+\begin{proof}
+    Choose $M \in O$ maximizing $v_M(a)$ on $O$, possible by the bound $h$.
+    Write $m = v_M(a)$ and choose $u \in D$ with $v_M(u) = 1$ by clearing the denominator of a local uniformizer.
+    The fraction $a / u^m$ is a unit of $D_M$.
+    It remains a unit on a neighborhood of $M$ in $V(a)$, since one can clear the denominators of the fraction and its inverse by elements outside $M$.
+    Inside that neighborhood choose a clopen neighborhood $C$ of $M$ contained in $O \cap V(u)$.
+    For every $P \in C$ we have
+    \[
+        m \ge v_P(a) = m v_P(u) \ge m.
+    \]
+    Thus $u$ has order one throughout $C$, as required.
+\end{proof}
+
+\subsection{Where an atom has order at least two}
+
+\begin{lemma}
+    \label{lem:high}
+    For every atom $a$, the set
+    \[
+        S_a = \{M \in V(a) : v_M(a) \ge 2\}
+    \]
+    is finite and each of its points is isolated in $V(a)$.
+\end{lemma}
+
+\begin{proof}
+    At $M \in S_a$ choose $u \in D$ with $v_M(u) = 1$.
+    The condition $a / u^2 \in D_M$ persists on a neighborhood of $M$ by clearing a denominator.
+    Intersecting with $V(u)$ shows that $S_a$ is open in $V(a)$.
+
+    Suppose $S_a$ is infinite.
+    Reserve one point $M_0 \in V(a)$ and choose $r$ distinct points of $S_a$ different from $M_0$.
+    They have pairwise disjoint clopen neighborhoods inside $S_a \setminus \{M_0\}$, by separating each pair with complementary clopen sets and taking finite intersections.
+    Lemma~\ref{lem:indicator} gives a nonempty clopen subset $C_i$ of each such neighborhood with ideal $J_{C_i}$.
+
+    The $r + 1$ sums
+    \[
+        \sum_{i = 1}^{j} 2[J_{C_i}] \in H, \qquad 0 \le j \le r,
+    \]
+    include a repetition.
+    Subtracting the two sums gives a nonempty consecutive product of the $J_{C_i}^2$ that is principal, say $bD$.
+    Its order is two on the corresponding union of sets $C_i$ and zero elsewhere.
+    Since this union is contained in $S_a$, we have $aD \subseteq bD$.
+    The element $b$ is a nonunit, and $a / b$ belongs to $M_0$.
+    This contradicts irreducibility.
+    Thus $S_a$ is finite, and each point of this finite open set is isolated because $V(a)$ is Hausdorff.
+\end{proof}
+
+\subsection{The odd levels of an atom}
+
+\begin{theorem}
+    \label{thm:dedekind}
+    A nonfield atomic Prüfer domain $D$ with $2\Pic(D)$ finite is Dedekind.
+\end{theorem}
+
+\begin{proof}
+    Fix an atom $a$.
+    Suppose $V(a)$ has a nonisolated point $M$.
+    By Lemma~\ref{lem:high} the clopen neighborhood $B = V(a) \setminus S_a$ of $M$ satisfies $v_P(a) = 1$ for all $P \in B$.
+    Hence $a$ supplies the element of order one needed to construct $J_C$ for every clopen $C \subseteq B$.
+
+    We claim that each clopen neighborhood $U$ of $M$ inside $B$ contains a clopen neighborhood $A$ of $M$ with $[J_A] \in H$.
+    Since $h\Pic(D) = 0$, write $J_U^h = bD$.
+    Factor $b$ into atoms and take a factor $\theta \in M$.
+    Then $V(\theta) \subseteq U$.
+    As a subset of $V(a)$ it is clopen, so $M$ is nonisolated in $V(\theta)$ as well.
+    Lemma~\ref{lem:high} applied to $\theta$ gives $v_M(\theta) = 1$.
+
+    On $U$ the function $P \mapsto v_P(\theta)$ is locally constant.
+    Indeed, if $v_P(\theta) = j$, the fraction $\theta / a^j$ is a local unit at $P$ and stays so on a neighborhood in $U$.
+    Thus the level sets $W_j = \{P \in U : v_P(\theta) = j\}$ are clopen.
+    Let $A$ be the union of the odd levels.
+    It contains $M$ and comparison of orders gives
+    \[
+        \theta D = J_A \left(\prod_{j = 1}^{h} J_{W_j}^{\lfloor j / 2 \rfloor}\right)^2 .
+    \]
+    In particular $[J_A]$ is twice a class in $\Pic(D)$, proving the claim.
+
+    Starting with $U = B$, apply the claim repeatedly to obtain strictly nested clopen neighborhoods
+    \[
+        A_1 \supsetneq A_2 \supsetneq \cdots \supsetneq A_{r + 1}
+    \]
+    with $[J_{A_i}] \in H$.
+    To make each inclusion strict, first shrink the previous neighborhood to exclude one point other than $M$.
+    This is possible since $M$ is nonisolated and clopen sets separate points.
+    For some $i < j$ the two ideal classes coincide.
+    The ideal
+    \[
+        J_{A_i \setminus A_j} = J_{A_i} J_{A_j}^{-1}
+    \]
+    is therefore principal.
+    Its generator is a nonunit divisor of $a$ because its nonempty support lies in $B$ and all positive orders are one.
+    Its cofactor belongs to $M$, a contradiction.
+
+    Now $V(a)$ is compact and discrete, hence finite.
+    By atomicity, every nonzero element $x$ belongs to only finitely many maximal ideals.
+    Given any nonzero ideal $I$, fix nonzero $x \in I$.
+    For each $M \in V(x)$ choose nonzero $y_M \in I$ of least order at $M$.
+    Then $x$ and the finitely many $y_M$ generate $I$, since they generate it after localization at every maximal ideal.
+    Hence $D$ is Noetherian and therefore Dedekind.
+\end{proof}
+
+\section{Countability from a strict chain}
+\label{sec:countable}
+
+A strict chain involves only countably many elements.
+The point of hereditary atomicity is that the field generated by its successive ratios already accounts for the whole fraction field up to algebraic extension.
+We give the argument, adapting the obstruction of Coykendall, Gotti and Hasenauer~\cite[Theorem~6.4(4)]{CGH}.
+
+\begin{proposition}
+    \label{prop:countable}
+    Suppose a hereditarily atomic domain $D$ admits a chain
+    \[
+        0 \ne x_0,\qquad x_{i - 1} = y_i x_i,\qquad
+        x_i \in D,\quad y_i \in D \setminus D^{\times}\quad (i \ge 1).
+    \]
+    Write $k$ for the prime field of $K = \Frac D$.
+    For every infinite $I \subseteq \{1, 2, \ldots\}$ the extension
+    \[
+        K / k(y_i : i \in I)
+    \]
+    is algebraic.
+    In particular $K$ has finite transcendence degree over $k$, and both $K$ and $\Pic(D)$ are countable.
+\end{proposition}
+
+\begin{proof}
+    Write $I = \{i_1 < i_2 < \cdots\}$ and $b_j = y_{i_j}$.
+    Let $A$ be the ring generated by the $b_j$ over the prime subring of $D$.
+    For any nonzero $d \in D$ define
+    \[
+        z_0 = dx_0,\qquad z_n = \frac{dx_0}{b_1 \cdots b_n}.
+    \]
+    These elements lie in $D$ since $z_n$ is $dx_{i_n}$ times the omitted ratios up to $i_n$.
+    In particular no inverse of an omitted ratio is required.
+
+    Suppose $z_0$ were transcendental over $\Frac A$.
+    Then each $A[z_n]$ would be a polynomial ring.
+    Since $z_n = b_{n + 1} z_{n + 1}$, the evaluations at zero are compatible, giving a retraction
+    \[
+        T = \bigcup_{n \ge 0} A[z_n] \longrightarrow A
+        \quad\text{with prime kernel}\quad
+        J = \bigcup_{n \ge 0} z_n A[z_n].
+    \]
+    For any nonzero $z_n f(z_n) \in J$ the identity
+    \[
+        z_n f(z_n) = b_{n + 1} \bigl(z_{n + 1} f(b_{n + 1} z_{n + 1})\bigr)
+    \]
+    exhibits two nonunits of $T$.
+    The first is a nonunit even in $D$, and the second lies in $J$.
+    Thus $J$ contains no atom of $T$, contradicting the existence of an atomic factorization of $z_0 \in J$ in $T$.
+
+    Consequently $dx_0$ is algebraic over $\Frac A$ for every nonzero $d \in D$.
+    Taking $d = 1$ and then dividing shows that each $d$ is algebraic over $\Frac A$.
+    This proves the assertion for $K$.
+
+    If $K$ had infinite transcendence degree, the full set of ratios would contain a sequence of algebraically independent elements.
+    Delete the first member of this sequence and take $I$ to be the indices of the remaining members.
+    The first member would be algebraic over the field generated by the others, a contradiction.
+
+    Finally $\Frac A$ is countable and so is every algebraic extension of it.
+    An invertible fractional ideal has a finite generating list in $K$.
+    There are only countably many such lists, which proves countability of the Picard group.
+\end{proof}
+
+This proves the countability needed for the implication \textup{(ii)} $\Rightarrow$ \textup{(i)} of Theorem~\ref{thm:classification}.
+Failure of ACCP gives a chain as above after deleting repetitions and any initial zero ideal.
+Theorem~\ref{thm:dedekind} forces infinitely many doubles, since a Dedekind domain is Noetherian.
+It remains to build the examples.
+
+\section{Prescribing the group of relations}
+\label{sec:profiles}
+
+Suppose we record the orders of an element at an infinite sequence of maximal ideals.
+In the domain to be constructed, these orders are eventually constant, with eventual value the order at one further maximal ideal.
+Multiplication adds the orders.
+Thus to control the number of factors of an element of order one at the limit, we need to bound the number of nonzero summands of finite support lying under its sequence.
+A higher order at the limit should allow an infinite sequence of successive divisions.
+We first arrange both properties in a presentation of the desired group $G$.
+
+Let $S$ be a countably infinite set of coordinates, to be enumerated starting at $1$.
+Write $C$ for the group of eventually constant functions $f \colon S \to \Z$, $f(\infty)$ for the eventual value, and $C_{00}$ for the subgroup of functions of finite support.
+Thus $C = \Z\one \oplus C_{00}$, where $\one$ is the constant function with value one.
+We call members of $C$ \textbf{profiles}.
+Order them pointwise, write $\lVert f \rVert_\infty = \max_{s \in S} |f(s)|$, and call $f$ \textbf{positive} if it is nonnegative and nonzero.
+
+\begin{lemma}
+    \label{lem:profiles}
+    Let $G$ be a countable abelian group with $2G$ infinite.
+    There are an enumeration of $S$ and a subgroup $L \subseteq C_{00}$ such that
+    \[
+        H = \Z\one \oplus L, \qquad C / H \cong C_{00} / L \cong G,
+    \]
+    with the following properties.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item For each nonnegative $f \in C$ with $f(\infty) \le 1$, there is a bound, depending only on $f$, on the length of any list of positive elements of $L$ with sum at most $f$.
+        \item There are $\eta_k \in L$ for $k \ge 1$ such that $\ell_k = \one + \eta_k$ takes values in $\{0, 1, 2\}$ and $\ell_k(s) = 0$ for all sufficiently large $k$ at each fixed $s \in S$.
+        The last nonzero entry of $\eta_k$ is $+1$, and its position increases strictly with $k$.
+        \item There are infinitely many positive $w_j \in L$ with pairwise disjoint supports and $w_j \le b\one$ for a fixed integer $b$.
+    \end{enumerate}
+\end{lemma}
+
+The profiles in (ii) have eventual value one but vanish on any prescribed finite set once $k$ is large enough.
+Consequently, if $f$ is nonnegative with $f(\infty) \ge 2$, we can subtract $\ell_k$ for any sufficiently large $k$ and stay nonnegative.
+The disjointness in (iii) serves a different purpose.
+It allows us to subtract all the $w_j$ in succession from $b\one$.
+
+\begin{proof}[Proof of Lemma~\ref{lem:profiles}]
+    In both cases we construct $H$ containing $\one$ and take $L = H \cap C_{00}$.
+    Subtracting the eventual value times $\one$ gives the asserted splitting.
+
+    \smallskip
+    \noindent\emph{Bounded exponent.}
+    We use Prüfer's theorem that a bounded abelian group is a direct sum of finite cyclic groups of prime power order.
+    For completeness, the Chinese remainder theorem first separates the primary components.
+    For a component $A$ killed by $p^r$, consider the descending sequence of $\F_p$-spaces
+    \[
+        V_i = A[p] \cap p^{i - 1} A \qquad (1 \le i \le r + 1).
+    \]
+    Starting at $V_{r + 1} = 0$, extend a basis of $V_{i + 1}$ to one of $V_i$ at each step.
+    For each newly chosen $u \in V_i$, take $x_u \in A$ with $p^{i - 1} x_u = u$.
+    These elements generate a direct sum of cyclic groups of orders $p^i$.
+    Indeed the map from the abstract direct sum to $A$ is injective on its $p$-torsion by the choice of basis, and a nonzero kernel would contain an element of order $p$.
+    To see surjectivity, if $a$ has order $p^m$, then $p^{m - 1}a \in V_m$ is a combination of basis elements chosen at levels $i \ge m$.
+    Each such element is $p^{m - 1}$ times $p^{i - m}x_u$.
+    Subtract the corresponding combination of these multiples of $x_u$ from $a$ and induct on $m$.
+
+    Only finitely many cyclic orders occur in $G$, and doubling kills all summands of order two.
+    Thus some order $d \ge 3$ occurs infinitely often.
+    Write
+    \[
+        G \cong \bigoplus_{n \ge 1} \Z / d\Z
+        \ \oplus\ \bigoplus_{j \in J} \Z / b_j\Z,
+        \qquad J \subseteq \{1, 2, \ldots\}, \quad b_j \ge 2 .
+    \]
+    Begin with a coordinate $Y_0$.
+    For each $n \ge 1$ append a row consisting of $Y_n$, then $Z_n$ if $n \in J$, then $X_n$.
+    Denote the entries by the corresponding lowercase letters.
+    Let $H$ be the kernel of the map to the displayed group given by
+    \[
+        x_n - 2y_n + y_{n - 1} \pmod{d}, \qquad
+        z_j - y_j \pmod{b_j}.
+    \]
+    The expressions vanish on a constant tail.
+    Varying the $x_n$ and $z_j$ independently on finite sets gives surjectivity.
+
+    For (i) choose a tail of complete rows on which $f \le 1$, starting far enough out that the preceding $Y$-entry is also at most one.
+    Each positive $g \in L$ below $f$ has only zeros and ones there.
+    In these rows a change from $y_{n - 1} = 0$ to $y_n = 1$ would force $x_n \equiv 2 \pmod{d}$.
+    The reverse change would force $x_n \equiv -1 \pmod{d}$.
+    Neither residue is available since $d \ge 3$.
+    Thus the $y_n$ on this tail agree, and they vanish since $g$ has finite support.
+    The congruences force the $x_n$ and $z_j$ on the tail to vanish as well.
+    Every summand therefore contributes at least one to the sum of the entries on the same finite initial segment, where the sum of the entries of $f$ gives the desired bound.
+
+    For (ii) take $\ell_k$ with $y_0 = 0$ and the following rows, omitting $z_n$ when $n \notin J$.
+    \[
+        \begin{array}{c|ccc}
+            & y_n & z_n & x_n \\ \hline
+            n < k & 0 & 0 & 0 \\
+            n = k & 1 & 1 & 2 \\
+            n > k & 1 & 1 & 1
+        \end{array}
+    \]
+    Both defining expressions vanish even before reduction.
+    The last nonzero entry of $\ell_k - \one$ occurs at $X_k$ and equals one.
+    For (iii) take $w_j$ equal to $d$ at $X_j$ and zero elsewhere.
+    For example, when $G = \bigoplus_{n \ge 1} \Z / 3\Z$ and $J$ is empty, the coordinates start with $Y_0, Y_1, X_1, Y_2, X_2, \ldots$.
+    The first two profiles in (ii) are
+    \[
+        \ell_1 = (0, 1, 2, 1, 1, 1, 1, \ldots), \qquad
+        \ell_2 = (0, 0, 0, 1, 2, 1, 1, \ldots).
+    \]
+    The entry two permits a change from zero to one that the congruence forbids on a tail of zeros and ones.
+
+    \smallskip
+    \noindent\emph{Unbounded exponent.}
+    We first construct a subgroup $H_0$ giving the three properties with a free quotient.
+    Then we enlarge it just enough to obtain $G$ while retaining the length bound.
+
+    Order the coordinates as
+    \[
+        A_0, A_1, W_1, A_2, A_3, W_2, A_4, A_5, W_3, \ldots
+    \]
+    and write $a_i$ for the entry at $A_i$ and $c_n$ for that at $W_n$.
+    Let $H_0$ be the kernel of the map
+    \[
+        \Delta \colon C \longrightarrow \bigoplus_{n \ge 1} \Z,
+        \qquad
+        \Delta_n(f) = a_{2n - 1} + a_{2n} + a_{2n + 1} - 3c_n .
+    \]
+    Again these expressions vanish on a constant tail.
+    The entries at $A_{2n}$ give independent control of the target coordinates, so $\Delta$ is onto.
+    On any triple with its $W_n$-entry all in $\{0, 1\}$, the equation $\Delta_n(f) = 0$ forces the four entries to agree.
+    Consecutive triples overlap.
+    Thus if $f \in C$ is nonnegative with $f(\infty) \le 1$, every positive member of $H_0 \cap C_{00}$ below $f$ vanishes on a common tail depending only on $f$.
+    As in the preceding case, summing over the remaining finite set proves (i) for $H_0 \cap C_{00}$.
+
+    For $\ell_k$ take $a_i = 0$ for $i < 2k$, $a_{2k} = 2$, and $a_i = 1$ for $i > 2k$.
+    Take $c_n = 0$ for $n < k$ and $c_n = 1$ for $n \ge k$.
+    The transition triple is $(0, 2, 1)$, so $\Delta(\ell_k) = 0$.
+    Since $W_k$ precedes $A_{2k}$, the last nonzero entry of $\ell_k - \one$ occurs at $A_{2k}$.
+    For $j \ge 1$ let the nonzero entries of $w_j$ be
+    \[
+        a_{4j} = a_{4j + 2} = 2, \qquad
+        a_{4j + 1} = 1, \qquad
+        c_{2j} = c_{2j + 1} = 1 .
+    \]
+    Exactly two triples have nonzero sum, both with sum three.
+    These profiles in $H_0 \cap C_{00}$ have disjoint supports and bound $b = 2$.
+
+    It remains to arrange the quotient.
+    We construct a surjection $\phi \colon \bigoplus_{n \ge 1} \Z \to G$ such that
+    \[
+        \{\Delta(f) : \phi(\Delta(f)) = 0,\ \lVert f \rVert_\infty \le r\}
+        \quad\text{is finite for every integer } r \ge 1.
+    \]
+    Choose a sequence $g_1, g_2, \ldots$ generating $G$.
+    At stage $i$ assign images to the basis vectors numbered $2i - 1$ and $2i$.
+    Consider every integer vector supported on the first $2i$ positions, with all entries of absolute value at most $6i$ and last pair $(a, b) \ne (0, 0)$.
+    There are only finitely many such vectors.
+    Choose an integer $K$ such that $a + Kb \ne 0$ for all these pairs.
+    Assign the two basis vectors the images
+    \[
+        y,\qquad Ky + g_i.
+    \]
+    The images generate $g_i$, whatever $y \in G$ we choose.
+    To keep every tested vector out of the kernel, we must avoid finitely many equations
+    \[
+        (a + Kb)y = -u - bg_i,
+    \]
+    where $u$ is the already fixed image of the preceding entries.
+    Let $m$ be a common positive multiple of all $|a + Kb|$ in these equations.
+    Each equation prescribes one value of $my$.
+    The subgroup $mG$ is infinite, since otherwise $m|mG|$ would annihilate $G$.
+    Hence we can avoid all the prescribed values.
+
+    Now $|\Delta_n(f)| \le 6\lVert f \rVert_\infty$ for every $n$.
+    If $\lVert f \rVert_\infty \le r$ and $\Delta(f) \ne 0$ lies in the kernel of $\phi$, its last nonzero pair must have index $i < r$.
+    Otherwise it was excluded at stage $i$.
+    This proves finiteness, since only finitely many bounded vectors occur in those positions.
+
+    Define $H = \ker(\phi \circ \Delta)$.
+    Then $C / H \cong G$, and $H$ contains $H_0$, so the profiles in (ii) and (iii) still work.
+    For (i), take a list of positive members of $L$ with sum at most $f$, and form all the partial sums, including zero.
+    Each has norm at most $\lVert f \rVert_\infty$, so they occupy only finitely many cosets of $H_0$, with a bound depending only on $f$.
+    Within one coset, subtract each partial sum from the next one in that coset.
+    The differences are positive members of $H_0 \cap C_{00}$ with sum at most $f$.
+    The bound already proved for this subgroup bounds the number of visits to each coset.
+    This bounds the length of the original list.
+\end{proof}
+
+\subsection{A basis adapted to the prescribed profiles}
+
+In the next section each basis element of $L$ will be realized by a rational function.
+We want the function corresponding to $\eta_k$ to be chosen at a single step.
+We also need to know, at that step, which products of the functions to control.
+
+\begin{lemma}
+    \label{lem:basis}
+    The group $L$ of Lemma~\ref{lem:profiles} has a basis $\mathbf{v}_1, \mathbf{v}_2, \ldots$ with strictly increasing last nonzero positions.
+    Each last nonzero entry is positive, and $\mathbf{v}_{i(k)} = \eta_k$ for a strictly increasing sequence $i(k)$.
+    Define
+    \[
+        \mathcal{L}_i =
+        \left\{\sum_{j = 1}^i m_j \mathbf{v}_j :
+        m_j \in \Z,\ m_i \ne 0,\ 0 \le \sum_{j = 1}^i m_j \mathbf{v}_j \le i\one\right\}.
+    \]
+    Each list $\mathcal{L}_i$ is finite.
+    For any positive $g$ whose last basis index is $i$, its coefficient $m_i$ satisfies
+    \[
+        1 \le m_i \le \lVert g \rVert_\infty .
+    \]
+\end{lemma}
+
+\begin{proof}
+    Filter $L$ by the subgroups $L_n$ supported on the first $n$ coordinates, starting with $L_0 = 0$.
+    The image of $L_n$ in the $n$th coordinate is $d_n \Z$ for some $d_n \ge 0$, with kernel $L_{n - 1}$.
+    When $d_n > 0$ choose one lift of $d_n$ as the next basis element.
+    Its cyclic subgroup complements $L_{n - 1}$ in $L_n$.
+    When $n$ is the last nonzero position of $\eta_k$, its entry there is one, so we can choose $\eta_k$ itself.
+    These positions are distinct, and the filtration exhausts $L$.
+
+    If $\mathbf{v}_i$ was chosen at position $n$, a positive $g$ with last basis index $i$ has entry $m_i d_n$ there.
+    It is nonzero and nonnegative, which gives the coefficient bound.
+    Every member of $\mathcal{L}_i$ vanishes beyond $n$ and has entries in $\{0, \ldots, i\}$, so there are only finitely many possibilities.
+\end{proof}
+
+\section{Realizing the relations by rational functions}
+\label{sec:interpolation}
+
+Fix $G$ as in Theorem~\ref{thm:realization} and take $L$, $H$ and the basis $\mathbf{v}_i$ of Section~\ref{sec:profiles}.
+Identify the coordinates of $S$, in their chosen order, with the rational primes in increasing order.
+The vector $\mathbf{v}_i$ will give the orders of a rational function $U_i$ at a family of $p$-adic arguments, one for each prime.
+It is important here that a given $\mathbf{v}_i$ can have negative entries.
+
+For each rational prime $p$ we shall choose two elements $\alpha_p, \beta_p \in \Z_p$, transcendental over $\Q$, with
+\[
+    v_p(\alpha_p) = 1, \qquad v_p(\beta_p) = 0 .
+\]
+We call these the \textbf{first} and \textbf{second arguments} at $p$.
+We normalize by $v_p(p) = 1$ and write $v_{\gamma}(f) = v_p(f(\gamma))$ for either argument.
+For a monic irreducible $q \in \Q[t]$ we call $\ord_q$ a \textbf{horizontal valuation} and write $E = \ord_t$.
+Thus $E$ measures the order of vanishing at $t = 0$.
+We will arrange that it is the eventual value of the first evaluation orders and that the second orders eventually vanish.
+
+The following proposition also specifies how products of the functions behave.
+For $g = \sum_{j = 1}^i m_j \mathbf{v}_j \in \mathcal{L}_i$ call
+\[
+    w = \prod_{j = 1}^i U_j^{m_j}
+\]
+the \textbf{word} for $g$.
+The last exponent $e = m_i$ is positive by Lemma~\ref{lem:basis}.
+To interpret the last part of the proposition, fix a prime $p$ and write
+\[
+    L_p(t) = (t - \alpha_p)(t - \beta_p), \qquad
+    A_s = \Z_p[p^s t] \subseteq \Q_p[t] \quad (s \ge 0).
+\]
+Membership of a polynomial $f$ in $p^i A_s$ means that every coefficient of $f(z / p^s)$ lies in $p^i \Z_p$.
+
+\begin{proposition}
+    \label{prop:schedule}
+    There are choices of the arguments, distinct monic irreducibles $F_i \in \Q[t]$ with $C_i = F_i(0) \ne 0$, and positive integers $M_i$ such that, on writing
+    \[
+        B_i = \left(\prod_{j < i} F_j\right)^{M_i}, \qquad U_i = F_i / B_i,
+    \]
+    the following assertions hold together.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item For every $i$ and $p$,
+        \[
+            v_{\alpha_p}(U_i) = \mathbf{v}_i(p), \qquad v_{\beta_p}(U_i) = 0.
+        \]
+        For each $f \in \Q(t)^{\times}$, almost all $p$ satisfy $v_{\alpha_p}(f) = E(f)$ and $v_{\beta_p}(f) = 0$.
+        \item For $\mathbf{v}_{i(k)} = \eta_k$, let $a_k = t U_{i(k)}$.
+        At every fixed argument $\gamma$ over $p$, $a_k(\gamma)$ tends to $1$ in $\Q_p$.
+        \item Each word for $\mathcal{L}_i$ has the form $F_i^e / P$, where $P$ is a product of strictly positive powers of all $F_j$ with $j < i$.
+        Its numerator has larger degree than $P$.
+        Call a point of $\overline{\Q}$ \textbf{retained} if no $F_j$ vanishes there.
+        For every pair of distinct retained points, all words in sufficiently late lists take distinct values at those points.
+        At each retained point all words in sufficiently late lists have nonzero derivative.
+        \item Fix $p$ and an integer $s \ge 0$.
+        For all sufficiently large $i$ we have
+        \[
+            v_p(C_i) < 0, \qquad
+            \frac{F_i}{C_i} - \frac{L_p}{L_p(0)} \in p^i A_s .
+        \]
+        For every word $w = F_i^e / P$ on such a list, we also have
+        \[
+            P / C_i \in p^i A_s, \qquad
+            v_p(w'(\alpha_p)),\ v_p(w'(\beta_p)) < -i .
+        \]
+    \end{enumerate}
+\end{proposition}
+
+Part (ii) will bring chosen divisors into subrings of finite index.
+Parts (iii) and (iv) serve the converse argument.
+A subring with unbounded lengths will supply words from arbitrarily late lists, with no control over which member of each list occurs.
+Thus the bounds in (iv) must hold for an entire list at a time.
+
+\subsection{Choosing the denominators and the degree}
+
+Suppose that the preceding $F_j$ and $U_j$ have been chosen.
+For a member of $\mathcal{L}_i$, expand the old part $\prod_{j < i} U_j^{m_j}$ as a product of integral powers of the earlier $F_j$.
+If the exponent of $F_j$ in this expansion is $c_j$, it will be $c_j - eM_i$ in the new word.
+Choose $M_i$ so large that these integers are strictly negative for every $j < i$ and every member of $\mathcal{L}_i$.
+This is possible since the list is finite and $e \ge 1$.
+We now know each denominator $P$ before we choose $F_i$.
+For $i = 1$ the empty product is one.
+
+Choose a degree $d \ge 5$ larger than every earlier degree and with $ed > \deg P$ for every listed word.
+An empty list imposes no restriction here.
+This choice will give the required pole at infinity.
+
+\subsection{Assigning arguments once and for all}
+
+At stage $i$ take an integer cutoff $N_i$ greater than $N_{i - 1}$, all previously assigned primes, all primes in the support of $\mathbf{v}_i$ and
+\[
+    2^{4 + d + \sum_{j < i} \deg F_j}.
+\]
+Start with $N_0 = 1$.
+Assign both arguments at every as yet unassigned prime $p \le N_i$.
+Also assign them at one fresh prime $\lambda > N_i$ which will be used for irreducibility.
+The argument choices, once made, never change.
+
+At an unassigned prime the earlier polynomials have integral coefficients and unit constant terms, by the choice of coefficients below.
+Thus any first argument of order one gives unit values for them.
+For the second argument at a newly assigned prime $p$ choose a nonzero residue represented by an integer $z_p$ in
+\[
+    [\lfloor\log_2 p\rfloor, 2\lfloor\log_2 p\rfloor]
+\]
+avoiding the roots of every earlier polynomial modulo $p$.
+For $i > 1$ we have $p > N_{i - 1}$ and hence more distinct nonzero residues in this interval than the sum of the earlier degrees.
+At the first stage take arbitrary nonzero residues at the finitely many small primes for which the interval is unsuitable.
+At $\lambda$ avoid $1$ as well.
+Choose transcendental lifts in the prescribed open sets, which is possible by uncountability.
+
+For every fixed nonzero $h \in \Z[t]$, eventually $0 < |h(z_p)| < p$ because $z_p$ tends to infinity and is $O(\log p)$.
+It follows that $v_{\beta_p}(h) = 0$ for almost all $p$.
+Removing a power of $t$ leaves a polynomial with nonzero constant term, a unit at the first argument for almost all $p$.
+Taking quotients proves the assertion about arbitrary rational functions in (i).
+
+\subsection{Two values and a large derivative}
+
+Write $\mathcal{P}$ for the primes at most $N_i$.
+At each $p \in \mathcal{P}$ prescribe two nonzero targets $d_{\gamma} \in \Q_p$ for the values $U_i(\gamma)$, of orders $\mathbf{v}_i(p)$ and zero at the first and second arguments, respectively.
+If $i = i(k)$ and the required order is $-v_p(\gamma)$, take $d_{\gamma} = 1 / \gamma$.
+In that case require the approximation to satisfy
+\begin{equation}
+    \label{eq:return}
+    v_p(\gamma U_i(\gamma) - 1) \ge i .
+\end{equation}
+Every fixed second argument qualifies at all sufficiently late $i(k)$.
+The first argument does too, since $\eta_k(p) = -1$ eventually by Lemma~\ref{lem:profiles}(ii).
+
+The polynomial $F_i$ must take values close to $d_{\gamma} B_i(\gamma)$.
+We also need the coefficient and derivative estimates in (iv).
+The following interpolation keeps the two values fixed while varying the constant coefficient.
+Over $\Q_p$ choose $A$ of degree at most one so that
+\[
+    \gamma^d + A(\gamma) = d_{\gamma} B_i(\gamma)
+    \quad \text{for } \gamma = \alpha_p, \beta_p .
+\]
+Let
+\[
+    R_p(t) = \frac{L_p(t)}{L_p(0)}, \qquad
+    J_p(t) = t^d + A(t) - A(0)R_p(t) .
+\]
+For any $C \in \Q_p$ the polynomial $C R_p + J_p$ is monic of degree $d$, has constant term $C$ and has the two desired values.
+For $0 \le s \le i$, the coefficients of $J_p(z / p^s)$ and of every $P(z / p^s)$ are already fixed.
+Taking $v_p(C)$ sufficiently negative gives
+\[
+    J_p / C \in p^i A_s, \qquad P / C \in p^i A_s
+\]
+for all these scales and denominators simultaneously.
+
+For either argument $\gamma$, the derivative at $\gamma$ of $(C R_p + J_p)^e / P$ is affine in $C$ with slope
+\[
+    \frac{e J_p(\gamma)^{e - 1} L_p'(\gamma)}{L_p(0) P(\gamma)} .
+\]
+This slope is nonzero.
+The roots of $L_p$ are distinct, the two target values are nonzero and $P(\gamma) \ne 0$ by transcendence.
+Thus by further decreasing $v_p(C)$ we make the derivative orders less than $-i$ for the entire finite list.
+
+We can meet all these requirements with a single rational constant
+\[
+    C_i = (-1)^d \prod_{p \in \mathcal{P}} p^{-N(p)},
+\]
+where each $N(p)$ is a sufficiently large positive multiple of $\lambda - 1$.
+This also gives $C_i \equiv (-1)^d \pmod{\lambda}$.
+At each $p \in \mathcal{P}$ all the required conditions hold on an open neighborhood of the interior coefficients of $C_i R_p + J_p$, with leading and constant coefficients fixed.
+This includes the order prescriptions and~\eqref{eq:return}, since they impose conditions on finitely many nonzero target values.
+
+\subsection{One rational polynomial for all the conditions}
+
+At $\lambda$ we require integral coefficients with
+\[
+    F_i(t) \equiv (t - 1)^d \pmod{\lambda},
+    \qquad v_{\lambda}(F_i(1)) = 1.
+\]
+The constant term already has the required residue.
+The linear coefficient can be adjusted modulo $\lambda^2$ without changing its residue modulo $\lambda$, so the second condition can be imposed as well.
+Eisenstein's criterion applied to $F_i(t + 1)$ gives irreducibility.
+The two arguments at $\lambda$ reduce to elements different from $1$.
+Thus $F_i$ takes unit values at both arguments.
+The earlier $F_j$ do so by the choice of the arguments.
+This gives the two required zero orders for $U_i$, since $\lambda$ is outside the support of $\mathbf{v}_i$.
+
+Choose the interior coefficients with denominators supported on $\mathcal{P}$.
+For each coefficient a sufficiently large common denominator of this kind turns the finitely many open conditions into congruences on an integer numerator, after shrinking the neighborhoods to products of balls.
+The Chinese remainder theorem gives a solution and leaves a translate of a full integer lattice in the space of interior coefficients.
+Every polynomial in this translate has integral coefficients and unit constant term outside $\mathcal{P}$.
+
+We use the remaining freedom to impose the geometric conditions.
+Enumerate $\overline{\Q}$, and at stage $i$ take the first $i$ points, discarding roots of earlier $F_j$.
+Exclude vanishing of $F_i$ at those points.
+For each listed word and each distinct pair $\xi, \xi'$ of these points, exclude
+\[
+    F_i(\xi)^e P(\xi') = F_i(\xi')^e P(\xi).
+\]
+At each tested point exclude also
+\[
+    eF_i'(\xi)P(\xi) - F_i(\xi)P'(\xi) = 0 .
+\]
+All denominators are nonzero at the tested points.
+Each exclusion cuts out a proper algebraic subset.
+Indeed at distinct nonzero points the coefficients of $t$ and $t^2$ vary the two values independently, since the determinant is $\xi \xi'(\xi' - \xi)$.
+At one nonzero point the same coefficients vary the value and derivative independently, with determinant $\xi^2$.
+At zero the value is the fixed nonzero $C_i$ and the derivative is the free linear coefficient.
+
+A translate of a full integer lattice is Zariski dense over $\overline{\Q}$, by induction on the number of coordinates using the univariate root bound.
+Thus we can avoid all the excluded sets while preserving every local condition.
+The resulting $F_i$ has degree larger than its predecessors and is irreducible.
+This completes the step.
+
+\begin{proof}[Completion of the proof of Proposition~\ref{prop:schedule}]
+    At any prime not yet assigned, every polynomial chosen so far has integral coefficients and unit constant term.
+    When we reach that prime, both arguments give unit values for all the earlier polynomials.
+    All earlier profiles are zero there by the cutoff condition.
+    This proves (i) for the entire infinite sequence.
+    Each fixed prime eventually lies in $\mathcal{P}$ at every subsequent stage, so~\eqref{eq:return} proves (ii), and the scales $0 \le s \le i$ exhaust the requirements of (iv).
+    Finally a retained point, or a pair of them, occurs in the tests at every sufficiently large stage.
+    The exclusions above and the degree choice prove (iii).
+\end{proof}
+
+\section{The ring and its Picard group}
+\label{sec:ring}
+
+Use the polynomials and arguments of Proposition~\ref{prop:schedule} to define
+\[
+    B = \Q[t, F_i^{-1} : i \ge 1], \qquad
+    D = \{f \in B : f(\alpha_p), f(\beta_p) \in \Z_p \text{ for every prime } p\}.
+\]
+Each evaluation is defined on the whole field $\Q(t)$ since the arguments are transcendental over $\Q$.
+Call a monic irreducible $q \in \Q[t]$ \textbf{retained} if it is different from every $F_i$.
+In particular $t$ is retained since $F_i(0) \ne 0$.
+
+\begin{proposition}
+    \label{prop:ring}
+    The ring $D$ is an almost Dedekind SP-domain satisfying
+    \[
+        \Int(\Z) \subseteq D \subseteq \Q(t), \qquad
+        \Q D = B, \qquad D^{\times} = \{\pm 1\}, \qquad
+        \Pic(D) \cong C / H \cong G .
+    \]
+    Its maximal localizations are the valuation rings of $v_{\alpha_p}$ and $v_{\beta_p}$ for each rational prime $p$, together with those of $\ord_q$ for the retained $q$.
+    The centre of $E = \ord_t$ is the unique noninvertible maximal ideal.
+    For each prime $p$ and each integer $a \ge 1$, paired evaluation induces an isomorphism
+    \[
+        D / p^a D \longrightarrow (\Z / p^a \Z)^2,
+        \qquad f \longmapsto \bigl(f(\alpha_p), f(\beta_p)\bigr) \bmod p^a .
+    \]
+\end{proposition}
+
+\subsection{Two maximal ideals above each rational prime}
+
+An integer-valued polynomial on $\Z$ maps $\Z_p$ into $\Z_p$ by continuity and density.
+Thus $\Z[t] \subseteq \Int(\Z) \subseteq D$ and $\Frac(D) = \Q(t)$.
+For any $f \in B \setminus \{0\}$ the first evaluation orders eventually equal $E(f) \ge 0$ and the second are eventually zero.
+Multiplying by a suitable positive integer clears the finitely many negative orders, giving $\Q D = B$.
+
+Fix a rational prime $p$.
+The evaluation vectors of $1$ and $t$ form a basis modulo $p^a$ since their determinant $\beta_p - \alpha_p$ is a $p$-adic unit.
+This gives surjectivity in Proposition~\ref{prop:ring}.
+If the two values of $f \in D$ vanish modulo $p^a$, then $f / p^a \in B$ is still integral at both arguments over $p$ and at all arguments over the other primes.
+Hence the kernel is $p^aD$.
+Taking $a = 1$ shows that the only primes above $p$ are the two maximal ideals
+\[
+    M_{\gamma} = \{f \in D : f(\gamma) \in p\Z_p\},
+    \qquad \gamma \in \{\alpha_p, \beta_p\}.
+\]
+
+Fix one argument $\gamma$ and write $\gamma'$ for the other.
+Every nonzero $f \in D$ is $p^m$ times a unit in $D_{M_{\gamma}}$, where $m = v_{\gamma}(f)$.
+For $m = 0$ this is immediate.
+For $m > 0$ choose $h \in D$ whose values at $\gamma, \gamma'$ are $1, 0$ respectively modulo $p^m$.
+Then $hf / p^m$ belongs to $D$ and has order zero at $\gamma$.
+Both $h$ and $hf / p^m$ are therefore units in the localization.
+Taking fractions proves that $D_{M_{\gamma}}$ is exactly the DVR of $v_{\gamma}$.
+
+Every nonzero prime of $D$ disjoint from $\Z \setminus \{0\}$ corresponds by localization to a nonzero prime of $B$, hence to $qB$ for a retained $q$.
+Its contraction $N_q = qB \cap D$ cannot lie in any $M_{\gamma}$, since a DVR has no prime strictly between zero and its maximal ideal.
+It is maximal among primes disjoint from $\Z \setminus \{0\}$ since $qB$ is maximal in $B$.
+Thus $N_q$ is maximal in $D$, with
+\[
+    D_{N_q} = B_{qB} = \Q[t]_{(q)} .
+\]
+This accounts for every nonzero prime and proves that $D$ is almost Dedekind.
+In particular, $y$ divides $x$ for nonzero $x, y \in D$ exactly when the order of $y$ is at most that of $x$ at each of the listed valuations.
+
+\subsection{Which orders can an ideal have?}
+
+Write $\mathcal{Q}$ for the set of retained monic irreducibles.
+For a nonzero fractional ideal $I$ of $D$ and a maximal ideal $M$ let $v_M(I)$ be the exponent of $MD_M$ in $ID_M$.
+It is the minimum of $v_M(x)$ for nonzero $x \in I$.
+Here we write $v_{M_{\gamma}} = v_{\gamma}$ and $v_{N_q} = \ord_q$.
+
+The orders determine $I$, since fractional ideals agreeing at all maximal ideals are equal.
+They add on products and take coordinatewise minima on sums.
+Every nonzero finitely generated fractional ideal $I$ is invertible.
+Indeed, finite generation gives $(D : I)D_M = (D_M : ID_M)$ by clearing finitely many denominators, so $I(D : I)$ is the unit ideal locally everywhere.
+Conversely an expression for $1$ as a finite sum of products from $I$ and $I^{-1}$ gives a finite generating set for an invertible $I$.
+
+Writing $\Inv(D)$ for the group of invertible fractional ideals, we obtain an injective homomorphism
+\[
+    \begin{aligned}
+        \Inv(D) &\longrightarrow C \oplus C_{00} \oplus \Z^{(\mathcal{Q} \setminus \{t\})}, \\
+        I &\longmapsto \bigl((v_{\alpha_p}(I))_p, (v_{\beta_p}(I))_p,
+        (v_{N_q}(I))_{q \ne t}\bigr).
+    \end{aligned}
+\]
+The omitted coordinate $v_{N_t}(I)$ is the eventual value of the first sequence.
+Indeed, for a principal fractional ideal this description follows from Proposition~\ref{prop:schedule} and unique factorization in $\Q[t]$.
+For finitely many generators it follows by taking minima.
+
+To see surjectivity, start with the ideal $(p, t)D$.
+It has order one at $M_{\alpha_p}$ and zero everywhere else, since $p$ is a unit away from the two maximal ideals above $p$.
+The ideal $pD \cdot ((p, t)D)^{-1}$ gives the corresponding singleton at $M_{\beta_p}$.
+For $q \in \mathcal{Q} \setminus \{t\}$ the ideal $qD$ is a fractional ideal of order one at $N_q$ and order zero at all other retained horizontal primes.
+Since $E(q) = 0$, only finitely many of its evaluation orders are nonzero.
+We can cancel these by multiplying by powers of the singleton ideals already obtained.
+Finally $tD$ gives the vector $(\one, 0, 0)$, which supplies the eventual value of the first sequence.
+These vectors generate the displayed group.
+
+For any maximal ideal $M$, its own order at $M$ is one and its order at every other maximal ideal is zero.
+Thus every maximal ideal except $N_t$ is invertible.
+The ideal $N_t$ has order one at $N_t$ and zero at every $M_{\alpha_p}$, so it fails the eventual-value condition and cannot be finitely generated.
+
+\subsection{Radical factors of arbitrary ideals}
+
+Let $I$ be a nonzero proper integral ideal.
+The orders $v_M(I)$ have a common finite upper bound, since the orders of any one nonzero member of $I$ are bounded.
+Write $d = \max_M v_M(I)$.
+For each $1 \le j \le d$ and nonzero $x \in I$, the orders
+\[
+    M \longmapsto
+    \begin{cases}
+        1 & v_M(x) \ge j, \\
+        0 & v_M(x) < j
+    \end{cases}
+\]
+satisfy the same finite support and eventual-value conditions as the orders of $x$.
+They therefore define an invertible ideal $J_j(x)$, integral by nonnegativity.
+Let $J_j$ be the sum of $J_j(x)$ over all nonzero $x \in I$.
+Taking minima shows that $J_j$ has order one exactly where $v_M(I) \ge j$ and zero elsewhere.
+Since its maximal localizations are radical ideals, $J_j$ is radical.
+The identity
+\[
+    I = J_1 \cdots J_d
+\]
+follows by adding orders at each maximal ideal.
+This proves the SP property even when $I$ is infinitely generated.
+
+\subsection{Principal relations and units}
+
+Modulo principal fractional ideals every class has a representative supported on finitely many first arguments.
+Indeed, first cancel the horizontal orders away from $N_t$ using the appropriate powers of the principal ideals $qD$.
+Then cancel the remaining second orders using powers of $pD$.
+Finally subtract the eventual value from the first sequence by dividing by the corresponding power of $tD$.
+We have obtained a surjection $C_{00} \to \Pic(D)$ sending the basis vector at $p$ to $[M_{\alpha_p}]$.
+
+A generator $y \in \Q(t)^{\times}$ of a principal relation supported on the first arguments has order zero at every retained $q$, including $t$.
+Unique factorization in $\Q[t]$ therefore expresses $y$ as a rational constant times a product of integral powers of the $F_i$.
+Since $U_i = F_i / B_i$ with $B_i$ a product of earlier $F_j$, each $F_i$ can in turn be expressed using $U_1, \ldots, U_i$.
+All $U_i$ have order zero at every second argument.
+Thus the rational constant has order zero at every rational prime, and we obtain
+\begin{equation}
+    \label{eq:ring-word}
+    y = \pm \prod_i U_i^{n_i}, \qquad
+    (v_{\alpha_p}(y))_p = \sum_i n_i \mathbf{v}_i ,
+\end{equation}
+with only finitely many nonzero $n_i \in \Z$.
+Conversely every such product has order zero at every retained horizontal valuation and every second argument.
+By Lemma~\ref{lem:basis} the $\mathbf{v}_i$ form a basis of $L$, so the kernel of the surjection is precisely $L$.
+This gives
+\[
+    \Pic(D) \cong C_{00} / L \cong C / H \cong G,
+\]
+where the middle isomorphism follows from $C = \Z\one \oplus C_{00}$ and $H = \Z\one \oplus L$.
+For a unit $y$ the first sequence in~\eqref{eq:ring-word} vanishes as well, so independence forces $n_i = 0$ for all $i$.
+Hence $D^{\times} = \{\pm 1\}$, completing the proof of Proposition~\ref{prop:ring}.
+
+\section{What a subring with long decompositions must contain}
+\label{sec:subrings}
+
+The group calculation describes the principal ideals of $D$.
+We now use the particular rational functions chosen to realize their orders.
+The issue is that a subring may contain a product without containing any of the factors we would like to use.
+We will find a single integer that brings \emph{every} element of $D$ into the subring.
+
+\begin{proposition}
+    \label{prop:index}
+    Let $T \subseteq D$ be a unital subring.
+    Suppose some nonzero $x \in T$ admits arbitrarily long decompositions into nonunits of $T$.
+    Then $\Q T = B$.
+    In particular there is a positive integer $n$ with $nt \in T$.
+    Every such $n$ satisfies $nD \subseteq T$, so $T$ has finite additive index in $D$.
+\end{proposition}
+
+Here $\Q T$ denotes the localization obtained by inverting the nonzero integers.
+We first recover this localization using the poles, values and derivatives of elements of $T$.
+We then keep track of the integer denominators one rational prime at a time.
+
+\subsection{Recovering the rational functions}
+
+Recall that the retained geometric points are the elements of $\overline{\Q}$ outside the zero sets of all the $F_i$.
+The omitted points are the zeros of these polynomials and the point at infinity.
+
+\begin{lemma}
+    \label{lem:curve}
+    Let $A \subseteq B$ be a $\Q$-subalgebra.
+    Suppose each omitted point is a pole of some member of $A$.
+    Suppose also that $A$ separates the retained geometric points and that at every retained point some member of $A$ has nonzero derivative.
+    Then $A = B$.
+\end{lemma}
+
+\begin{proof}
+    Write $f = P / Q \in A$ in lowest terms over $\Q$.
+    A Bézout identity $UP + VQ = 1$ gives $1 / Q = Uf + V \in A[t]$.
+    The pole condition at a root of $F_i$ supplies such a denominator divisible by $F_i$.
+    Hence $1 / F_i \in A[t]$ and $B = A[t]$.
+    Taking $f$ with a pole at infinity gives $\deg P > \deg Q$.
+    Dividing $P(X) - f Q(X)$ by its leading coefficient gives a monic polynomial over $A$ with root $t$.
+    Thus $B$ is a finite $A$-module.
+
+    Let $k = \overline{\Q}$ and extend scalars from $\Q$ to $k$, writing $A_k \subseteq B_k$.
+    For a maximal ideal $\mathfrak{m}$ of $A_k$, lying over supplies a maximal ideal of $B_k$ above it.
+    The ring $B_k$ is a localization of $k[t]$ in which the point $0$ is retained.
+    Its maximal ideals therefore have the form $(t - \xi)B_k$ for retained points $\xi$.
+    Two points above $\mathfrak{m}$ agree on $A$ since $f - f(\xi) \in \mathfrak{m}$ for every $f \in A$.
+    Separation gives a unique such point $\xi$.
+
+    Choose $f \in A$ with $f'(\xi) \ne 0$.
+    Then $f - f(\xi)$ generates the maximal ideal locally at $\xi$, so $\mathfrak{m} B_k$ localizes there to $(t - \xi)$.
+    The quotient $B_k / \mathfrak{m} B_k$ has just one maximal ideal and is equal to its localization there, hence is $k$.
+    Constants already give this entire quotient.
+    Nakayama's lemma applied to the finite module $(B_k / A_k)_{\mathfrak{m}}$ gives zero.
+    This holds at every maximal ideal, so $B_k = A_k$ and consequently $B = A$ by faithful scalar extension.
+\end{proof}
+
+\subsection{Finding the prescribed functions in the subring}
+
+Fix $x$ as in Proposition~\ref{prop:index}.
+Every nonunit of $T$ remains a nonunit of $D$ since $D^{\times} = \{\pm 1\}$ by Proposition~\ref{prop:ring}.
+Choose an integer $r \ge 1$ bounding all the orders $v_{\alpha_p}(x)$, which are eventually constant.
+
+Fix a finite initial segment of the first arguments $\alpha_p$.
+Consider the orders of $x$ on this segment, at all second arguments $\beta_p$ and at all retained horizontal valuations, including $E$.
+Only finitely many of these orders are nonzero.
+Their sum bounds the number of factors that can have positive order at any of these places in one decomposition of $x$.
+In a longer decomposition choose a factor $y$ of order zero at all these places.
+
+Since $y$ is a nonunit of $D$, some first argument must give it positive order.
+Its orders at the first arguments therefore form a positive profile $g$ with $\lVert g\rVert_{\infty} \le r$.
+It is finitely supported because $E(y) = 0$, and it vanishes on the chosen initial segment.
+By the principal relations in Proposition~\ref{prop:ring}, $g \in L$ and $y$ agrees up to sign with the word in the $U_j$ prescribed by the basis expansion of $g$.
+Indeed, the quotient has order zero at every maximal ideal, so it is a unit of $D$.
+
+As the initial segment grows, the last basis index $i$ of $g$ tends to infinity.
+For any fixed bound on $i$, the corresponding basis vectors are all supported in a single finite initial segment.
+Once $i \ge r$ we have $g \in \mathcal{L}_i$ by Lemma~\ref{lem:basis}.
+Changing sign if necessary, we have thus found in $T$ a sequence of listed words
+\begin{equation}
+    \label{eq:extracted-words}
+    w = F_i^e / P, \qquad 1 \le e \le r, \qquad i \longrightarrow \infty .
+\end{equation}
+The upper bound on $e$ is independent of the chosen segment.
+
+By Proposition~\ref{prop:schedule}, each such word has a pole at infinity, and its denominator contains every $F_j$ with $j < i$ to a positive power.
+No such pole cancels since $F_i$ is irreducible and distinct from its predecessors.
+For any two distinct retained points, all sufficiently late words separate them.
+At each retained point all sufficiently late words have nonzero derivative.
+Thus Lemma~\ref{lem:curve} applies to $A = \Q T$ and gives $\Q T = B$.
+Clearing an integer denominator of $t$ gives $nt \in T$ for some positive integer $n$.
+
+\subsection{The conductor at a rational prime}
+
+Fix any positive integer $n$ with $nt \in T$.
+At a rational prime $p$, form the rings
+\[
+    T' = \Z_p \otimes_{\Z} T
+    \ \subseteq\ D' = \Z_p \otimes_{\Z} D
+    \ \subseteq\ B' = \Q_p \otimes_{\Q} B .
+\]
+These are ordinary tensor products.
+The inclusions follow from flatness of $\Z_p$ over $\Z$ and the identification $\Z_p \otimes_{\Z} B = B'$.
+Since $\Q T = B$, we have $B' = T'[1 / p]$.
+In the localization $B' = \Q_p[t, F_i^{-1} : i \ge 1]$ both evaluations at $\alpha_p$ and $\beta_p$ are defined, by transcendence over $\Q$.
+They take $D'$ into $\Z_p$.
+
+\begin{lemma}
+    \label{lem:paired-conductor}
+    With $L_p = (t - \alpha_p)(t - \beta_p)$, the conductor of $T'$ in $B'$ is
+    \[
+        I = \{h \in B' : hB' \subseteq T'\} = L_p B' .
+    \]
+\end{lemma}
+
+\begin{proof}
+    If $h \in I$, then $p^{-k}h \in T'$ for every integer $k \ge 0$.
+    Both values of $h$ must therefore vanish, giving $I \subseteq L_p B'$.
+
+    \smallskip
+    \noindent\emph{Bounding the multiplicities.}
+    Write $s = v_p(n)$.
+    Since $n / p^s$ is a $p$-adic unit, $nt \in T$ gives
+    \[
+        A_s = \Z_p[p^s t] \subseteq T'.
+    \]
+    Define $g = p^{2s} L_p \in A_s$ and $\delta = p^{2s} L_p(0) \in \Z_p \setminus \{0\}$.
+    For each sufficiently late word in~\eqref{eq:extracted-words}, Proposition~\ref{prop:schedule} gives
+    \[
+        v_p(C_i) < 0, \qquad
+        \frac{F_i}{C_i} - \frac{L_p}{L_p(0)} \in p^i A_s,
+        \qquad \frac{P}{C_i} \in p^i A_s .
+    \]
+    Thus $u_i = \delta F_i / C_i$ lies in $g + p^i A_s$, and $u_i^e - g^e \in p^i A_s$.
+    On the other hand,
+    \[
+        u_i^e = w \delta^e C_i^{1 - e} \frac{P}{C_i} \in p^i A_s w
+    \]
+    since $C_i^{1 - e} \in \Z_p$.
+    Subtraction and division by $p^i$ give $g^e / p^i \in A_s + A_s w \subseteq T'$.
+
+    For each $k \ge 0$ choose such a word with $i \ge k$.
+    Multiplication by $p^{i - k}g^{r - e}$ gives $g^r / p^k \in T'$.
+    The fixed exponent $r$ is the bound obtained from the original element $x$.
+    Since $B' = T'[1 / p]$, these inclusions imply
+    \[
+        L_p^r B' = g^r B' \subseteq I \subseteq L_p B'.
+    \]
+
+    \smallskip
+    \noindent\emph{Removing repeated factors.}
+    The ring $B'$ is a principal ideal domain.
+    We may choose a generator $h$ of $I$ which is a product of positive powers of $t - \alpha_p$ and $t - \beta_p$.
+    Suppose one factor $t - \gamma$ occurs at least twice.
+    Write $q = h / (t - \gamma)^2$ and choose $d \ge 0$ with $p^d q \in T'$.
+
+    Fix $k \ge 0$.
+    By the derivative estimate of Proposition~\ref{prop:schedule}, the words in~\eqref{eq:extracted-words} satisfy $v_p(w'(\gamma)) \to -\infty$.
+    Choose one for which
+    \[
+        u = \frac{1}{p^k w'(\gamma)} \in p^d \Z_p .
+    \]
+    Now $uq \in T'$ and $w(\gamma) \in \Z_p$.
+    The first-order expansion of $w$ modulo $(t - \gamma)^2 B'$ gives
+    \[
+        uq\bigl(w - w(\gamma)\bigr)
+        \equiv \frac{h}{p^k(t - \gamma)} \pmod{I},
+    \]
+    because $q(t - \gamma)^2 = h$.
+    The left side belongs to $T'$, so the right side does too.
+    As $k$ was arbitrary, $(h / (t - \gamma))B' \subseteq T'$.
+    This ideal strictly contains $I$, a contradiction since $I$ is the largest ideal of $B'$ contained in $T'$.
+    Both multiplicities are therefore one.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Proposition~\ref{prop:index}]
+    By Lemma~\ref{lem:paired-conductor}, evaluation at the two arguments identifies $B' / I$ with $\Q_p^2$.
+    The vectors
+    \[
+        (1, 1), \qquad (\alpha_p, \beta_p)
+    \]
+    form a basis of $\Z_p^2$ since $\beta_p - \alpha_p$ is a unit.
+    As $n, nt \in T$, the image of $T'$ contains $n\Z_p^2$.
+    Every element of $nD'$ has values in this lattice.
+    Subtracting an element of $T'$ with the same values leaves a member of $I \subseteq T'$.
+    Thus $nD' \subseteq T'$.
+
+    To descend, let $M = D / T$ as an abelian group.
+    We have shown $\Z_p \otimes_{\Z} nM = 0$ for every prime $p$, using flatness to identify this tensor product with the image of multiplication by $n$ on $D' / T'$.
+    The extension $\Z_{(p)} \to \Z_p$ is faithfully flat since it is local and $\Z_p$ is torsion-free over the principal ideal domain $\Z_{(p)}$.
+    Thus the localization of $nM$ at every rational prime is zero.
+    Hence $nM = 0$, with no finite generation assumption on $M$.
+    This proves $nD \subseteq T$.
+    The prime power quotients in Proposition~\ref{prop:ring} and the Chinese remainder theorem give finiteness of $D / nD$, hence of $D / T$.
+\end{proof}
+
+\section{Common divisors and strict chains}
+\label{sec:finish}
+
+We prove the realization theorem for the ring $D$ of Proposition~\ref{prop:ring}.
+Recall that $E(x)$ is the order at $t = 0$ for a nonzero rational function $x$.
+Only the first arguments $\alpha_p$ can contribute infinitely many positive orders to an element of $D$.
+Their orders eventually equal $E(x)$.
+We start with the case in which those orders are eventually at most one.
+
+\begin{lemma}
+    \label{lem:low}
+    If $0 \ne x \in D$ has $E(x) \le 1$, then the lengths of its decompositions into nonunits are bounded uniformly in all subrings containing it.
+\end{lemma}
+
+\begin{proof}
+    The only units of $D$ are $\pm 1$ and they are units of every subring.
+    Thus it suffices to bound lengths in $D$.
+    In any decomposition of $x$, the number of factors meeting a second evaluation ideal or any horizontal maximal ideal is bounded by the sum of the orders of $x$ at those places.
+    This sum is finite and includes $E(x)$.
+
+    Each remaining nonunit has a positive profile in $L$ by~\eqref{eq:ring-word}.
+    The sum of their profiles is at most $f = (v_{\alpha_p}(x))_p$, with $f(\infty) = E(x) \le 1$.
+    Lemma~\ref{lem:profiles}(i) bounds the number of these factors as well.
+\end{proof}
+
+\subsection{The subrings of finite additive index}
+
+For $m \ge 1$ write $T_m = \Z + mD$.
+By Proposition~\ref{prop:ring} and the Chinese remainder theorem,
+\[
+    D / mD \cong (\Z / m\Z)^2 ,
+\]
+and the image of $T_m$ is the diagonal.
+In particular $[D : T_m] = m$ additively.
+Conversely, if $T$ has additive index $m$, multiplication by $m$ kills the additive quotient $D / T$, so $T_m \subseteq T$.
+Equality of indices gives $T = T_m$.
+For $m = 1$ this just says $T_1 = D$.
+The same quotient gives $(T_m : D) = mD$.
+Indeed an ideal in the product ring contained in the diagonal is zero, as multiplication by $(1, 0)$ shows.
+
+By Proposition~\ref{prop:index}, every infinite-index subring has bounded lengths for each nonzero element.
+The same holds for all its subrings because their indices in $D$ are still infinite.
+Thus all of them are BFDs and satisfy ACCP, since a strict chain gives arbitrarily long decompositions of its first nonzero generator.
+
+\subsection{One factor for a finite tuple}
+
+For the distinguished basis elements $\mathbf{v}_{i(k)} = \eta_k$ let
+\[
+    a_k = t U_{i(k)}.
+\]
+The first profile of $a_k$ is $\ell_k = \one + \eta_k$.
+Its second orders vanish and its only nonzero retained horizontal order is $E(a_k) = 1$.
+Since $\ell_k$ is nonnegative, $a_k$ belongs to $D$.
+Proposition~\ref{prop:schedule}(ii) implies, for each fixed $m$,
+\begin{equation}
+    \label{eq:congruence}
+    a_k \equiv 1 \pmod{mD} \qquad\text{for all sufficiently large }k .
+\end{equation}
+Indeed the congruence need only be checked at the two arguments over each prime dividing $m$.
+
+\begin{lemma}
+    \label{lem:tuple}
+    Let $x_1, \ldots, x_l$ be nonzero elements of $T_m$, each of order at least two at $E$.
+    For all sufficiently large $k$ we have $a_k \in T_m$ and $x_j / a_k \in T_m$ for all $j$.
+\end{lemma}
+
+\begin{proof}
+    Choose a finite initial segment of the first arguments beyond which every $v_{\alpha_p}(x_j)$ equals $E(x_j)$.
+    For large $k$, the profile $\ell_k$ vanishes on the initial segment and is at most two elsewhere.
+    Comparison at every maximal ideal therefore gives $x_j / a_k \in D$ simultaneously.
+    Enlarge $k$ if needed for~\eqref{eq:congruence}.
+    Then $a_k \in T_m$ and
+    \[
+        \frac{x_j}{a_k} - x_j = \frac{x_j}{a_k}(1 - a_k) \in mD .
+    \]
+    This brings every quotient into $T_m$.
+\end{proof}
+
+Take a single nonzero nonunit of $T_m$.
+If its order at $E$ is at most one, Lemma~\ref{lem:low} supplies an atomic factorization by taking a longest decomposition.
+Otherwise Lemma~\ref{lem:tuple} splits off a factor of order one and lowers the order by one.
+Induction proves atomicity of $T_m$.
+
+For a tuple of nonzero elements, repeat Lemma~\ref{lem:tuple} while the minimum order is at least two.
+Each step decreases that minimum by one.
+The product of the factors removed, or $1$ if no step was needed, is a common divisor in $T_m$.
+One remaining quotient has order at most one and hence bounded lengths, so it starts no infinite strictly ascending chain of principal ideals.
+This proves weak ACCP in $T_m$.
+For infinite-index subrings the same conclusion holds with common divisor $1$.
+
+\subsection{A chain in every finite-index subring}
+
+Take the disjoint positive profiles $w_j \le b\one$ of Lemma~\ref{lem:profiles}(iii).
+Lift each $w_j$ by its basis expansion to a product $z_j$ of integral powers of the $U_i$.
+These functions have zero orders at all second arguments and all retained horizontals.
+Thus $z_j$ is a nonunit of $D$ with first profile $w_j$.
+
+Fix $m$.
+Discard the finitely many $j$ whose support contains a prime dividing $m$, and renumber.
+The remaining $z_j$ have unit image in $D / mD$.
+Take a positive integer $e$ such that every unit of $D / mD$ has $e$th power one, with $e = 1$ when $m = 1$.
+Then $z_j^e \in 1 + mD$ for every $j$.
+Disjointness implies that the order of any finite product of distinct $z_j^e$ at any first argument is at most $be$.
+Since $v_{\alpha_p}(t) = 1$, every such product divides $t^{be}$ in $D$.
+
+Define
+\[
+    x_0 = mt^{be}, \qquad
+    x_n = m \frac{t^{be}}{z_1^e \cdots z_n^e} \in mD \qquad (n \ge 1).
+\]
+The equality $x_{n - 1} = z_n^e x_n$ holds in $T_m$ with $z_n^e$ a nonunit.
+Thus $x_0 T_m \subsetneq x_1 T_m \subsetneq \cdots$.
+This proves failure of ACCP at every finite index and completes the proof of Theorem~\ref{thm:realization}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:classification}]
+    Under (i), Theorem~\ref{thm:realization} gives (ii), since weak ACCP includes atomicity.
+    Conversely, under (ii) the group is countable by Proposition~\ref{prop:countable} and has infinitely many doubles by Theorem~\ref{thm:dedekind}.
+    For countable $G$ we have (ii) $\Rightarrow$ (iv) $\Rightarrow$ (iii), and (iii) implies (i) by Theorem~\ref{thm:dedekind}.
+\end{proof}
+
+\subsection{Examples and sharpness}
+\label{sec:examples}
+
+The classification can be read directly from the multiplication-by-two map.
+Here are sample groups, with $G_2$ and $G_3$ as in the introduction.
+The third column concerns realization by a hereditarily atomic Prüfer domain failing ACCP.
+
+\begin{center}
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        Group $G$ & Image $2G$ & Realizable \\
+        \midrule
+        $G_2$ & $0$ & No \\
+        $G_2 \oplus \Z / 3\Z$ & $\Z / 3\Z$ & No \\
+        $G_3$ & $G_3$ & Yes \\
+        $\Z$ & $2\Z$ & Yes \\
+        $\Q$ & $\Q$ & Yes \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+The last group is divisible and nonzero, whereas a nonzero finitely generated abelian group cannot be a quotient of a divisible group.
+It is covered by the unbounded exponent case of Lemma~\ref{lem:profiles}.
+The countability hypothesis still matters.
+For instance, the additive group of $\R$ is also divisible but is excluded by Proposition~\ref{prop:countable}.
+
+\begin{corollary}
+    \label{cor:sharpness}
+    For every integer $h \ge 3$ the bound $v_M(a) \le h$ of Theorem~\ref{thm:dvr} is attained in a hereditarily atomic Prüfer domain failing ACCP whose Picard group has exponent $h$.
+\end{corollary}
+
+\begin{proof}
+    Take $G = \bigoplus_{n \ge 1} \Z / h\Z$.
+    In the bounded exponent construction of Lemma~\ref{lem:profiles} take $d = h$ and $J = \varnothing$.
+    The proof using the rows needs only $d \ge 3$ and works unchanged for composite $h$.
+    Let $p$ be the prime assigned to $X_n$ and $M = M_{\alpha_p}$.
+    By the quotient map on profiles, $[M]$ is the generator of the $n$th summand.
+    Thus $M^h = aD$ for some $a \in D$.
+    A nonunit divisor of $a$ has all its positive orders at $M$ and generates $M^j$ for some $1 \le j \le h$.
+    Since $[M]$ has order $h$, we must have $j = h$.
+    Therefore $a$ is an atom of order $h$ at $M$.
+\end{proof}
+
+\section*{Formalization and provenance}
+\phantomsection
+\label{sec:credits}
+
+OpenAI Codex obtained the valuation bound and the Dedekind criterion on 17 November 2026 and the realization and classification on 24 November 2026 during Matthew Toeniskoetter's investigation of hereditary atomicity.
+The \href{https://github.com/mtoenisk/math-drafts/tree/main/2026-12/picard}{Lean formalization} of these results was completed on 1 December 2026.
+OpenAI Codex (\mbox{GPT-6.3 Astra}) wrote this research draft on 28 December 2026, when the standalone package was rebuilt and checked.
+No human authorship or human verification is claimed.
+
+\begin{thebibliography}{9}
+    \bibitem{CP}
+    J.-L.~Chabert and G.~Peruginelli,
+    \emph{Polynomial overrings of $\Int(\Z)$},
+    \href{https://doi.org/10.1216/JCA-2016-8-1-1}{J. Commut. Algebra \textbf{8} (2016), 1--28}.
+    \href{https://arxiv.org/abs/1503.06035}{arXiv:1503.06035}.
+
+    \bibitem{Chang}
+    G.~W.~Chang,
+    \emph{The ideal class group of polynomial overrings of the ring of integers},
+    \href{https://doi.org/10.4134/JKMS.j210419}{J. Korean Math. Soc. \textbf{59} (2022), 571--594}.
+
+    \bibitem{CG}
+    G.~W.~Chang and A.~Geroldinger,
+    \emph{On Dedekind domains whose class groups are direct sums of cyclic groups},
+    \href{https://doi.org/10.1016/j.jpaa.2023.107470}{J. Pure Appl. Algebra \textbf{228} (2024), 107470}.
+    \href{https://arxiv.org/abs/2305.18796}{arXiv:2305.18796}.
+
+    \bibitem{CGH}
+    J.~Coykendall, F.~Gotti and R.~E.~Hasenauer,
+    \emph{Hereditary atomicity in integral domains},
+    \href{https://doi.org/10.1016/j.jpaa.2022.107249}{J. Pure Appl. Algebra \textbf{227} (2023), 107249}.
+    Numbering follows \href{https://arxiv.org/abs/2112.00264}{arXiv:2112.00264}.
+
+    \bibitem{GL}
+    F.~Gotti and B.~Li,
+    \emph{Divisibility and a weak ascending chain condition on principal ideals},
+    \href{https://arxiv.org/abs/2212.06213}{arXiv:2212.06213} (2022).
+
+    \bibitem{Hasenauer}
+    R.~E.~Hasenauer,
+    \emph{Ideal class (semi)groups and atomicity in Prüfer domains},
+    \href{https://doi.org/10.21136/CMJ.2020.0136-20}{Czechoslovak Math. J. \textbf{71} (2021), 891--900}.
+
+    \bibitem{Toen}
+    M.~Toeniskoetter,
+    \emph{A hereditarily atomic domain without ACCP},
+    \href{https://arxiv.org/abs/2611.31549}{arXiv:2611.31549} (2026).
+\end{thebibliography}
+\end{document}

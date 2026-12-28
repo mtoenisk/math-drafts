@@ -15,6 +15,16 @@ These AI-authored research drafts were prepared for Matthew Toeniskoetter by Ope
 
 **Prime characteristic.** For every prime $p$ the example is a one-dimensional integrally closed domain with constant field $\mathbb F_p$. Any subring failing ACCP contains a Frobenius power of each element. Lean proves the existence of a witness for every prime. The manuscript treats every allowed choice in its construction.
 
+## Picard groups and Prüfer domains
+
+### Picard groups of atomic Prüfer domains
+
+[PDF](picard/picard.pdf) · [LaTeX](picard/picard.tex) · [Lean guide](picard/README.md) · [Lean sources](picard/lean-picard.tar.gz) · [Worked examples](picard/PicardExamples.lean)
+
+An abelian group $G$ is the Picard group of a hereditarily atomic Prüfer domain failing ACCP exactly when $G$ is countable and $2G$ is infinite. Each eligible group occurs in an almost Dedekind overring of $\operatorname{Int}(\mathbb Z)$ in $\mathbb Q(t)$ with precisely one noninvertible maximal ideal. The subrings failing ACCP are exactly the subrings of finite additive index.
+
+OpenAI Codex obtained the structural results on 17 November 2026, the classification on 24 November and the Lean proofs on 1 December. OpenAI Codex (GPT-6.3 Astra) wrote this research draft for Matthew Toeniskoetter on 28 December 2026.
+
 ## Polynomial factorization
 
 ### Counterexamples to two conjectures of Roitman on polynomial factorization

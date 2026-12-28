@@ -1,0 +1,4 @@
+547.710 < A_K < 547.713
+2.047 < log d < 2.110
+For d = 8 the length satisfies 5497790 < h < 5498030.
+Unique absolute discriminant 8. Defining polynomial X^2 + 2.

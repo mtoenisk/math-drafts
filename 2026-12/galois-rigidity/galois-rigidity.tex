@@ -1,0 +1,2717 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={Recovering Galois fields from a single arithmetic cohomology length},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft on field reconstruction in synthetic arithmetic cohomology},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea
+}
+\urlstyle{same}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\calO}{\mathcal{O}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Rea}{Re}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Galois fields from one length}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\title{\color{ink}\bfseries Recovering Galois fields from a single\\arithmetic cohomology length}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    Fix a finite group $G$ with its multiplication table and ordered irreducible characters.
+    We construct a smooth strictly positive seam, depending only on these data, for totally imaginary finite Galois extensions of $\Q$ marked by $G$.
+    One approximate normalized degree-one cohomology length on two axes recovers a defining polynomial, the marking up to class-preserving automorphisms and all labeled Artin Euler factors.
+    The seam is computable before the field or a height bound is known.
+    For length at most $H$, the algorithm requires $O_G(1 + H)$ bits of absolute accuracy.
+    This order is optimal for a fixed seam admitting recovery over the full imaginary quadratic family.
+
+    We also give a one-parameter Gaussian construction, a worked quadratic reconstruction and bounds for recovery from a finite sequence of higher lengths.
+    The main construction uses the two-axis comparison from synthetic arithmetic cohomology.
+    The precision estimate uses the extended Riemann hypothesis for Dedekind zeta functions, for which we cite two Lean proofs.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+\guideentry{sec:main}{The inverse problem and the scope of the conclusions}
+\guideentry{sec:product}{The two-axis measurement and the explicit formula}
+\guideentry{thm:linear}{The main theorem on one positive seam}
+\guideentry{sec:models}{Enumerating marked fields and computing local factors}
+\guideentry{lem:bump}{Distinguishing a pair of fields at a prime}
+\guideentry{prop:lower}{Necessary precision in the quadratic family}
+\guideentry{sec:inverse}{Recovering the labeled factors from the spectral product}
+\guideentry{sec:finite}{Finite data and a prescribed prime}
+\guideentry{sec:annuli}{Measurement counts and precision without zero spacing}
+\guideentry{sec:positive}{Positive Gaussian seams}
+\guideentry{thm:one}{A computable heat time for all height bounds}
+\guideentry{sec:quadratic-reading}{A numerical reconstruction of an imaginary quadratic field}
+\guideentry{thm:heat-bits}{Polynomial precision for the Gaussian family}
+\endgroup
+\clearpage
+
+\section{Introduction}
+\label{sec:main}
+Can one recover a number field from one approximate real number?
+To make the recovery problem precise, one must specify how the number is obtained, which choices can be made before the field is known and how accurately the number must be supplied.
+We consider a measurement from the two-axis theory of synthetic arithmetic cohomology.
+The arithmetic input identifies a normalized cohomology length with a quadratic expression in Fourier transforms evaluated at Artin zeros.
+The function may depend on the group data but must be chosen once for the entire family of fields.
+
+\subsection{The measurement}
+Let $F/\Q$ be a totally imaginary finite Galois extension.
+A \emph{marking} is an isomorphism $\iota \colon \operatorname{Gal}(F/\Q) \to G$ with a fixed finite group.
+We know the multiplication table of $G$ and its ordered irreducible characters as exact functions on $G$.
+We identify marked fields up to $\Q$-isomorphism and postcomposition of the marking by an automorphism preserving each conjugacy class of $G$.
+The latter ambiguity is intrinsic to the labeled character data.
+
+A seam $p(t, x)$ prescribes a thickness as a function of relative time $t \in \R$ and a relative Galois label $x \in G$.
+On two axes we use this seam as a term of a twist $D_1(p)$.
+Choose the two unary widths to cancel the respective incident masses of the seam.
+Only cohomological degree one can occur.
+Write $\lambda_1 > 0$ for the unit-rectangle length in this frame and take as our measurement
+\[
+    h_1(p) = \frac{\ell H^1 R(D_1(p))}{\lambda_1}.
+\]
+An absolute accuracy of $b$ bits means that a rational input $\widetilde{h}$ satisfies $|\widetilde{h} - h_1(p)| \le 2^{-b}$.
+
+\begin{quote}
+    \textbf{Single-length recovery.}
+    A computable strictly positive seam $p^\star$ suffices.
+    Given a rational bound $H \ge h_1(p^\star)$, one can compute the required precision $b$ and recover a monic irreducible defining polynomial and the marked class from any one such reading, with
+    \[
+        b \ll_G 1 + H.
+    \]
+    The returned data permit exact computation of every labeled local Euler factor, including the ramified factors.
+\end{quote}
+
+Theorem~\ref{thm:linear} proves this assertion under the hypotheses in Section~\ref{sec:product}.
+A preliminary certified reading can supply $H$, after which the same scalar may require refinement.
+We require no reading of a different seam, no translation of the chosen one and no higher cohomology measurement.
+The estimates concern absolute precision.
+They give neither a way to measure the length nor a running-time bound for constructing the seam or decoding the field.
+
+\subsection{How one length separates the models}
+The proof has three parts.
+First the logarithms of the conductors occur with positive coefficients in the explicit formula.
+We arrange a uniform lower bound for these coefficients that survives a small change of profile.
+The conductor--discriminant formula then bounds the field discriminant in terms of the observed length.
+A finite list of marked polynomial models follows.
+The explicit formula gives predictions for polynomial models without requiring cohomology objects on the candidates.
+
+Second, two inequivalent marked fields have different Frobenius classes at some common unramified prime $l$.
+Number the conjugacy classes once, and use these numbers as the label weights for a bump at $\log l$.
+Together with a bump at time zero in the identity label, this isolates the chosen prime in a mixed coefficient of the quadratic prediction.
+The other terms leave a provable gap.
+A finite grid argument permits many such comparisons simultaneously.
+
+Third, we choose the bump coefficients in stages, making the later perturbations sufficiently small to preserve every earlier separation.
+This defines the same smooth positive seam for all heights.
+The least distinguishing primes control the widths of the bumps and hence the precision cost at each stage.
+The extended Riemann hypothesis for Dedekind zeta functions, abbreviated ERH, has Lean proofs by Alp\"oge, Anonymous and Claude \cite{AAC} and by OpenAI \cite{ERH}.
+It supplies the zero-location input for the least-prime estimate of Greni\'e and Molteni \cite{GM} at every candidate compositum.
+This yields the linear precision bound.
+Proposition~\ref{prop:lower} shows that a fixed seam admitting recovery on the full imaginary quadratic family requires at least a constant times $H$ bits for large $H$.
+
+\subsection{A second construction and its relation to earlier work}
+Sections~\ref{sec:product} and~\ref{sec:linear} contain the proof of the main result.
+The remaining sections study Gaussian seams.
+One reason to consider these is that a single heat parameter replaces the series of small perturbations.
+Another is the relation to higher cohomology lengths obtained by placing one seam on all cross edges of the complete bipartite graphs $K_{r, r}$.
+
+Our companion paper \cite{Graphs} gives the spectral product formed from those lengths.
+A product of this kind can merge the contributions of many different Artin zeros.
+We assign different Gaussian scales to the conjugation orbits of irreducible characters.
+The explicit formula then separates the corresponding prime powers in the time variable, while opposite phases distinguish the two characters in a conjugate pair.
+Theorem~\ref{thm:inverse} recovers all the local factors from the product.
+Section~\ref{sec:finite} gives finite versions, including recovery at a prescribed prime without a field search.
+
+Adding a broad Gaussian makes the seam strictly positive and changes only a known trivial-character contribution.
+The power sums of the original product are first lengths at integer heat times.
+Analyticity and countability give single-length determination at all but countably many positive times.
+To choose a time computably, we separate the formal predictions even when the assigned conductors or parities are incorrect.
+Section~\ref{sec:quadratic-reading} illustrates the normalization with a numerical example at a separately chosen small time.
+
+The table summarizes the one-measurement results.
+Here $U = 1 + H$.
+\begin{center}
+    \begin{tabular}{lll}
+        Construction & Prime estimate & Sufficient $b$ \\
+        \hline
+        Theorem~\ref{thm:linear}, positive series & Least prime via ERH & $O_G(U)$ \\
+        Same series & Kadiri--Wong \cite{KW} & $O_G(U\log(2 + H))$ \\
+        Theorem~\ref{thm:one}, heat time & Qualitative separation & Computable \\
+        Theorem~\ref{thm:heat-bits}, heat time & Dyadic count via ERH & $O_G(U^5)$
+    \end{tabular}
+\end{center}
+
+For the classical identification problem, Kl\"uners and Nicolae \cite[Theorem~5]{KN} show that the Artin $L$-function of a faithful character over $\Q$ determines the Galois field and that character.
+Our input is a single cohomological length with controlled error.
+In the synthetic theory, OpenAI \cite[Corollary~13.13]{I} recovers labeled zero divisors by varying translates of a profile on two axes.
+The positive interpolation of \cite[Theorem~5.13]{I} prescribes packets at a given level.
+The tests of requirebuzz \cite[Corollary~2 and Theorem~3]{RB} and \cite[Theorem~1]{RBodd} concern quaternionic central zeros via simultaneous lengths.
+Here the positive seam and its orientation can be fixed before choosing the field.
+
+\paragraph{Provenance.}
+OpenAI Codex (GPT-6.3 Astra) developed the arguments presented here and wrote this research draft for Matthew Toeniskoetter.
+Separate AI agents reviewed the proofs against the stated inputs.
+The companion paper \cite{Graphs} gives the proofs and attributions for the graph formula and the spectral product.
+
+\section{Arithmetic lengths and spectral data}
+\label{sec:product}
+
+\subsection{The level and the analytic theorems}
+Fix a totally imaginary finite Galois extension $F/\Q$ with a \emph{marking}, an isomorphism $\operatorname{Gal}(F/\Q) \to G$.
+We use it to transport local data to $G$.
+Let $\pi$ run over unitary models of the irreducible complex representations of $G$, with characters $\chi_\pi$ and dimensions $d_\pi$.
+For a place $v$ above a rational prime $l$, let $I_v$ be inertia and $\phi_v$ a lift of arithmetic Frobenius in the decomposition group.
+Our convention for the Artin function and its completion is that of \cite[\S 5.1]{I}.
+For $\Rea s > 1$,
+\[
+    L_\pi(s) = \prod_l \det(1 - l^{-s}\pi(\phi_v) \mid V_\pi^{I_v})^{-1},
+    \qquad \Lambda_\pi(s) = Y_\pi(s)L_\pi(s),
+\]
+where $V_\pi$ is the representation space and
+\[
+    Y_\pi(s) = N_\pi^{s/2}\Gamma_{\R}(s)^{d_\pi^+}
+        \Gamma_{\R}(s + 1)^{d_\pi^-},
+    \qquad \Gamma_{\R}(s) = \pi^{-s/2}\Gamma(s/2).
+\]
+Here $N_\pi$ is the Artin conductor and $d_\pi^\pm$ are the multiplicities of $\pm 1$ for complex conjugation.
+
+We use the conventions of \cite[\S 5.1]{I} and the completed-function result in \cite[Theorem~1.1]{Ar}.
+The nontrivial irreducible completions are entire, the trivial completion has simple poles at $0, 1$, and all zeros of the completions lie on $\Rea s = 1/2$.
+
+Two analytic results enter this assertion.
+First, for every number field $K$, every zero of $\zeta_K$ in $0 < \Rea s < 1$ has real part $1/2$.
+Both Lean proofs of ERH \cite{AAC,ERH} cover all number fields, including $\Q$ and every compositum used below.
+Second, Artin holomorphy for the nontrivial irreducible factors is a separate theorem, also proved in Project~14 of \cite{AAC}.
+Indeed Artin factorization gives $\zeta_F(s) = \prod_\pi L_\pi(s)^{d_\pi}$.
+Holomorphy prevents cancellation of zeros by poles in the strip, where the completion factors are regular and nonvanishing.
+At $s = 1$ the trivial character accounts for the simple pole.
+The classical nonvanishing on the rest of $\Rea s = 1$, the Euler product to its right and the functional equations give the remaining assertions as in \cite[\S 5.1]{I}.
+We use the synthetic frame and length comparison stated below as separate inputs.
+For $c = (\pi, u)$ with $\Lambda_\pi(1/2 + iu) = 0$ write $m_c$ for its order.
+We index distinct ordinates separately for each $\pi$.
+By \cite[Lemma~5.1]{I},
+\[
+    \sum_{c = (\pi, u),\, |u - v| \le 1} m_c d_\pi
+    \ll \log |\operatorname{disc} F| + |G|\log(2 + |v|) \qquad (v \in \R)
+\]
+with an absolute constant.
+
+\subsection{The measurement on two axes}
+\label{sec:frame}
+Use $Z = \R \times G$ with the direct product law and $dt\,dg$ given by Lebesgue measure times uniform probability.
+A \emph{seam} is a real thickness $p(t, g)$ in the relative coordinates $(t_1 - t_2, g_1 g_2^{-1})$ of an ordered pair of axes.
+Its \emph{balanced profile} $f(t, g) = e^{t/2}p(t, g)$ is smooth in time with $|\partial_t^j f(t, g)| \le C_j e^{-\sigma |t|}$ for all $j \ge 0$ and a common $\sigma > 1/2$.
+A seam is \emph{effective} if $p \ge 0$.
+The masses at the two ends are
+\[
+    \mu(p) = \int_Z p(t, g)\,dt\,dg, \qquad
+    \nu(p) = \int_Z e^t p(t, g)\,dt\,dg.
+\]
+A unary pole is a finite real linear combination of place and time cell indicators, with width its integral as in \cite[Definitions~2.2--2.4 and 3.1--3.2]{I}.
+Any real width can be realized by a constant coefficient above one rational place, since the full fiber has mass one.
+
+Use the two-axis frame of \cite[Definition~11.7 and Theorem~13.1]{I} on individual twists with real widths.
+It gives complexes $R(D)$ with maps for pointwise increases of $D$.
+Wide sections belong to a full abelian subcategory with exact inclusion and finite nonnegative additive length $\ell$.
+The cohomology objects have lengths there by \cite[Lemma~11.9]{I}.
+We require the length $\lambda_1$ of sections on a rectangle of unit widths to be positive.
+In the arithmetic construction it is one \cite[Corollary~35.5, Theorem~53.1 and proof of Theorem~2.8]{I}.
+
+Define
+\[
+    f_\pi(u) = \int_Z e^{iut} f(t, g)\pi(g)^{-1}\,dt\,dg,\qquad
+    A_c(p) = f_\pi(u),\qquad
+    Q(f) = \E(p) = \frac{1}{2}\sum_c m_c \|A_c(p)\|_{\HS}^2 .
+\]
+As in \cite[Definitions~5.2--5.4]{I}, the matrices $A_c(p)$ form the \emph{packet} and $\|A\|_{\HS}^2 = \tr(A^*A)$ uses the ordinary trace.
+Two integrations by parts give decay $O_{F, p}((1 + |u|)^{-2})$ for the matrices, so the count above gives convergence.
+With $p$ as the signed seam in $D$, the adjusted widths $w_1, w_2$ add $\mu(p), \nu(p)$ respectively to the unary widths.
+The two-axis Riemann--Roch formula in \cite[Theorem~13.1]{I} is $\chi(R(D)) = \lambda_1(w_1 w_2 - Q(f))$, where $\chi$ denotes alternating length.
+For $D_1(p)$ choose unary widths $-\mu(p), -\nu(p)$, so $w_1 = w_2 = 0$.
+The two inertia bounds on a singleton exclude all degrees except one.
+Thus \cite[Definition~11.5 and Corollary~13.2(3)]{I} give the measurement
+\begin{equation}
+    \label{eq:two-length}
+    h_1(p) = \frac{\ell H^1 R(D_1(p))}{\lambda_1} = Q(f).
+\end{equation}
+For a seam $p$ independent of the Galois label, averaging over $G$ leaves only the trivial representation.
+The alternating series for $(1 - 2^{1 - s})\zeta(s)$ is positive at $s = 1/2$ by grouping consecutive pairs.
+Pairing the remaining ordinates therefore gives
+\begin{equation}
+    \label{prod:scalar}
+    h_1(p) = \sum_{\gamma > 0} |\widehat{f}(\gamma)|^2, \qquad
+    \widehat{f}(u) = \int_{\R} e^{iut} f(t)\,dt,
+\end{equation}
+where $\gamma$ runs through the positive zeta ordinates with multiplicity.
+
+\subsection{The explicit formula}
+For $l$ prime and $k \ge 1$ let $\mathbb{E}_{l, k}$ average first over places $v \mid l$ and then over $a \in I_v\phi_v^k$, both uniformly.
+The distribution is conjugation invariant.
+In particular the mean of $\chi_\pi(a)$ is the trace of $\pi(\phi_v)^k$ on inertia invariants, since averaging over $I_v$ gives the invariant projection.
+With $s_u = 1/2 + iu$ we use \cite[Lemma~5.6]{I} in the form
+\begin{equation}
+    \label{eq:explicit}
+    \begin{aligned}
+        Q(f) = {} & \mu(p)\nu(p)
+            + \sum_\pi \int_{\R} \|f_\pi(u)\|_{\HS}^2
+            \Rea\frac{Y_\pi'}{Y_\pi}(s_u)\,\frac{du}{2\pi} \\
+        & {} - \sum_l \sum_{k \ge 1}\frac{\log l}{l^{k/2}}
+            \int_Z f(t, g)\,\mathbb{E}_{l, k} f(t + k\log l, ga)\,dt\,dg .
+    \end{aligned}
+\end{equation}
+This input is stated for real compactly supported tests of bounded variation in each label.
+For the profiles above, multiply by smooth cutoffs between zero and one equal to one on expanding intervals, with the first two derivatives uniformly bounded.
+At shift $w \ge 0$ the correlations are uniformly $O_f((1 + w)e^{-\sigma w})$ by direct integration, so the prime sum is dominated by a convergent series since $\sigma + 1/2 > 1$.
+Two integrations by parts give uniform decay $O_f((1 + |u|)^{-2})$ for the transformed matrices.
+For $\Rea z \ge 1/4$ the series
+\[
+    \frac{\Gamma'}{\Gamma}(z)
+    = -\gamma_{\mathrm{E}} + \sum_{j \ge 0}\frac{z - 1}{(j + 1)(j + z)}
+\]
+of \cite[(5.7.6)]{DLMF} has modulus at most $1 + 8|z - 1|$, where $\gamma_{\mathrm{E}}$ is Euler's constant.
+For $j = 0, 1$ define the two real gamma terms by
+\[
+    \gamma_j(u) = \Rea\frac{\Gamma_{\R}'}{\Gamma_{\R}}(s_u + j).
+\]
+The preceding bound gives $|\gamma_j(u)| \le 6(1 + |u|)$, with an effective series remainder on bounded intervals by comparison with $\sum_{m \ge 1}m^{-2}$.
+These bounds give dominated convergence in the integrals and the spectral sum.
+The arithmetic input to the single-length reconstruction is the exact scalar identity \eqref{eq:two-length} with \eqref{eq:explicit}.
+We require no maps between different arities or comparison of integral lattices.
+
+\section{A positive seam with linear precision}
+\label{sec:linear}
+Fix the multiplication table of $G$ and its ordered irreducible characters as exact functions on $G$.
+We construct the seam in stages.
+Each stage adds nonnegative bumps at the displacements of suitable primes to separate many pairs of polynomial models at once.
+All later contributions together are small enough to preserve every earlier separation.
+
+\begin{theorem}[One reading with linear precision]
+    \label{thm:linear}
+    Under the hypotheses of Section~\ref{sec:product} at the measured field, there is a computable, smooth, strictly positive seam $p^\star$ depending only on the group data.
+    For each rational $H \ge 0$ one can compute a positive integer $b$ with
+    \[
+        b \ll_G U, \qquad U = 1 + H.
+    \]
+    If $h_1(p^\star) \le H$, a single rational reading with absolute error at most $2^{-b}$ determines a defining polynomial and the marking up to the equivalence in Section~\ref{sec:main}, and permits exact computation of all labeled Euler factors.
+    The bound is uniform over the promised marked fields.
+\end{theorem}
+
+For the auxiliary fields the precision proof uses ERH only through a bound for the least prime representing a given conjugacy class.
+The seam is fixed before $H$ is known.
+The estimates count bits of absolute accuracy in a length, and give no bound on the running time of constructing the seam or inverting the measurement.
+
+\subsection{A finite list of marked models}
+\label{sec:models}
+Suppose $\log|\operatorname{disc} F| \le L$ for some computable $L \ge 0$.
+We give the arithmetic construction used throughout the paper.
+For fixed $G$ the logarithmic coefficient bound for a defining polynomial is $O_G(1 + L)$, and the tests below use finite arithmetic on the candidates.
+
+Hermite's theorem gives finiteness \cite[Theorem~14.28]{MIT14}.
+We specify a search bound to make the conclusion effective.
+Write $d = |G|$.
+A totally imaginary candidate requires $d = 2s$ with $s \ge 1$.
+Compute an integer $R$ strictly larger than $2^d$ times the exponential of $L/2$, using a rational upper approximation and taking $R$ within two of the lower bound.
+In $\C^s$, with one embedding from each conjugate pair and ordinary real coordinate volume, the integer lattice of $F$ has covolume $2^{-s}\sqrt{|\operatorname{disc} F|}$.
+Indeed, replacing each pair of conjugate embedding rows by its real and imaginary parts divides the absolute determinant by two.
+
+Take the symmetric open box in which all real coordinates have absolute value less than $1/2$, as do all imaginary coordinates except the first, whose absolute value is less than $R$.
+Its volume $2R$ exceeds $2^d$ times the covolume.
+By Minkowski's theorem \cite[Theorem~14.13]{MIT14}, it contains a nonzero algebraic integer $\alpha$ of $F$.
+All conjugate pairs except the first have modulus less than one.
+The absolute norm is at least one, so $|\sigma_1(\alpha)| \ge 1$.
+Its real part has absolute value less than $1/2$, so it differs from its complex conjugate as well.
+This value occurs only once among the $d$ embeddings, whereas every value has multiplicity $[F : \Q(\alpha)]$.
+Thus $\alpha$ generates $F$.
+
+Every conjugate has modulus less than $R + 1$.
+By the elementary symmetric formulas, it suffices to enumerate monic integral polynomials of degree $d$ with coefficients of absolute value at most
+\[
+    C = 2^d(R + 1)^d.
+\]
+Keep the irreducible ones.
+This is a finite test by Gauss's lemma and the same coefficient estimate on possible monic factors, using the Cauchy root bound $1 + C$ for the whole list.
+
+We next retain one polynomial per Galois field in the list, up to $\Q$-isomorphism.
+Here are details of the field tests.
+Let $K = \Q(\theta)$ be defined by one retained polynomial $P$.
+To find the roots in $K$ of another listed polynomial $Q_0$, consider each possible root $\beta$.
+It is integral, so the $d$ traces
+\[
+    b_j = \operatorname{Tr}_{K/\Q}(\beta\theta^j)
+    \quad (0 \le j < d)
+\]
+are integers with $|b_j| \le d(1 + C)^{j + 1}$.
+For each possible vector solve for $\beta$ in the power basis using the nonsingular trace matrix of that basis.
+Check $Q_0(\beta) = 0$ by exact arithmetic modulo $P$.
+Taking $Q_0 = P$ tests normality by counting roots.
+For two irreducibles of degree $d$, a single root of one in the other field is equivalent to an isomorphism.
+This construction gives a finite superset.
+No decision about the length bound or the existence of a particular frame on a candidate is needed.
+
+For each polynomial representative the root test computes the group of automorphisms by the images of $\theta$.
+Enumerate the isomorphisms to $G$ by finite search.
+An isomorphism from the unknown field to its representative is unique up to a field automorphism.
+Thus transporting its marking introduces only an inner automorphism, which preserves all conjugacy classes.
+
+Discard fields with a real embedding by real root isolation.
+Use the automorphism computations to enumerate the markings, retaining representatives up to the equivalence of Section~\ref{sec:main}.
+Here and below we can also keep duplicate presentations and test equivalence when comparing a pair.
+
+\emph{Local data.}
+The finite arithmetic must include the primes dividing the index of the order $\Z[\theta]$.
+For any retained $K = \Q(\theta)$ with defining polynomial $P$, let $d_0 = |\operatorname{disc} P|$.
+
+The trace matrix gives
+\[
+    \Z[\theta] \subseteq \mathcal{O}_K \subseteq d_0^{-1}\Z[\theta].
+\]
+Enumerate the finite quotient of the outer lattices and test integrality on representatives by the characteristic polynomial of multiplication.
+Its coefficients are integral for integral elements, and conversely the polynomial annihilates the element.
+This computes $\mathcal{O}_K$.
+Given any prime $l$, enumerate the maximal ideals of the finite algebra $\mathcal{O}_K/l\mathcal{O}_K$ and choose one.
+Its stabilizer in the computed Galois group is the decomposition group.
+Compute inertia as the kernel of the action on the residue field and choose a lift of the $l$th power map by \cite[Definition~7.10 and Corollary~7.11]{MIT7}.
+
+If $a$ is this lift and $I$ the inertia group, the traces of its powers on the invariant subspace of a type $\pi$ are
+\[
+    C_\pi(l, k) = \frac{1}{|I|} \sum_{x \in I} \chi_\pi(x a^k).
+\]
+These are exact algebraic numbers.
+The first $d_\pi$ traces give the local denominator by Newton's identities, padding the eigenvalues by zeros up to dimension $d_\pi$.
+Its reciprocal is the requested Euler factor.
+
+\emph{Possible completion factors.}
+The conductor--discriminant formula \cite[(78)]{FJ} gives
+\[
+    |\operatorname{disc} F| = \prod_\pi N_\pi^{d_\pi}.
+\]
+For each list obtained with coefficient bound $C$, every polynomial discriminant has logarithmic absolute value $O_G(\log(2 + C))$ by the root bound and the product of root differences.
+
+For each model with defining polynomial $P_A$ include every tuple of integers
+\[
+    N_\pi \ge 1, \qquad 0 \le e_\pi \le d_\pi, \qquad
+    N_{\mathbf{1}} = 1, \qquad e_{\mathbf{1}} = 0, \qquad
+    \prod_\pi N_\pi^{d_\pi} \le |\operatorname{disc} P_A|.
+\]
+The enlarged list has size at most $\exp(O_G(\log(2 + C)))$, by counting the coefficient and conductor choices in fixed degree.
+Call a model with one such tuple an \textbf{entry} $A$.
+The true Artin conductors and dimensions of the odd eigenspaces of complex conjugation occur among these choices, by the conductor--discriminant formula above and divisibility of the polynomial discriminant by the field discriminant.
+Two entries are compared only when their underlying marked models are inequivalent.
+
+Every entry uses the actual local traces of its polynomial model.
+We write $C_\pi^A(l, k)$ for these traces.
+Only the assigned integers for the conductors and the odd multiplicities may differ from their actual values.
+We insert the assigned integers into the right side of \eqref{eq:explicit}.
+For the actual data of the measured field, one of the resulting predictions is therefore correct.
+
+In the normalization of \cite[\S 5.1]{I}, the real part of the logarithmic derivative of the completion factor is represented by
+\[
+    Y_{A, \pi}(u) = \frac{\log N_\pi}{2}
+        + (d_\pi - e_\pi)\gamma_0(u) + e_\pi\gamma_1(u).
+\]
+
+When the integers are not the actual data, this formula simply defines the multiplier $Y_{A, \pi}$.
+For later use, conjugation and the digamma reflection formula \cite[(5.5.4)]{Digamma} at $1/4 + iu/2$ give
+\begin{equation}
+    \label{eq:parity}
+    \gamma_1(u) - \gamma_0(u) = \frac{\pi}{2\cosh(\pi u)}.
+\end{equation}
+
+\subsection{Quadratic predictions on nearby profiles}
+Write $g = |G|$ and denote a group element by $x$.
+For a real smooth balanced profile $f$ set
+\[
+    \|f\|_k = \max_{0 \le j \le k}\sup_{t, x} e^{|t|}
+        |\partial_t^j f(t, x)|, \qquad N(f) = \|f\|_2.
+\]
+We use profiles with all these norms finite.
+For each entry $A$ of Section~\ref{sec:models}, write $P_A$ for the defining polynomial and
+$L_A^{\rm cond} = \sum_\pi d_\pi \log N_\pi$.
+Use its actual Frobenius coset laws, even at primes dividing the polynomial discriminant.
+For $p = e^{-t/2} f$, define
+\begin{equation}
+    \label{eq:quad-model}
+    \begin{aligned}
+        Q_A(f) = {} & \mu(p)\nu(p)
+            + \sum_\pi \int_{\R}\|f_\pi(u)\|_{\HS}^2 Y_{A, \pi}(u)\,\frac{du}{2\pi} \\
+        & {} - \sum_{l, k \ge 1}\frac{\log l}{l^{k/2}}
+            \int_Z f(t, x)\,\mathbb{E}_{A, l, k} f(t + k\log l, xa)\,dt\,dx .
+    \end{aligned}
+\end{equation}
+Here $l$ ranges over primes, $k$ over positive integers and the expectation is in $a$ under the inertia coset law for the $k$th power, averaged over places above $l$.
+As before $f_\pi$ denotes the Fourier matrix of $f$ and $dx$ is uniform probability.
+The conductor term $J_A$ is the part of the integral sum with multiplier $\tfrac{1}{2}\log N_\pi$.
+For the true data \eqref{eq:quad-model} equals $h_1(p)$ by \eqref{eq:two-length} and \eqref{eq:explicit}.
+
+\begin{lemma}
+    \label{lem:ball}
+    Let
+    \[
+        f_*(t, x) = \frac{e^{-t^2/4}}{\sqrt{4\pi}}
+            \bigl(1 + g\mathbf{1}_{x = 1}\bigr).
+    \]
+    On $N(f - f_*) \le 1/8$, one has
+    \[
+        Q_A(f) \ge \frac{L_A^{\rm cond}}{16\pi} - C_G
+    \]
+    for a computable $C_G$.
+    In this ball $Q_A$ is Lipschitz in $N$ with a computable constant $O_G(1 + L_A^{\rm cond})$.
+\end{lemma}
+
+\begin{proof}
+    Let $B_R$ be the real symmetric polarization of a quadratic form $R$, with $B_R(f, f) = R(f)$.
+    We have
+    \[
+        |B_{Q_A - J_A}(f, h)| \le 100g N(f)N(h),
+        \qquad |B_{J_A}(f, h)| \le 2 L_A^{\rm cond} N(f)N(h).
+    \]
+    Indeed each mass has modulus at most $8N(f)/3$.
+    At a shift $v \ge 0$ either mixed correlation is bounded by $(1 + v)e^{-v}N(f)N(h)$ by direct integration.
+    Thus the prime terms cost at most $44N(f)N(h)$, since
+    \[
+        \sum_{m \ge 2}(\log m)(1 + \log m)m^{-3/2}
+        \le 11 \sum_{m \ge 2} m^{-5/4} \le 44
+    \]
+    by maximizing $v e^{-v/4}$ and $v^2 e^{-v/4}$ separately.
+    Two integrations by parts and the integral bound give operator norm at most $2N(f)\min(1, |u|^{-2})$ for $f_\pi(u)$.
+    Apply the bound $6(1 + |u|)$ for each $\gamma_j(u)$ from Section~\ref{sec:product} and use
+    \[
+        \int_{\R} (1 + |u|)\min(1, |u|^{-4})\,\frac{du}{2\pi}
+        = \frac{7}{3\pi} < 1.
+    \]
+    This gives the conductor estimate and a bound $24gN(f)N(h)$ for the gamma terms by $\sum_\pi d_\pi^2 = g$.
+    These bounds also justify cutoff passage in \eqref{eq:quad-model}, using \cite[Lemma~5.1]{I} on the spectral side.
+    The tails on the arithmetic side are effective for computable profiles with given norm bounds.
+    No representation matrices need be supplied.
+    If $f_\pi(u) = g^{-1}\sum_x c_x \pi(x)^{-1}$, expanding the squared norm gives
+    \[
+        \|f_\pi(u)\|_{\HS}^2 = g^{-2}\sum_{x, y} c_x\overline{c_y}\chi_\pi(x^{-1}y).
+    \]
+    On compact ranges one can integrate to any prescribed error using derivative bounds, the series for the logarithmic derivative in Section~\ref{sec:product} and the finite arithmetic of Section~\ref{sec:models}.
+
+    Orthogonality and Gaussian integration give
+    \[
+        (f_*)_\pi(u) = (1 + \mathbf{1}_{\pi = \mathbf{1}}) e^{-u^2} I_{d_\pi}.
+    \]
+    For $|u| \le 1/2$ every singular value is at least $e^{-1/4}$.
+    The perturbation has operator norm at most $1/4$ there.
+    Thus every singular value is at least $1/2$.
+    Integrating over this interval gives $J_A(f) \ge L_A^{\rm cond}/(16\pi)$.
+    The asserted estimates follow from the polarization bounds, using $Q_A(f) - Q_A(h) = B_{Q_A}(f + h, f - h)$ and any computable upper bound on $N(f_*)$.
+\end{proof}
+
+For integers $n \ge 1$, let $\mathcal{A}_n$ consist of all entries obtained as in Section~\ref{sec:models} from monic integral polynomials of degree $g$ with coefficients of modulus at most $2^n$.
+Here one may retain duplicate presentations, testing marked equivalence by the finite isomorphism and group computations of Section~\ref{sec:models}.
+Thus the lists can be taken nested.
+Their sizes are at most $2^{O_G(n)}$ and $L_A^{\rm cond} \ll_G n$ by the polynomial discriminant bound.
+By Lemma~\ref{lem:ball} and the conductor--discriminant formula the promised field satisfies
+\[
+    \log |\operatorname{disc} F| \le 16\pi (H + C_G)
+\]
+for every profile in our ball with first length at most $H$.
+The box and generator calculation of Section~\ref{sec:models} therefore gives a computable integer $n_0 \ll_G U$ such that $\mathcal{A}_{n_0}$ contains the true entry.
+This is the fixed list for $H$ in Theorem~\ref{thm:linear}.
+It suffices to distinguish the marked models in this list, regardless of which conductor and parity choices give the correct predictions.
+
+\subsection{Testing a single prime displacement}
+Fix a computable nonnegative smooth function $\psi$ supported in $[-1, 1]$ with $\|\psi\|_{L^2} = 1$ and computable derivative bounds.
+We take $e^{-1/(1 - t^2)}$ on $|t| < 1$, extend by zero and normalize.
+Each derivative inside is the same exponential times a polynomial in $t$ and $(1 - t^2)^{-1}$, giving explicit bounds by maximizing $v^j e^{-v}$ on $v \ge 1$.
+The normalizing integral is computable by quadrature.
+Fix a class function $\kappa \colon G \to \{1, \ldots, g\}$ assigning distinct integers to distinct conjugacy classes.
+For example, number the classes by first occurrence in the group table.
+For an integer $X \ge 2$ let $\epsilon = 1/(64g^2X)$ and $\psi_\epsilon(t) = \epsilon^{-1/2}\psi(t/\epsilon)$.
+We use one common bump and one translated bump per selected prime $l \le X$.
+\[
+    u(t, x) = \psi_\epsilon(t)\mathbf{1}_{x = 1}, \qquad
+    v_l(t, x) = \psi_\epsilon(t - \log l)\kappa(x).
+\]
+For every fixed $k \ge 0$ these functions and their sums $u + v_l$ have $\|\cdot\|_k$ at most $C_{G, k}X^{k + 3/2}$ with computable constants, by scaling and the bound $e^{|t|} \le e^\epsilon X$ on their supports.
+
+\begin{lemma}
+    \label{lem:bump}
+    Suppose $l \le X$ is unramified in two entries $A, A'$ and the two marked Frobenius classes at $l$ differ.
+    For at least one $w \in \{u, v_l, u + v_l\}$ the coefficient of $\alpha^2$ in
+    \[
+        (Q_A - Q_{A'})(f + \alpha w)
+    \]
+    has modulus at least $\lambda_X = 1/(8g X)$, independently of $f$.
+    This holds for every pair of conductor and parity choices.
+\end{lemma}
+
+\begin{proof}
+    Consider the coefficient of $\alpha\beta$ in $(Q_A - Q_{A'})(f + \alpha u + \beta v_l)$.
+    The mass terms cancel and the mixed conductor term vanishes by Plancherel because the two time supports are disjoint.
+    For $u$ and $v_l$ the respective Hilbert--Schmidt norms at type $\pi$ are bounded by $\sqrt{2\epsilon d_\pi}/g$ and $g\sqrt{2\epsilon d_\pi}$.
+    Indeed the time envelope has $L^1$ norm at most $\sqrt{2\epsilon}$, the identity has mass $1/g$, and $\kappa \le g$.
+    In the difference of the gamma terms only the multiplier
+    $(e_\pi - e'_\pi)(\gamma_1 - \gamma_0)$ remains.
+    By \eqref{eq:parity}, the integral of $\gamma_1 - \gamma_0$ against $du/(2\pi)$ is $1/4$ and this function is nonnegative.
+    The absolute contribution is therefore at most
+    \[
+        2\sum_\pi 2\epsilon d_\pi \cdot \frac{d_\pi}{4}
+        = g\epsilon .
+    \]
+
+    Only a shift from $u$ to $v_l$ contributes at positive prime displacements.
+    For every integer $m \ge 2$ other than $l$,
+    \[
+        |\log m - \log l| \ge 1/(X + 1) > 2\epsilon .
+    \]
+    At $m = l$ the time correlation equals one.
+    Write $\mathcal{C}_A$ and $\mathcal{C}_{A'}$ for the marked classes.
+    Write $\kappa(\mathcal{C})$ for the common value on a class.
+    The group average samples $u$ only at the identity, so the mixed prime term is
+    \[
+        -\frac{\log l}{g\sqrt{l}}
+        \bigl(\kappa(\mathcal{C}_A) - \kappa(\mathcal{C}_{A'})\bigr).
+    \]
+    Its modulus is at least $(\log 2)/(g\sqrt{X})$.
+    Subtracting $g\epsilon = 1/(64gX)$ leaves more than $3\lambda_X$.
+    The mixed coefficient is the quadratic coefficient along $u + v_l$ minus the two quadratic coefficients along $u$ and $v_l$.
+    The triangle inequality proves the claim.
+\end{proof}
+
+\subsection{Choosing the profile before the height bound}
+At stage $j = 0, 1, \ldots$ set $n = 4^j$.
+We compare \emph{every} pair of inequivalent marked models in $\mathcal{A}_n$, for all choices of their auxiliary integers.
+For each pair take the least prime unramified in both fields at which their marked Frobenius classes differ.
+These primes are found by finite arithmetic and a terminating search.
+In particular a prime dividing the index of a defining order is available if it is unramified, since we work in the ring of integers.
+
+To see termination, embed both fields in a common algebraic closure and let $E$ be their compositum.
+Some conjugacy class $\mathcal{C}$ of $\Gamma = \operatorname{Gal}(E/\Q)$ has different images up to conjugacy under the two marked restriction maps to $G$.
+Otherwise the kernels agree, so the fields coincide and the markings differ by a class-preserving automorphism.
+Chebotarev's theorem supplies the required prime.
+Take $X = X_j$ to be the maximum of $2$ and all the selected primes.
+Use one copy of $u$ and the directions $v_l$ and $u + v_l$ of Lemma~\ref{lem:bump} for each distinct selected prime $l$.
+The extra sum directions let us vary a single coefficient at a time in the grid argument.
+
+We record how large $X$ can be.
+Write $d = |\Gamma| \le g^2$ and let $\alpha, \beta$ be roots generating the two fields.
+Each pair of distinct embeddings of $E$ excludes at most one integer $k$ for which their values on $\alpha + k\beta$ agree.
+Hence some $0 \le k \le \binom{d}{2}$ gives an integral generator of $E$.
+Its conjugates have modulus at most $(1 + \binom{d}{2})(1 + 2^n)$.
+The product of root differences and divisibility of the polynomial discriminant by the field discriminant give $\log\Delta_E \ll_G n$ for $\Delta_E = |\operatorname{disc} E|$.
+
+ERH applies to $E$ by Section~\ref{sec:product}, even if neither candidate is the measured field.
+The main theorem of Greni\'e and Molteni \cite[case $k = 0$]{GM} supplies an unramified prime in $\mathcal{C}$ of size at most
+\[
+    \left(1.075\log\Delta_E + 2d/|\mathcal{C}| + 15\right)^2 .
+\]
+The least distinguishing prime is no larger, so $X_j \ll_G n^2$.
+The algorithm needs no knowledge of the implied constant.
+
+Choose $r = r_j$ to be the least integer satisfying
+\[
+    r \ge n,\qquad r \ge (j + 3)\lceil\log_2 X_j\rceil,\qquad
+    r \ge 4r_{j - 1}\quad (j \ge 1 \text{ for the last condition})
+\]
+for which $2^r$ also dominates the following rational bounds.
+\begin{enumerate}
+    \item The number of comparisons, the number of directions and $\lambda_X^{-1}$.
+    \item A common Lipschitz bound from Lemma~\ref{lem:ball} for all predictions and differences on this list.
+    \item Eight times the largest bound for $N$ of a direction at this stage.
+\end{enumerate}
+Use the preceding estimates, rounding up by at most two when a rational upper bound is needed.
+The bounds in this list are $2^{O_G(n)}$ and $(j + 3)\lceil\log_2 X_j\rceil \ll_G (j + 3)^2 \ll n$.
+Thus $r_j \ll_G 4^j$, since the recurrence carries forward only the largest earlier ratio $r_i/4^i$.
+
+Start with $f_*$ and at each stage add a linear combination of the current directions.
+With
+\[
+    K = 2^{4r}, \qquad a = 2^{-12r}, \qquad T = 2^{-38r},
+\]
+use the grid $\{0, a/K, \ldots, (K - 1)a/K\}$ for each coefficient separately.
+The total sum of the new coefficients is at most $2^{-11r}$.
+The norm $N$ of any proposed increment is therefore at most $2^{-10r}/8$, so even the trial profiles remain in the ball of Lemma~\ref{lem:ball}.
+
+\begin{lemma}
+    \label{lem:finite-grid}
+    A deterministic finite search on this grid gives a profile for which the modulus of every difference under comparison exceeds $2T$.
+\end{lemma}
+
+\begin{proof}
+    For each pair choose a direction supplied by Lemma~\ref{lem:bump}.
+    Freeze all the other coefficients.
+    In the remaining variable the difference is a quadratic polynomial with leading coefficient of modulus at least $\lambda_X$.
+    If the difference had modulus at most $4T$ at three distinct grid points on this line, the leading term of the Lagrange interpolation formula would bound this coefficient by $12T(K/a)^2$.
+    This is impossible since
+    \[
+        \lambda_X (a/K)^2 \ge 2^{-33r} > 12T .
+    \]
+    Thus at most two points per line are bad, a fraction at most $2/K$ of the full grid.
+    Since there are at most $2^r$ comparisons and $2\cdot 2^r < K$, some grid point has every modulus greater than $4T$.
+    Evaluate each difference to error at most $T$ and accept the first point in a fixed enumeration at which all computed moduli exceed $3T$.
+    Fix the rational approximation rules once for all.
+    If there are no comparisons the zero increment suffices.
+\end{proof}
+
+Denote the resulting sequence of increments by $u_j$ and set
+\[
+    f_\infty = f_* + \sum_{j \ge 0} u_j, \qquad
+    p^\star(t, x) = e^{-t/2} f_\infty(t, x).
+\]
+Every increment is nonnegative, so the limit is strictly positive.
+For each fixed $k$ and $j \ge k$ the choice of $r_j$ gives
+\[
+    \|u_j\|_k \le C_{G, k} 2^{-11r_j} X_j^{k + 3/2}
+        \le C_{G, k} 2^{-10r_j}.
+\]
+Since $r_j \ge 4^j$, the series converges effectively in every indicated norm.
+This proves smoothness, computability and the required exponential decay.
+All coefficients are fixed using formal predictions alone.
+
+At stage $j$ with $r = r_j$, all later exponents are distinct integers at least $4r$.
+Thus the $N$ norm of the remaining tail is at most $2\cdot 2^{-40r}/8$.
+Each difference already compared at this stage changes by at most $2^r$ times this bound, less than $T$.
+Its modulus at $f_\infty$ therefore exceeds $2^{-38r_j}$.
+
+\subsection{Decoding and precision}
+\begin{proof}[Proof of Theorem~\ref{thm:linear}]
+    Given $H$, take the least $j$ with $4^j \ge n_0$, where $n_0$ is the coefficient exponent obtained after Lemma~\ref{lem:ball}.
+    The stage list contains $\mathcal{A}_{n_0}$, so it already separates every pair required for decoding.
+    If the fixed list contains just one marked class no comparisons are needed.
+    The empty list admits no promised input.
+    Take $b = 38r_j + 3$.
+    Evaluate the predictions on $\mathcal{A}_{n_0}$ at $f_\infty$ to error at most $2^{-b}$ by truncating the profile with the Lipschitz bounds of Lemma~\ref{lem:ball}.
+    Select a closest rational prediction to the reading, breaking ties arbitrarily.
+    The true entry has distance at most $2\cdot 2^{-b}$, whereas every inequivalent entry has distance greater than $6\cdot 2^{-b}$ by the preserved gap.
+    This gives the polynomial and the marking class.
+    Use the local arithmetic of Section~\ref{sec:models} for any prime query.
+    Since $r_j \ll_G 4^j \le 4n_0 \ll_G U$, this proves the stated bound.
+
+    Finally, a class-preserving change of marking fixes all characters on all group elements.
+    The corresponding representations are equivalent, so the completed functions agree type by type.
+    Conjugating each Fourier matrix by a unitary change of basis preserves its Hilbert--Schmidt norm.
+    Thus \eqref{eq:two-length} gives identical readings under such a change of marking.
+\end{proof}
+
+\paragraph{An alternative estimate.}
+One can analyze the same construction without using ERH on any auxiliary field.
+Kadiri and Wong \cite[Theorem~1]{KW} give an unramified prime in the chosen class at most $\Delta_E^{310}$ for $E \ne \Q$, as holds here.
+Thus $\log X_j \ll_G 4^j$.
+The logarithms of the rational bounds used to choose $r_j$ are still $O_G(4^j)$, and the extra requirement $(j + 3)\lceil\log_2 X_j\rceil$ is $O_G((j + 1)4^j)$.
+Taking the running maximum of the corresponding ratios gives $r_j \ll_G (j + 1)4^j$.
+The same decoder therefore has the weaker estimate $b \ll_G U\log(2 + H)$ by this argument.
+
+\begin{proposition}[A necessary precision for quadratic fields]
+    \label{prop:lower}
+    Suppose the measured-level inputs hold for all imaginary quadratic fields with the same group data.
+    Fix any admissible seam for this group.
+    If one rational approximation to its first length with any absolute error at most $2^{-b(H)}$ identifies the field for all first lengths at most $H$, then $b(H) \gg H$ for large $H$, with a constant depending on the seam.
+\end{proposition}
+
+\begin{proof}
+    The nontrivial character has conductor $|\operatorname{disc} F|$.
+    Thus the explicit formula gives
+    \[
+        0 \le h_1(p) \le C_p(1 + \log |\operatorname{disc} F|)
+    \]
+    for some $C_p \ge 1$.
+    Indeed the mass and gamma terms are bounded for this fixed seam, and if the balanced decay rate is $\sigma > 1/2$, the correlation bound at $v \ge 0$ is $O_p((1 + v)e^{-\sigma v})$.
+    This still gives a convergent majorant for the prime series.
+
+    Set $Y = \exp(H/(2C_p))$.
+    The fields $\Q(\sqrt{-d})$ for squarefree integers $1 \le d \le Y$ are pairwise nonisomorphic by their square classes.
+    Their discriminants have modulus at most $4Y$ by the discriminant of the order generated by $\sqrt{-d}$, so all are allowed for large $H$.
+    There are at least $Y/4 - 1$ such integers, since $\sum_{m \ge 2} m^{-2} \le 1/4 + \int_2^\infty x^{-2}\,dx = 3/4$ bounds the fraction excluded by square divisors up to rounding.
+    Two lengths at distance strictly less than $2^{1 - b(H)}$ would admit a common rational reading.
+    Hence $H \ge (Y/4 - 2)2^{1 - b(H)}$, which proves the claim.
+\end{proof}
+
+\section{Recovery of the Artin zero divisors from one seam}
+\label{sec:inverse}
+
+We next give a reconstruction using one signed Gaussian seam at several arities.
+The input in this section is the spectral product of \cite{Graphs}.
+The proof of Theorem~\ref{thm:linear} is already complete and has used only two axes.
+
+\subsection{Additional input for measurements in several arities}
+\label{subsec:several}
+For results using lengths on more than two axes, assume in addition the hypotheses of \cite[Theorem~5.3]{Graphs}.
+These include the frame assumptions above on $2r$ axes for each $r \ge 1$ with positive unit-rectangle multipliers $\lambda_r$ and the isolation input \cite[Corollary~13.11]{I} used for integral exponents.
+For one seam $p$ at the same marked level, form $D_r(p)$ on $K_{r, r}$ with the left vertices ordered before the right.
+Place $p$ on each pair from left to right and zero on all other pairs.
+Choose unary widths $-r\mu(p)$ on the left and $-r\nu(p)$ on the right.
+These cancel all incident masses.
+Since no seams occur within the left part, its internal allowances vanish.
+Applying both inertia bounds there gives concentration in degree $r$ by \cite[Definitions~11.2 and 11.5]{I}.
+Use the normalized lengths
+\[
+    h_0(p) = 1, \qquad h_r(p) = \frac{\ell H^r R(D_r(p))}{\lambda_r}
+    \quad (r \ge 1).
+\]
+We recall the two statements from the companion paper that connect these numbers to the packet.
+Write $b_{c, k}$ for the eigenvalues of $A_c(p)^* A_c(p)$ with repetition.
+
+\begin{lemma}[\cite{Graphs}, Lemma~5.1]
+    \label{prod:coefficients}
+    As a formal power series,
+    \[
+        F_p(z) = \sum_{r \ge 0}\frac{h_r(p)}{(r!)^2}z^r
+        = \exp\left(\sum_{j \ge 1}\frac{(-1)^{j - 1} P_j}{j}z^j\right),
+        \qquad P_j = \frac{1}{2}\sum_{c, k}m_c b_{c, k}^j .
+    \]
+\end{lemma}
+
+\begin{theorem}[\cite{Graphs}, Theorem~5.3]
+    \label{thm:product}
+    Under the additional hypotheses of this subsection, $F_p$ is entire and
+    \[
+        F_p(z) = \prod_{b > 0}(1 + bz)^{n_b}, \qquad
+        n_b = \frac{1}{2} \sum_c m_c\,\#\{k \mid b_{c, k} = b\}.
+    \]
+    The product runs over distinct positive squared singular values.
+    Every $n_b$ is a positive integer, $\sum_b n_b b = h_1(p)$, and the product converges locally uniformly.
+\end{theorem}
+
+\subsection{The signed Gaussian seam}
+
+The product in Theorem~\ref{thm:product} records a single multiplicity when several types or ordinates give the same squared singular value.
+We recover the labels by applying the explicit formula to a family of tests computed from this product.
+A dilation separates the prime powers belonging to different conjugation orbits of types.
+Within an orbit of size two a phase distinguishes the two characters.
+
+Return to the marked level $F/\Q$ of Section~\ref{sec:product}.
+Order the irreducible characters of $G$ and write $d_\pi = \chi_\pi(1)$.
+Order the orbits $O$ of $\pi \mapsto \bar{\pi}$ by first occurrence, and assign to them the successive rational primes $q_O$ starting with $2$.
+Let $\delta_O = \sqrt{q_O}$.
+Set $a_\pi = 0$ for singleton orbits and assign $a_\pi = 1, -1$ in order to the members of each pair.
+For a real function $b$ on $\R$ define
+\[
+    (T_O b)(t, g) =
+    \frac{1}{\delta_O} b\left(\frac{t}{\delta_O}\right)
+    \sum_{\pi \in O} d_\pi \chi_\pi(g) e^{i a_\pi t}.
+\]
+This is real by conjugation.
+Take the single signed seam
+\begin{equation}
+    \label{eq:inverse-seam}
+    p(t, g) = e^{-t/2} \sum_O (T_O b_0)(t, g),
+    \qquad b_0(t) = \frac{1}{\sqrt{4\pi}} e^{-t^2/4}.
+\end{equation}
+Every derivative of its balanced function decays at every exponential rate.
+Averaging in $g$ leaves just the trivial character $\mathbf{1}$, so the Gaussian integral gives
+$\mu(p) = \nu(p) = \exp(q_{\{\mathbf{1}\}}/4)$.
+
+\begin{theorem}[One-seam recovery]
+    \label{thm:inverse}
+    Assume the hypotheses of Theorem~\ref{thm:product} in every arity $2r$ and use the displacement formula of \cite[Definition~5.9 and Corollary~5.10]{I}.
+    Use \eqref{eq:inverse-seam} on every left-to-right edge of $K_{r, r}$ with zero adjusted widths.
+    Given the ordered character table, the sequence of exact normalized lengths $(h_r(p))_{r \ge 1}$ determines every local Artin Euler factor, including at ramified primes, and the zero divisor of each completed irreducible Artin function $\Lambda_\pi$ with its label and multiplicities.
+    Neither the zero ordinates nor the Frobenius classes are required in choosing the seam.
+\end{theorem}
+
+\subsection{A family of tests from the product}
+Write $\widehat{b}(x) = \int_{\R} e^{ixt} b(t)\,dt$.
+For $c = (\pi, u)$ with $\pi \in O$ define $x_c = \delta_O(u + a_\pi)$.
+With probability measure on $G$, Schur's lemma and character orthogonality give
+\begin{equation}
+    \label{eq:inverse-projector}
+    d_\rho \int_G \chi_\rho(g) \pi(g)^{-1}\,dg
+        = \mathbf{1}_{\rho = \pi} I_{d_\pi}.
+\end{equation}
+Indeed the integral commutes with $\pi(G)$ and its trace is $\mathbf{1}_{\rho = \pi}$.
+It follows by changing variables in time that the Fourier matrix of $T_O b$ at $c$ is $\widehat{b}(x_c) I_{d_\pi}$ for $\pi \in O$ and zero for $\pi \notin O$.
+In particular $\widehat{b}_0(x) = e^{-x^2}$ gives a single squared singular value $B_c = e^{-2x_c^2}$ of multiplicity $d_\pi$ at $c$.
+
+By Theorem~\ref{thm:product} the lengths give the entire function
+\[
+    F_p(z) = \sum_{r \ge 0} \frac{h_r(p)}{(r!)^2} z^r
+        = \prod_B (1 + Bz)^{n_B},
+    \qquad
+    n_B = \frac{1}{2} \sum_{c = (\pi, u),\, B_c = B} m_c d_\pi,
+\]
+where $h_0(p) = 1$ and $B$ runs over distinct $B_c$.
+Since $\sum_B n_B B < \infty$, on each bounded disk the series of logarithms of the tail factors converges absolutely and uniformly after omitting sufficiently many factors.
+The tail is therefore nonvanishing there.
+The zeros and orders of $F_p$ recover exactly the pairs $(-1/B, n_B)$.
+In particular they give the absolute frequencies
+\[
+    X_B = \sqrt{-\frac{1}{2}\log B}.
+\]
+
+Fix a real $\psi \in C_c^\infty((-1, 1))$ of $L^2$ norm one.
+For $\epsilon, y > 0$ let
+\[
+    b_\epsilon(t) = \epsilon^{-1/2}\psi(t/\epsilon),
+    \qquad b_{\epsilon, y}(t) = b_\epsilon(t - y).
+\]
+Write $Q(f, h)$ for the real polarization of the balanced energy as in \cite[Definition~5.2]{I}, so $2Q(f, h) = Q(f + h) - Q(f) - Q(h)$.
+The quantities
+\begin{equation}
+    \label{eq:inverse-tests}
+    \begin{aligned}
+        D_\epsilon(y)
+            & = 2\epsilon \sum_B n_B
+                |\widehat{\psi}(\epsilon X_B)|^2 \cos(yX_B) \\
+            & = 2 \sum_O Q(T_O b_\epsilon, T_O b_{\epsilon, y})
+    \end{aligned}
+\end{equation}
+require no further cohomology measurements.
+Indeed the two scalar transforms at $x_c$ are $\sqrt{\epsilon}\,\widehat{\psi}(\epsilon x_c)$ and its product with $e^{iyx_c}$.
+Twice the polarization takes the real part of their product with the second conjugated, weighted by $m_c d_\pi$.
+This expression is even in $x_c$ since $\psi$ is real.
+Grouping by $B$ gives the first line, including at $X_B = 0$ and at coincident absolute frequencies.
+For fixed $\epsilon$ all sums converge absolutely by rapid decay and the unit-interval zero count of \cite[Lemma~5.1]{I}.
+
+\subsection{The prime-power terms}
+For a rational prime $l$ and an integer $k \ge 1$ write
+\[
+    C_\pi(l, k) = \tr\bigl(\pi(\phi_v)^k \mid V_\pi^{I_v}\bigr),
+    \qquad v \mid l,
+\]
+where $I_v$ is inertia and $\phi_v$ lifts arithmetic Frobenius.
+The lift acts unambiguously on the invariants, and a change of place conjugates the data.
+For the use of a single displacement at an unramified prime see \cite[Example~5.11]{I}.
+Here the test pairings are recovered from one aggregate spectrum, with different dilations on its type orbits.
+We use the Gelfond--Schneider theorem \cite[Theorem~14.3]{GS} twice.
+For an algebraic number $\alpha \ne 0, 1$ and algebraic $\beta \notin \Q$, every value of $\alpha^\beta$ is transcendental.
+
+\begin{lemma}
+    \label{lem:inverse-displacement}
+    For each triple $(O, l, k)$ let $w = k\log l$ and $y = w/\delta_O$.
+    Then as $\epsilon \downarrow 0$ with the triple fixed,
+    \[
+        D_\epsilon(y)
+        = -\frac{\log l}{\delta_O l^{k/2}}
+            \sum_{\pi \in O} d_\pi e^{i a_\pi w} C_\pi(l, k)
+            + O(\epsilon).
+    \]
+\end{lemma}
+
+\begin{proof}
+    The displacements $k\log l/\delta_O$ form a locally finite set since the number of orbits is finite and bounded displacements bound the prime powers.
+    They are distinct for distinct triples.
+    Equality with $j\log l'/\delta_{O'}$ would imply
+    \[
+        (l')^j = (l^k)^{\delta_{O'}/\delta_O}.
+    \]
+    For $O' \ne O$ the exponent is an algebraic irrational, since its square is the ratio of distinct primes.
+    Gelfond--Schneider excludes the equality in this case.
+    For $O' = O$ use unique factorization.
+
+    In the summand of \eqref{eq:inverse-tests} indexed by $O'$ let $\delta = \delta_{O'}$, $f = T_{O'} b_\epsilon$ and $h = T_{O'} b_{\epsilon, y}$.
+    Their time supports lie within $\delta\epsilon$ of $0$ and $\delta y$, respectively.
+    For $2\epsilon < y$ these supports are disjoint.
+    Write $P = e^{-t/2} f$ and $R = e^{-t/2} h$.
+    With the displacement measure $\gamma$ of \cite[Definition~5.9]{I}, \cite[Corollary~5.10]{I} gives
+    \begin{align*}
+        2Q(f, h)
+            & = \mu(P)\nu(R) + \nu(P)\mu(R) \\
+            & \quad - \int e^{-s/2} f(t, g) h(t + s, ga)
+                \,dt\,dg\,d\gamma(s, a).
+    \end{align*}
+    Indeed the formula for nonnegative profiles applies to the positive and negative parts of each profile, all compactly supported and of bounded variation in every label.
+    Each part of $P$ is disjoint from each part of $R$, so bilinearity gives the signed formula.
+    The weight is $e^t e^{-t/2} e^{-(t + s)/2} = e^{-s/2}$.
+
+    The time $L^1$ norms per label of $f$ and $h$ are $O(\sqrt{\epsilon})$ on a fixed bounded set, so the two mass products are $O(\epsilon)$.
+    The integral requires $|s - \delta y| \le 2\delta\epsilon$.
+    Thus all contributing displacements are positive and bounded away from zero for small $\epsilon$.
+    The archimedean densities are bounded there, so integration in $t$ and $t + s$ gives another $O(\epsilon)$.
+    A finite-place term at $s = j\log l'$ requires $|j\log l'/\delta_{O'} - y| \le 2\epsilon$.
+    By local finiteness and distinctness, for sufficiently small $\epsilon$ the only such term occurs for $O' = O$ at $s = w$.
+
+    At this displacement $\gamma$ assigns mass $\log l$ uniformly on $I_v\phi_v^k$, averaged over $v \mid l$.
+    Since $\delta y = w$, the two scalar envelopes contribute
+    \[
+        \frac{1}{\delta^2}\int_{\R} b_\epsilon(t/\delta)^2\,dt
+        = \frac{1}{\delta}.
+    \]
+    Substituting $g^{-1}$ for $g$ in \eqref{eq:inverse-projector} and taking a trace after multiplication by $\pi(a)$ gives
+    \[
+        \int_G \chi_\rho(g)\chi_\pi(ga)\,dg
+        = \mathbf{1}_{\rho = \bar{\pi}} \frac{\chi_\pi(a)}{d_\pi}.
+    \]
+    Thus the two dimension factors leave $d_\pi$ and the phases give $e^{i a_\pi w}$ since $a_{\bar{\pi}} = -a_\pi$.
+    The coset average of $\chi_\pi(a)$ is $C_\pi(l, k)$ because averaging over $I_v$ projects onto $V_\pi^{I_v}$ and $\phi_v$ preserves that subspace.
+    This value is independent of $v$.
+    The negative sign of the integral and $e^{-w/2} = l^{-k/2}$ give the asserted formula.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:inverse}]
+    Multiply the limit in Lemma~\ref{lem:inverse-displacement} by $-\delta_O l^{k/2}/\log l$ and divide by the common dimension in $O$.
+    For a singleton the result is $C_\pi(l, k)$.
+    For a pair let $\pi$ have $a_\pi = 1$.
+    Since $C_{\bar{\pi}}(l, k) = \overline{C_\pi(l, k)}$, we obtain
+    \[
+        e^{iw} C_\pi(l, k) + e^{-iw} \overline{C_\pi(l, k)}.
+    \]
+    Form the finite set of distinct sums of at most $d_\pi$ roots of unity of order dividing $|G|$, allowing repetition and the empty sum.
+    The trace belongs to this set since $\phi_v$ acts on the invariants with order dividing $|G|$.
+    Select the element $C$ for which $e^{iw} C + e^{-iw} \bar{C}$ equals the recovered number.
+    If two choices differed by $D \ne 0$, then
+    \[
+        (l^k)^{2i} = e^{2iw} = -\frac{\bar{D}}{D}
+    \]
+    would be algebraic, contrary to Gelfond--Schneider.
+    This uniquely determines the trace and its conjugate, including when inertia has no invariants.
+
+    Expanding the logarithm of each local inverse determinant gives
+    \[
+        \det(1 - T\pi(\phi_v) \mid V_\pi^{I_v})^{-1}
+        = \exp\left(\sum_{k \ge 1} \frac{C_\pi(l, k)}{k} T^k\right)
+        \qquad (|T| < 1).
+    \]
+    Thus every local factor is determined.
+    Since $|C_\pi(l, k)| \le d_\pi$, the series in
+    \[
+        L_\pi(s) = \exp\left(
+            \sum_{l\ \mathrm{prime}} \sum_{k \ge 1}
+            \frac{C_\pi(l, k)}{k} l^{-ks}\right)
+    \]
+    converges locally normally for $\Rea s > 1$ and gives the Artin function there.
+
+    The function $J_\pi(s) = (s - 1)^{\mathbf{1}_{\pi = \mathbf{1}}} L_\pi(s)$ is entire.
+    Indeed the completion factor $Y_\pi$ in $\Lambda_\pi = Y_\pi L_\pi$ has entire reciprocal by its gamma factors \cite[\S 5.1]{I}.
+    For nontrivial irreducible types the completion is entire by \cite[Theorem~1.1]{Ar}.
+    For the trivial type the simple poles of the completion at zero and one are canceled by $1/\Gamma_{\R}(s)$ and $s - 1$, respectively.
+    The recovered germ at $2$ therefore gives a Taylor series for $J_\pi$ converging on all of $\C$.
+    On the critical line $Y_\pi$ and $s - 1$ are finite and nonzero, so the orders of $J_\pi$ there equal those of $\Lambda_\pi$.
+    By the zero-location theorem in Section~\ref{sec:product}, these orders give the entire zero divisor, including central zeros and ordinates shared by several types.
+\end{proof}
+
+\begin{remark}
+    The inverse uses exact data at all arities, with a separate limit at each fixed prime power.
+    A bound for the first length permits a finite calculation at any prescribed prime, as we show next.
+    The arithmetic input matters even for a single conjugate pair.
+    For $a_\pi = 1$ the formal lists $(\pi, 1), (\bar{\pi}, -1)$ and $(\pi, -3), (\bar{\pi}, 3)$ with unit orders both give $X_B = 2\delta_O$ with the same weight.
+    The product alone cannot distinguish these formal lists.
+\end{remark}
+
+\section{Finite recovery of local factors and the field}
+\label{sec:finite}
+
+\subsection{A prescribed prime}
+The first length bounds the conductor contribution to the explicit formula.
+By modulating the Gaussian in each orbit we can use this bound to control the tail of \eqref{eq:inverse-tests}.
+
+\begin{theorem}[Finite recovery]
+    \label{thm:finite}
+    Assume the hypotheses of Theorem~\ref{thm:inverse} and the explicit formula of \cite[Lemma~5.6]{I}.
+    Fix the finite group $G$ with its ordered irreducible characters, a rational prime $l$ and a rational bound $H \ge 0$.
+    One can compute an integer $m \ge 1$, a rational $\eta > 0$ and a rule recovering all the labeled Euler factors at $l$ from rational data
+    \[
+        |\widetilde{h}_r - h_r(p)| \le \eta
+        \qquad (1 \le r \le m).
+    \]
+    The rule works uniformly for every level with these marks and $h_1(p) \le H$, including levels ramified at $l$.
+    The rule uses arities at most $2m$.
+\end{theorem}
+
+\begin{proof}
+    \emph{A uniform bound for translated windows.}
+    Write $D = \max_O \delta_O$, $M = 2|G|$ and $f = e^{t/2}p$.
+    For $v \ge 0$ define
+    \[
+        f_v = \sum_O T_O\bigl(2 b_0(t)\cos(vt)\bigr).
+    \]
+    Thus $f = f_0/2$.
+    At type $\pi \in O$ the Fourier matrix of $f_v$ is the identity times
+    \[
+        e^{-(x - v)^2} + e^{-(x + v)^2},
+        \qquad x = \delta_O(u + a_\pi).
+    \]
+    Its scalar is at least $e^{-1}$ for $\bigl|\,|x| - v\bigr| \le 1$.
+
+    For a real test $h$ write $h_\pi(u)$ for its Fourier matrix.
+    The conductor contribution in \cite[Lemma~5.6]{I} is
+    \[
+        J(h) = \frac{1}{2} \sum_\pi \log N_\pi
+            \int_{\R} \|h_\pi(u)\|_{\HS}^2 \,\frac{du}{2\pi},
+    \]
+    where $N_\pi$ is the Artin conductor.
+    Since $\log N_\pi \ge 0$, squaring the two translates and using $(a + b)^2 \le 2(a^2 + b^2)$ gives $J(f_v) \le 4J(f)$.
+
+    In the explicit formula the remaining terms are the product of endpoint masses, the integrals against the real parts of the logarithmic derivatives of the gamma factors, and the negative of the prime sum.
+    For a prime power $(l')^k$ that sum uses the weight $(\log l')(l')^{-k/2}$ and the average of the correlation at time $k\log l'$ and group shifts in the corresponding Frobenius coset.
+    We claim $|Q(f_v) - J(f_v)| \le A(v)$ and $|Q(f) - J(f)| \le A(0)$, where
+    \[
+        \begin{aligned}
+            A(v) = {} & (2MD\sqrt{\pi}\,e^{D^2/4})^2
+                + 2M^2 D\sqrt{2\pi}\,e^{8D^2} \\
+            & {} + 24|G| \int_{\R} (2 + v + |t|) e^{-2t^2} \,\frac{dt}{2\pi}.
+        \end{aligned}
+    \]
+    Both tests are bounded by $M e^{-t^2/(4D^2)}$ in each label since $\sum_\pi d_\pi^2 = |G|$.
+    Integrating against $e^{\pm t/2}$ gives the first term as a bound for the product of masses.
+    At $s = k\log l'$ the correlation integral in the prime sum has modulus at most $M^2 D\sqrt{2\pi}\,e^{-s^2/(8D^2)}$ by Gaussian integration.
+    Use $-s^2/(8D^2) \le 8D^2 - 2s$ and sum the weights $(\log l')e^{-s/2}$ times this bound.
+    The second term follows since the prime powers $n = (l')^k$ are distinct and $\sum_{n \ge 2} n^{-5/2}\log n \le \sum_{n \ge 2} n^{-2} < 2$.
+
+    For the gamma terms recall from Section~\ref{sec:product} that for $\Rea z \ge 1/4$,
+    \[
+        \frac{\Gamma'}{\Gamma}(z)
+        = -\gamma_{\mathrm{E}} + \sum_{j \ge 0} \frac{z - 1}{(j + 1)(j + z)},
+    \]
+    of modulus at most $1 + 8|z - 1|$ since $|j + z| \ge (j + 1)/4$.
+    Hence each logarithmic derivative of $\Gamma_{\R}$ at $1/2 + j + iu$ for $j = 0, 1$ has modulus at most $6(1 + |u|)$.
+    There are $d_\pi$ such factors and the squared matrix norm contributes another $d_\pi$ times the squared scalar.
+    Bound this square by twice the sum of the two squared translates.
+    With $t = x \pm v$ we have $1 + |u| \le 2 + v + |t|$ and $du = dt/\delta_O$.
+    Summation gives the third term of $A(v)$.
+
+    To justify the formula for these tests, multiply by smooth compact cutoffs between zero and one, equal to one on expanding intervals and with uniformly bounded first two derivatives.
+    The mass and prime bounds still apply.
+    At fixed level and $v$, integration by parts twice gives uniform $O((1 + |u|)^{-2})$ decay of the truncated transforms.
+    The gamma bound and \cite[Lemma~5.1]{I} give dominated convergence in the completion integrals and the spectral sum, respectively.
+    This proves the claim.
+    Since $Q(f) = h_1(p)$, we obtain the computable affine bound
+    \[
+        \sum_{|X_B - v| \le 1} n_B
+        \le e^2 Q(f_v)
+        \le e^2 \bigl(4H + 4A(0) + A(v)\bigr) =: L(v).
+    \]
+
+    \emph{Separating a single displacement.}
+    Fix $(O, l, k)$ and $y = k\log l/\delta_O$ as in Lemma~\ref{lem:inverse-displacement}.
+    Form the finite list of possible main terms there, including the prefactor, from the candidate traces in the proof of Theorem~\ref{thm:inverse}.
+    Keep only real traces for singletons and use conjugate traces for pairs.
+    Remove duplicates among the traces by exact cyclotomic arithmetic.
+    By the proved injectivity, interval refinement gives a rational $\tau > 0$ smaller than every gap between distinct main terms.
+    We will approximate the true main term with four errors each less than $\tau/8$.
+
+    For \eqref{eq:inverse-tests} use the tent
+    \[
+        \psi(t) = \sqrt{3/2}\,(1 - |t|)_+,
+        \qquad
+        \widehat{\psi}(x) = \sqrt{3/2}\left(\frac{\sin(x/2)}{x/2}\right)^2
+    \]
+    with the continuous value at zero.
+    It has unit $L^2$ norm, and the proofs of \eqref{eq:inverse-tests} and Lemma~\ref{lem:inverse-displacement} apply by the displayed decay and the bounded variation of the compactly supported tests.
+    Choose a rational $\epsilon$ with $0 < \epsilon < \min(1, y/4)$ so that no other scaled displacement lies within $2\epsilon$ of $y$.
+    It suffices to enumerate prime powers up to any integer exceeding $e^{D(y + 2)}$ and refine intervals for the distinct displacements.
+    Each balanced test in a summand has time $L^1$ norm at most $|G|\sqrt{2\epsilon}$ per label, with $|t| \le D(y + 1)$ on the support.
+    On the contributing range $s > y/2$ the total archimedean density of \cite[Definition~5.9]{I} is at most $(1 - e^{-y/2})^{-1}$.
+    Thus the mass and archimedean errors together are bounded by
+    \[
+        2\epsilon |G|^2 \sum_{O'}
+        \left(2 e^{D(y + 1)} + \frac{1}{1 - e^{-y/2}}\right).
+    \]
+    Decrease $\epsilon$ until this first error is less than $\tau/8$.
+
+    For an integer $R \ge 1$ the absolute tail in \eqref{eq:inverse-tests} beyond $X_B = R$ is at most
+    \[
+        48\epsilon^{-3} \sum_{j \ge R} \frac{L(j)}{j^4}.
+    \]
+    Indeed $|\widehat{\psi}(x)|^2 \le 24/x^4$ for $x \ne 0$.
+    Choose $R$ by the integral test to make this second error less than $\tau/8$.
+    Define
+    \[
+        U(X) = 2\epsilon |\widehat{\psi}(\epsilon X)|^2 \cos(yX)
+            \min(1, (R + 1 - X)_+).
+    \]
+    Then $\sum_B n_B U(X_B)$ differs from $D_\epsilon(y)$ by at most the tail bound.
+
+    \emph{Approximating by moments.}
+    To compute this sum approximately, use the positive measure
+    $\sigma = \sum_B n_B B \,\delta_B$ on $[0, 1]$ of mass $h_1(p) \le H$.
+    With $b = e^{-2(R + 1)^2}$ and $t = \max(B, b)$ define
+    \[
+        W(B) = \frac{U(\sqrt{-\log(t)/2})}{t}.
+    \]
+    Thus $W(B) = U(X_B)/B$ for every $B > 0$, including $B < b$ where both sides vanish.
+    Since $|\widehat{\psi}|, |\widehat{\psi}'| \le \sqrt{3/2}$, the supremum and Lipschitz constant of $U$ on $[0, \infty)$ are at most $3\epsilon$ and $3\epsilon(3 + y)$.
+    Using $|\sqrt{x} - \sqrt{z}| \le \sqrt{|x - z|}$ for $x, z \ge 0$ gives
+    \[
+        |W(B) - W(B')|
+        \le 3\epsilon \left(\frac{3 + y}{b\sqrt{2b}} + b^{-2}\right)
+            |B - B'|^{1/2}.
+    \]
+    The Bernstein polynomial of degree $N$ averages $W(j/N)$ with binomial probabilities of parameters $N, B$.
+    The variance of $j/N$ is at most $1/(4N)$, so the uniform error is at most the displayed constant times $(4N)^{-1/4}$.
+    Rounding the sampled values to rationals adds at most the largest rounding error.
+    We can therefore compute a rational polynomial $P$ of degree at most $N$ with uniform error below $\tau/(8(1 + H))$ by taking $N$ large enough.
+    Integration against $\sigma$ costs less than $\tau/8$ in this third step.
+
+    \emph{Precision and reconstruction.}
+    By the formal logarithm of the product,
+    \[
+        \int B^j \,d\sigma(B)
+        = (-1)^j(j + 1)[z^{j + 1}]
+            \log\left(1 + \sum_{r = 1}^{j + 1} \frac{h_r(p)}{(r!)^2} z^r\right).
+    \]
+    Thus $\int P \,d\sigma$ is a rational polynomial in the first $N + 1$ lengths.
+    By the elementary symmetric sums of the product, $0 \le h_r(p) \le r! H^r$.
+    Bound the sum of the absolute first partial derivatives of this polynomial by a rational $K$ on $|x_r| \le 1 + r! H^r$ by summing absolute monomial bounds.
+    Taking $\eta = \min(1, \tau/(8(1 + K)))$ keeps the fourth error below $\tau/8$.
+
+    The four errors total strictly less than $\tau/2$.
+    The nearest main term is unique and can be found by interval refinement.
+    Repeat for $1 \le k \le d_\pi$ in each orbit and take the largest $N + 1$ and smallest tolerance required.
+    Newton's identities recover the local determinant from these power sums, padding the eigenvalues on inertia invariants with zeros to length $d_\pi$.
+    Taking the reciprocal gives the Euler factor.
+\end{proof}
+
+A first measurement with a certified error already supplies an upper bound $H$.
+It may need refinement to meet the resulting tolerance.
+The construction allows very large arities and requires the character data exactly.
+
+\subsection{A defining polynomial from a finite prefix}
+\label{sec:field}
+
+There is a global consequence of the first step of the proof of Theorem~\ref{thm:finite}.
+It bounds the discriminant of the unknown field, so we can choose the primes at which to apply that theorem before seeing the remaining lengths.
+
+\begin{corollary}[Effective determination of the Galois level]
+    \label{cor:field}
+    Under the hypotheses of Theorem~\ref{thm:finite}, fix $G$ with its ordered irreducible characters and a rational $H \ge 0$.
+    There is an algorithm computing an integer $m \ge 1$ and a rational $\eta > 0$ from these data.
+    For any of the totally imaginary Galois levels $F/\Q$ with these marks and $h_1(p) \le H$, given rational numbers satisfying
+    \[
+        |\widetilde{h}_r - h_r(p)| \le \eta
+        \qquad (1 \le r \le m),
+    \]
+    the algorithm returns a monic irreducible polynomial $P \in \Z[X]$ of degree $|G|$ such that $F \simeq \Q[X]/(P)$ over $\Q$.
+    The same measurements cannot fit two nonisomorphic levels.
+\end{corollary}
+
+\begin{proof}
+    \emph{The discriminant bound.}
+    Use $f$, $D$, $J$ and $A$ from the proof of Theorem~\ref{thm:finite}.
+    Write $O(\pi)$ for the conjugation orbit of $\pi$ and $\delta = \delta_{O(\pi)}$.
+    At every real $u$, the Fourier matrix $f_\pi(u)$ equals $e^{-\delta^2(u + a_\pi)^2} I_{d_\pi}$.
+    Hence
+    \[
+        \int_{\R} \|f_\pi(u)\|_{\HS}^2\,\frac{du}{2\pi}
+        = \frac{d_\pi}{2\sqrt{2\pi}\,\delta},
+        \qquad
+        J(f) = \frac{1}{4\sqrt{2\pi}}\sum_\pi
+            \frac{d_\pi \log N_\pi}{\delta_{O(\pi)}}.
+    \]
+    The conductor--discriminant formula for the regular representation gives $|\operatorname{disc} F| = \prod_\pi N_\pi^{d_\pi}$, by \cite[(78)]{FJ} over $\Q$.
+    Each $\log N_\pi$ is nonnegative.
+    Since $J(f) \le Q(f) + A(0) \le H + A(0)$ and $\delta_{O(\pi)} \le D$, we obtain
+    \begin{equation}
+        \label{eq:disc}
+        \log |\operatorname{disc} F|
+        \le 4\sqrt{2\pi}\,D\bigl(H + A(0)\bigr).
+    \end{equation}
+
+    \emph{A finite list of polynomials.}
+    Apply the construction in Section~\ref{sec:models} with $L$ equal to the right hand side of \eqref{eq:disc}.
+    Keep one polynomial per Galois field up to $\Q$-isomorphism.
+    This step needs only the degree $|G|$ and the bound on the discriminant.
+    The additional markings and completions used for the single-length algorithm are unnecessary here.
+
+    \emph{Separating the candidates.}
+    For a retained model write $K = \Q(\theta)$ with defining polynomial $P$, as in Section~\ref{sec:models}.
+    Skip every rational prime dividing any retained polynomial discriminant.
+    At all other primes $l$, the reduction of $P$ is squarefree and gives the splitting degrees of $l$ in its field.
+    Indeed $[\mathcal{O}_K : \Z[\theta]]^2$ divides $|\operatorname{disc} P|$, so
+    \[
+        \mathcal{O}_K/l\mathcal{O}_K \simeq \mathbb{F}_l[X]/(\overline{P}).
+    \]
+    Thus testing complete splitting takes only finite polynomial arithmetic.
+
+    For each pair of distinct representatives, search the remaining primes for one splitting completely in exactly one of the two fields.
+    This search terminates by the following form of Bauer's argument \cite[Theorem~1]{Bauer}.
+    In the Galois group of the compositum, the kernels of restriction to the two fields are distinct normal subgroups.
+    Their symmetric difference contains a conjugacy class.
+    By Chebotarev's theorem \cite[Theorem~28.9]{MIT28} infinitely many unramified primes realize this class.
+    A prime among these outside the skipped set splits completely in exactly one field, since trivial Frobenius in a Galois extension characterizes complete splitting there.
+
+    At such a prime, complete splitting is visible in the labeled local factors.
+    It means that all denominators are $(1 - T)^{d_\pi}$.
+    Indeed equality for every type gives $\chi_\pi(\operatorname{Frob}_l) = d_\pi$ for all $\pi$ by the linear coefficient, and the regular character then forces the identity.
+
+    Apply Theorem~\ref{thm:finite} at each chosen prime.
+    All calls use the same seam and the same input lengths.
+    Take the maximum prefix length and the minimum tolerance over this finite set.
+    If there are no pairs, $m = 1$ and $\eta = 1$ suffice.
+    The splitting flags select a unique representative whenever the input promise holds.
+    Return its polynomial.
+\end{proof}
+
+\begin{corollary}[Ambiguity of the marking]
+    \label{cor:mark}
+    Suppose the finite group and the ordered character table are given as a multiplication table with the character values on its elements.
+    In Corollary~\ref{cor:field} one can also recover, after a computable refinement of $m$ and $\eta$, a marking
+    $\iota \colon \operatorname{Gal}(F/\Q) \to G$
+    up to postcomposition with an automorphism of $G$ preserving every conjugacy class.
+    Even the complete sequence of exact lengths is insensitive to this ambiguity.
+\end{corollary}
+
+\begin{proof}
+    Use the markings computed in Section~\ref{sec:models}, modulo the stated equivalence.
+
+    At a prime $l$ avoiding the polynomial discriminants, choose an irreducible factor of $\overline{P}$ and write $x$ for the image of $\theta$ in the resulting residue field.
+    Write the conjugates as $g(\theta) = R_g(\theta)$ in the power basis.
+    The trace matrix calculation gives denominators dividing $\operatorname{disc} P$.
+    Reducing $P(T) = \prod_g (T - R_g(\theta))$ gives all the roots in this residue field.
+    They are distinct by separability of $\overline{P}$.
+    The unique $g$ with $\overline{R}_g(x) = x^l$ is arithmetic Frobenius for this choice of prime above $l$ \cite[Propositions~7.17--7.18]{MIT7}.
+    In particular its conjugacy class can be computed.
+
+    Two markings on the same representative are inequivalent exactly when some conjugacy class has different images.
+    Irreducible characters separate conjugacy classes, so one of the labeled linear coefficients of the local denominators distinguishes them whenever that Frobenius class occurs.
+    Searching good primes terminates by Chebotarev as above.
+    Include one such prime per inequivalent pair in the finite list before choosing the common precision.
+    Return a representative of the unique compatible marking class on the polynomial model.
+
+    Conversely, postcomposition by a class-preserving automorphism leaves every pulled-back character unchanged.
+    The corresponding representations are therefore equivalent, so their Artin factors agree even at ramified primes.
+    Their completed zero orders agree as well.
+    Since the matrices of the chosen seam are scalar with the same prescribed transforms for each type, Theorem~\ref{thm:product} gives identical normalized lengths in every arity.
+\end{proof}
+
+\begin{example}
+    To illustrate the last step of Corollary~\ref{cor:field}, suppose the candidates have already been restricted to the three quadratic fields below.
+    For the nontrivial character let $c_l$ denote the trace of arithmetic Frobenius, so the local denominator is $1 - c_l T$ at an unramified prime.
+    Reduction of the displayed polynomials gives
+    \[
+        \begin{array}{c|rr}
+            P(X) & c_5 & c_7 \\
+            \hline
+            X^2 + 1     &  1 & -1 \\
+            X^2 + 2     & -1 & -1 \\
+            X^2 + X + 1 & -1 &  1
+        \end{array}
+    \]
+    Indeed, their discriminants are $-4, -8, -3$, respectively.
+    The first alone is a square modulo $5$, and the third alone is a square modulo $7$.
+    If the two local reconstructions both give $-1$, the algorithm returns $X^2 + 2$.
+    This example illustrates the splitting test only.
+\end{example}
+
+The two corollaries are effective in the sense of termination.
+They rely on no effective upper bound for the least separating prime.
+The candidate list and the precision requirements can be very large, and the argument presupposes access to certified length data.
+
+\subsection{Arity and precision from zero counts in annuli}
+\label{sec:annuli}
+
+Here are the bounds proved in the rest of this section for $h_1 \le H$.
+Each row uses $h_1, \ldots, h_m$ with absolute error at most $2^{-b}$ per length and maximum arity $2m$.
+Write $U_H = 1 + H$, $W = \log(2 + H)$ and $E_l = \exp(C_G L_l^2(1 + \log L_l))$ with $L_l = 2 + \log l$.
+\begin{center}
+    \begin{tabular}{lcll}
+        Recovery & Result & Bound on $m$ & Bound on $b$ \\
+        \hline
+        Fixed prime & \ref{cor:spline} & $O_{G, l}(U_H W)$ & $O_{G, l}(U_H W^3)$ \\
+        Prescribed prime & \ref{prop:direct} & $O_G(E_l U_H W)$ & $O_G(E_l U_H W^3)$ \\
+        All primes & \ref{thm:uniform} & $O_G(U_H^3 W)$ & $O_G(U_H^7 W^3)$
+    \end{tabular}
+\end{center}
+The second row makes the dependence in the first explicit.
+The last row uses the exact group data and the prime count of Lemma~\ref{lem:dyadic}.
+It gives a defining polynomial and a marking up to class-preserving automorphisms.
+
+The moment approximation in Theorem~\ref{thm:finite} uses a cutoff at $B = e^{-2(R + 1)^2}$.
+We can work directly in the frequency variable $X_B$ by comparing the zeros of $F_p(-z)$ with those of a polynomial formed from the measurements.
+The comparison counts zeros in annuli and requires no lower bound on the distance between distinct zeros.
+
+Retain the hypotheses and notation of Theorem~\ref{thm:finite}.
+Write the window bound from its proof as
+\[
+    \sum_{|X_B - v| \le 1} n_B \le L(v) = \alpha + \beta v
+    \qquad (v \ge 0).
+\]
+Here $\alpha = e^2(4H + 5A(0)) \asymp_G 1 + H$ and $\beta = e^2(A(1) - A(0)) \ge 0$ depends only on $G$.
+Fix one test $(O, l, k)$ with $1 \le k \le d_\pi$ for $\pi \in O$ and $y = k\log l/\delta_O$.
+As in that proof, take a rational $\tau \in (0, 1]$ smaller than every gap between distinct candidate main terms in Lemma~\ref{lem:inverse-displacement}, including the prefactor.
+Choose a rational $\epsilon \in (0, \min(1, y/4))$ isolating the displacement within $2\epsilon$ and making the combined mass and archimedean error less than $\tau/8$.
+For the tent test take an integer $R \ge 2$ with
+\[
+    48\epsilon^{-3} \sum_{j \ge R} \frac{L(j)}{j^4} < \frac{\tau}{8}.
+\]
+Define
+\[
+    \begin{aligned}
+        S & = R + 2, & K & = 3\epsilon(3 + y), \\
+        N_0 & = S(1 + H + S), & q_0 & = 1 + \log N_0 + \log(1 + K/\tau).
+    \end{aligned}
+\]
+
+\begin{theorem}[Recovery by annular counts]
+    \label{thm:annuli}
+    For each test one can compute positive integers $m, b$ with
+    \[
+        m \ll_G N_0(1 + q_0/S^2),
+        \qquad
+        b \ll_G N_0(S^2 + q_0)
+    \]
+    such that rational data $|\widetilde{h}_r - h_r(p)| \le 2^{-b}$ for $1 \le r \le m$ recover $C_\pi(l, k)$ for every $\pi \in O$.
+    Taking the maxima of $m$ and $b$ over the tests recovers all labeled Euler factors at $l$, including at ramified levels, with largest arity $2m$.
+
+    For fixed $G$ one can choose the cutoff so that $m, b$ are polynomially bounded in $1 + H$, $\epsilon^{-1}$, $\tau^{-1}$ and $1 + \log(1 + y)$.
+    For fixed $G, l$ one can achieve simultaneously
+    \[
+        m \ll_{G, l} (1 + H)^{4/3},
+        \qquad
+        b \ll_{G, l} (1 + H)^2.
+    \]
+\end{theorem}
+
+\begin{proof}
+    Let $T = R + 1$.
+    The first two error estimates in the proof of Theorem~\ref{thm:finite} place the true main term within $\tau/4$ of $\sum_B n_B U(X_B)$, where
+    \[
+        U(X) = 2\epsilon |\widehat{\psi}(\epsilon X)|^2
+            \cos(yX) \min(1, (T - X)_+).
+    \]
+    For the tent, $|\widehat{\psi}|, |\widehat{\psi}'| \le \sqrt{3/2}$, so $U$ has Lipschitz constant at most $3\epsilon(2\epsilon + y + 1) \le K$.
+    The following estimate works for any $K$-Lipschitz function $U$ on $[0, \infty)$ vanishing for $X \ge T$, with $K > 0$.
+    It uses only the window bound and the product
+    \[
+        F_p(z) = \sum_{r \ge 0} \frac{h_r(p)}{(r!)^2} z^r
+            = \prod_B (1 + Bz)^{n_B},
+        \qquad B = e^{-2X_B^2}, \quad n_B \in \Z_{> 0}.
+    \]
+
+    \emph{Growth on a larger disk.}
+    Choose an integer $N$ exceeding $\sum_{j = 0}^{2S} L(j)$ by at most two.
+    For this and subsequent strict upper bounds by integers, take the floor of a rational upper approximation accurate to within one and add one.
+    The number of frequencies $X_B \le 2S$, counted with multiplicity, is at most $N$.
+    For $j \ge 0$ we have $L(2S + j) \le (1 + j)L(2S)$.
+    Splitting the tail into unit intervals starting at $2S + j$ gives
+    \[
+        \sum_{X_B > 2S} n_B e^{8S^2} B
+        \le L(2S) \sum_{j \ge 0} (1 + j)e^{-8Sj - 2j^2}
+        \le \frac{L(2S)}{(1 - e^{-8S})^2} < 2N.
+    \]
+    Each copy of a factor with $X_B \le 2S$ contributes at most $8S^2 + 1$ to $\log F_p(e^{8S^2})$.
+    Using $\log(1 + t) \le t$ on the tail yields
+    \[
+        \log F_p(e^{8S^2}) \le (8S^2 + 3)N.
+    \]
+
+    \emph{Circles avoiding the zeros.}
+    Choose an integer $J$ exceeding $32NK/\tau$ by at most two and let $\gamma = 1/(4J(N + 1))$.
+    For each $0 \le j \le TJ$ there exists
+    \[
+        x_j \in (j/J, (j + 1)/J)
+        \qquad\text{with}\qquad
+        |x_j - X_B| \ge \gamma \quad (X_B \le 2S).
+    \]
+    Indeed, integrality of the orders bounds the number of distinct such $X_B$ by $N$, so the excluded length is at most $2N\gamma < 1/J$.
+    On $|z| = e^{2x_j^2}$, for $X_B \le 2S$ we have
+    \[
+        |1 - Bz| \ge \bigl|1 - e^{2(x_j^2 - X_B^2)}\bigr|
+        \ge 1 - e^{-2\gamma^2} \ge \gamma^2.
+    \]
+    Here $|x_j^2 - X_B^2| \ge |x_j - X_B|^2$ and $1 - e^{-t} \ge t/(1 + t)$ for $t \ge 0$.
+    Since $x_j < S$, the other factors satisfy $|Bz| \le e^{-6S^2} < 1/2$ and $\log |1 - Bz| \ge -2|Bz|$.
+    The tail estimate on the larger disk therefore gives, on each of our circles,
+    \[
+        |F_p(-z)| \ge e^{-4N}\gamma^{2N}.
+    \]
+
+    \emph{Truncation and measurement errors.}
+    Define
+    \[
+        \begin{aligned}
+            q & = 8 + 2\lceil \log_2(1/\gamma) \rceil,
+            & m & = \left\lceil \frac{(8S^2 + 3 + q)N}{6S^2} \right\rceil, \\
+            b & = 2(qN + 2S^2m) + \lceil \log_2 m \rceil,
+            & P(z) & = 1 + \sum_{r = 1}^{m} \frac{\widetilde{h}_r}{(r!)^2} (-z)^r.
+        \end{aligned}
+    \]
+    The binary logarithm ceilings require only comparisons of integers.
+    On $|z| \le e^{2S^2}$, nonnegativity of the coefficients of $F_p$ bounds the omitted Taylor terms in absolute sum by
+    \[
+        e^{-6S^2(m + 1)} F_p(e^{8S^2}) \le e^{-qN}.
+    \]
+    The first $m$ measurement errors contribute at most $m 2^{-b} e^{2S^2m} \le e^{-qN}$ since $2\log 2 > 1$.
+    Thus
+    \[
+        |P(z) - F_p(-z)| \le 2e^{-qN} < e^{-4N}\gamma^{2N}
+    \]
+    by $q \ge 8 + 2\log(1/\gamma)$.
+
+    \emph{Matching the counts.}
+    Rouch\'e's theorem gives equal zero counts for $P(z)$ and $F_p(-z)$ inside each chosen circle, with multiplicities.
+    Pair the zeros arbitrarily inside the first circle and then, by subtraction of counts, in each successive annulus.
+    For $\zeta \ne 0$ define
+    \[
+        X(\zeta) = \sqrt{\max(0, (\log|\zeta|)/2)}.
+    \]
+    At the zeros $1/B$ of $F_p(-z)$ this gives $X_B$.
+    Inside the first circle the values lie in $[0, x_0)$, even for roots of $P$ of modulus less than one.
+    In each subsequent annulus they lie between consecutive $x_j$ and hence differ by less than $2/J$.
+    There are at most $N$ pairs, and outside the last circle both tests vanish since $x_{TJ} > T$.
+    Counting each root with its multiplicity, we obtain
+    \[
+        \left|\sum_{P(\zeta) = 0} U(X(\zeta)) - \sum_B n_B U(X_B)\right|
+        \le \frac{2NK}{J} < \frac{\tau}{16}.
+    \]
+
+    \emph{Computing the sum.}
+    Only the roots of $P$ are needed in the calculation.
+    The circles used to prove the estimate may remain unknown.
+    Since $P(0) = 1$, all roots are nonzero, and a constant $P$ gives the empty sum.
+    Otherwise use squarefree decomposition over $\Q$ to obtain the multiplicities.
+    For each squarefree factor of degree $d > 0$, enumerate tuples of $d$ disjoint closed disks avoiding zero, with centers in $\Q(i)$ and positive rational radii below a prescribed bound.
+    On each boundary require the modulus of the linear Taylor term about the center to exceed the sum of the moduli of all other terms.
+    These strict algebraic inequalities certify one root per disk by Rouch\'e's theorem.
+    Such disks exist with arbitrarily small radii.
+    Indeed, for a small rational radius $\rho > 0$ take a center within $\rho^2$ of each simple root.
+    The constant term and all terms of order at least two are then $O(\rho^2)$ on the boundary, while the derivative at the center stays bounded away from zero.
+
+    Refine the disks and evaluate the sum by interval arithmetic to error below $\tau/16$.
+    Use the power series for $\sin x/x$ near zero.
+    Continuity avoids any equality test at $|\zeta| = 1$ or at the cutoff.
+    The total error in the main term is below $3\tau/8$, so every other candidate is more than $5\tau/8$ away.
+    Interval refinement therefore certifies a unique nearest candidate and recovers its traces.
+    Use the required prefix of the same data for each orbit and exponent.
+    Newton's identities applied to the first $d_\pi$ traces, padding the eigenvalues on inertia invariants with zeros to length $d_\pi$, give the local denominator as in Theorem~\ref{thm:finite}.
+
+    \emph{Size bounds.}
+    Summing the affine bound gives $N \ll_G N_0$.
+    Since $J \ll N(1 + K/\tau)$, we have $q \ll_G q_0$.
+    Substitution in the formulas for $m$ and $b$ gives the first two bounds.
+    For the tent, the integral test bounds the tail by
+    \[
+        48\epsilon^{-3}
+        \left(\frac{\alpha}{3(R - 1)^3} + \frac{\beta}{2(R - 1)^2}\right).
+    \]
+    Choose $R$ so that $R - 1$ exceeds
+    \[
+        \max \left\{(1 + H)^{1/3},
+            \left(\frac{256\alpha}{\epsilon^3\tau}\right)^{1/3},
+            \left(\frac{384\beta}{\epsilon^3\tau}\right)^{1/2}\right\}
+    \]
+    by at most two.
+    Each summand including the prefactor is then below $\tau/16$.
+    This choice bounds $S$ polynomially in $1 + H$, $\epsilon^{-1}$ and $\tau^{-1}$, and $y$ enters $q_0$ only through $\log(1 + K/\tau)$.
+    For fixed $G, l$ the finitely many tests admit choices of $\epsilon, \tau$ independent of $H$.
+    Thus $S \asymp_{G, l} (1 + H)^{1/3}$, $N_0 \ll_{G, l} (1 + H)^{4/3}$ and $q_0 \ll_{G, l} S^2$.
+    The stated bounds follow.
+\end{proof}
+
+\begin{corollary}[Auxiliary splines at a fixed prime]
+    \label{cor:spline}
+    Under the hypotheses of Theorem~\ref{thm:annuli}, for fixed $G, l$ the same Gaussian seam permits simultaneous recovery of the labeled Euler factors at $l$ with
+    \[
+        m \ll_{G, l} (1 + H)\log(2 + H),
+        \qquad
+        b \ll_{G, l} (1 + H)\log^3(2 + H).
+    \]
+\end{corollary}
+
+\begin{proof}
+    Change only the auxiliary test in \eqref{eq:inverse-tests}.
+    For an integer $s \ge 2$ let $b_s$ be the $s$-fold convolution of $\frac{s}{2}\mathbf{1}_{[-1/s, 1/s]}$ and let $\psi_s = b_s/\|b_s\|_2$.
+    Repeated integration over translated intervals gives a continuous piecewise polynomial of bounded variation supported on $[-1, 1]$, with rational coefficients and breakpoints before normalization.
+    Thus rational integration computes $\|b_s\|_2^2$.
+    Since $1 = \int b_s \le \sqrt{2}\|b_s\|_2$, the convolution formula gives
+    \[
+        |\widehat{\psi}_s(x)|^2
+        = \|b_s\|_2^{-2} \left(\frac{\sin(x/s)}{x/s}\right)^{2s}
+        \le 2\min(1, s/|x|)^{2s}
+    \]
+    with the continuous values at zero.
+    Both the transform and its derivative have modulus at most $\sqrt{2}$ by Cauchy--Schwarz.
+    The support and unit $L^2$ norm preserve the mass and archimedean bounds and the prime term in Lemma~\ref{lem:inverse-displacement}.
+    Bounded variation permits the same use of \cite[Corollary~5.10]{I}.
+    Keep $\epsilon, \tau$ fixed independently of $H$ for each test and use $K = 4\epsilon(3 + y)$.
+
+    Take $R = \lceil 2s/\epsilon \rceil$.
+    For $j \ge R$ we have $L(j) \le (j/R)L(R)$ and $s/(\epsilon j) \le R/(2j)$.
+    Thus the absolute tail beyond $R$ in \eqref{eq:inverse-tests} is at most
+    \[
+        4\epsilon\,4^{-s} L(R) \sum_{j \ge R} (R/j)^{2s - 1}
+        \le 4\epsilon\,4^{-s} L(R) \left(1 + \frac{R}{2s - 2}\right)
+        \le 16 \cdot 4^{-s} L(R),
+    \]
+    by the integral test, $\epsilon < 1$ and $\epsilon R \le 2s + 1$.
+    Since $R \le 3s/\epsilon$ and $s \le 2^s$, this is at most
+    \[
+        16 \cdot 2^{-s}(\alpha + 3\beta/\epsilon).
+    \]
+    Take the least $s \ge 2$ for which $2^s$ exceeds a rational upper approximation to $128(\alpha + 3\beta/\epsilon)/\tau$ accurate to within one.
+    This makes the tail less than $\tau/8$.
+    Since $\alpha \asymp_G 1 + H$, we have $S = R + 2 \asymp_{G, l} \log(2 + H)$.
+    Thus $N_0 \ll_{G, l} (1 + H)\log(2 + H)$ and $q_0 \ll_{G, l} \log(2 + H)$ with the new $K$.
+    The annular comparison in Theorem~\ref{thm:annuli} gives the asserted bounds after taking maxima over the tests.
+\end{proof}
+
+Here $b$ counts bits of absolute accuracy per normalized length.
+The estimates concern the required measurements and give no bound on the running time of reconstruction or the size of arbitrary rational inputs.
+
+\subsection{Explicit dependence on the prescribed prime}
+\label{sec:direct}
+
+We first quantify the direct procedure at the original level.
+This bound uses only the measured level.
+The following subsection obtains a different bound by identifying a marked field first.
+
+\begin{proposition}
+    \label{prop:direct}
+    Under the hypotheses of Theorem~\ref{thm:annuli}, write
+    $L = 2 + \log l$, $V = L^2(1 + \log L)$, $U = 1 + H$ and $W = \log(2 + H)$.
+    With the original Gaussian one may take
+    \[
+        m \ll_G \exp(C_G V) U W, \qquad
+        b \ll_G \exp(C_G V) U W^3
+    \]
+    at the prescribed prime $l$, with effective constants.
+\end{proposition}
+
+\begin{proof}
+    We use Philippon and Waldschmidt's bound for logarithms with algebraic coefficients \cite[Theorem~2.1]{PW}.
+    In bounded degree and with a bounded number of terms, its specialization at $E = e$ gives
+    \[
+        -\log \left|\sum_j \beta_j u_j\right|
+        \ll \left(\prod_j V_j\right)
+        \bigl(B + \log(2 + \max_j V_j)\bigr)
+    \]
+    for a nonzero linear form, where $u_j$ are nonzero logarithms of algebraic numbers, $V_j = 1 + h(e^{u_j}) + |u_j|$ and $B = 1 + \max_j h(\beta_j)$.
+    Here $h$ denotes absolute logarithmic height, and the degree bound is for a common number field containing the coefficients and the exponentials.
+    Multiplying each $V_j$ by the number of terms meets the lower bounds in that theorem.
+
+    For the test at $y = k\log l/\delta_O$, write $a = l^k$.
+    In the search in Theorem~\ref{thm:finite} we need only consider competing prime powers $a'$ with $|\log(a')/\delta_{O'} - y| \le 2$.
+    Thus $\log a' \ll_G L$, as for $a$.
+    The nonzero forms
+    \[
+        \frac{\delta_{O'}}{\delta_O}\log a - \log a'
+    \]
+    have coefficients of bounded height, both $V_j \ll_G L$, and degree at most two.
+    Nonvanishing for distinct triples was proved in Lemma~\ref{lem:inverse-displacement}.
+    Thus the displacement gaps are at least $\exp(-O_G(V))$.
+
+    For the phase test let $z$ be a nonzero difference of trace candidates in a paired orbit, and choose $\theta \in (-\pi, \pi]$ with $e^{i\theta} = -\overline{z}/z$.
+    Choose an integer $j$ making
+    \[
+        |\Lambda| = |2i\log a - i\theta - 2ji\pi| \le \pi.
+    \]
+    The phase argument in the proof of Theorem~\ref{thm:inverse} gives nonvanishing.
+    Use the logarithms $\log a$, $i\theta$ and $i\pi$, omitting a zero term.
+    The last two exponentials range over a fixed finite algebraic set and $|j| \ll_G L$.
+    Hence $-\log|\Lambda| \ll_G L(1 + \log L)$.
+    The projected gap before the prefactor is
+    \[
+        |e^{i\log a}z + e^{-i\log a}\overline{z}|
+        = |z|\,|e^{2i\log a} - e^{i\theta}|
+        \ge 2|z|\,|\Lambda|/\pi.
+    \]
+    The nonzero trace differences have a positive computable minimum modulus, which also covers singletons.
+    The prefactor in Lemma~\ref{lem:inverse-displacement} costs at most $\exp(O_G(L))$ in the reciprocal gap.
+
+    We can therefore choose $\tau$ and $\epsilon$ with
+    $\log(1/\tau) + \log(1/\epsilon) \ll_G V$.
+    Indeed the mass and archimedean bound of Theorem~\ref{thm:finite} is at most $\epsilon\exp(O_G(L))$.
+    Use dyadic parameters below the indicated effective bounds.
+    In the proof of Corollary~\ref{cor:spline} the resulting order $s$ is $O_G(W + V)$.
+    Thus $S \ll_G \exp(O_G(V)) W$ and $N_0 \ll_G \exp(O_G(V)) U W$.
+    We have $q_0 \ll_G W + V$, and $S \gg_G W$ from the prescribed choice of $s$ since $\alpha \asymp_G U$.
+    Substituting into the annular bounds gives the claim after enlarging $C_G$.
+    The number of tests is bounded in terms of $G$.
+\end{proof}
+
+\subsection{A bound independent of the target prime}
+\label{sec:uniform}
+
+The direct test at $l$ in Theorem~\ref{thm:annuli} involves two separations that can depend on $l$.
+We avoid bounding either separation at a prescribed prime.
+Instead, compare two candidate markings at the largest dilation where their characters disagree.
+All larger dilations then give the same contribution to both predictions.
+The smaller ones exclude only a sparse set of integers from a suitable interval of test primes.
+
+Write $U = 1 + H$ and $W = \log(2 + H)$ in this subsection.
+We use the finite list of polynomial models in Corollary~\ref{cor:field}, with the box parameter $R$ chosen as in Section~\ref{sec:models}.
+Keep models with group isomorphic to $G$ and one marking per class as in Corollary~\ref{cor:mark}.
+We may discard any model with a real embedding by real root isolation.
+No candidate needs to be tested for the bound on $h_1$.
+
+\begin{theorem}[Uniform recovery]
+    \label{thm:uniform}
+    Assume the hypotheses of Theorem~\ref{thm:finite} with the exact group data of Corollary~\ref{cor:mark}.
+
+    Fix a rational $H \ge 0$ and assume $h_1(p) \le H$ for the original seam \eqref{eq:inverse-seam}.
+    From the group data and $H$ alone one can compute positive integers $m, b$ with
+    \[
+        m \ll_G U^3 W, \qquad b \ll_G U^7 W^3
+    \]
+    such that rational data $|\widetilde{h}_r - h_r(p)| \le 2^{-b}$ for $1 \le r \le m$ recover the field and the marking up to the equivalence of Corollary~\ref{cor:mark}.
+    These same measurements suffice to answer every finite-prime Euler factor query, including at ramified primes.
+\end{theorem}
+
+The proof uses a count of primes in conjugacy classes of the candidate composita, with no cohomology required on these fields.
+All measured lengths still come from just one level.
+The estimates bound the number of measurements and the absolute accuracy required of each.
+They give no bound for the running time of the field search.
+
+\begin{lemma}[Primes in a conjugacy class]
+    \label{lem:dyadic}
+    Take any two degree-$|G|$ Galois fields from the polynomial list of Section~\ref{sec:models} for the right side of \eqref{eq:disc}, allowing repetitions.
+    Let $E$ be their compositum and $C$ a conjugacy class of $\Gamma = \operatorname{Gal}(E/\Q)$.
+    For $X \ge C_G U^2$, with $C_G$ sufficiently large depending only on $G$, the number of unramified primes in $[X, 2X]$ with arithmetic Frobenius in $C$ is $\gg_G X/\log X$.
+\end{lemma}
+
+\begin{proof}
+    Write $d = |\Gamma| \le |G|^2$ and $\Delta = |\operatorname{disc} E|$.
+    The coefficient bound $C_{\rm pol}$ of Section~\ref{sec:models} satisfies $\log(1 + C_{\rm pol}) \ll_G U$ since the right side of \eqref{eq:disc} is $O_G(U)$.
+    In particular the two polynomial discriminants have logarithmic absolute value $O_G(U)$ by the product of root differences.
+    The same holds for $\Delta$.
+    Indeed, for generating roots $\alpha, \beta$ of the two fields, at least one integer $j$ between zero and $\binom{d}{2}$ makes $\alpha + j\beta$ primitive in $E$.
+    Each pair of distinct embeddings excludes at most one $j$.
+    This integral generator has conjugates of modulus at most $(1 + \binom{d}{2})(1 + C_{\rm pol})$, and its polynomial discriminant is divisible by the field discriminant.
+
+    We need a count in a dyadic interval, so we use the integrated Chebotarev formula of Greni\'e and Molteni.
+    Let $\theta_C(l^m)$ be the fraction of the coset $I_v\phi_v^m$ lying in $C$ for $v$ above $l$ in $E$.
+    It is in $[0, 1]$ and for unramified $l$ equals the indicator of $\phi_v^m \in C$.
+    With $t_+ = \max(t, 0)$ write
+    \[
+        \Psi_C(x) = \sum_{l\ \mathrm{prime}}\sum_{m \ge 1}
+            \theta_C(l^m)(x - l^m)_+\log l.
+    \]
+    This is $\psi^{(1)}(C; x)$ in \cite[\S 2]{GM} with base field $\Q$ and top field $E$.
+    By \cite[(2.4), (3.10), Lemmas~3.1--3.2 and the identity after (4.1)]{GM}, for $x \ge 2$,
+    \[
+        \frac{d}{|C|}\Psi_C(x) =
+        \frac{x^2}{2} + A_C x + B_C
+        - \sum_\rho \epsilon_\rho \frac{x^{\rho + 1}}{\rho(\rho + 1)}
+        + R_C(x),
+    \]
+    where the zeros $\rho$ of $\zeta_E$ in the open strip are counted with multiplicity, $|\epsilon_\rho| = 1$ and $A_C, B_C$ are independent of $x$.
+    Lemma~3.4 of \cite{GM} gives $R_C(x) \ll_G x\log(2x)$ from its explicit integrals, since $d \le |G|^2$.
+    The Dedekind zero theorem applies to $E$.
+    Thus $\Rea \rho = 1/2$, and \cite[Lemma~3.5]{GM} gives
+    \[
+        \sum_\rho \frac{1}{|\rho(\rho + 1)|} \ll 1 + \log\Delta \ll_G U.
+    \]
+    Taking a second difference cancels the two affine terms and gives
+    \[
+        \frac{d}{|C|}\bigl(\Psi_C(2X) - 2\Psi_C(3X/2) + \Psi_C(X)\bigr)
+        = \frac{X^2}{4} + O_G(U X^{3/2}).
+    \]
+    The weight replacing $(x - l^m)_+$ is $\min(l^m - X, 2X - l^m)_+$, bounded by $X/2$.
+    It is positive for at most one power of each prime.
+    Higher powers have base at most $\sqrt{2X}$ and at most $O_G(U)$ primes ramify.
+    Together these terms cost $O_G((\sqrt{X} + U)X\log(2X))$.
+    For $X \ge C_G U^2$ with $C_G$ sufficiently large, the remaining sum is $\gg_G X^2$.
+    Each contributing prime is unramified, has Frobenius class $C$ and contributes $O_G(X\log X)$.
+    This proves the claim.
+\end{proof}
+
+\subsubsection{Predictions at a given scale}
+Let $X$ range over powers of two, starting large enough that $\log X \ge 2D$, where $D = \max_O \delta_O$.
+Write $g = |G|$.
+For each orbit $O$ and prime $X \le l \le 2X$ choose the parameters
+\[
+    y = \frac{\log l}{\delta_O}, \qquad
+    c_* = \frac{1}{512g^3(1 + \lceil D \rceil)}, \qquad
+    \epsilon = \frac{c_*}{X}, \qquad \tau = \frac{1}{X}.
+\]
+We use \eqref{eq:inverse-tests} with the normalized spline $\psi_s$ of Corollary~\ref{cor:spline}, choosing $s$ below.
+Let
+\[
+    K_s(z) = \int_{\R} \psi_s(t)\psi_s(t + z)\,dt.
+\]
+This function vanishes outside $[-2, 2]$ and $K_s(0) = 1$.
+
+For a candidate $A$ with polynomial $P_A$, exclude the test if a power of a prime dividing $\operatorname{disc} P_A$ comes too close to the test displacement at any dilation.
+More precisely, enumerate all prime powers up to an integer above $e^{D(y + 2)}$.
+For each such bad power $p_0^j$ and orbit $O'$ approximate
+\[
+    \left|j\log p_0/\delta_{O'} - y\right|
+\]
+to error at most $\epsilon/2$.
+Require all the approximations to exceed $3\epsilon$.
+Thus an admitted test has no bad displacement within $2\epsilon$, and rejection implies a bad displacement within $4\epsilon$.
+This test of admissibility is made for each candidate separately.
+
+For an admitted test form the following real prediction $\mathcal{P}_A$.
+Start with the sum of the two mass products in the proof of Lemma~\ref{lem:inverse-displacement} over all orbits.
+These products are computable from the known tests and are independent of $A$.
+For each good power $p_0^j$ in the enumeration and each orbit $O'$, subtract
+\begin{equation}
+    \label{eq:offcenter}
+    \frac{\log p_0}{\delta_{O'} p_0^{j/2}}
+    K_s\!\left(\frac{w/\delta_{O'} - y}{\epsilon}\right)
+    \sum_{\rho \in O'} d_\rho e^{i a_\rho w} C^A_\rho(p_0, j),
+    \qquad w = j\log p_0.
+\end{equation}
+Here $C^A_\rho$ is the trace computed in the marked model $A$ by the good-prime calculation of Corollary~\ref{cor:mark}.
+The power can be evaluated in the known group.
+The integral defining $K_s$ is a continuous piecewise polynomial with computable coefficients and breakpoints.
+The mass integrals are also computable, by integrating exponentials against the pieces of the spline.
+These computations permit certified approximation without deciding equality at a support endpoint.
+
+If $A$ represents the measured field and marking, then
+\begin{equation}
+    \label{eq:true-prediction}
+    |D_\epsilon(y) - \mathcal{P}_A| < \tau/8.
+\end{equation}
+Indeed repeat the polarization in Lemma~\ref{lem:inverse-displacement}, retaining all the displacements.
+The group average still pairs each type with its conjugate, leaving the phase $e^{i a_\rho w}$ independent of the integration variable.
+The scalar integral now gives $K_s((w/\delta_{O'} - y)/\epsilon)/\delta_{O'}$ by the change of variable $t = \delta_{O'}\epsilon v$.
+Thus \eqref{eq:offcenter} accounts for the whole finite-place contribution after summation.
+The relevant shifts are strictly positive, and powers above our enumeration bound have zero overlap.
+Only the archimedean term is omitted.
+As in the proof of Theorem~\ref{thm:finite}, the time $L^1$ norm of each balanced test per label is at most $g\sqrt{2\epsilon}$, and the summed archimedean density is at most $(1 - e^{-y/2})^{-1} < 2$.
+With at most $g$ orbits the error is bounded by $4g^3\epsilon < \tau/8$.
+No approximation claim for an incorrect candidate is needed.
+
+\begin{lemma}[Separation of candidate pairs]
+    \label{lem:separate-models}
+    For $X \ge C'_G U^2$ sufficiently large in terms of $G$ as indicated, every inequivalent pair $A, A'$ admits a common test at scale $X$ with
+    \[
+        |\mathcal{P}_A - \mathcal{P}_{A'}| > 7\tau.
+    \]
+    This holds for every choice of the spline order $s \ge 2$.
+\end{lemma}
+
+\begin{proof}
+    Embed the two fields in a common algebraic closure and pull the characters back to the group $\Gamma$ of their compositum by the two marked restriction maps.
+    If all resulting characters agreed, the two kernels would coincide by the regular character, giving the same field.
+    The two markings would then differ by a class-preserving automorphism because characters separate classes.
+    Thus there is an orbit $O$ on which some character differs.
+    Choose such an orbit with \emph{largest} dilation and choose a conjugacy class of $\Gamma$ on which the difference is nonzero.
+
+    Use primes $l$ in that class from Lemma~\ref{lem:dyadic}.
+    We discard a sparse set of integers in $[X, 2X]$.
+    For each smaller dilation $\delta_{O'}$, discard $l$ if any integer $n \ge 2$ satisfies
+    \[
+        |\log n/\delta_{O'} - \log l/\delta_O| \le 4\epsilon .
+    \]
+    With $\theta = \delta_{O'}/\delta_O < 1$ there are $O_G(X^\theta)$ possible $n$.
+    For each, the interval of excluded $l$ has length $O_G(X\epsilon) = O_G(1)$ by the mean value theorem.
+
+    At \emph{every} dilation discard the same intervals for powers of primes dividing either of the two polynomial discriminants.
+    There are $O_G(U)$ such base primes by the height estimate in Lemma~\ref{lem:dyadic}, and each has at most $O_G(\log X)$ relevant powers.
+    Hence we lose $O_G(U\log X)$ integers.
+    This ensures the test is admitted for both models.
+    Excluding bad primes for the entire candidate list at once would lose this estimate.
+
+    If the chosen orbit has two elements, let $\pi$ be the one with $a_\pi = 1$.
+    For each nonzero difference $z$ between possible values of $\chi_\pi$ discard the integers $l$ for which
+    \[
+        |e^{i\log l}z + e^{-i\log l}\overline{z}| \le X^{-1/2}.
+    \]
+    In an interval of length $\log 2$ the sublevel set of this translated cosine in the logarithmic variable lies in a bounded number of intervals of total length $O_G(X^{-1/2})$ since the zeros are simple and the set of $z$ is finite.
+    Thus $O_G(\sqrt{X})$ more integers suffice.
+    For a singleton orbit the differing character values are real and have separation bounded below in terms of $G$.
+
+    All losses together are $o_G(X/\log X)$ uniformly for $U \le \sqrt{X}$.
+    Choose a remaining prime.
+    At the selected dilation only its first power contributes, since for every other integer $n \ge 2$ we have
+    \[
+        |\log n - \log l|/\delta_O
+        \ge \frac{1}{(2X + 1)D} > 4\epsilon.
+    \]
+    The smaller dilations contribute nothing.
+    At each larger dilation the two pulled-back characters agree identically.
+    Every prime with a contributing power is good for both models, hence unramified in the compositum, and the characters agree also on every power of its Frobenius.
+    All these terms cancel in the difference of predictions.
+    The mass products cancel as well.
+    Since $K_s(0) = 1$, the term at the chosen prime leaves a difference at least a positive constant depending only on $G$ times
+    \[
+        \frac{\log X}{\sqrt{X}} X^{-1/2}.
+    \]
+    This exceeds $7\tau$ for sufficiently large $X$, uniformly in the pair.
+\end{proof}
+
+\subsubsection{One prefix for the entire list}
+\begin{proof}[Proof of Theorem~\ref{thm:uniform}]
+    We first sharpen the counting bound of Section~\ref{sec:annuli} to
+    \begin{equation}
+        \label{eq:logwindow}
+        \sum_{|X_B - v| \le 1} n_B \le L_*(v)
+        = C_0(G)\big(U + \log(2 + v)\big), \qquad v \ge 0,
+    \end{equation}
+    with a computable constant.
+    In the logarithmic derivative series in Theorem~\ref{thm:finite}, split at $n = \lceil 1 + |z - 1| \rceil$.
+    For $\Rea z \ge 1/4$, the terms with $j < n$ have modulus at most $5/(j + 1)$ and the remaining terms at most $4|z - 1|/(j + 1)^2$.
+    Thus the modulus of the logarithmic derivative is at most $10 + 5\log n$.
+    For the real gamma factors this gives a computable multiple of $1 + \log(3 + |u|)$.
+    Use $|u| \le 1 + v + |t|$ as in the Gaussian integral there, and
+    $\log(4 + v + |t|) \le \log(4 + v) + |t|$.
+    This replaces the affine gamma bound by a logarithmic one.
+    The remaining terms are unchanged, proving \eqref{eq:logwindow}.
+
+    At each dyadic scale choose the spline order as in Corollary~\ref{cor:spline} using the original affine majorant and the present $\epsilon, \tau$.
+    The tail estimate in that proof requires only the count and the support and decay of the spline, irrespective of the number of prime powers contributing to the test.
+    It gives a tail below $\tau/8$ with
+    \[
+        s \asymp_G \log((2 + H)X), \qquad
+        S = 2 + \lceil 2s/\epsilon \rceil \asymp_G X\log((2 + H)X).
+    \]
+    Search successive scales until, for every pair, some common admitted test gives two predictions whose rational approximations to error $\tau/8$ differ by more than $5\tau$.
+    This uses finite searches and strict comparisons of rationals.
+    The first successful scale satisfies $X \ll_G U^2$ by Lemma~\ref{lem:separate-models}.
+    We need neither its implied constant nor the largest differing orbit in order to perform the search.
+    For a list of size at most one no tests are needed, and we may use $m = b = 1$.
+
+    At the successful scale use one test per pair.
+    Apply the annulus argument of Theorem~\ref{thm:annuli} with $L_*$ in place of the affine count when choosing $N$.
+    The growth estimate there uses only
+    $L_*(2S + j) \le (1 + j)L_*(2S)$, which follows from monotonicity, concavity and $L_*(0) > 0$.
+    The root matching and evaluation estimates for the truncated sum depend only on this growth bound, the integral multiplicities and the Lipschitz bound $K = 4\epsilon(3 + y)$.
+    They require no isolation of a prime displacement.
+    Thus
+    \[
+        S \ll_G U^2 W, \qquad
+        N \ll_G S\big(U + \log(2 + S)\big) \ll_G U^3 W.
+    \]
+    Since $K/\tau \ll_G 1 + \log X$, the integer $q$ in that argument satisfies $q \ll_G W$ and $q \ll_G S^2$.
+    The formulas for the required prefix and precision now yield
+    \[
+        m \ll N(1 + q/S^2) \ll_G U^3 W,
+        \qquad b \ll N(S^2 + q) \ll_G U^7 W^3.
+    \]
+    Take the maximum of each parameter over the selected tests.
+    Each test uses its own prefix of the same input, with no accumulation of errors across comparisons.
+
+    For each pair compute the truncated test from the noisy polynomial.
+    Match the result to the nearer rational prediction, breaking ties arbitrarily.
+    In a pair containing the true model, root matching and numerical evaluation each cost less than $\tau/16$, while the spline tail, \eqref{eq:true-prediction} and prediction rounding each cost less than $\tau/8$.
+    The result is within $\tau/2$ of the true prediction after rounding.
+    It therefore selects the true endpoint.
+    This is the unique model selected in every comparison involving it.
+
+    Finally apply the local arithmetic of Section~\ref{sec:models} to the selected model at any prescribed prime, using the full ring of integers even when the prime divides the polynomial discriminant.
+    These queries use no further length data.
+\end{proof}
+
+\section{Positive Gaussian seams and one measurement}
+\label{sec:positive}
+The inverse in Section~\ref{sec:inverse} uses one signed seam in many arities.
+We first make that seam strictly positive and then replace the whole sequence of lengths by one number.
+The two steps use different properties of the Gaussian.
+Adding a broad Gaussian changes only the contribution of the trivial character.
+Varying the heat time turns the spectral power sums into values of a single analytic function.
+
+The single-length results here and in Section~\ref{sec:heat-precision} use the two-axis inputs of Section~\ref{sec:product}.
+The transfer of a whole sequence in Corollary~\ref{cor:positive-transfer} also uses the higher-arity product of Section~\ref{subsec:several}.
+Fix the multiplication table of $G$ and its ordered irreducible characters as exact functions on $G$.
+We identify marked fields up to $\Q$-isomorphism and postcomposition of the marking by an automorphism of $G$ preserving each conjugacy class, as in Corollary~\ref{cor:mark}.
+For a seam $q$ we always use the twist $D_r(q)$ of Section~\ref{subsec:several}, resetting the unary widths to $-r\mu(q)$ and $-r\nu(q)$ so that all adjusted widths vanish.
+A single measurement means the normalized degree-one length $h_1(q)$ on two axes, with the stated absolute error when the data are approximate.
+When a rational upper bound $H \ge 0$ is given it applies to the first length of the seam actually measured.
+Write $U = 1 + H$.
+
+\subsection{A strictly positive family}
+From now on $s > 0$ denotes heat time.
+Keep the operators $T_O$, dilations $\delta_O$ and phases $a_\pi$ from Section~\ref{sec:inverse}.
+Write $D = \max_O \delta_O$, $C = 2|G|D$ and $\delta_0 = \delta_{\{\mathbf{1}\}}$.
+Define
+\begin{equation}
+    \label{eq:positive-seam}
+    \begin{aligned}
+        b_s(t) & = (4\pi s)^{-1/2} e^{-t^2/(4s)}, \qquad
+        p_s(t, g) = e^{-t/2}\sum_O (T_O b_s)(t, g), \\
+        p_s^+(t, g) & = p_s(t, g) + C e^{-t/2} b_{sD^2}(t).
+    \end{aligned}
+\end{equation}
+Thus $b_1$ here is the function denoted by $b_0$ in \eqref{eq:inverse-seam}, and $p_1$ is the original signed seam.
+
+\begin{lemma}
+    \label{lem:positive-seam}
+    For every $s > 0$ the seam $p_s^+$ is strictly positive everywhere, with
+    \[
+        \mu(p_s^+) = \nu(p_s^+) = e^{s\delta_0^2/4} + C e^{sD^2/4}.
+    \]
+    The difference $h_1(p_s^+) - h_1(p_s)$ is nonnegative and depends only on $s$ and the group data.
+    For $0 < s \le 1$,
+    \[
+        h_1(p_1) \le h_1(p_s) \le h_1(p_s^+).
+    \]
+    In particular the discriminant bound \eqref{eq:disc} holds unchanged if $h_1(p_s^+) \le H$ in this range.
+\end{lemma}
+
+\begin{proof}
+    The balanced profiles and their derivatives decay at every exponential rate.
+    At each label use
+    \[
+        \delta_O^{-1} b_s(t/\delta_O)
+        = b_{s\delta_O^2}(t) \le (D/\delta_O) b_{sD^2}(t).
+    \]
+    Since $|\chi_\pi(g)| \le d_\pi$, $\delta_O \ge 1$ and $\sum_\pi d_\pi^2 = |G|$, we have
+    $|e^{t/2}p_s(t, g)| \le |G|D b_{sD^2}(t)$.
+    This proves strict positivity.
+    Averaging over $G$ leaves the trivial character alone, and the two Gaussian integrals give the masses.
+
+    By \eqref{eq:inverse-projector} the balanced Fourier matrix of $p_s$ at $c = (\pi, u)$ is $e^{-s x_c^2} I_{d_\pi}$, with $x_c = \delta_O(u + a_\pi)$ for $\pi \in O$.
+    The added term changes only the trivial type, replacing $A_s(u) = e^{-s\delta_0^2u^2}$ by $A_s^+(u) = A_s(u) + C e^{-sD^2u^2}$.
+    For the positive zeta ordinates $\gamma_i$ repeated with multiplicity, the trivial-character contribution in \eqref{prod:scalar} gives
+    \[
+        h_1(p_s^+) - h_1(p_s)
+        = \sum_i \bigl(A_s^+(\gamma_i)^2 - A_s(\gamma_i)^2\bigr) \ge 0.
+    \]
+    The squared singular values for $p_s$ are the $s$th powers of the original values $B_c \in (0, 1]$.
+    For $s \le 1$ each such power is at least $B_c$, proving the first inequality.
+    The derivation of \eqref{eq:disc} uses only the first length.
+    Indeed the bound $J(f) \le Q(f) + A(0)$ follows directly from the two-axis explicit formula at $f = e^{t/2}p_1$ by the estimates at the start of the proof of Theorem~\ref{thm:finite}.
+\end{proof}
+
+\begin{proposition}[One exact measurement]
+    \label{prop:generic-heat}
+    Outside a countable set of $s > 0$, the single number $h_1(p_s^+)$ determines the marked field up to the stated equivalence, hence every labeled Euler factor.
+    The same exceptional set works for $p_s$.
+\end{proposition}
+
+\begin{proof}
+    By Lemma~\ref{lem:positive-seam} it suffices to compare signed first lengths.
+    For two inequivalent marked fields, choose a common bound on their lengths at time one.
+    Lemma~\ref{lem:laplace} below, proved directly from the explicit formula, gives a nonzero analytic difference of their predictions after multiplication by the positive factor $\sqrt{8\pi s}$ and the change of variable $z = 1/(8s)$.
+    Thus equality of the first lengths occurs at a discrete set of positive times for each pair.
+    There are countably many pairs by enumeration of defining polynomials and finiteness of the markings on each field.
+    Taking the union proves the assertion.
+
+    The product input gives a second explanation of separation.
+    Using the multiplicities $n_B$ of Section~\ref{sec:inverse} at time one, define
+    \[
+        L_F(s) = h_1(p_s) = \sum_B n_B B^s.
+    \]
+    This function extends holomorphically to $\Rea s > 0$, since on $\Rea s \ge a > 0$ the absolute sum is bounded by $L_F(a) < \infty$.
+    Its positive integer values are the power sums for $p_1$.
+    Indeed Lemma~\ref{prod:coefficients} gives the formal identity
+    \[
+        F_{p_1}(z) =
+        \exp\left(\sum_{j \ge 1} \frac{(-1)^{j - 1}}{j} L_F(j) z^j\right).
+    \]
+    If two functions $L_F$ agree identically, the entire sequences of lengths for $p_1$ agree.
+    Theorem~\ref{thm:inverse} then gives equality of all labeled Euler factors.
+    As in Corollary~\ref{cor:mark}, Chebotarev on the compositum gives equality of all pulled-back characters.
+    The regular character detects the two restriction kernels, so the fields coincide in a common algebraic closure.
+    The characters separate conjugacy classes, giving the asserted marking ambiguity.
+    Conversely an equivalent marking preserves all labeled representations up to equivalence, hence all the summands in $L_F$.
+
+    Only this second argument uses the full sequence of positive integer heat times and the higher-arity identity.
+\end{proof}
+
+\subsection{Transfer of the finite measurement bounds}
+\begin{corollary}
+    \label{cor:positive-transfer}
+    In this corollary assume the higher-arity hypotheses of Theorem~\ref{thm:finite}.
+    For every $s > 0$ the exact positive-seam lengths through arity $2m$ determine the signed lengths through that arity.
+    In particular Theorem~\ref{thm:inverse} holds for $p_1^+$.
+    For computable $s > 0$ the shift in Lemma~\ref{lem:positive-seam} is computable.
+    For computable $s \in [1/2, 1]$, given $m \ge 1$ and rational $\eta > 0$, one can perform the transfer to absolute error $\eta$ from measurements of absolute error at most $\eta\,2^{-k}$, where $k = O_G(m\log(m + 1))$ is computable from $m$ and the group data alone.
+
+    At $s = 1$ the finite reconstructions in Section~\ref{sec:finite} therefore work with $p_1^+$, with the same arities and this adjustment of precision.
+    The asymptotic bounds of Corollary~\ref{cor:spline}, Proposition~\ref{prop:direct} and Theorem~\ref{thm:uniform} still hold under their respective hypotheses.
+\end{corollary}
+
+\begin{proof}
+    Form the trivial-character subproducts
+    \[
+        Z_s(z) = \prod_i \bigl(1 + A_s(\gamma_i)^2 z\bigr), \qquad
+        Z_s^+(z) = \prod_i \bigl(1 + A_s^+(\gamma_i)^2 z\bigr).
+    \]
+    Both converge locally uniformly by summability.
+    The other types contribute identical factors for the two seams, even when their weights coincide with a weight of the trivial type.
+    Thus as formal series $F_{p_s} = F_{p_s^+} Z_s / Z_s^+$, where $Z_s^+(0) = 1$.
+    The coefficients $c_j = [z^j](Z_s/Z_s^+)$ depend only on the group data, $s$ and the ordinary zeta function, and
+    \begin{equation}
+        \label{eq:positive-transfer}
+        h_r(p_s) = (r!)^2 \sum_{j = 0}^r c_j
+            \frac{h_{r - j}(p_s^+)}{((r - j)!)^2}.
+    \end{equation}
+
+    To compute these coefficients, the $j$th power sums of the two subproducts for $j \ge 1$ are energies of uncolored tests with balanced transforms $A_s^j$ and $(A_s^+)^j$.
+    Each balanced test is a finite linear combination of heat kernels with computable coefficients and positive times.
+    Apply \cite[Lemma~5.6]{I} with the expanding cutoffs of Theorem~\ref{thm:finite}.
+    The sole conductor is one, the gamma factor is $\Gamma_{\R}$ and all prime traces are one.
+    For times $\sigma, \tau > 0$ the Gaussian correlations satisfy
+    \[
+        \int_{\R} b_\sigma(t)b_\tau(t + w)\,dt = b_{\sigma + \tau}(w),
+        \qquad
+        b_\sigma(w) \le (4\pi\sigma)^{-1/2} e^{4\sigma - 2w}.
+    \]
+    The same majorants apply after absolute values and cutoff by summing the bounds for the separate kernels with absolute coefficients.
+    At $w = \log n$ for $n = l^a$ the factor $(\log l)n^{-1/2}$ leaves a tail bounded by a computable multiple of $\sum_{n > N} n^{-2}$.
+    The logarithmic derivative series in Theorem~\ref{thm:finite} converges with an effective tail on bounded intervals, and its linear growth bound gives a computable Gaussian tail in the gamma integral.
+    The mass terms are elementary.
+    This computes all required power sums, including the two first sums whose difference gives the shift.
+    Newton's identities and formal division now compute each $c_j$ to arbitrary accuracy.
+
+    Choose an integer $a \ge 0$ so that $R = 2^{-a}$ satisfies $R(Z_{1/2}^+)'(0) \le 1/4$, using a rational upper bound for the derivative.
+    For $1/2 \le s \le 1$ both lists of weights are bounded termwise by the weights at time $1/2$ in the positive subproduct.
+    Consequently
+    \[
+        \sum_{j \ge 0} |c_j| R^j
+        \le \prod_i \frac{1 + R A_s(\gamma_i)^2}{1 - R A_s^+(\gamma_i)^2}
+        \le e^{1/4 + 1/2} < 3.
+    \]
+    Indeed, expand each denominator geometrically in a finite product and use $\log(1 + x) \le x$ and $-\log(1 - x) \le 2x$ for $0 \le x \le 1/4$.
+    Pass to the limit coefficient by coefficient and then sum the nonnegative bounds.
+
+    Take $k = 3 + am + 2m\lceil\log_2(m + 1)\rceil$.
+    Let $v_i$ be the rational measurements of the positive-seam lengths and $v_0 = 1$.
+    For $r \le m$ their use in \eqref{eq:positive-transfer} costs at most
+    \[
+        3(m!)^2 R^{-m}\eta\,2^{-k} \le 3\eta/8.
+    \]
+    With these inputs fixed, approximate each $c_j$ to within
+    \[
+        \frac{\eta}{2(m!)^2(1 + \sum_{i = 0}^m |v_i|)}.
+    \]
+    This costs at most another $\eta/2$ in each output by \eqref{eq:positive-transfer}.
+    Only this internal precision depends on the reported values.
+
+    At time one apply Lemma~\ref{lem:positive-seam} to transfer the height bound.
+    Write $W = \log(2 + H)$.
+    For fixed $G, l$ the extra cost on $m \ll_{G, l} U W$ lengths is $O_{G, l}(U W^2)$ bits per length.
+    With $V$ as in Proposition~\ref{prop:direct}, the corresponding cost for a variable prime is $O_G(e^{C_G V} U W(V + W))$, absorbed by increasing the constant in the exponent of the precision bound.
+    For Theorem~\ref{thm:uniform} the cost on $m \ll_G U^3 W$ lengths is $O_G(U^3 W^2)$ bits per length.
+    All three estimates fit within the respective precision bounds.
+\end{proof}
+
+\subsection{Predicting the length from a polynomial model}
+\label{sec:predictions}
+To choose a parameter effectively we need values to compare before taking a measurement.
+The discriminant bound gives a list that may contain fields other than the measured one.
+We use the arithmetic side of the explicit formula to define functions for every entry in a finite enlargement of this list.
+Their interpretation as lengths is needed only for the true entry.
+
+For a rational bound $H \ge 0$ write $U = 1 + H$.
+Apply Section~\ref{sec:models} with $L$ equal to the right side of \eqref{eq:disc} for $h_1(p_1) \le H$.
+Retain one representative per marked class and discard fields with a real embedding.
+The logarithmic coefficient bound is $O_G(U)$, so there are at most $\exp(O_G(U))$ models.
+The polynomial discriminants also have logarithmic absolute value $O_G(U)$ by the root bound and product of differences.
+These size estimates apply to any such enumeration with logarithmic coefficient bound $O_G(U)$.
+
+For each of these models include all the integer choices of Section~\ref{sec:models}.
+The number of entries is still at most $\exp(O_G(U))$.
+As there, compare two entries only when their underlying marked fields are inequivalent.
+Use the actual local traces $C_\pi^A(l, k)$, including at ramified primes.
+Write $\delta_\pi = \delta_{O(\pi)}$ and keep the real completion multipliers $Y_{A, \pi}(u)$ defined in Section~\ref{sec:models}.
+For an orbit $O$, a rational prime $l$ and $k \ge 1$, write $v = k\log l$, $y = v/\delta_O$ and
+\[
+    a_A(O, l, k) = -\frac{\log l}{\delta_O l^{k/2}}
+        \sum_{\pi \in O} d_\pi e^{i a_\pi v} C_\pi^A(l, k).
+\]
+This is the real main term of Lemma~\ref{lem:inverse-displacement}.
+For $s > 0$ and $z = 1/(8s)$ define the \textbf{formal prediction}
+\begin{equation}
+    \label{eq:heat-prediction}
+    \begin{aligned}
+        L_A(s) = {} & e^{s\delta_0^2/2}
+            + \frac{1}{\sqrt{8\pi s}}\sum_{O, l, k}
+                a_A(O, l, k)e^{-zy^2} \\
+        & {} + \sum_\pi d_\pi \int_{\R} e^{-2s\delta_\pi^2(u + a_\pi)^2}
+            Y_{A, \pi}(u)\,\frac{du}{2\pi}.
+    \end{aligned}
+\end{equation}
+Here and below $y$ in a sum over triples depends on the triple.
+
+\begin{lemma}[Separation of formal predictions]
+    \label{lem:laplace}
+    The functions $L_A$ are computable with effective moduli of continuity on $1/2 \le s \le 1$.
+    For the true entry $L_A(s) = h_1(p_s)$.
+    For any two entries write $\Delta$ for the first value minus the second.
+    Their scaled difference $F(z) = \sqrt{8\pi s}\,(L_A(s) - L_{A'}(s))$ satisfies
+    \begin{equation}
+        \label{eq:heat-measure}
+        F(z) = c + \int_0^\infty e^{-zy^2} g(y)\,dy
+            + \sum_{O, l, k} \Delta a(O, l, k)e^{-zy^2}
+        = \int_{[0, \infty)} e^{-zy^2}\,d\mu(y),
+    \end{equation}
+    where $|c| \ll_G U$ and $g$ is continuous with $|g| \le |G|/2$.
+    The right side is holomorphic for $\Rea z > 0$, and for any fixed rational $\sigma > 0$,
+    \[
+        \int_{[0, \infty)} e^{-\sigma y^2}\,d|\mu|(y) \ll_{G, \sigma} U
+    \]
+    with an effective constant.
+    If the marked models are inequivalent, then $F$ is not identically zero.
+\end{lemma}
+
+\begin{proof}
+    \emph{Evaluation.}
+    At the true entry apply \cite[Lemma~5.6]{I} to the balanced profile of $p_s$.
+    The product of its two masses gives the first term in \eqref{eq:heat-prediction}.
+    The squared Hilbert--Schmidt norm of the Fourier matrix at type $\pi$ is $d_\pi e^{-2s\delta_\pi^2(u + a_\pi)^2}$ by \eqref{eq:inverse-projector}.
+    In the correlation at shift $v$, the orthogonality calculation of Lemma~\ref{lem:inverse-displacement} pairs only conjugate types and leaves $d_\pi e^{i a_\pi v} C_\pi^A(l, k)$.
+    The two envelopes contribute
+    \[
+        \frac{1}{\delta_O} \int_{\R} b_s(t)b_s(t + y)\,dt
+        = \frac{1}{\delta_O\sqrt{8\pi s}} e^{-zy^2}.
+    \]
+    This gives the prime term with its indicated sign.
+    The cutoff argument of Section~\ref{sec:product} applies at every fixed $s > 0$.
+    In fact the Gaussian envelopes majorize the truncated correlations by $O_{G, s}(e^{-v^2/(8sD^2)})$, and two integrations by parts give uniform quadratic decay of the truncated transforms.
+    This justifies passage to the limit by \cite[Lemma~5.1]{I} and the gamma bounds in that proof.
+
+    For every entry and $\Rea z \ge \sigma > 0$ the sum over triples without the prefactor admits the majorant
+    \[
+        |G|\sum_{m \ge 2} \frac{\log m}{\sqrt{m}}
+            e^{-\sigma(\log m)^2/D^2}
+        \le |G| e^{D^2/\sigma}\sum_{m \ge 2} m^{-2}.
+    \]
+    Indeed $m = l^k$ determines $l, k$, $|C_\pi^A(l, k)| \le d_\pi$, $\sum_\pi d_\pi^2 = |G|$ and $\sigma v^2/D^2 \ge 2v - D^2/\sigma$.
+    The derivative series has an effective tail by using $\sigma/2$ in the same bound.
+    On $1/2 \le s \le 1$ the completion integrals and their first derivatives in $s$ have effective Gaussian tails by $|\gamma_j(u)| \le 6(1 + |u|)$.
+    On bounded intervals of $u$, the digamma series in Section~\ref{sec:product} has a computable uniform remainder by comparison with $\sum_{m \ge 1} m^{-2}$.
+    Its finite sums admit certified quadrature by elementary derivative bounds.
+    These estimates prove the computability assertions.
+    They also compute the common shift of Lemma~\ref{lem:positive-seam} by using the two trivial-type Gaussian profiles, with conductor one, even parity and all local traces one.
+
+    \emph{Separation.}
+    The mass terms cancel.
+    Integrating the conductor part as in Corollary~\ref{cor:field} gives
+    \[
+        c = \frac{1}{2} \sum_\pi \frac{d_\pi}{\delta_\pi}\Delta\log N_\pi
+        \qquad\text{in the scaled difference}.
+    \]
+    This is $O_G(U)$ by the bounds on the polynomial discriminants.
+    For the gamma part the dimensions are fixed, so only the difference of the two parities enters.
+    By \eqref{eq:parity},
+    \[
+        b(u) = \gamma_1(u) - \gamma_0(u) = \frac{\pi}{2\cosh(\pi u)}.
+    \]
+    For real $z > 0$ use
+    \[
+        \sqrt{8\pi s}\, e^{-2s\delta_\pi^2(u + a_\pi)^2}
+        = \int_{\R} e^{-zy^2} e^{i\delta_\pi y(u + a_\pi)}\,dy.
+    \]
+    The integrals interchange absolutely since $\int_{\R} b(u)\,du = \pi/2$.
+    Folding at zero gives \eqref{eq:heat-measure} with
+    \[
+        g(y) = \sum_\pi d_\pi \Delta e_\pi
+            \int_{\R} b(u)\cos\bigl(\delta_\pi y(u + a_\pi)\bigr)\,\frac{du}{\pi}.
+    \]
+    This density is continuous with the stated bound since $\sum_\pi d_\pi |\Delta e_\pi| \le |G|$.
+    The estimates for the three parts yield the effective variation bound and locally uniform convergence on $\Rea z > 0$, hence holomorphy.
+
+    If $F$ vanished identically, the finite signed measure $e^{-y^2}\,d\mu(y)$ pushed forward to $[0, 1]$ by $y \mapsto e^{-y^2}$ would have every moment zero by evaluation at $z = 1, 2, \ldots$.
+    By polynomial approximation the pushforward would be zero.
+    The map is injective on $[0, \infty)$, and the density contributes no atoms.
+    All positive displacements are distinct by Lemma~\ref{lem:inverse-displacement}, so every $\Delta a(O, l, k)$ would vanish.
+    The phase separation in Theorem~\ref{thm:inverse} would then give equality of all the labeled traces.
+    The splitting and marking arguments of Corollaries~\ref{cor:field} and~\ref{cor:mark} imply equivalence of the marked fields.
+    Here we use only the arithmetic parts of the earlier proofs.
+    Distinct displacements and separation of the phases follow from the two Gelfond--Schneider arguments, and the identification of marked models uses Chebotarev.
+    Neither step requires higher-arity data.
+\end{proof}
+
+\subsection{A computable heat time}
+
+\begin{theorem}[One approximate measurement]
+    \label{thm:one}
+    One can compute a real $s_* \in [1/2, 1]$ from the group data alone.
+    Use either $q = p_{s_*}$ or $q = p_{s_*}^+$, specifying which.
+    From the group data and a rational bound $H \ge h_1(q)$ one can compute a rational tolerance $\eta > 0$ and a rule that, given any rational reading
+    \[
+        |\widetilde{h} - h_1(q)| \le \eta,
+    \]
+    returns a monic irreducible defining polynomial over $\Z$ and the marking up to the equivalence of Corollary~\ref{cor:mark}.
+    The same reading suffices for every labeled local Euler factor, including at ramified primes.
+    If the bound is specified before choosing the parameter, a rational heat time depending on the bound suffices.
+\end{theorem}
+
+\begin{proof}
+    Work with $z = 1/(8s)$ and begin with $I_{-1} = [1/8, 1/4]$.
+    At stage $j \ge 0$ use the finite list of entries for $H_j = 2^j$.
+    Take all pairs of inequivalent marked models with every choice of the extra integers.
+    By Lemma~\ref{lem:laplace} each corresponding $F$ has isolated zeros.
+    We can therefore choose a nondegenerate closed rational interval $I_j$ inside the interior of $I_{j - 1}$, of length at most $2^{-j}$, and a rational $\eta_j > 0$ such that
+    \[
+        |F(z)| > 24\eta_j \qquad (z \in I_j)
+    \]
+    for every comparison at this stage.
+
+    To do this effectively, enumerate rational interior points and evaluation precisions in parallel, using a fixed ordering.
+    At some such point all differences are certified away from zero since the complement of the finite union of zero sets is open dense.
+    Choose $\eta_j$ with strict slack there and shrink to an interval using the effective moduli of continuity.
+    With no comparisons the gap requirement is vacuous.
+    Fix deterministic choices throughout.
+    The nested intervals determine a unique computable real $z_*$, hence a computable $s_* = 1/(8z_*)$, independently of the measured field and of $H$.
+
+    For the given bound take the first $j \ge 0$ with $H_j \ge H$ and use $\eta = \eta_j$.
+    Lemma~\ref{lem:positive-seam} gives $h_1(p_1) \le h_1(q)$, so the true entry occurs.
+    The predictions at $s_*$ for inequivalent marked models differ by more than $4\eta$ since $\sqrt{8\pi s_*} < 6$.
+    For a positive seam add the same computable shift to all predictions.
+    Compute each prediction to absolute error at most $\eta/2$ and select an entry whose rational prediction is closest to $\widetilde{h}$.
+    The true entry is within $3\eta/2$ and every inequivalent model is farther than $5\eta/2$.
+    This determines the marked class even if the extra integers are not uniquely determined.
+    The local trace computation above and Newton's identities then answer any prime query.
+    When the bound is known in advance one may take any rational $z \in I_j$ instead and use $s = 1/(8z)$.
+\end{proof}
+
+A coarse certified measurement can supply $H$, after which the same number may need to be measured more accurately.
+The searches above operate on model predictions and require no length measurements at other heat times.
+
+\subsection{A single reading for an imaginary quadratic field}
+\label{sec:quadratic-reading}
+In this example we choose a small heat time directly for a prescribed discriminant range.
+The last calculation gives a rational input that identifies a field even without the range promise.
+
+Let $F$ be imaginary quadratic, with the two-axis inputs of Section~\ref{sec:product}.
+Write $d = |\operatorname{disc} F|$ and order the characters of $G$ as $\mathbf{1}, \chi$.
+For an integer $K \ge 10^4$ choose
+\[
+    s = \frac{1}{96\pi K^2}, \qquad
+    e^{t/2}p_s^+(t, g) = b_{2s}(t) + (4\sqrt{3} + \chi(g)) b_{3s}(t).
+\]
+This is the positive seam above with $D = \sqrt{3}$, here used at a time depending on $K$.
+Both unary widths are $-(e^{s/2} + 4\sqrt{3} e^{3s/4})$, giving zero adjusted widths.
+Denote the one normalized degree-one length by $h = h_1(p_s^+)$.
+For $(w_4, w_5, w_6) = (1, 8\sqrt{3}, 49)$ define
+\[
+    A_K = \sum_{j = 4}^6 w_j \sqrt{6/j}
+        \left(\log K + \frac{1}{2}\log\frac{6}{\pi j} - \frac{\gamma_{\mathrm{E}}}{2}\right).
+\]
+We claim that
+\begin{equation}
+    \label{eq:quadratic-reading}
+    \big|h - K(A_K + \log d)\big| < 100 .
+\end{equation}
+
+\begin{proof}
+    Apply the two-axis formula \eqref{eq:explicit} with the cutoff justification in Section~\ref{sec:product}.
+    The squared transforms of the trivial and nontrivial components are
+    \[
+        e^{-4su^2} + 8\sqrt{3}e^{-5su^2} + 48e^{-6su^2},
+        \qquad e^{-6su^2},
+    \]
+    respectively.
+    Their parity is even and odd, respectively, since complex conjugation acts nontrivially on $F$.
+    The nontrivial conductor is $d$ by the conductor--discriminant formula in Section~\ref{sec:models}.
+    The conductor term is therefore $(4\sqrt{6\pi s})^{-1}\log d = K\log d$.
+    The mass product is $(e^{s/2} + 4\sqrt{3}e^{3s/4})^2 < 64$.
+
+    A term $e^{-jsu^2}$ contributes the Gaussian correlation
+    $(4\pi js)^{-1/2}\exp(-v^2/(4js))$ at displacement $v$, times a character average of modulus at most one.
+    Thus the prime sum has absolute value at most
+    \[
+        2K\sum_{j = 4}^6 w_j\sqrt{6/j}
+        \sum_{n \ge 2}\frac{\log n}{\sqrt{n}} e^{-4\pi K^2(\log n)^2}
+        \le 160K\, 2^{-K}\left(1 + \frac{2}{K - 1}\right) < 1.
+    \]
+    Indeed the prime powers are distinct, $\log n \le \sqrt{n}$ and the exponential is at most $n^{-K}$.
+
+    For $q = js$ and $a = 1/4$ or $3/4$ according to parity, the gamma term for $e^{-qu^2}$ is
+    \[
+        \frac{1}{4\sqrt{\pi q}}\left(
+            -\log\pi - \gamma_{\mathrm{E}}
+            + \int_0^\infty \frac{e^{-t} - e^{-at - t^2/(16q)}}{1 - e^{-t}}\,dt
+        \right).
+    \]
+    To see this, apply \cite[(5.7.6)]{DLMF} to $a + iu/2$.
+    Integrate each reciprocal in the digamma series as a Laplace integral, sum the geometric series and integrate the Gaussian in $u$.
+    Before the Gaussian integration, the numerator difference is $O((1 + |u|)t)$ near zero and exponentially small at infinity, justifying the exchanges.
+
+    Replacing $e^{-at}/(1 - e^{-t})$ by $1/t$ in the second term of the integrand costs at most $2\sqrt{\pi q}$ in the integral, since both expressions lie between $1/(e^t - 1)$ and $1 + 1/(e^t - 1)$.
+    The resulting integral starting at $\epsilon > 0$ is
+    \[
+        -\log(1 - e^{-\epsilon})
+        - \frac{1}{2}\int_{\epsilon^2/(16q)}^\infty e^{-x}\frac{dx}{x}
+        \longrightarrow \frac{\gamma_{\mathrm{E}}}{2} - \log(4\sqrt{q}),
+    \]
+    by integration by parts and $\Gamma'(1) = -\gamma_{\mathrm{E}}$.
+    Each gamma term thus differs from
+    \[
+        K\sqrt{6/j}
+        \left(\log K + \frac{1}{2}\log\frac{6}{\pi j} - \frac{\gamma_{\mathrm{E}}}{2}\right)
+    \]
+    by at most $1/2$.
+    The combined error is less than $32$ since $\sum_j w_j < 64$.
+    Adding the mass and prime bounds gives \eqref{eq:quadratic-reading}.
+\end{proof}
+
+Given $|\widetilde{h} - h| \le 200$ and $d \le K/1000$, evaluate $\exp(\widetilde{h}/K - A_K)$ to absolute error $1/10$ and round to the nearest integer.
+Indeed the exponent differs from $\log d$ by less than $300/K$, so the exponential differs from $d$ by at most
+\[
+    d\frac{300/K}{1 - 300/K} < \frac{1}{3}.
+\]
+The polynomial $X^2 + d$ then defines the field.
+The scale of the seam changes with $K$.
+
+\begin{example}
+    Take $K = 10^4$ and suppose the certified reading is $5\,497\,900$ with absolute error at most $200$.
+    We have $547.710 < A_K < 547.713$.
+    For reproducibility, bounds for the three summands use the following intervals.
+    \[
+        \begin{array}{c|cc}
+            j & w_j\sqrt{6/j} & \tfrac{1}{2}\log(6/(\pi j)) \\
+            \hline
+            4 & (1.224744, 1.224745) & (-0.369635, -0.369630) \\
+            5 & (15.178932, 15.178933) & (-0.481210, -0.481200) \\
+            6 & 49 & (-0.572370, -0.572360)
+        \end{array}
+    \]
+    Use $3.14159 < \pi < 3.14160$, $9.21034 < \log K < 9.21035$ and $0.57720 < \gamma_{\mathrm{E}} < 0.57722$.
+    To check these bounds, five terms in each alternating arctangent series suffice in $\pi = 16\arctan(1/5) - 4\arctan(1/239)$.
+    After reduction by powers of two, for $1 \le y \le 2$ write $z = (y - 1)/(y + 1)$ and approximate $\log y$ by $2\sum_{j = 0}^8 z^{2j + 1}/(2j + 1)$ with error below $10^{-9}$ by the geometric tail.
+    The trapezoid rule for $1/x$ on successive unit intervals bounds
+    \[
+        0 < \gamma_{\mathrm{E}} -
+        \left(\sum_{j = 1}^{100} \frac{1}{j} - \log 100 - \frac{1}{200}\right)
+        \le \sum_{j \ge 100}\frac{1}{6j^3}
+        \le \frac{1}{6 \cdot 100^3} + \frac{1}{12 \cdot 100^2}.
+    \]
+    By \eqref{eq:quadratic-reading} we obtain $2.047 < \log d < 2.110$ without any prior upper bound on $d$.
+    Since $\log 7 < 2$, $2.079 < \log 8 < 2.080$ and $\log 9 > 2.19$, the only possibility is $d = 8$.
+    Conversely the bounds on $A_K$ and $\log 8$ with \eqref{eq:quadratic-reading} give $5\,497\,790 < h < 5\,498\,030$ for $d = 8$, within the stated error.
+    The field is $\Q(\sqrt{-2})$, with defining polynomial $X^2 + 2$.
+\end{example}
+
+\section{Precision for the heat family}
+\label{sec:heat-precision}
+
+The nested intervals in Theorem~\ref{thm:one} allow a quantitative choice.
+We first detect a prime at which two formal predictions differ, then bound the precision lost in choosing one parameter for all the comparisons.
+
+\begin{theorem}[Polynomial precision for one heat measurement]
+    \label{thm:heat-bits}
+    Under the hypotheses of Theorem~\ref{thm:one}, there is a computable $s_* \in [1/2, 1]$ depending only on the group data with the following property.
+    For either specified seam $p = p_{s_*}$ or $p = p_{s_*}^+$ and a rational bound $H \ge 0$ on $h_1(p)$, one can compute a positive integer $b$ such that one rational reading with absolute error at most $2^{-b}$ recovers the marked field as in that theorem.
+    The required accuracy satisfies
+    \[
+        b \ll_G (1 + H)^5 .
+    \]
+\end{theorem}
+
+\subsection{A lower bound on the largest difference}
+
+\begin{lemma}
+    \label{lem:heat-gap}
+    At any one height $H$ write $U = 1 + H$.
+    Use the list of Lemma~\ref{lem:laplace} at this height.
+    Let $F(z)$ be the scaled difference \eqref{eq:heat-measure} for two inequivalent marked models and any allowed conductor and parity data on each.
+    Then
+    \[
+        \max_{1/8 \le z \le 1/4} |F(z)| \ge \exp(-C_G U^4)
+    \]
+    for some constant depending only on the group data.
+\end{lemma}
+
+\begin{proof}
+    Write $F(z) = \int_{[0, \infty)} e^{-zy^2}\,d\sigma(y)$ as in Lemma~\ref{lem:laplace}.
+    The measure has a bounded density of size $O_G(1)$, a possible atom at zero and the prime-power atoms.
+    In particular
+    \[
+        \int_{[0, \infty)} e^{-y^2/8}\,d|\sigma|(y) \ll_G U.
+    \]
+
+    \emph{A distinguishing atom.}
+    As in the proof of Lemma~\ref{lem:separate-models}, choose the largest dilation $\delta$ at which the two systems of characters pulled back to the compositum differ.
+    Choose a conjugacy class there witnessing a difference.
+    Let $B$ be sufficiently large in terms of $G$ and choose $X \in [BU^2, e^\pi BU^2]$ as follows.
+    For a paired orbit, let $v$ be the nonzero difference on this class of the character values for the type with phase parameter $+1$.
+    Choose $X$ so that $\log X + \arg v \in \pi\Z$.
+    Then throughout $[X, 2X]$,
+    \[
+        |2\operatorname{Re}(e^{i\log l}v)| \ge 2|v|\cos(\log 2) \gg_G 1.
+    \]
+    This last bound is uniform since the nonzero differences belong to a finite set.
+    For a singleton orbit use $X = BU^2$ and the positive minimum separation of distinct character values.
+
+    By Lemma~\ref{lem:dyadic} there are $\gg_G X/\log X$ unramified primes $l$ in this interval with the chosen class.
+    Fix $\xi > 0$ less than $1/2$ and less than every $1 - \delta'/\delta$ for pairs of dilations $\delta' < \delta$.
+    Discard $l$ if $\log l/\delta$ lies within $R = X^{-1 + \xi}$ of any displacement at a smaller dilation or of any displacement at any dilation from a prime dividing either polynomial discriminant.
+    Each smaller dilation gives $O_G(X^{\delta'/\delta})$ possible integers, and the two discriminants give $O_G(U\log X)$ relevant prime powers by the height bound in Lemma~\ref{lem:dyadic}.
+    Each excluded displacement removes $O_G(1 + XR)$ integers $l$ by the mean value theorem.
+    Since $U \le \sqrt{X}$, the total loss is $o_G(X/\log X)$.
+
+    Choose a remaining prime and set
+    \[
+        y_0 = \frac{\log l}{\delta}, \qquad L = \frac{\log X}{\sqrt{X}}.
+    \]
+    The atom at $y_0$ has magnitude $\gg_G L$ by the amplitude in \eqref{eq:heat-measure} and the phase bound above.
+    Throughout $|y - y_0| \le R$ the larger dilations cancel, since the characters there agree on all powers of the common good Frobenius elements.
+    Each other atom in this neighborhood is at $y = \log n/\delta$ for a prime power $n \ne l$ with $n \asymp_G X$.
+    Its magnitude is $O_G(L)$ by the trace bound and its distance from $y_0$ is $\gg_G |n - l|/X$.
+
+    \emph{A polynomial in the Gaussian.}
+    Choose a large constant $K \ge 1$ depending only on $G$.
+    Let
+    \[
+        M = \lceil K X^2 \rceil,\qquad
+        m = \lfloor M/2 \rfloor,\qquad
+        k = \lceil (\log X)^2 \rceil,\qquad
+        N = \lfloor M/(2k) \rfloor.
+    \]
+    Use the trigonometric polynomials
+    \[
+        T_j(t) = \left|\frac{1}{j}\sum_{a = 0}^{j - 1} e^{iat}\right|^2,
+        \qquad Q(t) = T_m(t) T_N(t)^k.
+    \]
+    The geometric sum gives $T_j(t) \le 1$ and $T_j(t) \le \pi^2/(j^2\|t\|^2)$, where $\|t\|$ denotes distance to $2\pi\Z$ and the second bound applies off that set.
+    Thus $Q$ is nonnegative and even of degree at most $M$, with nonnegative Fourier coefficients summing to one.
+    Define
+    \[
+        x(y) = e^{-y^2/(8M)},\qquad
+        \theta(y) = \arccos(2x(y) - 1),\qquad \theta_0 = \theta(y_0).
+    \]
+    For $\theta = \theta(y)$ the sum
+    \[
+        P(x(y)) = Q(\theta - \theta_0) + Q(\theta + \theta_0)
+    \]
+    is a polynomial in $x(y)$ of degree at most $M$, and $P(x(y_0)) \ge 1$.
+    Indeed the absolute values of the cosine coefficients sum to at most two.
+    As a polynomial in $x$, $\cos(j\theta)$ has sum of absolute coefficients at most $7^j$, by the cosine recurrence with multiplier $2(2x - 1)$ whose absolute coefficients sum to six.
+    Thus $P$ has sum of absolute coefficients at most $2 \cdot 7^M$.
+
+    Both angular distances $\|\theta \pm \theta_0\|$ are at least $|\theta - \theta_0|$, since $\theta, \theta_0 \in [0, \pi]$.
+    With $v = y^2/(8M)$,
+    \[
+        \theta'(y) = \frac{1}{\sqrt{2M}}\sqrt{\frac{v}{e^v - 1}}
+        \gg M^{-1/2} \qquad (|y - y_0| \le R),
+    \]
+    since $y_0 = O_G(\log X)$.
+    In this neighborhood $T_m$ gives
+    \[
+        0 \le P(x(y)) \ll \min\{1, 1/(M|y - y_0|^2)\}.
+    \]
+    Outside it, monotonicity gives angular distance $\gg R/\sqrt{M}$.
+    Applying the bound on $T_N^k$ there yields
+    \[
+        P(x(y)) \le 2\left(\frac{C_0 k^2}{M R^2}\right)^k
+        \ll \exp\bigl(-\xi(\log X)^3\bigr)
+    \]
+    for an absolute constant $C_0$ and all sufficiently large $X$, since $M R^2 \ge X^{2\xi}$.
+
+    \emph{Integration.}
+    Integrate $e^{-y^2/8}P(x(y))$ against $\sigma$.
+    Within distance $R$ the Gaussian is uniformly $(1 + o_G(1))e^{-y_0^2/8}$ because $R\log X \to 0$.
+    Apart from this factor the continuous contribution is $O_G(M^{-1/2}) = o_G(L)$ by integration of the local bound.
+    The other atoms in this neighborhood cost
+    \[
+        \ll_G \frac{LX^2}{M} \sum_{h \ge 1} h^{-2} \ll_G L/K
+    \]
+    by the spacing bound, with at most two integers at each distance $h$ from $l$.
+    All outside contributions together cost
+    \[
+        \ll_G U \exp\bigl(-\xi(\log X)^3\bigr)
+        = o_G\bigl(Le^{-y_0^2/8}\bigr)
+    \]
+    by the weighted total variation estimate.
+    For sufficiently large $K$ and then sufficiently large $B$, the integral therefore has magnitude $\gg_G Le^{-y_0^2/8}$.
+    Writing $P(x) = \sum_{j = 0}^M c_j x^j$, the integral equals
+    \[
+        \sum_{j = 0}^M c_j F\!\left(\frac{1}{8} + \frac{j}{8M}\right).
+    \]
+    Divide by the bound on $\sum_j |c_j|$ and use $M \ll_G U^4$ to conclude.
+\end{proof}
+
+\subsection{A common interval of separation}
+
+\begin{lemma}
+    \label{lem:heat-interval}
+    Let $B \ge 1$ functions be holomorphic on a neighborhood of $|w| \le 5/2$, each with positive sup norm on $[-1, 1]$.
+    Assume a common rational upper bound $M \ge 1$ for their moduli on the disk and computable values at rational points of the real interval.
+    Denote the least of their real sup norms by $d$.
+    Given any nondegenerate closed interval $I \subseteq [-1/8, 1/8]$ with rational endpoints, one can find a positive integer $n \ll 1 + \log(M/d)$ and a closed subinterval of rational endpoints and length $\rho$ on which all moduli exceed $\tau$, where
+    \[
+        K = 2^{\lceil \log_2(2(Bn + 1)) \rceil}, \qquad
+        \rho = |I|/K, \qquad \tau = \frac{2^{-n}}{n}(\rho/2)^{n - 1}.
+    \]
+    No input bound on $d$ is needed.
+    For an empty list take $B = 0$, $n = 1$ and either half of $I$.
+\end{lemma}
+
+\begin{proof}
+    For a nonempty list, Cauchy's estimate on circles of radius one gives the derivative bound $M$ on $[-1, 1]$.
+    Take the first $n \ge 1$ such that on the grid of mesh $2^{-n}$ there, each function has some computed modulus exceeding $6M2^{-n}$, with errors at most $M2^{-n}$.
+    The test succeeds whenever $d > 8M2^{-n}$, giving the asserted bound on $n$, and success implies $d > 5M2^{-n}$.
+
+    Divide $I$ into $K$ equal cells and mark alternate closed cells.
+    If a function $f$ has a point of modulus at most $\tau$ in each of $n$ marked cells, choose one such interpolation node $w_i$ from each.
+    The nodes are separated by at least $\rho$.
+    For $x \in [-1, 1]$ the Lagrange interpolation polynomial has modulus at most $n\tau(2/\rho)^{n - 1} = 2^{-n}$.
+    At any $x$ off the nodes, the interpolation error is
+    \[
+        \frac{1}{2\pi i}\oint_{|\zeta| = 5/2}
+        \frac{f(\zeta)}{\zeta - x}
+        \prod_{i = 1}^n \frac{x - w_i}{\zeta - w_i}\,d\zeta
+    \]
+    by the residue theorem.
+    Its modulus is at most $(5/3)M(9/19)^n$, since $|x - w_i| \le 9/8$, $|\zeta - w_i| \ge 19/8$ and $|\zeta - x| \ge 3/2$.
+    This contradicts the lower bound on $d$.
+
+    At most $B(n - 1)$ marked cells can therefore contain a point of modulus at most $\tau$ for some function.
+    There are more than this many marked cells.
+    Test them all on successively finer rational grids including endpoints, with mesh and evaluation error at most $2^{-k}$ in round $k$.
+    Accept a cell when every computed modulus there exceeds $\tau + (M + 1)2^{-k}$.
+    The derivative bound certifies the result and compactness of a good cell ensures termination.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:heat-bits}]
+    Construct intervals for all stages $i \ge 0$, in the variable $w = 16z - 3$.
+    Start with $I_{-1} = [-1/8, 1/8]$.
+    At height $H_i = 2^i$ write $U_i = 1 + H_i$.
+    For each pair of inequivalent marked models compare every choice of auxiliary data on the two sides, using the functions
+    \[
+        w \longmapsto F\bigl((w + 3)/16\bigr).
+    \]
+    By Lemma~\ref{lem:laplace} none vanishes identically, and since $|w| \le 5/2$ implies $\Rea z \ge 1/32$, that lemma gives a computable rational upper bound $M_i \ll_G U_i$ on this disk, with $M_i \ge 1$.
+    Apply Lemma~\ref{lem:heat-interval} to this list of $B_i$ comparisons on input $I_{i - 1}$, obtaining $I_i$, $n_i$, $K_i$, $\rho_i$ and $\tau_i$.
+    Fix a deterministic order for the grid searches and any ties.
+    These computations use only formal predictions.
+
+    Each interval has at most half the length of its predecessor.
+    Their common point $w_*$ and hence $s_* = 2/(3 + w_*)$ are computable using only the group data.
+    Take the first $j$ with $H_j \ge H$ and choose the least positive integer $b$ with $2^{-b} \le \tau_j/32$.
+    At $s_*$ the unscaled predictions for inequivalent models differ by more than $\tau_j/6$ since $\sqrt{8\pi s_*} < 6$.
+    For the positive seam the common computable shift of Lemma~\ref{lem:positive-seam} leaves all differences unchanged.
+    The list contains the actual model with its true data since $h_1(p_1) \le H$.
+    Evaluate the predictions for the chosen seam to absolute error at most $2^{-b}$.
+    A nearest rational prediction to the input gives the true marked class, since the correct distance is at most $2 \cdot 2^{-b}$ and every competing class gives a larger distance.
+    With only one marked class the field is already determined, and an empty list admits no promised input.
+
+    To bound the precision we apply Lemma~\ref{lem:dyadic} through Lemma~\ref{lem:heat-gap} at each stage $0 \le i \le j$.
+    By the model count, $\log(2 + B_i) \ll_G U_i$.
+    Lemma~\ref{lem:heat-gap} gives $d_i \ge \exp(-C_G U_i^4)$ for each nonempty comparison list, hence $n_i \ll_G U_i^4$ in all cases.
+    It follows that
+    \[
+        \log(1/\rho_j) = \log 4 + \sum_{i = 0}^j \log K_i
+        \ll_G U_j, \qquad
+        \log(1/\tau_j) \ll_G n_j U_j \ll_G U_j^5 .
+    \]
+    Since $U_j \le 2(1 + H)$, this proves the precision bound.
+    The estimate concerns the error of a single normalized degree-one length.
+    It does not bound the cost of constructing the parameter or decoding the field.
+\end{proof}
+
+\clearpage
+\begin{thebibliography}{99}
+    \small
+    \raggedright
+    \setlength{\itemsep}{2pt}
+    \setlength{\parsep}{0pt}
+    \bibitem{DLMF}
+    NIST Digital Library of Mathematical Functions,
+    \href{https://dlmf.nist.gov/5.7.E6}{\S5.7, Series expansions}, equation (5.7.6).
+
+    \bibitem{GS}
+    G.~Molteni,
+    \href{https://sites.unimi.it/molteni/didattica/matematica/advanced_arguments_analytic_number_theory/notes-ATANT-trascendental_numbers.pdf}{Advanced topics in analytic number theory. Transcendental numbers},
+    lecture notes, Universit\`a degli Studi di Milano, version 1.7, Theorem~14.3.
+
+    \bibitem{Ar}
+    OpenAI,
+    \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026/paper.pdf}{Artin holomorphy and positive interpolation},
+    preprint, 25 December 2026 edition.
+
+    \bibitem{I}
+    OpenAI,
+    \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf}{Synthetic arithmetic cohomology I. Construction and Riemann--Roch},
+    preprint, 25 December 2026 edition.
+
+    \bibitem{RB}
+    requirebuzz,
+    \href{https://hexagonmath.org/abs/2612.09402v1}{Detecting quaternionic central zeros from simultaneous cohomology lengths},
+    Hexagon 2612.09402v1, 27 December 2026.
+
+    \bibitem{RBodd}
+    requirebuzz,
+    \href{https://hexagonmath.org/abs/2612.09404v1}{A finite test for odd quaternionic multiplicities from third-length attainable sets},
+    Hexagon 2612.09404v1, 27 December 2026.
+
+    \bibitem{FJ}
+    D.~Fiorilli and F.~Jouve,
+    \href{https://arxiv.org/abs/2001.05428v2}{Distribution of Frobenius elements in families of Galois extensions},
+    arXiv:2001.05428v2, 2022, equation (78).
+
+    \bibitem{MIT14}
+    A.~V.~Sutherland,
+    \href{https://math.mit.edu/classes/18.785/2021fa/LectureNotes14.pdf}{Number Theory I, Lecture 14},
+    MIT 18.785, Fall 2021, Theorems~14.13 and 14.28.
+
+    \bibitem{Bauer}
+    K.~Conrad,
+    \href{https://kconrad.math.uconn.edu/blurbs/gradnumthy/chebappn.pdf}{Primes of degree 1 and congruence conditions},
+    expository notes, Theorem~1 and its proof.
+
+    \bibitem{MIT28}
+    A.~V.~Sutherland,
+    \href{https://math.mit.edu/classes/18.785/2021fa/LectureNotes28.pdf}{Number Theory I, Lecture 28},
+    MIT 18.785, Fall 2021, Theorem~28.9.
+
+    \bibitem{MIT7}
+    A.~V.~Sutherland,
+    \href{https://math.mit.edu/classes/18.785/2021fa/LectureNotes7.pdf}{Number Theory I, Lecture 7},
+    MIT 18.785, Fall 2021, Definition~7.10, Corollary~7.11 and Propositions~7.17--7.18.
+
+    \bibitem{PW}
+    P.~Philippon and M.~Waldschmidt,
+    \href{https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/Durham1986PW.pdf}{Lower bounds for linear forms in logarithms},
+    in A.~Baker (ed.), \emph{New Advances in Transcendence Theory},
+    Cambridge University Press, 1988, pp.~280--312.
+
+    \bibitem{Digamma}
+    NIST Digital Library of Mathematical Functions,
+    \href{https://dlmf.nist.gov/5.5.E4}{\S5.5, Functional relations}, equation (5.5.4).
+
+    \bibitem{KN}
+    J.~Kl\"uners and F.~Nicolae,
+    \href{https://arxiv.org/abs/1509.06883}{Are number fields determined by Artin $L$-functions?},
+    \emph{J. Number Theory} \textbf{167} (2016), 161--168.
+
+    \bibitem{KW}
+    H.~Kadiri and P.-J.~Wong, with an appendix by A.~Fiori,
+    \href{https://arxiv.org/abs/2105.14181}{Primes in the Chebotarev density theorem for all number fields},
+    \emph{J. Number Theory} \textbf{241} (2022), 700--737.
+
+    \bibitem{GM}
+    L.~Greni\'e and G.~Molteni,
+    \href{https://arxiv.org/abs/1906.01994}{Conditional upper bound for the $k$th prime ideal with given Artin symbol},
+    \emph{J. Number Theory} \textbf{213} (2020), 271--284.
+
+    \bibitem{Graphs}
+    OpenAI Codex (GPT-6.3 Astra),
+    \emph{Regular intersections and spectral products for arithmetic seam graphs},
+    companion research draft prepared for Matthew Toeniskoetter, 28 December 2026.
+
+    \bibitem{AAC}
+    L.~Alp\"oge, Anonymous and Claude,
+    \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/projects/14-l-function-zeros/src/Statements/ExtendedRiemannHypothesisProvedB.lean}{Extended Riemann hypothesis}
+    and
+    \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/projects/14-l-function-zeros/src/Statements/ArtinHolomorphyProved.lean}{Artin holomorphy},
+    Lean proofs, Project~14, readable edition by A.~V.~Sutherland, 2026, revision \texttt{d4095ec}.
+    See Sutherland's \href{https://math.mit.edu/~drew/alpoge-anon-claude/projects/14-l-function-zeros/index.html}{verification records for both statements}.
+
+    \bibitem{ERH}
+    OpenAI,
+    \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf}{The extended Riemann hypothesis for Dedekind zeta functions},
+    Theorem~1.1, 11 December 2026, with
+    \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean}{Lean proof},
+    family~384, revision \texttt{0a7d702ba75d}.
+    See A.~V.~Sutherland's \href{https://math.mit.edu/~drew/erh/}{independent verification report}.
+\end{thebibliography}
+
+\end{document}

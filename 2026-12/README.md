@@ -44,6 +44,16 @@ For any almost Dedekind domain, the divisorial ideal group is free abelian exact
 
 OpenAI Codex obtained the construction on 22 November 2026, the freeness criterion on 23 November and the splitting of the principal ideals on 28 December. OpenAI Codex (GPT-6.3 Astra) wrote this research draft for Matthew Toeniskoetter on 28 December 2026. Separate AI agents reviewed the arguments. No human authorship or human verification is claimed.
 
+## Factorization in Krull monoids
+
+### Recovering the class group from products of two atoms
+
+[PDF](pair-maxima/pair-maxima.pdf) · [LaTeX](pair-maxima/pair-maxima.tex) · [Reading guide](pair-maxima/README.md) · [Python verifier](pair-maxima/verify.py) · [Expected output](pair-maxima/output.txt)
+
+For a Krull monoid with finite class group of order at least three and a prime divisor in every class, the maximum factorization lengths of products of two atoms determine the class group when the table retains shared atom arguments. The family of two-by-two matrices detects cyclicity. The groups $C_3^2$ and $C_2^4$ give exactly the same 182 two-by-two matrices, but a three-by-three matrix distinguishes them.
+
+OpenAI Codex obtained the reconstruction theorem on 26 December 2026 and the cyclicity test and finite comparison on 28 December. OpenAI Codex (GPT-6.3 Astra) wrote this draft and verifier for Matthew Toeniskoetter on 28 December 2026. Separate AI agents reviewed the proofs and reproduced the finite computation. No human authorship or human verification is claimed.
+
 ## Polynomial factorization
 
 ### Counterexamples to two conjectures of Roitman on polynomial factorization

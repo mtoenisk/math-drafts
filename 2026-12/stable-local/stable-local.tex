@@ -1,0 +1,529 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={An atomic stable local domain without ACCP},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft in commutative algebra},
+    pdfkeywords={atomic domain, stable domain, ACCP, seminormal domain, pullback, sets of lengths},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\mm}{\mathfrak{m}}
+\newcommand{\Len}{\mathsf{L}}
+\newcommand{\Zf}{\mathsf{Z}}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Frac}{Frac}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{An atomic stable local domain without ACCP}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries An atomic stable local domain without ACCP}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    For every field $k$ we construct a two-dimensional seminormal stable local domain $R$ with quotient field $k(X, Y)$ that is atomic and fails the ascending chain condition on principal ideals.
+    This gives a negative answer to a question of Bashir, Geroldinger and Reinhart.
+    The ring is a specialization of a pullback of Gabelli and Roitman.
+    Its atoms are precisely the elements of $\mm \setminus \mm^2$, where $\mm$ is the maximal ideal.
+    For every nonzero $a \in \mm^2$, the possible factorization lengths are exactly the integers $n \ge 2$ for which $a \in \mm^n$.
+    In particular $X(X - 1)$ has every length at least two.
+    Over $\F_2$ this element has, up to order and associates, a unique factorization of length two and countably infinitely many of each greater length.
+    More generally, if $T$ is a domain containing $k$ with exactly two maximal ideals and their intersection is $xT \ne (0)$, then $k + xT$ is atomic if and only if no nonzero prime ideal of $T$ lies in both maximal ideals.
+    \par\smallskip
+    \noindent\emph{Keywords.} Stable domain, atomic domain, ACCP, seminormality, pullback, sets of lengths.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:main}{A stable local counterexample in dimension two}
+\guideentry{thm:criterion}{Atomicity and sets of lengths in a pullback}
+\guideentry{sec:construction}{Two valuations on the rational function field}
+\guideentry{prop:ring}{The local ring and its normalization}
+\guideentry{sec:stable}{Stability of every nonzero ideal}
+\guideentry{sec:chain}{An infinite chain and explicit factorizations}
+\guideentry{prop:counts}{Counting factorizations at each length}
+\guideentry{sec:credits}{Provenance and references}
+\endgroup
+\clearpage
+
+\section{Atomicity and stability}
+\label{sec:intro}
+Can a local domain be atomic and stable while admitting an infinite strictly ascending chain of principal ideals?
+We give an example over every field.
+The chain and the factorizations can be seen in a single identity.
+For every $n \ge 0$ the element $h = X(X - 1)$ has the factorization
+\begin{equation}
+    \label{eq:opening}
+    X(X - 1) =
+    \bigl(Y(Y - 1)\bigr)^n \cdot
+    \frac{X(Y - 1)}{Y^{n + 1}} \cdot
+    \frac{Y(X - 1)}{(Y - 1)^{n + 1}}.
+\end{equation}
+In the ring constructed below, $Y(Y - 1)$ and both displayed fractions are atoms.
+One can divide $h$ by the same atom indefinitely, and after any number of divisions the quotient is a product of two atoms.
+
+All domains are commutative with identity.
+A nonzero ideal $I$ of a domain $R$ is \emph{stable} if it is invertible as an ideal of its endomorphism ring
+\[
+    (I : I) = \{z \in \Frac(R) \mid zI \subseteq I\}.
+\]
+The domain is \emph{stable} if every nonzero ideal is stable, and \emph{finitely stable} if this holds for every nonzero finitely generated ideal.
+An \emph{atom} is an irreducible element.
+A domain is \emph{atomic} if every nonzero nonunit is a finite product of atoms.
+For a nonzero nonunit $a$ write $\Len_R(a)$ for the set of lengths of its factorizations into atoms, possibly empty.
+
+Let $(R, \mm)$ be a finitely stable local domain other than a field and suppose that $\mm$ is stable.
+Bashir, Geroldinger and Reinhart \cite[Corollary~3.2(3)]{BGR} prove the equivalence of the following conditions.
+\begin{enumerate}[label=\textup{(\roman*)}]
+    \item $\bigcap_{n \ge 1} \mm^n = (0)$.
+    \item $R$ is a bounded factorization domain, meaning that it is atomic and each $\Len_R(a)$ is bounded.
+    \item $R$ satisfies the ascending chain condition on principal ideals \textup{(ACCP)}.
+    \item $R$ is Archimedean, meaning that $\bigcap_{n \ge 1} b^n R = (0)$ for each nonunit $b$.
+\end{enumerate}
+Immediately before Proposition~3.3 they ask whether atomicity forces these conditions.
+The following theorem answers their question.
+
+\begin{theorem}
+    \label{thm:main}
+    For every field $k$ there is a two-dimensional seminormal stable local domain $(R, \mm)$ with quotient field $k(X, Y)$ and residue field $k$ such that $R$ is atomic and fails ACCP.
+    Its normalization is a two-generated $R$-module.
+    The element $x = Y(Y - 1)$ is an atom of $R$ and $h = X(X - 1)$ satisfies
+    \[
+        0 \ne h \in \bigcap_{n \ge 1} x^n R,
+        \qquad \Len_R(h) = \{2, 3, 4, \ldots\}.
+    \]
+\end{theorem}
+
+Dimension two is the least possible.
+In dimension one, finite stability and stability of the maximal ideal already imply stability and the Mori property by \cite[Corollary~3.2(1)--(2)]{BGR}, hence ACCP.
+
+Our construction specializes that of Gabelli and Roitman \cite[Proposition~8.5]{GR}.
+Their result supplies the local structure, normalization and stability of the pullback and explains why it is non-Archimedean when both valuation rings have rank greater than one.
+We give direct proofs for the chosen rings.
+The factorization argument rests on the ability to split an element of the normalization into two factors, each a unit at a different maximal ideal.
+
+\section{Factorizations in a diagonal pullback}
+\label{sec:lengths}
+Let $T$ be a domain containing a field $k$, with exactly two maximal ideals $N_0, N_1$.
+Assume that their intersection is nonzero and principal in $T$.
+Write
+\[
+    \mm = N_0 \cap N_1 = xT, \qquad R = k + \mm.
+\]
+Thus $R$ is the inverse image of the diagonal copy of $k$ under the residue map $T \to T/N_0 \times T/N_1$.
+The residue fields may be larger than $k$.
+If $c \in k^\times$ and $w \in \mm$, then $c + w$ is a unit of $T$ and
+\[
+    (c + w)^{-1} - c^{-1} = -\frac{w}{c(c + w)} \in \mm.
+\]
+Consequently $R$ is local with maximal ideal $\mm$ and residue field $k$.
+
+\begin{theorem}
+    \label{thm:criterion}
+    The atoms of $R$ are precisely the elements of $\mm \setminus \mm^2$.
+    For nonzero $a \in \mm^2$, the following alternatives hold.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item If some prime ideal of $T$ contained in both $N_0$ and $N_1$ contains $a$, then $\Len_R(a) = \varnothing$.
+        \item Otherwise
+        \[
+            \Len_R(a) = \{n \in \N \mid n \ge 2,\ a \in \mm^n\}.
+        \]
+    \end{enumerate}
+    In particular, $R$ is atomic if and only if no nonzero prime ideal of $T$ is contained in both maximal ideals.
+\end{theorem}
+
+\begin{proof}
+    Since $\mm = xT$, we have $\mm^n = x^n T$ for $n \ge 1$, also as powers of the ideal of $R$.
+    A product of two nonunits lies in $\mm^2$, and every nonzero element of $\mm^2 = x\mm$ is such a product.
+    This proves the assertion about atoms.
+    In particular $x$ is an atom.
+
+    Suppose $P$ is a prime ideal of $T$ contained in both maximal ideals.
+    Then $x \notin P$, for otherwise $N_0N_1 \subseteq xT \subseteq P$ would force one maximal ideal to lie in the other.
+    Each $a \in P$ belongs to $xT$ and therefore $a/x \in P$.
+    It follows that $P = xP \subseteq \mm^2$.
+    Thus $P$ contains no atom of $R$, and by primality it contains no product of atoms.
+
+    Now suppose $a$ belongs to no such prime.
+    A factorization of length $n$ forces $a \in \mm^n$.
+    Conversely, fix $n \ge 2$ with $a \in \mm^n$ and let $t = a/x^n \in T$.
+    We claim that
+    \begin{equation}
+        \label{eq:split}
+        t = bc, \qquad b \in T \setminus N_1, \qquad c \in T \setminus N_0.
+    \end{equation}
+    If $t \notin N_1$, take $b = t$ and $c = 1$.
+    Suppose $t \in N_1$.
+    The ideal $tT$ meets the multiplicatively closed set
+    \[
+        (T \setminus N_0)(T \setminus N_1).
+    \]
+    Otherwise a prime containing $tT$ and disjoint from this set would contain $a$ and lie in both maximal ideals.
+    Choose $s_i \in T \setminus N_i$ with $s_0s_1 \in tT$.
+    Then $s_1/t \in T_{N_0}$.
+    Choose $y \in N_0 \setminus N_1$ and let $b = t + ys_1$.
+    This element is a unit in $T_{N_1}$, while $b/t = 1 + y(s_1/t)$ is a unit in $T_{N_0}$.
+    Hence $c = t/b$ belongs to $T_{N_0} \cap T_{N_1} = T$ and is a unit in $T_{N_0}$.
+    This proves~\eqref{eq:split}.
+
+    Neither $b$ nor $c$ lies in $xT$.
+    Thus $xb$ and $xc$ are atoms of $R$, and
+    \begin{equation}
+        \label{eq:length}
+        a = x^{n - 2}(xb)(xc)
+    \end{equation}
+    has length $n$.
+    The criterion for atomicity follows by taking $n = 2$ for every nonzero element of $\mm^2$ in the absence of a common nonzero prime.
+\end{proof}
+
+Thus in the atomic case every reducible nonzero element is a product of two atoms.
+For a fixed element, the powers of $\mm$ containing it tell us exactly how much longer a factorization can be.
+
+\section{Two valuations on a rational function field}
+\label{sec:construction}
+Let $X, Y$ be independent indeterminates over a field $k$, and write $K = k(X, Y)$.
+For $i = 0, 1$ set $X_i = X - i$ and $Y_i = Y - i$.
+For $f \in K^\times$ write
+\[
+    f = X_i^{p_i} u_i, \qquad
+    p_i = \ord_{X_i}(f), \qquad
+    v_i(f) = \bigl(p_i, \ord_{Y_i}(u_i(i, Y))\bigr).
+\]
+Here the first order is taken in $k(Y)(X)$, so $u_i$ is regular and nonzero at $X = i$ as a rational function over $k(Y)$.
+The second order is taken in $k(Y)$.
+These composite valuations have value group $\Z \times \Z$ ordered lexicographically, with the first coordinate dominant.
+Their residue fields are $k$.
+Write $\delta = (0, 1)$ for the least positive value and $0$ for $(0, 0)$ in the table.
+\begin{center}
+    \begin{tabular}{c c c c c}
+        \toprule
+        & $X$ & $Y$ & $X - 1$ & $Y - 1$ \\
+        \midrule
+        $v_0$ & $(1, 0)$ & $\delta$ & $0$ & $0$ \\
+        $v_1$ & $0$ & $0$ & $(1, 0)$ & $\delta$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+The table allows us to prescribe the two values independently.
+In particular, if $v_0(f) = (p, q)$, then $X^pY^q$ has the same value at the first valuation and value zero at the second.
+
+Let $V_i$ be the valuation ring of $v_i$.
+For the rest of the paper take
+\begin{equation}
+    \label{eq:ring}
+    T = V_0 \cap V_1, \qquad x = Y(Y - 1), \qquad
+    \mm = xT, \qquad R = k + \mm.
+\end{equation}
+The two valuation rings are incomparable, as witnessed by $X/(X - 1)$ and its reciprocal.
+Their maximal ideals are $Y_iV_i$ because $v_i(Y_i) = \delta$.
+These are the hypotheses of the diagonal construction in \cite[Proposition~8.5]{GR}.
+
+\begin{proposition}
+    \label{prop:ring}
+    The maximal ideals of $T$ are $N_i = Y_iT$, with $T_{N_i} = V_i$ and $N_0 \cap N_1 = \mm$.
+    The ring $R$ is a two-dimensional seminormal local domain with maximal ideal $\mm$, quotient field $K$ and normalization $T = R + RY$.
+    Moreover $(R : T) = \mm$.
+\end{proposition}
+
+\begin{proof}
+    On $T$ the kernel of the $i$th residue map is $Y_iT$.
+    Indeed, dividing an element of positive $v_i$-value by $Y_i$ leaves both values nonnegative.
+    Each residue map is onto $k$.
+    An element outside the two kernels is a unit of $T$ by taking its reciprocal, so prime avoidance gives the asserted list of maximal ideals.
+    They are comaximal, hence their intersection is $Y_0Y_1T = xT$.
+
+    For nonzero $f \in V_i$, choose $n \ge 0$ large enough that $X_{1 - i}^n f \in V_{1 - i}$.
+    This is possible since the first coordinate of $v_{1 - i}(X_{1 - i})$ is one.
+    The multiplier has value zero at $v_i$, so $f \in T_{N_i}$.
+    The opposite inclusion follows from the description of $N_i$.
+    Both valuation rings have rank two, whence $\dim T = 2$.
+
+    We have $T/\mm \cong k \times k$, with $Y$ mapping to $(0, 1)$ and $R$ mapping onto the diagonal.
+    In particular $T = R + RY$, so $T$ is integral over $R$ and $\dim R = \dim T$.
+    Section~\ref{sec:lengths} gives locality.
+    Since $xT \subseteq R$, both rings have the same quotient field $K$.
+    The intersection of the two valuation rings is integrally closed, so it is the normalization of $R$.
+    The conductor contains $\mm$ and is proper since $Y \notin R$, giving equality.
+
+    Finally, if $z \in K$ satisfies $z^2, z^3 \in R$, then $z$ is integral over $R$ and belongs to $T$.
+    Its residues $a, b \in k$ satisfy $a^2 = b^2$ and $a^3 = b^3$.
+    Either both vanish or division gives $a = b$.
+    Thus $z \in R$, proving seminormality.
+\end{proof}
+
+\begin{corollary}
+    \label{cor:atomic}
+    The domain $R$ is atomic.
+    For nonzero $a \in \mm^2$ its set of lengths is $\{n \ge 2 \mid a \in \mm^n\}$.
+\end{corollary}
+
+\begin{proof}
+    Every nonzero $t \in T$ admits the splitting~\eqref{eq:split}.
+    Indeed, for $v_0(t) = (p, q)$ take $b = X^pY^q$ and $c = t/b$.
+    The table gives $v_1(b) = v_0(c) = 0$ and both factors belong to $T$.
+    Thus no nonzero prime of $T$ can lie in both maximal ideals, and Theorem~\ref{thm:criterion} applies.
+\end{proof}
+
+\begin{remark}
+    \label{rem:shared}
+    The use of different first coordinates matters.
+    Keep the two orders at $Y = 0, 1$ but take the $X$-adic order first in both valuations.
+    The same residue calculation still gives two maximal ideals with intersection $xT$ for the modified ring $T$.
+    Now the elements of positive $X$-adic order, together with zero, form a prime ideal of $T$ contained in both maximal ideals.
+    In this pullback $X$ belongs to every power of $\mm$ and has no factorization into atoms.
+\end{remark}
+
+\section{Stability of the local ring}
+\label{sec:stable}
+We return to the rings in~\eqref{eq:ring}.
+Each $V_i$ is strongly discrete, meaning that no nonzero prime ideal is idempotent.
+Its maximal ideal is principal and the square of its height-one prime misses $X_i$.
+Stability of $R$ therefore follows from Gabelli and Roitman \cite[Proposition~8.5(4)--(5)]{GR}.
+We give a direct proof that includes ideals with no finite set of generators.
+
+\begin{lemma}
+    \label{lem:extension}
+    Every nonzero ideal $J$ of $T$ is principal over $(J : J)$.
+    If $J$ is not principal over $T$, then $\dim_k(J/xJ) \le 1$.
+\end{lemma}
+
+\begin{proof}
+    In $V_i$ the values of nonzero elements of $JV_i$ form a nonempty final segment of the nonnegative cone of $\Z \times \Z$.
+    Let $p_i$ be the least first coordinate that occurs.
+    The second coordinates at $p_i$ either have a minimum $q_i$ or run through all of $\Z$.
+
+    In the first case let $E_i = V_i$.
+    In the second case we must have $p_i > 0$.
+    Choose $q_i = 0$ and let $E_i$ be the valuation ring of $\ord_{X_i}$ alone.
+    In both cases the element
+    \[
+        d = X_0^{p_0} Y_0^{q_0} X_1^{p_1} Y_1^{q_1}
+    \]
+    satisfies $JV_i = dE_i$.
+    Indeed, in the first case the condition is $v_i(f) \ge (p_i, q_i)$, and in the second it is simply $\ord_{X_i}(f) \ge p_i$.
+    Intersecting the two maximal localizations gives
+    \[
+        J = JV_0 \cap JV_1 = dE, \qquad E = E_0 \cap E_1.
+    \]
+    The first equality holds for arbitrary ideals, since for $f \in K \setminus J$ the proper ideal $\{t \in T \mid tf \in J\}$ is contained in some maximal ideal of $T$.
+    Now $(J : J) = (E : E) = E$.
+
+    Since $N_0$ and $N_1$ are comaximal with product $xT$, the Chinese remainder theorem gives
+    \[
+        J/xJ \cong J/N_0J \oplus J/N_1J.
+    \]
+    Each summand $J/N_iJ$ is a vector space over $T/N_i$ and is unchanged by localization at $N_i$.
+    It is therefore isomorphic to $dE_i/Y_i dE_i$.
+    This space has dimension one over $k$ when $E_i = V_i$, and is zero otherwise since $Y_i$ is then a unit of $E_i$.
+    If both summands survive, $E = T$ and $J = dT$.
+\end{proof}
+
+\begin{proposition}
+    \label{prop:stable}
+    Every nonzero ideal of $R$ is either principal over $R$ or an ideal of $T$.
+    In particular $R$ is stable.
+\end{proposition}
+
+\begin{proof}
+    Let $I$ be a nonzero ideal of $R$ and set $J = IT$.
+    Since $xT \subseteq R$, we have
+    \[
+        xJ \subseteq I \subseteq J.
+    \]
+    The $k$-subspace $I/xJ$ generates $J/xJ$ over $T/xT$.
+    If $\dim_k(J/xJ) \le 1$, this forces $I/xJ = J/xJ$ and hence $I = J$.
+
+    Otherwise Lemma~\ref{lem:extension} gives $J = dT$.
+    After division by $d$, the image of $d^{-1}I$ in $T/xT \cong k \times k$ is a $k$-subspace generating the whole ring as an ideal.
+    If it is the whole space, again $I = J$.
+    The only other possibility is a line spanned by a vector with both coordinates nonzero.
+    Lift a generator of that line to $w \in d^{-1}I$.
+    Then $w$ is a unit of $T$, and $wR$ and $d^{-1}I$ both contain $xT$ and have the same image modulo $xT$.
+    Thus $I = dwR$.
+
+    Principal ideals are stable, and Lemma~\ref{lem:extension} handles the case $I = J$.
+\end{proof}
+
+\section{The chain and the factorizations}
+\label{sec:chain}
+For a nonzero nonunit $a \in R$ write $v_i(a) = (p_i, q_i)$.
+Since $v_i(x) = \delta$ at both valuations, we have
+\[
+    a \in \mm^n \quad\Longleftrightarrow\quad
+    v_i(a) \ge (0, n) \text{ for } i = 0, 1.
+\]
+The supremum of the lengths of decompositions of $a$ into nonunits is
+\[
+    d(a) = \min\{q_i \mid p_i = 0\}, \qquad \min\varnothing = \infty.
+\]
+Indeed, membership in $\mm^n = x^{n - 1}\mm$ suffices for a product of $n$ nonunits.
+By Corollary~\ref{cor:atomic} we obtain
+\begin{equation}
+    \label{eq:all}
+    \Len_R(a) =
+    \begin{cases}
+        \{1\} & \text{if } d(a) = 1,\\
+        \{2, \ldots, d(a)\} & \text{if } 2 \le d(a) < \infty,\\
+        \{2, 3, 4, \ldots\} & \text{if } d(a) = \infty.
+    \end{cases}
+\end{equation}
+For instance, $d(x^m) = m$ for $m \ge 1$.
+For $2 \le n \le m$ the length $n$ can be seen in the factorization
+\[
+    x^m = x^{n - 2}\bigl(xY^{m - n}\bigr)\bigl(x(Y - 1)^{m - n}\bigr).
+\]
+The last two factors have value $\delta$ at $v_1$ and $v_0$, respectively.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+    Proposition~\ref{prop:ring}, Corollary~\ref{cor:atomic} and Proposition~\ref{prop:stable} give the ring properties and atomicity.
+    Let $h = X(X - 1)$ and $h_n = h/x^n$ for $n \ge 0$.
+    Both valuations of $h_n$ equal $(1, -n)$, which is greater than $(0, m)$ for every integer $m$.
+    Thus $h_n \in \mm$ for all $n$, and $h \in \bigcap_{n \ge 1} x^nR$.
+    Since $h_n = xh_{n + 1}$ and $x$ is a nonunit, we have
+    \[
+        hR \subsetneq h_1R \subsetneq h_2R \subsetneq \cdots.
+    \]
+    This proves failure of ACCP and of the Archimedean property.
+
+    Equation~\eqref{eq:all} gives the claimed set of lengths.
+    To verify the individual factorizations in~\eqref{eq:opening}, let
+    \[
+        \alpha_n = \frac{X(Y - 1)}{Y^{n + 1}},
+        \qquad
+        \beta_n = \frac{Y(X - 1)}{(Y - 1)^{n + 1}}.
+    \]
+    Then
+    \[
+        \begin{aligned}
+            v_0(\alpha_n) &= (1, -n - 1), & v_1(\alpha_n) &= \delta,\\
+            v_0(\beta_n) &= \delta, & v_1(\beta_n) &= (1, -n - 1).
+        \end{aligned}
+    \]
+    Each fraction lies in $\mm \setminus \mm^2$ and is therefore an atom.
+    Their product is $h_n$, as required.
+\end{proof}
+
+The atoms $\alpha_n$ are pairwise nonassociate because their $v_0$-values are distinct.
+Thus $h$ also has infinitely many nonassociate irreducible divisors.
+
+\paragraph{A nonatomic subring.}
+The example concerns ordinary atomicity.
+That $R$ fails to be hereditarily atomic follows from Coykendall, Gotti and Hasenauer \cite[Theorem~6.4(4)]{CGH}, since $h$ is transcendental over $k(x)$.
+Here one can see a nonatomic subring directly.
+Let
+\[
+    A = k[x] + P, \qquad P = h k[x, x^{-1}, h].
+\]
+All $h/x^n$ belong to $R$, so $A \subseteq R$.
+Algebraic independence of $x$ and $h$ gives $A/P \cong k[x]$.
+Thus $P$ is a nonzero prime of $A$ and $x$ is a nonunit.
+Since $P = xP$, no element of $P$ is an atom of $A$ and $h$ has no atomic factorization in $A$.
+
+\clearpage
+\subsection{The number of factorizations of a fixed length}
+Write $\Zf_\ell(a)$ for the factorizations of $a$ of length $\ell$ up to order and associates.
+
+\begin{proposition}
+    \label{prop:counts}
+    For every nonzero $a \in \bigcap_{n \ge 1} \mm^n$,
+    \[
+        |\Zf_2(a)| = |k^\times|, \qquad
+        |\Zf_\ell(a)| = \max\{\aleph_0, |k|\} \quad (\ell \ge 3).
+    \]
+\end{proposition}
+
+\begin{proof}
+    In a factorization $a = bc$ into atoms, each factor has value $\delta$ at one valuation.
+    Since both first coordinates of $a$ are positive, these valuations must be different.
+    Thus there is a unique ordering with
+    \[
+        v_0(b) = v_0(a) - \delta, \quad v_1(b) = \delta,
+        \qquad v_0(c) = \delta, \quad v_1(c) = v_1(a) - \delta.
+    \]
+    Fix one such factorization.
+    All others with this ordering are exactly the pairs $(bw, c/w)$ with $w \in T^\times$, since a quotient of elements with equal values at both valuations is a unit of $T$.
+    Two choices give associate factors precisely when their ratio lies in $R^\times$.
+    Taking the ratio of residues gives $T^\times/R^\times \cong k^\times$, since every pair of nonzero residues lifts to a unit and equal residues characterize the units of $R$ among those of $T$.
+
+    For $\ell \ge 3$, factor $a/x^{\ell - 2} = bc$ with the same ordering convention.
+    Adjoining $\ell - 2$ copies of $x$ preserves distinct factorizations by cancellation of multisets, giving at least $|k^\times|$ choices.
+    Also, for every $j \ge 1$,
+    \[
+        a = x^{\ell - 3}(xY^j)(b/Y^j)c.
+    \]
+    The two altered factors have value $\delta$ at $v_1$ and positive value at $v_0$, so both are atoms.
+    Only $b/Y^j$ has positive first coordinate at $v_0$, and its second coordinate varies with $j$.
+    Thus we get infinitely many distinct factorizations.
+    Finally, $|k(X, Y)| = \max\{\aleph_0, |k|\}$ bounds the number of tuples of any fixed finite length.
+\end{proof}
+
+Over $\F_2$, every such $a$ has one factorization of length two and countably infinitely many of each greater length, up to order and associates.
+
+\section*{Provenance}
+\phantomsection
+\label{sec:credits}
+The construction specializes Gabelli and Roitman's pullback \cite[Proposition~8.5]{GR}.
+The example, its atomicity proof and~\eqref{eq:opening} were recorded by 27 August 2026.
+OpenAI Codex (\mbox{GPT-6.3 Astra}) wrote this draft on 28 December 2026 and derived Theorem~\ref{thm:criterion}, formula~\eqref{eq:all} and Proposition~\ref{prop:counts}.
+No human authorship or human verification is claimed.
+
+\begin{thebibliography}{9}
+    \bibitem{BGR}
+    A.~Bashir, A.~Geroldinger and A.~Reinhart,
+    \emph{On the arithmetic of stable domains},
+    \href{https://doi.org/10.1080/00927872.2021.1929275}{Comm. Algebra \textbf{49} (2021), 4763--4787}.
+    \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC8404687/}{Full text}.
+
+    \bibitem{CGH}
+    J.~Coykendall, F.~Gotti and R.~E.~Hasenauer,
+    \emph{Hereditary atomicity in integral domains},
+    \href{https://doi.org/10.1016/j.jpaa.2022.107249}{J. Pure Appl. Algebra \textbf{227} (2023), 107249}.
+    Numbering follows \href{https://arxiv.org/abs/2112.00264}{arXiv:2112.00264}.
+
+    \bibitem{GR}
+    S.~Gabelli and M.~Roitman,
+    \emph{On finitely stable domains, II},
+    \href{https://doi.org/10.1216/jca.2020.12.179}{J. Commut. Algebra \textbf{12} (2020), 179--198}.
+    Numbering follows the combined preprint \href{https://arxiv.org/abs/1403.1394}{arXiv:1403.1394}.
+\end{thebibliography}
+\end{document}

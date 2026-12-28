@@ -9,6 +9,10 @@ Research drafts collected by Matthew Toeniskoetter. Each monthly index gives aut
 - [A hereditarily atomic ring of algebraic integers without ACCP](2026-12/ha-integers/ha-integers.pdf) · [Lean guide and sources](2026-12/ha-integers/README.md)
 - [Hereditary atomicity without ACCP in every prime characteristic](2026-12/ha-prime/ha-prime.pdf) · [Lean guide and sources](2026-12/ha-prime/README.md)
 
+### Polynomial factorization
+
+- [Counterexamples to two conjectures of Roitman on polynomial factorization](2026-12/roitman/roitman.pdf) · [Lean guide and sources](2026-12/roitman/README.md)
+
 ### Synthetic arithmetic cohomology
 
 - [Recovering Galois fields from a single arithmetic cohomology length](2026-12/galois-rigidity/galois-rigidity.pdf) · [LaTeX](2026-12/galois-rigidity/galois-rigidity.tex)

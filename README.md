@@ -41,9 +41,16 @@ Research drafts collected by Matthew Toeniskoetter. Each monthly index gives aut
 
   For an odd prime $p$, a class of order $p^e$ over a totally real Galois field becomes principal in an extension of the least possible degree $p^e$ obtained by adjoining $e$ rational cyclic fields of degree $p$.
 
+### Artin L-functions and number fields
+
+- [Simultaneous Simple Central Zeros in Hamiltonian 2-Extensions](2026-12/hamiltonian-2-extensions/hamiltonian-2-extensions.pdf) · [LaTeX](2026-12/hamiltonian-2-extensions/hamiltonian-2-extensions.tex)
+
+  For each fixed Hamiltonian $2$-group, a positive lower proportion of its Galois extensions of $\mathbb Q$ have a simple central zero for every nonlinear irreducible Artin $L$-function, with a common gap to the other zeros.
+
 ### Synthetic arithmetic cohomology
 
 - [Recovering Galois fields from a single arithmetic cohomology length](2026-12/galois-rigidity/galois-rigidity.pdf) · [LaTeX](2026-12/galois-rigidity/galois-rigidity.tex)
 - [Regular intersections and spectral products for arithmetic seam graphs](2026-12/seam-graphs/seam-graphs.pdf) · [LaTeX](2026-12/seam-graphs/seam-graphs.tex)
+- [Concentration and variation in synthetic arithmetic cohomology](2026-12/concentration/concentration.pdf) · [LaTeX](2026-12/concentration/concentration.tex)
 
-The [December notes](2026-12/README.md#synthetic-arithmetic-cohomology) explain how these two papers fit together, which analytic inputs have Lean proofs, and how to reproduce the computations.
+The [December notes](2026-12/README.md#synthetic-arithmetic-cohomology) explain how these three papers fit together, which analytic inputs have Lean proofs, and how to reproduce the computations.

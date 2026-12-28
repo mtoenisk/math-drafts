@@ -1,0 +1,814 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={Completely unbounded almost Dedekind domains and divisorial ideals},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft in commutative algebra},
+    pdfkeywords={almost Dedekind domain, complete unboundedness, finite factorization, divisorial ideal, free abelian group},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Div}{Div}
+\DeclareMathOperator{\Prin}{Prin}
+\DeclareMathOperator{\Cl}{Cl}
+\newcommand{\cc}{\mathfrak{c}}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\Max}{Max}
+\DeclareMathOperator{\Inv}{Inv}
+\DeclareMathOperator{\Int}{Int}
+\newcommand{\N}{\mathbb{N}}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Spec}{Spec}
+\newcommand{\Z}{\mathbb{Z}}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Completely unbounded almost Dedekind domains}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries Completely unbounded almost Dedekind\\domains and divisorial ideals}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    We construct an almost Dedekind domain $D$ between $\Z[t]$ and $\Q[t]$ in which every nonzero nonunit has unbounded orders at the maximal ideals.
+    Every nonzero element of $D$ has only finitely many divisors, even before passage to associates.
+    Thus every subring is a finite factorization domain, answering both of Hasenauer's questions on complete unboundedness.
+    Each rational prime $p$ is an atom whose local orders above $p$ run through all positive integers.
+    We also prove that the group of divisorial fractional ideals of an almost Dedekind domain is free abelian if and only if each nonzero element has bounded orders.
+    The converse to Spirito's freeness theorem follows by embedding a group of integer sequences into the divisorial ideal group.
+    For the domain $D$, the Picard group is free of countably infinite rank, while the divisorial class group is nonfree even though all its countable subgroups are free.
+    Its quotient by the Picard group has a rational vector space of dimension $2^{\aleph_0}$ as a direct summand.
+    \par\smallskip
+    \noindent\emph{Keywords.} Almost Dedekind domain, complete unboundedness, finite factorization, divisorial ideal, free abelian group.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:construction}{Complete unboundedness and finite factorization}
+\guideentry{thm:free}{Freeness of the divisorial ideal group}
+\guideentry{thm:contrast}{The Picard group and the divisorial class group of the example}
+\guideentry{sec:local}{Ramified evaluation points and the maximal localizations}
+\guideentry{sec:finite}{Orders of vanishing and divisors of a polynomial}
+\guideentry{ex:int}{Comparison with integer-valued polynomials}
+\guideentry{lem:embed}{Embedding groups of integer sequences}
+\guideentry{lem:factorial}{The obstruction to freeness}
+\guideentry{sec:classes}{Quotients by invertible and principal ideals}
+\guideentry{sec:specific}{Divisibility in the class group of the example}
+\guideentry{sec:credits}{Provenance}
+\endgroup
+\clearpage
+
+\section{Two questions about local orders}
+\label{sec:intro}
+Can an atom have arbitrarily large orders of vanishing in the localizations of a single domain?
+In the example below, the only divisors of the integer $2$ are $1, -1, 2, -2$.
+Yet for every $n \ge 1$ there is a maximal ideal $M$ at which $2$ generates the $n$th power of the maximal ideal of the local ring.
+The same phenomenon occurs for every rational prime.
+
+An \emph{almost Dedekind domain} is a domain $R$, other than a field, such that $R_M$ is a discrete valuation ring for every maximal ideal $M$.
+Write $v_M$ for its valuation, normalized to have value group $\Z$.
+For nonzero $a \in R$ consider the function
+\[
+    \Max(R) \longrightarrow \Z_{\ge 0}, \qquad M \longmapsto v_M(a).
+\]
+The domain is \emph{bounded} if this function is bounded for each $a$, with a bound allowed to depend on $a$.
+It is \emph{completely unbounded} if the function is unbounded for every nonzero nonunit.
+
+Hasenauer asks whether completely unbounded almost Dedekind domains exist and whether one can be atomic \cite[p.~74, after Theorem~3.15]{Hasenauer}.
+An \emph{atomic} domain is one in which each nonzero nonunit is a product of irreducibles, also called \emph{atoms}.
+An atomic domain is a \emph{finite factorization domain} if each nonzero nonunit has only finitely many such factorizations up to order and associates.
+All subrings in this paper contain the identity.
+
+\begin{theorem}
+    \label{thm:construction}
+    There is a countable almost Dedekind domain
+    \[
+        \Z[t] \subseteq D \subseteq \Q[t]
+    \]
+    with fraction field $\Q(t)$ and zero Jacobson radical satisfying the following properties.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item For each nonzero nonunit $f \in D$ there is a rational prime $p$ such that $v_M(f)$ is unbounded as $M$ ranges over the maximal ideals containing $p$.
+        \item Every nonzero element has only finitely many divisors in $D$.
+        In particular, every subring of $D$ is a finite factorization domain.
+        \item Every rational prime $p$ is an atom of $D$, and $\{v_M(p) \mid M \in \Max(D),\ p \in M\} = \{1, 2, 3, \ldots\}$.
+    \end{enumerate}
+\end{theorem}
+
+Spirito proved that complete unboundedness forces the Jacobson radical to vanish \cite[Corollary~4.9]{Boundness}.
+Coykendall and Hasenauer discuss the existence question again in their survey \cite[before Theorem~7.7]{CH}.
+The construction uses two features of $p$-adic evaluation.
+A sequence of increasingly ramified arguments makes the normalized orders grow even when the ordinary $p$-adic valuation stays constant.
+Testing every residue class bounds the denominators that occur among rational multiples of a fixed polynomial.
+These bounds give finiteness of the actual divisors.
+
+A single element with unbounded orders also has consequences for the ideal theory of the ring.
+Write $\Div(R)$ for the group of nonzero divisorial fractional ideals with divisorial multiplication, and $\Inv(R)$ for its subgroup of invertible fractional ideals.
+
+\begin{theorem}
+    \label{thm:free}
+    For every almost Dedekind domain $R$, the group $\Div(R)$ is free abelian if and only if $R$ is bounded.
+\end{theorem}
+
+Spirito proved that boundedness implies freeness \cite[Corollary~3.7 and Proposition~3.9]{Boundness}, \cite[Corollary~4.11(a)]{Residual}.
+For the converse, we choose disjoint regions of $\Max(R)$ on which the orders of one element allow successively larger powers of invertible ideals.
+Taking suprema gives a copy of the group of all integer sequences $(z_i)_{i \ge 1}$ with $|z_i| \le C i!$ for some $C$.
+This group cannot be free.
+
+Write $\Prin(R)$ for the group of nonzero principal fractional ideals.
+The distinction between the two class groups
+\[
+    \Pic(R) = \Inv(R)/\Prin(R), \qquad
+    \Cl_v(R) = \Div(R)/\Prin(R)
+\]
+matters even in the example of Theorem~\ref{thm:construction}.
+Write $\cc = 2^{\aleph_0}$ and let $\Q^{(\cc)}$ denote the direct sum of $\cc$ copies of $\Q$.
+
+\begin{theorem}
+    \label{thm:contrast}
+    For the domain $D$ of Theorem~\ref{thm:construction}, the principal ideals form a direct summand of $\Div(D)$.
+    The group $\Cl_v(D)$ embeds in $\Z^{\N}$ and is nonfree, although all its countable subgroups are free.
+    The group $\Pic(D)$ is free of countably infinite rank.
+    The quotient $\Cl_v(D)/\Pic(D)$ has a direct summand isomorphic to $\Q^{(\cc)}$.
+\end{theorem}
+
+The assertion about the quotient holds for every countable unbounded almost Dedekind domain.
+The splitting uses the first three ramified points in each residue class.
+Their orders allow us to recover the exponent of each irreducible polynomial in a rational function.
+
+\section{Ramified evaluation points}
+\label{sec:local}
+Let $K = \Q(t)$.
+For each rational prime $p$, let $w_p$ be the additive valuation on $\mathbb{C}_p$, the completion of an algebraic closure of $\Q_p$, with $w_p(p) = 1$ and $w_p(0) = \infty$.
+For each $r \in \F_p$, choose $\alpha_{p, r} \in \Z_p$ transcendental over $\Q$ and congruent to $r$ modulo $p$.
+Each residue class is uncountable, whereas the elements algebraic over $\Q$ form a countable set.
+For $i \ge 1$, let $e_i = i + 1$ and choose $\pi_{p, i}$ with $\pi_{p, i}^{e_i} = p$.
+Define
+\[
+    y_{p, r, i} = \alpha_{p, r} + p^i \pi_{p, i},
+    \qquad
+    Y_p = \bigcup_{r \in \F_p}
+    \bigl(\{\alpha_{p, r}\} \cup \{y_{p, r, i} \mid i \ge 1\}\bigr).
+\]
+The equality $w_p(y_{p, r, i} - \alpha_{p, r}) = i + 1/e_i$ gives convergence to the center $\alpha_{p, r}$.
+Thus $Y_p$ is compact, being a finite union of convergent sequences together with their limits.
+Every $y \in Y_p$ is transcendental over $\Q$, since it differs from a transcendental number by an algebraic number.
+Evaluation at $y$ therefore embeds $K$ in $\mathbb{C}_p$.
+For nonzero $f \in K$, the function $y \mapsto w_p(f(y))$ is locally constant on $Y_p$, since $f$ has neither a zero nor a pole there.
+In particular, this function has finite image.
+
+For $y \in Y_p$, let $V_{p, y} = \{f \in K \mid w_p(f(y)) \ge 0\}$.
+Define
+\[
+    D_p = \Q[t] \cap \bigcap_{y \in Y_p} V_{p, y},
+    \qquad D = \bigcap_p D_p.
+\]
+All points of $Y_p$ are integral over the valuation ring $\Z_p$, so $\Z[t] \subseteq D \subseteq \Q[t]$.
+These inclusions give countability and fraction field $K$.
+For a rational constant $c$, membership in $D$ is equivalent to $w_p(c) \ge 0$ for all $p$.
+Hence $D \cap \Q = \Z$, and $D^\times = \{1, -1\}$ since the units of $\Q[t]$ are constants.
+
+\begin{lemma}
+    \label{lem:local-values}
+    Each $V_{p, y}$ is a discrete valuation ring (DVR) with residue field $\F_p$.
+    The value group of $w_p$ on the evaluated copy of $K$ is $\Z$ at $y = \alpha_{p, r}$ and $e_i^{-1}\Z$ at $y = y_{p, r, i}$.
+    At the latter point the normalized valuation is $e_i w_p$.
+\end{lemma}
+
+\begin{proof}
+    At a center the evaluated field lies in $\Q_p$ and contains $\Q$, so its value group is $\Z$ and its residue field is $\F_p$.
+    At $y_{p, r, i}$ it lies in $\Q_p(\pi_{p, i})$.
+    The polynomial $X^{e_i} - p$ is Eisenstein.
+    In a nonzero expansion $\sum_{j = 0}^{e_i - 1} c_j \pi_{p, i}^j$ over $\Q_p$, the nonzero terms have distinct valuations modulo $\Z$.
+    Thus the valuation lies in $e_i^{-1}\Z$, and only the constant term can contribute to the residue of an integral element.
+    Choose an integer $b \equiv \alpha_{p, r} \pmod{p^{i + 1}\Z_p}$.
+    The two summands in $y_{p, r, i} - b$ have unequal valuations, so $w_p(y_{p, r, i} - b) = i + 1/e_i$.
+    Thus $(t - b)/p^i$ attains value $1/e_i$ in the evaluated field.
+    Its residue field contains the residues of $\Z$ and is contained in $\F_p$.
+\end{proof}
+
+We show directly that each valuation ring occurs as a localization.
+The point is to clear denominators at other arguments without changing the residue at a chosen argument.
+
+\begin{lemma}
+    \label{lem:clear}
+    Let $h \in \Q[t]$ and $y \in Y_p$ satisfy $w_p(h(y)) \ge 0$.
+    There is a polynomial $c \in D_p$ with residue $1$ at $y$ such that $ch \in D_p$.
+\end{lemma}
+
+\begin{proof}
+    If $h \in D_p$, take $c = 1$.
+    Otherwise let $a/b < 0$ be the minimum of $w_p(h(x))$ on $Y_p$, where $a, b \in \Z$ and $b > 0$.
+    Consider the polynomial
+    \[
+        q = 1 - \left(\frac{h^b}{p^a}\right)^{p - 1}.
+    \]
+    At each point attaining the minimum, $h^b/p^a$ is a unit with residue in $\F_p^\times$, so $q$ has positive valuation.
+    At every other point $q$ has residue $1$.
+    In particular $q \in D_p$.
+    By compactness the positive valuations on the minimum set have a positive lower bound.
+    Choose $N$ large enough that $hq^N$ is integral there.
+    All other valuations of $h$ remain unchanged.
+    Replacing $h$ by $hq^N$ therefore eliminates one of the finitely many negative values.
+    Iterating gives the required product of multipliers.
+\end{proof}
+
+\begin{proposition}
+    \label{prop:stalks}
+    The nonzero primes of $D$ are maximal.
+    Those over $p$ are the kernels of reduction at the points $y \in Y_p$, with local rings $V_{p, y}$.
+    The others have local rings $\Q[t]_{(h)}$ for the nonconstant irreducibles $h \in \Q[t]$.
+    In particular $D$ is almost Dedekind and its Jacobson radical is zero.
+\end{proposition}
+
+\begin{proof}
+    First work in $D_p$.
+    Let $\mathfrak{m}_y$ be the kernel of reduction at $y$, a maximal ideal since the residue map is onto $\F_p$.
+    The inclusion $(D_p)_{\mathfrak{m}_y} \subseteq V_{p, y}$ follows by evaluation.
+    For the reverse inclusion take $f/g \in V_{p, y}$ with $f, g \in \Q[t]$ and $g \ne 0$.
+    If $w_p(g(y)) = a/b$ with $a, b \in \Z$ and $b > 0$, write
+    \[
+        \frac{f}{g} = \frac{F}{G}, \qquad
+        F = \frac{fg^{b - 1}}{p^a}, \qquad G = \frac{g^b}{p^a}.
+    \]
+    Now $F$ is integral at $y$ and $G$ is a unit there.
+    Apply Lemma~\ref{lem:clear} separately to $F$ and $G$.
+    Multiplying both by the product of the two resulting polynomials gives a fraction in $(D_p)_{\mathfrak{m}_y}$.
+
+    Let $P$ be any prime of $D_p$ containing $p$.
+    If no $\mathfrak{m}_y$ contains $P$, the sets on which members of $P$ have nonzero residue cover $Y_p$.
+    These sets are open, so finitely many $f_1, \ldots, f_s \in P$ suffice.
+    Then
+    \[
+        H = \prod_{j = 1}^s (1 - f_j^{p - 1})
+    \]
+    has positive valuation everywhere on $Y_p$.
+    Compactness gives $H^N \in pD_p$ for some $N \ge 1$, contradicting $H \equiv 1 \pmod{P}$.
+    Thus $P \subseteq \mathfrak{m}_y$ for some $y$.
+    Equality follows because the localization at $\mathfrak{m}_y$ is a DVR and $P$ is nonzero.
+
+    Inverting the integers prime to $p$ in $D$ gives $D_p$.
+    Indeed, for $f \in D_p$, multiplication by the prime-to-$p$ part of a common denominator of the coefficients ensures integrality at every other prime.
+    Inverting all nonzero integers gives $\Q[t]$.
+    These two localizations account for every nonzero prime of $D$ and give the asserted local rings.
+    Each such prime has height one, hence is maximal.
+    Finally, a polynomial lying in all the contractions of the ideals $(h)$ of $\Q[t]$ is divisible by every irreducible polynomial and must vanish.
+\end{proof}
+
+The points of $Y_p$ give distinct maximal ideals.
+Reduction of $t$ distinguishes the residue classes, and the normalized order of $p$ distinguishes the points within a class.
+The map from $Y_p$ with its $p$-adic topology to $V(p) = \Spec(D/pD)$ with its Zariski topology is a homeomorphism.
+Indeed, it is continuous by local constancy, the source is compact and the target is the spectrum of the zero-dimensional ring $D/pD$, hence Hausdorff.
+In particular, each $y_{p, r, i}$ gives an isolated point of this spectrum.
+
+\section{Orders of vanishing and finite factorization}
+\label{sec:finite}
+By Lemma~\ref{lem:local-values} and Proposition~\ref{prop:stalks}, the order of $p$ at a center over $p$ is $1$ and at $y_{p, r, i}$ it is $i + 1$.
+Every divisor of $p$ in $D$ is constant by degree, hence belongs to $\Z$.
+This proves Theorem~\ref{thm:construction}\textup{(iii)}.
+More generally, every nonzero constant nonunit has unbounded orders above each of its prime divisors.
+
+\begin{lemma}[Schur]
+    \label{lem:schur}
+    A nonconstant $g \in \Z[t]$ has a root modulo infinitely many primes.
+\end{lemma}
+
+\begin{proof}
+    Choose an integer $b$ with $c = g(b) \ne 0$, and let $m$ be the product of any finite set of primes.
+    The polynomial $g(b + cm t)/c$ belongs to $1 + mt\Z[t]$ and is nonconstant.
+    Choose an integer at which its absolute value exceeds $1$.
+    Any prime divisor of this value lies outside the given set and divides a value of $g$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:construction}\textup{(i)} for nonconstant elements]
+    Write $f = g/d \in D$ with $g \in \Z[t]$ nonconstant and $d$ a positive integer.
+    By Lemma~\ref{lem:schur}, choose a prime $p \nmid d$ and $r \in \F_p$ with $g(r) = 0$ in $\F_p$.
+    The integer $k = w_p(f(\alpha_{p, r}))$ is positive and finite.
+    By local constancy,
+    \[
+        w_p(f(y_{p, r, i})) = k \qquad \text{for all sufficiently large } i.
+    \]
+    The corresponding normalized orders are $(i + 1)k$.
+    In fact, the argument works above infinitely many primes.
+\end{proof}
+
+The same choice of evaluation points also controls the rational scalars by which a polynomial can be multiplied.
+
+\begin{lemma}
+    \label{lem:denominators}
+    For every nonzero primitive $h \in \Z[t]$ there is a positive integer $d_h$ such that
+    \[
+        c \in \Q,\quad ch \in D \quad\Longrightarrow\quad d_h c \in \Z.
+    \]
+\end{lemma}
+
+\begin{proof}
+    For $p > \deg h$, the reduction of $h$ is nonzero of degree less than $p$.
+    Choose $r \in \F_p$ at which it does not vanish.
+    Since $h(\alpha_{p, r})$ is a unit, $ch \in D$ forces $w_p(c) \ge 0$.
+    At each of the finitely many remaining primes, evaluation at $\alpha_{p, 0}$ gives
+    \[
+        w_p(c) \ge -w_p(h(\alpha_{p, 0})).
+    \]
+    The right side is finite by transcendence.
+    We may therefore take $d_h = \prod_{p \le \deg h} p^{w_p(h(\alpha_{p, 0}))}$.
+\end{proof}
+
+\begin{proposition}
+    \label{prop:finite}
+    If a subring $A$ of $\Q[t]$ satisfies the conclusion of Lemma~\ref{lem:denominators} with $A$ in place of $D$, each nonzero element of $A$ has finitely many divisors in $A$.
+    Every subring of $A$ is a finite factorization domain.
+\end{proposition}
+
+\begin{proof}
+    Fix nonzero $f \in A$.
+    For each factorization $f = uv$ in $A$, write $u = ch$ and $v = bk$, where $c, b \in \Q^\times$ and $h, k$ are primitive integer polynomials with positive leading coefficients.
+    Each associate class in $\Q[t]$ of a nonzero polynomial has exactly one such representative.
+    Unique factorization in $\Q[t]$ leaves only finitely many pairs $(h, k)$.
+    For each pair, the integers $d_h c$ and $d_k b$ have fixed nonzero product $d_h d_k f/(hk)$.
+    There are only finitely many possibilities for them, hence for $u$.
+
+    In any subring $S$ of $A$, the divisors of a nonzero nonunit $f \in S$ are a subset of its divisors in $A$.
+    Modulo associates in $S$, they form a finite partially ordered set under divisibility.
+    In a maximal chain from $1$ to $f$, each successive quotient is irreducible, since a proper factorization would give an intermediate divisor.
+    Conversely every ordered factorization into atoms gives such a chain by taking successive partial products.
+    The chain determines the factors up to associates by cancellation.
+    This proves existence and finiteness.
+\end{proof}
+
+Taking $A = D$ proves Theorem~\ref{thm:construction}\textup{(ii)} and completes the construction.
+
+\begin{example}
+    \label{ex:int}
+    The ring $D$ and the ring $\Int(\Z)$ of integer-valued polynomials in $\Q[t]$ are incomparable.
+    To see this, consider $y = y_{2, 0, 1}$.
+    The four valuations $w_2(y - j)$ for $0 \le j \le 3$ are $3/2, 1, 0, 0$ in some order.
+    Indeed, one even $j$ agrees with $\alpha_{2, 0}$ modulo $4$ and the other does not.
+    Thus the integer-valued polynomial $\binom{t}{4}$ has valuation $3/2 + 1 - 3 = -1/2$ at $y$.
+
+    Conversely choose integers $b_r$ agreeing with $\alpha_{2, r}$ modulo $4$ for $r = 0, 1$, and write $H(t) = (t - b_0)(t - b_1)$.
+    For each $x \in Y_2$ of residue $r$, we have $w_2(x - b_r) \ge 3/2$.
+    Consequently $H^2/8$ is integral on $Y_2$ and lies in $D$, since its coefficients are integral at all odd primes.
+    Its value at the integer $b_0 + 2$ has valuation $-1$ at $2$.
+\end{example}
+
+\section{Divisorial ideals and integer sequences}
+\label{sec:ideals}
+Let $R$ be any almost Dedekind domain with fraction field $L$.
+All fractional ideals below are nonzero.
+For such an ideal $I$ write
+\[
+    I^{-1} = (R : I) = \{x \in L \mid xI \subseteq R\},
+    \qquad I^v = (I^{-1})^{-1}.
+\]
+The ideal is \emph{divisorial} if $I = I^v$.
+Equivalently, it is an intersection of principal fractional ideals, since $I^v$ is the intersection of all principal fractional ideals containing $I$.
+
+We recall the order structure used below, a special case of the completion theorem of Heubo-Kwegna, Olberding and Reinhart \cite[Proposition~3.1]{HOR}.
+First, $R$ is Prüfer, so every finitely generated fractional ideal is invertible.
+Also $R$ is completely integrally closed.
+Indeed, if $x \in L^\times$ and $cx^n \in R$ for some nonzero $c \in R$ and every $n \ge 1$, then $v_M(c) + nv_M(x) \ge 0$ forces $v_M(x) \ge 0$ at every $M$.
+Thus $x \in R$.
+
+Divisorial ideals form an abelian group with product $(IJ)^v$.
+For clarity, $(I^v J)^{-1} = (IJ)^{-1}$ since $I$ and $I^v$ have the same principal overideals.
+This identity gives associativity, and $I^{-1}$ is divisorial as an intersection of principal fractional ideals.
+Moreover,
+\[
+    (II^{-1})^{-1} = (I^{-1} : I^{-1}) = R.
+\]
+For the last equality, if $x I^{-1} \subseteq I^{-1}$, all powers of $x$ preserve $I^{-1}$.
+Multiplying a fixed nonzero element of $I^{-1}$ by a common denominator gives a nonzero $c \in R$ with $cx^n \in R$ for all $n$.
+Hence $(II^{-1})^v = R$.
+
+Write the group law of $\Div(R)$ additively and order the group by reverse inclusion.
+The zero element is $R$, and a positive multiple $nI$ denotes a group multiple.
+Every nonempty family bounded above has a supremum, namely its intersection.
+The upper bound supplies a nonzero fractional ideal in the intersection, which is itself divisorial.
+Translations preserve suprema since they are order isomorphisms.
+
+For any fractional ideal $I$ define $\nu_I(M)$ by $IR_M = (MR_M)^{\nu_I(M)}$.
+For invertible ideals these integers add under the group law and detect the order by pointwise comparison.
+We will use these comparisons for finite products of invertible ideals.
+We need no formula for the localization of an infinite intersection.
+
+\subsection{Disjoint regions of large order}
+For nonzero $a \in R$ write $V(a) = \{M \in \Max(R) \mid a \in M\}$.
+This is the spectrum of $R/aR$.
+It is compact Hausdorff with a basis of clopen sets, since the reduced quotient of $R/aR$ is von Neumann regular and has the same spectrum.
+For a clopen subset $U$ of $V(a)$, choose a lift $u \in R$ of the idempotent of $R/aR$ that is zero on $U$ and one on its complement.
+In each local ring of $R/aR$ its image is exactly $0$ or $1$.
+Consequently $(a, u)$ agrees locally with $aR$ on $U$ and with $R$ elsewhere.
+The companion ideal $(a, 1 - u)$ agrees with $R$ on $U$ and with $aR$ elsewhere.
+
+For a sequence $k = (k_i)_{i \ge 1}$ of positive integers define the ordered group
+\[
+    W_k = \left\{z \in \prod_{i \ge 1} \Z \ \middle|\
+    |z_i| \le Ck_i \text{ for all } i \text{ and some positive integer } C\right\}
+\]
+with coordinatewise order.
+
+\begin{lemma}
+    \label{lem:embed}
+    If the orders of a nonzero $a \in R$ are unbounded, then for every $k$ there is an order embedding
+    \[
+        \Phi \colon W_k \longrightarrow \Div(R)
+    \]
+    of abelian groups taking finitely supported sequences into $\Inv(R)$.
+\end{lemma}
+
+\begin{proof}
+    Let $X = V(a)$.
+    There is a point $M_* \in X$ such that the orders of $a$ are unbounded on every neighborhood of $M_*$.
+    Otherwise a finite subcover would give a bound on $X$, and all orders off $X$ are zero.
+
+    We choose pairwise disjoint clopen sets $U_i$ in $X$, all missing $M_*$.
+    Having chosen the first $i - 1$, choose $M_i$ outside them with
+    \[
+        v_{M_i}(a) > \max\{k_i, v_{M_*}(a)\}.
+    \]
+    Choose $b_i \in R$ of order one at $M_i$ by clearing a unit denominator of a uniformizer.
+    Since $a/b_i^{k_i} \in R_{M_i}$, choose $s_i \in R \setminus M_i$ with $s_i a/b_i^{k_i} \in R$.
+    Take a clopen neighborhood $U_i$ of $M_i$ missing $M_*$, the preceding sets and $V(s_i)$.
+    Then $k_i v_M(b_i) \le v_M(a)$ on $U_i$.
+
+    Using the lift $u_i$ for $U_i$, form the invertible ideals
+    \[
+        J_i = (a, u_i, b_i), \qquad B_i = (a, 1 - u_i).
+    \]
+    The orders of $J_i$ vanish off $U_i$, and $\nu_{J_i}(M_i) = 1$.
+    On $U_i$ its orders are at most those of $b_i$.
+    Thus $0 < k_i J_i \le aR$ in the group order.
+    The orders of $B_i$ are zero on $U_i$ and equal those of $a$ elsewhere.
+
+    For nonnegative $z \in W_k$ define
+    \[
+        \Phi(z) = \sup_{E \subseteq \N_{> 0}\ \mathrm{finite}} \ \sum_{i \in E} z_i J_i.
+    \]
+    If $z_i \le Ck_i$, each finite sum is bounded above by $C(aR)$, since at each maximal ideal at most one term has positive order.
+    The supremum therefore exists.
+    By translation invariance, $\Phi(z) + \Phi(w)$ is the supremum of the sums obtained using two possibly different finite sets.
+    Replacing both sets by their union can only increase such a sum.
+    Hence $\Phi(z) + \Phi(w) = \Phi(z + w)$.
+    Taking differences gives an order-preserving homomorphism on $W_k$.
+    The image of each standard basis vector is $J_i$.
+
+    To see that $\Phi$ reflects order, suppose $\Phi(z) \le 0$ and $z_j > 0$.
+    Write $z = z^+ - z^-$ using the coordinatewise positive and negative parts.
+    Each partial sum for $z^-$ has order zero throughout $U_j$ because $z^-_j = 0$.
+    It is bounded above by $C B_j$ for a common $C$, so
+    \[
+        z_j J_j \le \Phi(z^+) \le \Phi(z^-) \le C B_j.
+    \]
+    The two outer ideals are invertible.
+    At $M_j$ their orders are $z_j$ and zero, respectively, a contradiction.
+    Thus $\Phi(z) \le 0$ implies $z \le 0$.
+\end{proof}
+
+\subsection{The obstruction to freeness}
+Let $W$ denote $W_k$ for $k_i = i!$.
+Divisibility of the tails of factorial sequences gives a short proof of the following obstruction.
+
+\begin{lemma}
+    \label{lem:factorial}
+    No free abelian group contains a subgroup isomorphic to $W$.
+\end{lemma}
+
+\begin{proof}
+    For $S \subseteq \N_{> 0}$ let $x_S$ have $i$th coordinate $i!$ for $i \in S$ and $0$ otherwise.
+    For any homomorphism $\psi \colon W \to \bigoplus_{j \in J} \Z$, let $J_0$ be the union of the supports of $\psi(x_{\{i\}})$ over all $i$.
+    This is a countable set.
+    For $j \notin J_0$, removing any finite initial segment of $x_S$ leaves the $j$th coordinate of its image unchanged.
+    For each $n \ge 1$ the tail starting at $i = n$ is divisible by $n$ in $W$.
+    Thus the $j$th coordinate is divisible by every $n$ and equals zero.
+    All the $\psi(x_S)$ lie in the countable group $\bigoplus_{j \in J_0} \Z$, so $\psi$ cannot be injective.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:free}]
+    If $R$ is unbounded, apply Lemmas~\ref{lem:embed} and~\ref{lem:factorial} to an element with unbounded orders.
+    If $R$ is bounded, every fractional ideal $I$ lies between $aR$ and $b^{-1}R$ for some nonzero $a, b \in R$.
+    Thus $-v_M(b) \le \nu_I(M) \le v_M(a)$, so every ideal function is bounded.
+    Spirito's freeness theorem \cite[Corollary~4.11(a)]{Residual} applies.
+\end{proof}
+
+\section{Quotients by invertible and principal ideals}
+\label{sec:classes}
+The factorial sequences give more information after we divide out the invertible ideals.
+We use two elementary observations about abelian groups.
+
+First, if a group $G$ is a direct sum of a free abelian group and a countable group, so is every quotient of $G$ by a countable subgroup.
+Indeed, the projections of the subgroup to the free summand use only countably many basis vectors.
+The remaining basis vectors give a free summand of the quotient, with a countable complement.
+Every divisible subgroup of such a group is countable, since its projection to a free group is zero.
+
+Second, if an abelian group contains a copy of $\Q^{(\cc)}$, then its quotient by any countable subgroup still has a direct summand isomorphic to $\Q^{(\cc)}$.
+In the given copy, take the rational span of its intersection with the subgroup.
+A complementary rational subspace still has dimension $\cc$ and maps injectively to the quotient.
+Its image splits because divisible abelian groups are injective.
+For this last fact, use Zorn's lemma to take a maximal partial extension of the identity of a divisible subgroup to a homomorphism into that subgroup.
+If $x$ is outside its domain, prescribe the image of $x$ arbitrarily when no positive multiple lies in the domain.
+Otherwise, for the least such multiple $nx$, choose an $n$th part of its image.
+Either choice extends the map to the subgroup generated by the old domain and $x$, contradicting maximality.
+
+\begin{lemma}
+    \label{lem:rational}
+    Let $F$ be the subgroup of finitely supported sequences in $W$.
+    Then $W/F$ contains a copy of $\Q^{(\cc)}$.
+\end{lemma}
+
+\begin{proof}
+    Let $V$ be the rational vector space of finite-range rational sequences modulo finitely supported sequences.
+    The map
+    \[
+        V \longrightarrow W/F, \qquad
+        [q] \longmapsto \bigl[(\lfloor i!q_i\rfloor)_{i \ge 1}\bigr]
+    \]
+    is well defined since each finite range is bounded and changing finitely many terms has no effect in the quotient.
+    A common denominator for the range divides $i!$ for all sufficiently large $i$.
+    Hence the map is additive, and a sequence mapping to zero vanishes eventually.
+    Characteristic sequences give $\cc$ distinct classes modulo finite changes because each class contains only countably many of them.
+    There are at most $\cc$ rational sequences in all.
+    Thus $V$ has cardinality $\cc$, and its dimension is also $\cc$ since $\Q$ is countable.
+\end{proof}
+
+\begin{proposition}
+    \label{prop:quotient}
+    Suppose $\Inv(R)$ is countable.
+    If $R$ is unbounded, $\Div(R)/\Inv(R)$ has a direct summand isomorphic to $\Q^{(\cc)}$.
+    If $R$ is bounded, every divisible subgroup of this quotient is countable.
+\end{proposition}
+
+\begin{proof}
+    When $R$ is unbounded, Lemma~\ref{lem:embed} gives an injection $\Phi \colon W \to \Div(R)$ taking $F$ into $\Inv(R)$.
+    The induced map $W/F \to \Div(R)/\Inv(R)$ has countable kernel by injectivity of $\Phi$ and countability of $\Inv(R)$.
+    By Lemma~\ref{lem:rational}, $W/F$ contains a copy of $\Q^{(\cc)}$.
+    Apply the second observation to $W/F$ modulo this countable kernel.
+    The resulting divisible subgroup splits in the entire quotient.
+    When $R$ is bounded, use Theorem~\ref{thm:free} and the first observation.
+\end{proof}
+
+\begin{corollary}
+    \label{cor:countable}
+    A countable almost Dedekind domain $R$ is bounded if and only if $\Cl_v(R)$ is a direct sum of a free abelian group and a countable group.
+    If $R$ is unbounded and $\Pic(R)$ has bounded exponent, then $\Cl_v(R)$ has a direct summand isomorphic to $\Q^{(\cc)}$.
+\end{corollary}
+
+\begin{proof}
+    The fraction field is countable and invertible ideals are finitely generated, so $\Prin(R)$, $\Inv(R)$ and $\Pic(R)$ are countable.
+    When $R$ is bounded, quotient the free group $\Div(R)$ by $\Prin(R)$.
+    Conversely, if $\Cl_v(R)$ has the indicated decomposition, so does
+    \[
+        \Cl_v(R)/\Pic(R) \cong \Div(R)/\Inv(R).
+    \]
+    Proposition~\ref{prop:quotient} then rules out unboundedness.
+
+    If $R$ is unbounded and $m \ge 1$ annihilates $\Pic(R)$, use $m\Phi$ in place of $\Phi$.
+    This map is injective since $m\Phi(z) = \Phi(mz)$ and $W$ is torsion-free.
+    It takes $F$ into $\Prin(R)$, so the proof of Proposition~\ref{prop:quotient} applies with principal ideals in place of invertible ideals.
+\end{proof}
+
+We next show that the exponent hypothesis in the last assertion cannot simply be omitted.
+
+\section{The class groups of the completely unbounded domain}
+\label{sec:specific}
+Return to $D$ from Section~\ref{sec:local}.
+To split off the principal ideals we will recover the factorization of a rational function from selected local orders.
+We need the recovery maps to be additive on \emph{all} divisorial ideals.
+The isolated ramified points give precisely this additivity.
+
+\subsection{Which orders determine a divisorial ideal?}
+Write $M_{p, r, i}$ for the maximal ideal at $y_{p, r, i}$ and $v_{p, r, i}$ for its normalized valuation.
+Let $\nu_{p, r, i}(I) = \nu_I(M_{p, r, i})$.
+
+\begin{lemma}
+    \label{lem:faithful}
+    Each $M_{p, r, i}$ is invertible, and the map
+    \[
+        \Div(D) \longrightarrow \prod_{p, r, i} \Z, \qquad
+        I \longmapsto (\nu_{p, r, i}(I))_{p, r, i}
+    \]
+    is an injective homomorphism.
+\end{lemma}
+
+\begin{proof}
+    Fix $M = M_{p, r, i}$.
+    The singleton $\{M\}$ is clopen in $V(p)$ by Section~\ref{sec:local}.
+    Choose the lift $u$ associated to this clopen set as in Section~\ref{sec:ideals}, and choose $b \in D$ of order one at $M$.
+    Then $M = (p, u, b)$ by localization at all maximal ideals, so $M$ is invertible.
+
+    If $I$ is integral and $\nu_I(M) = m$, then $I \subseteq M^m$ by local comparison.
+    Thus $I \subseteq I^v \subseteq M^m$ since $M^m$ is invertible.
+    The order at $M$ is unchanged by divisorial closure.
+    This also holds for fractional ideals by clearing denominators, since $(dI)^v = dI^v$ for nonzero $d \in D$.
+    Ordinary ideal products add local orders, proving additivity here.
+
+    To prove injectivity we first show that
+    \[
+        D = \bigcap_{p, r, i} V_{p, y_{p, r, i}}
+        \quad\text{inside } \Q(t).
+    \]
+    Membership in the intersection implies integrality at each center by convergence.
+    Write a nonzero member as $A/B$ for $A, B \in \Z[t]$ coprime over $\Q$.
+    If $B$ is nonconstant, it has a root modulo infinitely many primes by Lemma~\ref{lem:schur}.
+    A Bézout identity over $\Q[t]$ with denominators cleared shows that $A$ and $B$ have no common residue root outside finitely many primes.
+    At any remaining root of $B$ the fraction has negative order at every ramified point of that residue class.
+    This contradiction shows that $A/B$ is a polynomial, proving the equality.
+
+    Consequently $x \in (D : I)$ if and only if $v_{p, r, i}(x) \ge -\nu_{p, r, i}(I)$ for every $p, r, i$.
+    The displayed coordinates determine $(D : I)$ and hence $I^v$.
+\end{proof}
+
+\subsection{Recovering the polynomial factors}
+Let $\mathcal{H}$ consist of the nonconstant primitive irreducibles of $\Z[t]$ with positive leading coefficient.
+For $h \in \mathcal{H}$ let $\ord_h(f)$ denote its exponent in $f \in \Q(t)^\times$.
+At a simple root $r$ of $h$ modulo $p$, write $k = w_p(h(\alpha_{p, r}))$.
+This is a positive integer.
+In the Taylor expansion at $\alpha_{p, r}$ the linear coefficient is a unit.
+The linear term has valuation $i + 1/e_i$, different from $k$, and all higher terms have strictly larger valuation than the linear term.
+It follows that
+\[
+    v_{p, r, i}(h) = \min\{e_i k, e_i i + 1\}.
+\]
+The first three orders form a primitive integer vector in every case.
+The last column gives an integral linear form taking the value $1$ on the indicated vector.
+
+\begin{center}
+    \begin{tabular}{ccc}
+        \toprule
+        $k$ & $(v_{p, r, 1}(h), v_{p, r, 2}(h), v_{p, r, 3}(h))$ & $\ell(x_1, x_2, x_3)$ \\
+        \midrule
+        $1$ & $(2, 3, 4)$ & $x_2 - x_1$ \\
+        $2$ & $(3, 6, 8)$ & $3x_1 - x_3$ \\
+        $3$ & $(3, 7, 12)$ & $x_2 - 2x_1$ \\
+        $\ge 4$ & $(3, 7, 13)$ & $x_2 - 2x_1$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{lemma}
+    \label{lem:recover}
+    There is a homomorphism
+    \[
+        \lambda \colon \Div(D) \longrightarrow \bigoplus_{h \in \mathcal{H}} \Z
+        \qquad\text{with}\qquad
+        \lambda_h(fD) = \ord_h(f) \quad (f \in \Q(t)^\times).
+    \]
+\end{lemma}
+
+\begin{proof}
+    Fix $h$.
+    By Lemma~\ref{lem:schur} there are infinitely many primes at which $h$ has a root, and we may discard the finitely many primes at which $h$ and its derivative have a common root.
+    Choose one root $r$ for each remaining prime and pass to an infinite set $P_h$ on which the same row of the table applies.
+    Let $L_p(I)$ be the corresponding linear form evaluated on the first three ramified orders of $I$ at this root.
+    Each $L_p$ is additive by Lemma~\ref{lem:faithful}.
+
+    For fixed $f \in \Q(t)^\times$ we have $L_p(fD) = \ord_h(f)$ for all but finitely many $p \in P_h$.
+    Indeed, factor out the power of $h$.
+    Every other irreducible factor is coprime to $h$ and therefore a unit at the selected arguments outside finitely many primes.
+    The rational constant is a unit there as well.
+
+    For an arbitrary $I \in \Div(D)$, choose nonzero $a, b \in D$ such that
+    \[
+        aD \subseteq I \subseteq b^{-1}D.
+    \]
+    At each of the three points the orders of $I$ lie between the orders of $b^{-1}$ and $a$.
+    These bounds are eventually constant along $P_h$, by the same factorization argument applied to each coordinate.
+    Thus $L_p(I)$ takes only finitely many values.
+    If $h$ divides neither $a$ nor $b$ in $\Q[t]$, all three orders are eventually zero.
+
+    Fix one nonprincipal ultrafilter on $P_h$ for all $I$.
+    Define $\lambda_h(I)$ to be the unique integer whose level set for $L_p(I)$ belongs to this ultrafilter.
+    Such a level set exists because the range is finite.
+    Intersecting the chosen level sets for two ideals proves additivity, and cofinite sets belong to the ultrafilter, so the asserted formula holds on principal ideals.
+    For fixed $I$, the same $a, b$ work for every $h$.
+    Only factors of $ab$ can contribute, proving finite support.
+\end{proof}
+
+\subsection{Recovering the rational constant}
+For $I \in \Div(D)$ define
+\[
+    H(I) = \prod_{h \in \mathcal{H}} h^{\lambda_h(I)} \in \Q(t)^\times,
+    \qquad J(I) = I - H(I)D
+\]
+in the additive notation for ideals.
+If $I = fD$, then $J(I) = qD$ for a rational constant $q \ne 0$.
+To recover $q$ up to sign, we choose one residue at each prime in a way that eventually avoids the zeros of every fixed polynomial.
+
+\begin{proof}[Proof of Theorem~\ref{thm:contrast}]
+    Let $r_p$ be the residue of $u_p = \lfloor\log p\rfloor$.
+    For each fixed nonzero $g \in \Z[t]$ we have $0 < |g(u_p)| < p$ for all sufficiently large $p$, since $u_p$ tends to infinity and every power of $\log p$ grows more slowly than $p$.
+    Thus $g$ is a unit at every point of residue $r_p$ for all sufficiently large $p$.
+    The same holds for nonzero $g \in \Q[t]$ by clearing denominators.
+
+    For $J \in \Div(D)$ let
+    \[
+        m_p(J) = \nu_{p, r_p, 2}(J) - \nu_{p, r_p, 1}(J).
+    \]
+    Bounding $J$ between $aD$ and $b^{-1}D$ as before shows that $m_p(J) = 0$ for all but finitely many $p$.
+    For $q \in \Q^\times$ the two orders of $q$ are $3w_p(q)$ and $2w_p(q)$.
+    Hence $m_p(qD) = w_p(q)$, and
+    \[
+        I \longmapsto \left(H(I) \prod_p p^{m_p(J(I))}\right)D
+    \]
+    is a homomorphism to $\Prin(D)$ restricting to the identity on $\Prin(D)$.
+    Its kernel is isomorphic to $\Cl_v(D)$ and embeds in the countable product of Lemma~\ref{lem:faithful}.
+
+    Every countable subgroup $A$ of $\Z^{\N}$ is free.
+    Indeed, enumerate its elements and intersect $A$ with the rational spans in $\Q^{\N}$ of the first $n$ elements.
+    Each resulting subgroup $A_n$ embeds in some finite power of $\Z$, since finitely many coordinate projections separate points of a finite-dimensional subspace.
+    Thus $A_n$ is finitely generated free.
+    The quotients $A_{n + 1}/A_n$ are finitely generated and torsion-free by the definition using rational spans.
+    They are free, so the successive inclusions split and their union is free.
+
+    In particular $\Pic(D)$ is free since it is countable.
+    The classes of the ramified maximal ideals are independent.
+    Indeed, a finite integral linear combination of these ideals has only finitely many nonzero ramified coordinates and is killed by every $\lambda_h$.
+    If principal, it is therefore generated by a rational constant.
+    A nonzero rational constant other than $1$ or $-1$ has nonzero orders at infinitely many points over a prime in its numerator or denominator.
+    Thus the principal ideal must be $D$, and each coefficient is zero by its own ramified coordinate.
+    This proves the assertion about the rank of $\Pic(D)$.
+
+    Finally $D$ is countable and unbounded by Theorem~\ref{thm:construction}.
+    Corollary~\ref{cor:countable} rules out freeness of $\Cl_v(D)$, and Proposition~\ref{prop:quotient} gives the asserted direct summand of $\Cl_v(D)/\Pic(D)$.
+\end{proof}
+
+Every element of $\Cl_v(D)$ divisible by all positive integers is zero, since the same is true in each integer coordinate.
+Thus passing to the quotient by the countable free group $\Pic(D)$ can introduce a rational vector space of dimension $\cc$ even when the original group has no nonzero divisible subgroup.
+
+\section*{Provenance}
+\phantomsection
+\label{sec:credits}
+During Matthew Toeniskoetter's investigation of hereditary atomicity, OpenAI Codex obtained the construction on 22 November 2026 and the freeness criterion and general quotient results on 23 November 2026.
+The splitting and class group calculation for the example were obtained on 28 December 2026.
+OpenAI Codex (\mbox{GPT-6.3 Astra}) wrote this research draft on the same date.
+No human authorship or human verification is claimed.
+
+\begin{thebibliography}{9}
+    \bibitem{CH}
+    J.~Coykendall and R.~E.~Hasenauer,
+    \emph{Norms, normsets, and factorization},
+    in \emph{Recent Progress in Ring and Factorization Theory},
+    \href{https://doi.org/10.1007/978-3-031-75326-8_6}{Springer Proc. Math. Stat. \textbf{477} (2025), 161--193}.
+    Numbering follows \href{https://arxiv.org/abs/2406.14803v1}{arXiv:2406.14803v1}.
+
+    \bibitem{Hasenauer}
+    R.~E.~Hasenauer,
+    \emph{Normsets of almost Dedekind domains and atomicity},
+    \href{https://doi.org/10.1216/JCA-2016-8-1-61}{J. Commut. Algebra \textbf{8} (2016), 61--75}.
+
+    \bibitem{HOR}
+    O.~A.~Heubo-Kwegna, B.~Olberding and A.~Reinhart,
+    \emph{Group-theoretic and topological invariants of completely integrally closed Prüfer domains},
+    \href{https://doi.org/10.1016/j.jpaa.2016.05.021}{J. Pure Appl. Algebra \textbf{220} (2016), 3927--3947}.
+    \href{https://arxiv.org/abs/1512.03312v2}{arXiv:1512.03312v2}.
+
+    \bibitem{Boundness}
+    D.~Spirito,
+    \emph{Boundness in almost Dedekind domains},
+    \href{https://doi.org/10.1142/S0219498826501008}{J. Algebra Appl. \textbf{25} (2026), 2650100}.
+    Numbering follows \href{https://arxiv.org/abs/2301.09970v1}{arXiv:2301.09970v1}.
+
+    \bibitem{Residual}
+    D.~Spirito,
+    \emph{Residual functions and divisorial ideals},
+    \href{https://doi.org/10.1007/s40879-026-00903-7}{Eur. J. Math. \textbf{12} (2026), article~33}.
+\end{thebibliography}
+\end{document}

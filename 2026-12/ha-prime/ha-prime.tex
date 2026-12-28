@@ -1,0 +1,3522 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs,array,longtable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={Hereditary atomicity without ACCP in every prime characteristic},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft in commutative algebra},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\F}{\mathbb{F}}
+\DeclareMathOperator{\Cl}{Cl}
+\theoremstyle{plain}
+\newtheorem{introtheorem}{Theorem}
+\renewcommand{\theintrotheorem}{\Alph{introtheorem}}
+\newtheorem{introcorollary}[introtheorem]{Corollary}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\pol}{pol}
+\DeclareMathOperator{\Crit}{Crit}
+\DeclareMathOperator{\Nm}{Nm}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\ram}{ram}
+\DeclareMathOperator{\divisor}{div}
+\newcommand{\Fp}{\mathbb{F}_{p}}
+\newcommand{\Fpbar}{\overline{\mathbb{F}}_{p}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\fq}{\mathsf{q}}
+\newcommand{\sP}{\mathsf{P}}
+\newcommand{\eps}{\varepsilon}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Hereditary atomicity in prime characteristic}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries Hereditary atomicity without ACCP\\in every prime characteristic}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    For every prime $p$ we construct a one-dimensional integrally closed domain $D$ in which every unital subring is atomic, although $D$ has an infinite strictly ascending chain of principal ideals.
+    The domain is integral over $\Fp[z]$ and its fraction field has constant field exactly $\Fp$.
+    Whenever a subring $S$ fails the ascending chain condition on principal ideals, some Frobenius power of each element of $D$ belongs to $S$.
+    We prove this by showing that the ratios in a strict chain distinguish geometric points of a tower of curves.
+    A second family of covers gives factorizations whose factors can be recovered from their product and their Frobenius powers.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:A}{The counterexample and the subrings that inherit a chain}
+\guideentry{sec:overview}{Two ways to split an element}
+\guideentry{lem:frobenius-identity}{Recovering factors from Frobenius powers}
+\guideentry{sec:curves}{Measuring size by a pole order}
+\guideentry{sec:step}{An extension that lengthens the chain}
+\guideentry{prop:fibre-choice}{Choosing irreducible fibres that distinguish points}
+\guideentry{ex:first-step}{A degree-53 example over the binary field}
+\guideentry{sec:split}{An extension that creates factors of bounded length}
+\guideentry{con:round}{One round of the construction}
+\guideentry{prop:cutoff}{The form of small divisors}
+\guideentry{prop:separation}{How a chain separates points}
+\guideentry{thm:return}{Frobenius powers in subrings}
+\guideentry{sec:proofs}{Proofs of the main results}
+\guideentry{sec:formal}{Formalization and provenance}
+\guideentry{sec:symbols}{Index of notation}
+\endgroup
+\clearpage
+
+\section{A chain in a tower of curves}
+\label{sec:intro}
+
+Suppose we want an element $z$ to admit a sequence of divisions by nonunits that never ends.
+We can adjoin a factorization $z = e_1 y_1$, then a factorization $e_1 = e_2 y_2$, and continue.
+The difficulty is already visible in the subring generated by the $e_i$ and the $y_i$.
+Why should $z$ have \emph{any} factorization into irreducibles there?
+Even if we provide an alternative factorization of $z$ in the ambient domain, its factors may be missing from that subring.
+
+Our construction makes the successive ratios $y_i$ serve a second purpose.
+Any subring admitting an infinite strictly ascending chain of principal ideals contains enough products of the ratios to distinguish points of the ambient domain.
+In characteristic $p$ this recovers powers of the missing factors.
+We will arrange the alternative factorizations so that knowing those powers and the original element recovers the factors themselves.
+
+All rings are commutative with identity, and subrings share the identity.
+An \emph{atom} is a nonzero nonunit that cannot be written as a product of two nonunits.
+A domain is \emph{atomic} if all its nonzero nonunits factor into atoms.
+It satisfies the \emph{ascending chain condition on principal ideals} (ACCP) if every ascending chain of principal ideals stabilizes.
+We use \textbf{strict chain} for an infinite strictly ascending chain of principal ideals with nonzero first term.
+ACCP implies atomicity (Lemma~\ref{lem:accp-atomic}).
+The converse fails even for domains, as shown by Grams~\cite[Theorem~1.3]{Grams} and Zaks~\cite[Theorem~1.1]{Zaks}.
+See also \cite{AAZ} for the relations among factorization properties and \cite{Roitman} for the behavior of atomicity under polynomial extension.
+
+Following Coykendall, Gotti and Hasenauer~\cite{CGH}, we say a domain is \emph{hereditarily atomic} if every subring is atomic, and \emph{hereditarily ACCP} if every subring satisfies ACCP.
+In each subring we use its own units and atoms.
+The authors conjectured that these two hereditary properties coincide~\cite[Conjecture~6.1]{CGH}.
+We use the numbering of their arXiv version.
+
+Toeniskoetter~\cite[Theorems~1.1 and~1.2]{HAnoACCP} constructed a counterexample $D_0$ in $\Q(t)$.
+The subrings that fail ACCP there are precisely $\Z + nD_0$ for positive integers $n$.
+In characteristic $p$, multiplication by a rational integer either vanishes or acts invertibly.
+A different description of the subrings is needed.
+Question~10.1 of~\cite{HAnoACCP} asks whether every hereditarily atomic domain of positive characteristic satisfies ACCP.
+
+\subsection{Results}
+
+\begin{introtheorem}
+    \label{thm:A}
+    For each prime $p$ there is a domain $D$ of characteristic $p$ with the following properties.
+    \begin{enumerate}[label=\textup{(\arabic*)}]
+        \item $D$ is integrally closed of Krull dimension one.
+        It is integral over $\Fp[z]$ for some $z \in D$ transcendental over $\Fp$.
+        In particular $\Frac D$ is algebraic over $\Fp(z)$.
+        \item $D^{\times} = \Fp^{\times}$ and $\Fp$ is algebraically closed in $\Frac D$.
+        \item There are nonzero nonunits $e_0 = z, e_1, e_2, \ldots$ and $y_1, y_2, \ldots$ in $D$ with $e_{i - 1} = e_i y_i$ for every $i \ge 1$.
+        In particular
+        \[
+            zD \subsetneq e_1 D \subsetneq e_2 D \subsetneq \cdots .
+        \]
+        \item Every subring of $D$ is atomic.
+    \end{enumerate}
+\end{introtheorem}
+
+Each Frobenius image $D^{p^h}$ is isomorphic to $D$ and has its own strict chain.
+Conversely a subring with a strict chain must contain a Frobenius power of each element.
+The exponent in this assertion is allowed to depend on the element.
+
+\begin{introtheorem}
+    \label{thm:B}
+    Let $D$ be any domain obtained by Construction~\ref{con:round}, and suppose that $S \subseteq D$ is a subring failing ACCP.
+    For each $v \in D$ there is an integer $h \ge 0$ such that $v^{p^h} \in S$.
+    Consequently $D$ is integral over $S$, the extension $\Frac D / \Frac S$ is purely inseparable and $\Spec D \to \Spec S$ is a universal homeomorphism.
+\end{introtheorem}
+
+\begin{introcorollary}
+    \label{cor:accp}
+    Let $D$ be as in Theorem~\ref{thm:B}.
+    If a subring $S$ omits every Frobenius power of some $v \in D$, then $S$ satisfies ACCP.
+    In particular every subring of $\Fp + e_1 D$ satisfies ACCP.
+\end{introcorollary}
+
+The two rings $D$ and $\Fp + e_1 D$ have the same fraction field, since $a = (e_1 a) / e_1$ for every $a \in D$.
+The difference between them is already detected on the first fibre above $z = 0$.
+
+\begin{introcorollary}
+    \label{cor:cgh}
+    In every prime characteristic there is a one-dimensional integrally closed hereditarily atomic domain failing ACCP.
+    Thus Conjecture~6.1 of~\cite{CGH} fails in each such characteristic and Question~10.1 of~\cite{HAnoACCP} has a negative answer.
+\end{introcorollary}
+
+The transcendence degree in Theorem~\ref{thm:A} is the least possible.
+A domain algebraic over $\Fp$ is a field.
+The fraction field of our example is itself outside the class of hereditarily atomic fields.
+Indeed $D$ is the integral closure of $\Fp[z]$ in that field and cannot be Dedekind, by the strict chain.
+This contradicts a necessary condition in \cite[Theorem~4.4]{CGH} for hereditary atomicity of the field.
+
+\subsection{Two ways to split an element}
+\label{sec:overview}
+
+We work with functions on smooth projective curves over $\Fp$, allowing a pole at just one rational point.
+At every stage $A$ the function $z$ has a pole at that point.
+Writing $\pol_A$ for pole order there, normalize sizes by
+\[
+    \lambda(a) = 8\,\frac{\pol_A(a)}{\pol_A(z)} .
+\]
+We arrange that there is only one point above the pole in each extension.
+Both orders are then multiplied by the same ramification index.
+Thus size is well defined on the union, additive on products and positive on nonconstant functions.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+        \node[ink] (s) at (0,0) {$A_0$};
+        \node[ink] (t) at (2.8,0) {$A_1$};
+        \node[ink] (u) at (5.6,0) {$A_1^+$};
+        \node[ink] (v) at (8.4,0) {$A_2$};
+        \node[ink] (w) at (11.2,0) {$A_2^+$};
+        \draw[->,thick,sea] (s) -- node[above,font=\small] {ordinary} node[below,font=\small] {$z = e_1 y_1$} (t);
+        \draw[->,thick,rust] (t) -- node[above,font=\small] {split} node[below,font=\small] {$f_2 = B_2 C_2$} (u);
+        \draw[->,thick,sea] (u) -- node[above,font=\small] {ordinary} node[below,font=\small] {$e_1 = e_2 y_2$} (v);
+        \draw[->,thick,rust] (v) -- node[above,font=\small] {split} node[below,font=\small] {$f_3 = B_3 C_3$} (w);
+        \draw[->,ink] (w) -- (12.5,0) node[right] {$\cdots$};
+    \end{tikzpicture}
+    \caption{The ordinary steps continue the chain.
+    A split in round $i$ prepares the ring $A_{i - 1}^{+}$ for the next ordinary step and leaves the endpoint unchanged.}
+    \label{fig:tower}
+\end{figure}
+
+\paragraph{Continuing the chain.}
+An ordinary step from the current endpoint $e$ has equations
+\[
+    xy = e, \qquad x^m + y^n + \sum_{b = 1}^{b^*} \theta_b^p y^b + 1 = 0 .
+\]
+The new endpoint is $x$ and the new ratio is $y$.
+At infinity the two leading terms balance.
+We give $y$ the small fraction $m / (m + n)$ of the size of $e$ and leave the rest for $x$.
+With $m + n$ sufficiently large, every endpoint after $z$ has size between $7$ and $8$.
+The ratios have sizes tending to zero.
+
+\paragraph{Providing a second factorization.}
+A separate step takes a function $f$ and imposes
+\[
+    BC = f, \qquad B^{\mu} + C^{\nu} = 1, \qquad p \mid \mu + \nu, \qquad p \nmid \mu .
+\]
+We use this step on primitive functions divisible by an endpoint.
+At a zero of $f$, one can lift to a point where $B = 1$ and also to one where $C = 1$.
+This prevents either factor from vanishing on the entire endpoint fibre.
+The payoff is that each factor, even after taking powers, has bounded decomposition lengths.
+A second requirement is just as important.
+The extension must introduce no new functions of small positive size.
+Section~\ref{sec:split} proves the needed lower bound by a trace calculation at the pole.
+
+\paragraph{Reading a strict chain.}
+In a subring $S$ with a strict chain $w_{j - 1} = g_j w_j$ the sizes of the ratios sum to at most $\lambda(w_0)$.
+A norm estimate across an ordinary step, together with the lower bound across a split, restricts the possible small divisors of $w_0$.
+Eventually the $g_j$ are products of the form
+\[
+    \beta\prod_{i \in I} y_i^{a_i}, \qquad
+    \beta \in \Fp^{\times}, \qquad 1 \le a_i \le r,
+\]
+with $r$ depending on $w_0$.
+One can select infinitely many with disjoint finite supports $I$.
+
+\paragraph{Distinguishing points.}
+Suppose two distinct geometric points agree on those products.
+In a sufficiently late product take the last index $i$.
+The preceding terms take values in a finite field specified before $y_i$ is chosen.
+For a product nonzero at both points, equality therefore forces the quotient of the two values of $y_i$, raised to $a_i$, to lie in that finite field.
+We choose the fibre polynomials to exclude exactly these coincidences.
+The supply of irreducibles comes from a count with prescribed high and low coefficients.
+Section~\ref{sec:return} turns point separation into Theorem~\ref{thm:B} by examining the diagonal of the resulting integral extension.
+
+\paragraph{Recovering the factors.}
+If $f^q \in S$ with $q$ a power of $p$, Theorem~\ref{thm:B} gives high Frobenius powers of $B$ and $C$ in $S$.
+The identity in Lemma~\ref{lem:frobenius-identity} then gives $B^q, C^q \in S$, even when $f$ itself is absent.
+This is where the congruence on $\mu + \nu$ enters.
+The proof of hereditary atomicity reduces to this identity and the bounds on lengths, as the next section shows.
+
+\subsection{Conventions}
+
+Fix an algebraic closure $\Fpbar$ of $\Fp$.
+A \textbf{point} of a ring is a homomorphism to $\Fpbar$.
+A \emph{closed point} $T$ of $A$ is a maximal ideal, with residue field $\kappa(T) = A / T$ and degree $[\kappa(T) : \Fp]$ when finite.
+We write $\fq$ for the cardinality of a finite field and usually reserve $q$ for a power of $p$.
+We call elements of $\Fp$ \textbf{constants}.
+Write $K_A = \Frac A$ for the field of a stage and $K = \Frac D$ for the field of the union.
+Divisibility between elements of one stage persists and is reflected in all later stages and in $D$, by Proposition~\ref{prop:basic}(d).
+
+\subsection{Outline}
+
+The criterion in Section~\ref{sec:criterion} is independent of the curve construction.
+Sections~\ref{sec:curves}--\ref{sec:split} establish the two steps separately, with an explicit example in Section~\ref{sec:fibres}.
+Section~\ref{sec:tower} interleaves them.
+Sections~\ref{sec:small} and~\ref{sec:return} analyze arbitrary subrings of the resulting union.
+Section~\ref{sec:proofs} applies the criterion and describes the residue fields along the chain.
+
+\section{A criterion for hereditary atomicity}
+\label{sec:criterion}
+Suppose $u$ belongs to a subring $S$ of $D$ and factors in $D$ as a product of two elements with bounded factorization lengths.
+To use this factorization in $S$, we need both factors to belong to $S$ and a length bound that survives passage to $S$.
+The size function below gives the bound.
+For the membership question we arrange a second equation between the factors.
+With this equation, knowing their product and sufficiently high Frobenius powers suffices to recover both factors.
+
+\subsection{Size, splitting and return}
+Fix a domain $D$ of characteristic $p$ and write $k$ for the set of elements of $D$ algebraic over $\Fp$.
+Every finite subset of $k$ generates a finite domain over $\Fp$, hence a field.
+Thus $k$ is a subfield of $D$.
+
+\begin{definition}
+    \label{def:axioms}
+    We consider three conditions on $D$.
+    \begin{enumerate}[label=\textup{(A\arabic*)}]
+        \item\label{ax:size} There is a \textbf{size} $\lambda \colon D \setminus \{0\} \to \R_{\ge 0}$ satisfying
+        \[
+            \lambda(ab) = \lambda(a) + \lambda(b),
+            \qquad
+            \lambda(a) = 0 \ \Longrightarrow\ a \in k
+        \]
+        for all nonzero $a, b \in D$.
+    \end{enumerate}
+    Given such a size, define
+    \[
+        \delta(w) = \inf\{\lambda(g) : g \in D,\ g \mid w,\ 0 < \lambda(g) < 1\}
+        \qquad (0 \ne w \in D),
+    \]
+    with $\inf \varnothing = +\infty$.
+    Call $w$ \textbf{tame} if $\delta(w) > 0$.
+
+    A \textbf{split} of $f \in D$ consists of $B, C \in D$ and positive integers $\mu, \nu$ satisfying
+    \[
+        BC = f, \qquad B^{\mu} + C^{\nu} = 1,
+        \qquad p \nmid \mu, \qquad p \mid \mu + \nu.
+    \]
+    We call $B$ and $C$ the \textbf{children} of the split.
+    \begin{enumerate}[label=\textup{(A\arabic*)}, resume]
+        \item\label{ax:dichotomy} To each $u \in D \setminus k$ we can assign a power $q$ of $p$ (possibly $1$), an element $f \in D$ with $u = f^{q}$, and one of the following alternatives.
+        \begin{enumerate}[label=\textup{(\alph*)}]
+            \item The element $u$ is tame.
+            \item There is an assigned split $f = BC$ for which $B^{q}$ and $C^{q}$ are tame.
+        \end{enumerate}
+        \item\label{ax:return} Suppose a subring $S \subseteq D$ fails ACCP and $u \in S$ has been assigned alternative~\textup{(b)} in~\ref{ax:dichotomy}.
+        For the assigned split there is an integer $h \ge 0$ such that $B^{p^{h}}, C^{p^{h}} \in S$.
+    \end{enumerate}
+\end{definition}
+
+\begin{remark}
+    \label{rem:axioms}
+    The alternatives may overlap.
+    We fix the assignments in~\ref{ax:dichotomy} before considering any subring.
+    In~\ref{ax:return}, the two powers can first be found separately.
+    Increasing either exponent index preserves membership in $S$, so their maximum works for both children.
+\end{remark}
+
+\subsection{Units and tame elements}
+An element of $S$ can in general gain an inverse in $D$.
+The condition on the zeros of $\lambda$ prevents this here.
+
+\begin{lemma}
+    \label{lem:units}
+    Under~\ref{ax:size}, every subring $S \subseteq D$ satisfies
+    \[
+        S^{\times} = (S \cap k) \setminus \{0\} = \{a \in S \setminus \{0\} \mid \lambda(a) = 0\}.
+    \]
+    Thus every nonzero nonunit of $S$ has positive size.
+\end{lemma}
+
+\begin{proof}
+    Additivity gives $\lambda(1) = 0$, so $\lambda(a) + \lambda(a^{-1}) = 0$ for each unit $a$ of $S$.
+    Both summands are nonnegative.
+    Conversely, a nonzero $a \in S$ of size zero lies in $k$ by~\ref{ax:size}, and every nonzero $a \in S \cap k$ has its inverse in the finite field $\Fp[a] \subseteq S$.
+\end{proof}
+
+\begin{lemma}
+    \label{lem:tame-bounded}
+    Assume~\ref{ax:size}.
+    Let $w$ be a tame nonzero nonunit of a subring $S \subseteq D$.
+    Every decomposition $w = a_1 \cdots a_l$ into nonunits of $S$ satisfies
+    \[
+        l \le \frac{\lambda(w)}{\min\{1, \delta(w)\}}.
+    \]
+    In particular, $w$ is a product of atoms of $S$.
+\end{lemma}
+
+\begin{proof}
+    Each $a_j$ divides $w$ in $D$ and has positive size by Lemma~\ref{lem:units}.
+    If its size is below $1$, that size is at least $\delta(w)$.
+    Thus $\lambda(w) = \sum_{j = 1}^{l} \lambda(a_j) \ge l \min\{1, \delta(w)\}$.
+    Tameness makes the minimum positive, so there is a longest decomposition of $w$ into nonunits of $S$.
+    Every factor in such a decomposition is an atom of $S$.
+\end{proof}
+
+\begin{lemma}
+    \label{lem:accp-atomic}
+    Every domain satisfying ACCP is atomic.
+\end{lemma}
+
+\begin{proof}
+    Suppose some nonzero nonunit of a domain $S$ has no factorization into atoms.
+    By ACCP choose such an element $u$ with $uS$ maximal among the principal ideals generated by these elements.
+    Since $u$ is reducible, write $u = ab$ with $a$ and $b$ nonunits.
+    Cancellation gives $uS \subsetneq aS$ and $uS \subsetneq bS$, so maximality gives factorizations of both $a$ and $b$ into atoms, a contradiction.
+\end{proof}
+
+\subsection{Recovering the children from Frobenius powers}
+The equation $B^{\mu} + C^{\nu} = 1$ gives many ways to expand $B$ and $C$ as sums of monomials.
+The congruence $\mu + \nu \equiv 0 \pmod{p}$ lets us choose expansions in which the two exponents of each monomial agree modulo $p$.
+
+\begin{lemma}
+    \label{lem:frobenius-identity}
+    Let $\mu, \nu \ge 1$ satisfy $p \nmid \mu$ and $p \mid \mu + \nu$.
+    For every integer $h \ge 0$ there are polynomials $\Lambda_h, \Lambda_h' \in \Fp[t, X, Y]$, depending only on $p, \mu, \nu, h$, such that
+    \[
+        B = \Lambda_h(BC, B^{p^h}, C^{p^h}),
+        \qquad
+        C = \Lambda_h'(BC, B^{p^h}, C^{p^h})
+    \]
+    whenever $B^{\mu} + C^{\nu} = 1$ in a commutative $\Fp$-algebra.
+\end{lemma}
+
+\begin{proof}
+    First take $h = 1$.
+    A monomial $B^{\alpha} C^{\beta}$ with $\alpha \equiv \beta \pmod{p}$ can be written in terms of $BC, B^p, C^p$.
+    Indeed, factoring off $(BC)^{\min\{\alpha, \beta\}}$ leaves a power of $B^p$ or of $C^p$.
+
+    Choose $s, s' \in \{1, \ldots, p - 1\}$ with $\mu s \equiv \nu s' \equiv -1 \pmod{p}$.
+    This is possible since $\nu \equiv -\mu \not \equiv 0 \pmod{p}$.
+    Expand
+    \[
+        B = B(B^{\mu} + C^{\nu})^s,
+        \qquad
+        C = C(B^{\mu} + C^{\nu})^{s'}.
+    \]
+    In the first expansion, choosing $B^{\mu}$ from $j$ of the $s$ factors gives exponent difference
+    \[
+        1 + \mu j - \nu(s - j) \equiv 1 + \mu s \equiv 0 \pmod{p}.
+    \]
+    In the second expansion the corresponding difference is
+    $\mu j - 1 - \nu(s' - j) \equiv -1 - \nu s' \equiv 0 \pmod{p}$.
+    Rewriting each monomial as above gives the required polynomials $\Lambda_1, \Lambda_1'$.
+
+    For general $h$, start with $B^{p^h}, C^{p^h}$.
+    For $i = h - 1, \ldots, 0$, apply the case $h = 1$ to $B^{p^i}, C^{p^i}$, which satisfy the same equation by Frobenius.
+    Their product is $(BC)^{p^i}$, so the substitution at this step is
+    \[
+        (X, Y) \longmapsto
+        \bigl(\Lambda_1(t^{p^i}, X, Y), \Lambda_1'(t^{p^i}, X, Y)\bigr),
+        \qquad t = BC.
+    \]
+    Composing these polynomial maps in the indicated order gives $\Lambda_h, \Lambda_h'$.
+    For $h = 0$ the empty composition gives $X, Y$.
+\end{proof}
+
+\begin{example}
+    \label{ex:frobenius}
+    Take $L = 17$ in the rule for the split exponents in Section~\ref{sec:split} and write $t = BC$.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item For $p = 2$, the pair $(\mu, \nu) = (19, 15)$ gives $s = s' = 1$ and
+        \[
+            B = (B^2)^{10} + t(C^2)^7,
+            \qquad
+            C = t(B^2)^9 + (C^2)^8.
+        \]
+        \item For $p = 3$, the pair $(\mu, \nu) = (26, 25)$ gives $s = 1$, $s' = 2$ and
+        \[
+            B = (B^3)^9 + t(C^3)^8,
+            \qquad
+            C = t(B^3)^{17} + 2t^{26} + (C^3)^{17}.
+        \]
+    \end{enumerate}
+    The middle term in the last expression comes from $2B^{26}C^{26}$, a monomial whose exponents agree even before reduction modulo $p$.
+\end{example}
+
+\subsection{The criterion}
+\begin{theorem}
+    \label{thm:criterion}
+    Every domain $D$ of characteristic $p$ satisfying~\ref{ax:size}, \ref{ax:dichotomy} and~\ref{ax:return} is hereditarily atomic.
+\end{theorem}
+
+\begin{proof}
+    Let $S \subseteq D$ be a subring.
+    By Lemma~\ref{lem:accp-atomic} we may assume that $S$ fails ACCP.
+    Fix a nonzero nonunit $u$ of $S$.
+    Then $u \notin k$ by Lemma~\ref{lem:units}, so~\ref{ax:dichotomy} applies.
+    In case~(a), Lemma~\ref{lem:tame-bounded} gives a factorization of $u$ into atoms of $S$.
+
+    In case~(b), write $u = f^q$ and let $f = BC$ be the assigned split.
+    The pair $B^q, C^q$ has product $u$ and satisfies $(B^q)^{\mu} + (C^q)^{\nu} = 1$ by Frobenius.
+    Take $h$ as in~\ref{ax:return}.
+    Then $(B^q)^{p^h} = (B^{p^h})^q$ and $(C^q)^{p^h} = (C^{p^h})^q$ belong to $S$.
+    Applying Lemma~\ref{lem:frobenius-identity} to this pair gives
+    \[
+        B^q, C^q \in \Fp\bigl[u, (B^{p^h})^q, (C^{p^h})^q\bigr] \subseteq S.
+    \]
+    Both factors are tame by~\ref{ax:dichotomy}(b).
+    Each nonunit among them factors into atoms of $S$ by Lemma~\ref{lem:tame-bounded}.
+    There is at least one such factor since $u$ is a nonunit, and any unit can be absorbed into an atom.
+\end{proof}
+
+\begin{remark}
+    \label{rem:criterion}
+    The argument recovers $B^q$ and $C^q$ from data in $S$ even when $f$ lies outside $S$.
+    The construction will give a stronger form of~\ref{ax:return}.
+    By Theorem~\ref{thm:return}, every element of $D$ has a Frobenius power in each subring failing ACCP.
+\end{remark}
+
+\section{Curves with one rational point at infinity}
+\label{sec:curves}
+
+In $\Fp[z]$, degree serves two purposes.
+It is additive on products, and it counts the zeros of a polynomial with multiplicities and residue degrees.
+We will need both descriptions at every stage of the tower.
+On a curve with only one point at infinity, the order of the pole there plays the role of degree.
+Keeping that point rational makes the change of scale particularly simple.
+In each extension of one-point rings the pole orders of old functions are multiplied by the degree of the function field extension.
+
+\subsection{Places and closed points}
+
+By a \emph{function field} we mean a finitely generated extension $K$ of $\Fp$ of transcendence degree one in which $\Fp$ is algebraically closed.
+We also consider finite extensions of $K$ whose field of constants may be larger.
+In either field a \emph{place} $\mathfrak{p}$ is the maximal ideal of a discrete valuation ring $\mathcal{O}_{\mathfrak{p}}$ containing $\Fp$ and having the given field as fraction field.
+The full constant field lies in every such ring by integral closedness.
+Write $\ord_{\mathfrak{p}}$ for the normalized valuation, $\kappa(\mathfrak{p})$ for its finite residue field and $\deg \mathfrak{p} = [\kappa(\mathfrak{p}) : \Fp]$.
+
+For a divisor $E = \sum_{\mathfrak{p}} n_{\mathfrak{p}} \mathfrak{p}$ of $K$, write $\deg E = \sum_{\mathfrak{p}} n_{\mathfrak{p}} \deg \mathfrak{p}$ and
+\[
+    \mathcal{L}(E) = \{0\} \cup
+    \{a \in K^{\times} : \ord_{\mathfrak{p}}(a) \ge -n_{\mathfrak{p}}
+      \text{ for all } \mathfrak{p}\}.
+\]
+For $a \in K^{\times}$ let $(a)_0$ and $(a)_{\infty}$ denote the positive and negative parts of its principal divisor, so both are effective.
+We use the following facts from Rosen.
+\begin{enumerate}[label=\textup{(R\arabic*)}]
+    \item\label{res:R1}
+    The valuations of $a \in K^{\times}$ have finite support.
+    They all vanish precisely when $a \in \Fp^{\times}$.
+    For nonconstant $a$, Rosen~\cite[Proposition~5.1]{Rosen} gives
+    \[
+        \deg(a)_0 = \deg(a)_{\infty} = [K : \Fp(a)].
+    \]
+
+    \item\label{res:R2}
+    The space $\mathcal{L}(E)$ is finite-dimensional over $\Fp$.
+    If $g$ is the \emph{genus} of $K$, Riemann--Roch~\cite[Theorem~5.4 and its Corollary~4]{Rosen} gives
+    \[
+        \dim_{\Fp} \mathcal{L}(E) = \deg E + 1 - g
+        \qquad \text{when } \deg E > 2g - 2.
+    \]
+
+    \item\label{res:R3}
+    For a finite extension $K' / K$, write $\mathfrak{p}' \mid \mathfrak{p}$ if
+    $\mathcal{O}_{\mathfrak{p}'} \cap K = \mathcal{O}_{\mathfrak{p}}$.
+    On $K^{\times}$ we then have $\ord_{\mathfrak{p}'} = \ram(\mathfrak{p}' / \mathfrak{p}) \ord_{\mathfrak{p}}$.
+    With $\deg(\mathfrak{p}' / \mathfrak{p}) = [\kappa(\mathfrak{p}') : \kappa(\mathfrak{p})]$,
+    \[
+        \sum_{\mathfrak{p}' \mid \mathfrak{p}}
+        \ram(\mathfrak{p}' / \mathfrak{p}) \deg(\mathfrak{p}' / \mathfrak{p})
+        = [K' : K].
+    \]
+    Here~\cite[Theorem~7.6]{Rosen} applies since the constant field of $K$ is perfect.
+    In particular the places above each $\mathfrak{p}$ form a finite nonempty set.
+\end{enumerate}
+Each place upstairs restricts to a unique place downstairs.
+Indeed, if its valuation vanished on $K^{\times}$, its valuation ring would contain $K$ and hence all of $K'$ by integrality.
+Thus the restricted value group is a nonzero subgroup of $\Z$, giving a discrete valuation ring on $K$.
+
+For a closed point $T$ of a domain $A$ over $\Fp$, let $\kappa(T) = A / T$ and write $a(T)$ for the image of $a \in A$ in $\kappa(T)$.
+We write $\deg T = [\kappa(T) : \Fp]$ when finite and $Z(a)$ for the set of closed points where $a(T) = 0$.
+If $A_T$ is a discrete valuation ring, let $v_T$ be its normalized valuation.
+A \emph{uniformizer} at $T$ is an element of valuation one, which we may take in $A$ by clearing a denominator outside $T$.
+A zero $T$ of $a$ is \emph{simple} if $v_T(a) = 1$.
+
+In an integral extension $A \subseteq A'$ of Dedekind domains, a closed point $U$ of $A'$ contracts to a closed point $T$ of $A$.
+We write $U \mid T$ and set
+\[
+    \deg(U / T) = [\kappa(U) : \kappa(T)],
+    \qquad
+    \ram(U / T) = v_U(\tau),
+\]
+where $\tau$ is any uniformizer at $T$.
+The units of $A_T$ remain units in $A'_U$, so $v_U = \ram(U / T) v_T$ on $(\Frac A)^{\times}$.
+
+\subsection{One-point rings}
+
+\begin{definition}\label{def:one-point}
+    Let $\infty$ be a place of degree one of a function field $K$.
+    The \textbf{one-point ring} of $(K, \infty)$ is
+    \[
+        A = \bigcap_{\mathfrak{p} \ne \infty} \mathcal{O}_{\mathfrak{p}}.
+    \]
+    We use the term also for any ring isomorphic to such an $A$.
+    Write $K_A = K$, let $g_A$ be its genus and define the \textbf{pole order} by
+    \[
+        \pol_A(a) = -\ord_{\infty}(a)
+        \qquad (a \in K_A^{\times}).
+    \]
+\end{definition}
+
+Geometrically, we have removed one rational point from a smooth projective curve.
+The ring of functions on the affine curve determines the missing place.
+
+\begin{lemma}\label{lem:one-point-structure}
+    Let $A$ be the one-point ring of $(K, \infty)$, with $g = g_A$.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item For every integer $j \ge 2g$ some nonzero $s \in A$ satisfies $\pol_A(s) = j$.
+        In particular $A \ne \Fp$.
+        \item Every $s \in A \setminus \Fp$ is transcendental over $\Fp$ and has a pole at $\infty$.
+        The ring $A$ is the integral closure of $\Fp[s]$ in $K$.
+        It is a Dedekind domain with fraction field $K$ and is free over $\Fp[s]$ of rank $[K : \Fp(s)] = \pol_A(s)$.
+        \item The map $T \mapsto A_T$ identifies the closed points of $A$ with the valuation rings $\mathcal{O}_{\mathfrak{p}}$ for $\mathfrak{p} \ne \infty$, preserving normalized valuations and residue fields.
+        Its inverse sends $\mathcal{O}_{\mathfrak{p}}$ to $\mathfrak{p} \cap A$.
+        The ring $\mathcal{O}_{\infty}$ does not contain $A$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    (i) By~\ref{res:R2}, $\mathcal{L}((j - 1)\infty)$ has codimension one in $\mathcal{L}(j\infty)$, since $j - 1 > 2g - 2$.
+    Any element of the larger space outside the smaller has pole order $j$.
+    Taking $j = 2g + 1$ gives a nonconstant element.
+
+    (ii) The assertion about transcendence follows from the constant field hypothesis.
+    By~\ref{res:R1}, $s$ has a pole, necessarily at $\infty$.
+    Since this point has degree one, $\pol_A(s) = [K : \Fp(s)]$.
+
+    Write $B$ for the integral closure of $\Fp[s]$ in $K$.
+    It is finite over $\Fp[s]$ by~\cite[Tag~0335]{Stacks}, since $\Fp[s]$ is of finite type over a field.
+    Clearing denominators in a monic equation over $\Fp(s)$ shows that every element of $K$ has a nonzero $\Fp[s]$-multiple in $B$.
+    Thus $\Frac B = K$, and $B$ is free of the asserted rank, being finite and torsion-free over a principal ideal domain.
+    By integrality $\dim B = 1$, so $B$ is Dedekind.
+
+    For $\mathfrak{p} \ne \infty$, the integrally closed ring $\mathcal{O}_{\mathfrak{p}}$ contains $\Fp[s]$ and hence $B$.
+    Conversely, each maximal localization of $B$ is the valuation ring of a place distinct from $\infty$, since it contains $s$.
+    Intersecting these localizations gives $A \subseteq B$ and proves equality.
+
+    (iii) For $\mathfrak{p} \ne \infty$, the contraction $T = \mathfrak{p} \cap A$ is nonzero, since otherwise $\mathcal{O}_{\mathfrak{p}}$ would contain $\Frac A$.
+    Hence $T$ is maximal and $A_T \subseteq \mathcal{O}_{\mathfrak{p}} \subsetneq K$.
+    Adjoining any element of negative valuation to a discrete valuation ring inverts a uniformizer and gives its fraction field.
+    Thus $A_T = \mathcal{O}_{\mathfrak{p}}$, with the claimed valuation and residue field.
+    The converse and the assertion at $\infty$ follow from (ii).
+\end{proof}
+
+For $K = \Fp(z)$ the valuation at infinity sends a rational function to the degree of its denominator minus that of its numerator.
+Its residue field is $\Fp$, and~\ref{res:R1} shows that $\infty$ accounts for the entire pole divisor of $z$.
+Lemma~\ref{lem:one-point-structure}(ii) therefore recovers $\Fp[z]$ as the one-point ring, with $\pol_{\Fp[z]} = \deg$ on nonzero polynomials.
+
+\subsection{Differentials and critical points}
+
+In characteristic $p$, changing a coefficient by a $p$th power can change all its prescribed residues while leaving its differential unchanged.
+We describe the local test for vanishing of a differential.
+For an $\Fp$-algebra $B$ write $\Omega_B = \Omega_{B / \Fp}$ and let $d \colon B \to \Omega_B$ be the universal derivation.
+
+\begin{lemma}\label{lem:differentials}
+    Let $A$ be a one-point ring and $K = K_A$.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item We have $[K : K^p] = p$.
+        For any $t \in K \setminus K^p$, the vector space $\Omega_K$ has basis $d t$ over $K$.
+        Every element of $K^p$ has zero differential.
+        \item At any closed point $T$ with uniformizer $\tau$, the module $\Omega_{A_T}$ is free over $A_T$ with basis $d\tau$.
+        The module $\Omega_A$ is finite and torsion-free over $A$, and $\Omega_A \to \Omega_K$ is injective.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    (i) Choose $s \in K$ transcendental over $\Fp$.
+    Frobenius identifies $K / \Fp(s)$ with $K^p / \Fp(s^p)$.
+    Comparing the two intermediate fields $\Fp(s)$ and $K^p$ over $\Fp(s^p)$ gives
+    \[
+        p [K : \Fp(s)] = [K : \Fp(s^p)] = [K : K^p] [K : \Fp(s)].
+    \]
+    Cancellation gives $[K : K^p] = p$.
+    Thus $t \notin K^p$ gives a presentation $K = K^p[Y] / (Y^p - t^p)$ with $Y$ mapping to $t$.
+    All derivations kill $p$th powers, so $d t$ spans $\Omega_K$.
+    Formal differentiation in $Y$ descends through the relation and takes $t$ to $1$, proving $d t \ne 0$.
+
+    (ii) The algebra $A$ is of finite type over $\Fp$, so $\Omega_A$ is finite over $A$.
+    Differentials commute with localization~\cite[Tag~00RT]{Stacks}.
+    Write $\mathfrak{m} = T A_T$ and $\kappa = \kappa(T)$.
+    Since $\kappa / \Fp$ is finite separable, $\Omega_{\kappa} = 0$, and the conormal sequence~\cite[Tag~00RU]{Stacks} gives a surjection
+    \[
+        \mathfrak{m} / \mathfrak{m}^2
+        \longrightarrow \Omega_{A_T} \otimes_{A_T} \kappa,
+        \qquad \bar{\tau} \longmapsto d\tau \otimes 1.
+    \]
+    Nakayama's lemma~\cite[Tag~00DV]{Stacks} gives $\Omega_{A_T} = A_T \, d\tau$.
+    As $v_T(\tau) = 1$, we have $\tau \notin K^p$, so $d\tau$ remains nonzero in $\Omega_K$ by (i).
+    Hence it freely generates $\Omega_{A_T}$.
+    This proves torsion-freeness at every maximal localization and thus globally.
+    The map to $\Omega_K$ is now injective by localization.
+\end{proof}
+
+Write $d a = \partial_T(a) \, d\tau$ for $a \in A_T$.
+This defines an $\Fp$-derivation $\partial_T \colon A_T \to A_T$ with $\partial_T(\tau) = 1$.
+For $a \in A$ its \textbf{critical set} is
+\[
+    \Crit(a) = \{T : d a \in T \Omega_{A_T}\}
+             = \{T : \partial_T(a) \in T A_T\}.
+\]
+The derivation depends on the uniformizer, but the first description makes the critical set intrinsic.
+
+\subsection{Degrees, norms and separability}
+
+We collect the formulas used to compare stages of the tower.
+The two identities in part~\textup{(d)} explain why pole order can be used throughout the construction.
+Restriction of the pole order to a smaller field introduces a degree factor, while taking the norm preserves the pole order exactly.
+
+\begin{lemma}\label{lem:one-point-facts}
+    Let $A$ be a one-point ring.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item For nonzero $a \in A$, we have $\pol_A(a) \ge 0$, with equality precisely on $\Fp^{\times}$.
+        Also $A^{\times} = \Fp^{\times}$ and $\Fp$ is algebraically closed in $K_A$.
+
+        \item For nonzero $a \in A$, only finitely many $v_T(a)$ are nonzero, and
+        \[
+            \pol_A(a) = \sum_T \deg(T) \, v_T(a).
+        \]
+        Thus $|Z(a)| \le \pol_A(a)$, and every nonconstant $a$ has a zero.
+
+        \item For every nonconstant $s \in A$, the ring $A$ is the integral closure of $\Fp[s]$ in $K_A$ and is free of rank $\pol_A(s) = [K_A : \Fp(s)]$ over $\Fp[s]$.
+        It is a Dedekind domain with fraction field $K_A$.
+
+        \item Suppose $A \subseteq A'$ are one-point rings, with $A'$ integral over $A$.
+        Then $n = [A' : A] = [K_{A'} : K_A]$ is finite.
+        The ring $A'$ is the integral closure of $A$ in $K_{A'}$, is finite over $A$ and satisfies $A' \cap K_A = A$.
+        The place $\infty'$ of $K_{A'}$ at infinity is the unique place over $\infty$, with $\ram(\infty' / \infty) = n$.
+        For the field norm $\Nm$ of $K_{A'} / K_A$ we have
+        \[
+            \pol_{A'}(a) = n \pol_A(a)
+            \quad (a \in K_A^{\times}),
+            \qquad
+            \pol_A(\Nm u) = \pol_{A'}(u)
+            \quad (u \in K_{A'}^{\times}).
+        \]
+
+        \item In \textup{(d)}, for every closed point $T$ of $A$ and nonzero $u \in A'$,
+        \begin{align*}
+            v_T(\Nm u) &= \sum_{U \mid T} \deg(U / T) \, v_U(u), \\
+            [A' : A] &= \sum_{U \mid T} \deg(U / T) \, \ram(U / T).
+        \end{align*}
+
+        \item For $a \in A$, we have $d a \ne 0$ precisely when $a \notin K_A^p$.
+        In this case $\Crit(a)$ is finite.
+        A simple zero of $a$ lies outside $\Crit(a)$ and thus implies $d a \ne 0$.
+
+        \item If $K' / K_A$ is separable algebraic, then $(K')^p \cap K_A = K_A^p$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \textup{(a)--(c)} By Lemma~\ref{lem:one-point-structure}, a nonconstant $a$ has its only pole at $\infty$.
+    For a unit, the pole orders of $a$ and $a^{-1}$ are nonnegative and sum to zero, forcing $a$ to be constant.
+    The assertion on constants in $K_A$ holds by definition.
+    Part~\textup{(b)} follows from~\ref{res:R1} since $\infty$ has degree one and each zero contributes at least one to the degree of $(a)_0$.
+    Part~\textup{(c)} restates Lemma~\ref{lem:one-point-structure}(ii).
+
+    \textup{(d)--(e)} Choose $s \in A \setminus \Fp$.
+    Both $A$ and $A'$ are finite over $\Fp[s]$ by~\textup{(c)}, giving finiteness of $A'$ over $A$ and of the field extension.
+    Integral closedness gives the two assertions about integral closure and intersection.
+    Every place over $\infty$ is a pole of $s$, hence equals $\infty'$.
+    Both places have degree one, so~\ref{res:R3} gives total ramification and the restriction formula.
+
+    To compute the norm at $T$, let $B = (A \setminus T)^{-1} A'$.
+    This finite torsion-free module over the discrete valuation ring $A_T$ is free of rank $n$, since $B \otimes_{A_T} K_A = K_{A'}$.
+    Multiplication by $u$ has determinant $\Nm u$ in any such basis.
+    The elementary divisor theorem and the Chinese remainder theorem give
+    \[
+        v_T(\Nm u) = \operatorname{length}_{A_T}(B / uB),
+        \qquad
+        B / uB \cong \prod_{U \mid T} A'_U / U^{v_U(u)} A'_U.
+    \]
+    Each factor has a filtration with $v_U(u)$ successive quotients isomorphic to $\kappa(U)$, each of length $\deg(U / T)$ over $A_T$.
+    This gives the first formula in~\textup{(e)}.
+    Applying it to a uniformizer $\tau$ at $T$, with $\Nm \tau = \tau^n$, gives the second.
+
+    Now $\Nm u$ belongs to $A$ by integral closedness.
+    Apply~\textup{(b)} in both rings, using $\deg U = \deg T \cdot \deg(U / T)$ for $U \mid T$, to obtain
+    \[
+        \pol_A(\Nm u)
+        = \sum_T \deg T \sum_{U \mid T} \deg(U / T) \, v_U(u)
+        = \sum_U \deg U \, v_U(u)
+        = \pol_{A'}(u).
+    \]
+    Both sides are additive on products, so the identity extends to quotients.
+
+    \textup{(f)} Lemma~\ref{lem:differentials} gives the criterion for $d a \ne 0$.
+    When it holds, $\Omega_A / A \, d a$ is a finite torsion module since $d a$ spans $\Omega_{K_A}$.
+    Its localization at $T$ is isomorphic to $A_T / \partial_T(a) A_T$.
+    Thus its support consists precisely of the critical points, all zeros of any nonzero annihilator of the module.
+    This is a finite set by~\textup{(b)}.
+    At a simple zero, $a$ itself is a uniformizer and $d a$ freely generates $\Omega_{A_T}$.
+
+    \textup{(g)} If $b \in K'$ satisfies $b^p \in K_A$, its minimal polynomial over $K_A$ divides $(Y - b)^p$ and is separable, so it is linear.
+\end{proof}
+
+In fact, every inclusion of one-point rings is integral, as the common coordinate $s$ in the proof shows.
+We call $a \in A$ \textbf{primitive} if $a \notin K_A^p$.
+By parts~\textup{(f)} and~\textup{(g)}, primitivity can be checked by differentiation and persists under separable extensions of stages.
+
+\subsection{Interpolation with bounded poles}
+
+The next construction prescribes coefficients independently at finitely many closed points.
+We will need these coefficients to be $p$th powers so that their differentials vanish.
+We must also bound their poles before choosing the degrees of the defining equations.
+
+\begin{lemma}\label{lem:interpolation}
+    Let $\cT$ be a finite set of closed points of a one-point ring $A$, and let $\sigma = \sum_{T \in \cT} \deg T$.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item There is an $\Fp$-subspace $V \subseteq A$ of dimension $\sigma$ on which evaluation is an isomorphism
+        \[
+            V \longrightarrow \prod_{T \in \cT} \kappa(T),
+            \qquad
+            a \longmapsto (a(T))_{T \in \cT}.
+        \]
+        We can arrange that $\pol_A(v) \le 2g_A - 1 + \sigma$ for every nonzero $v \in V$.
+        \item For any such evaluation isomorphism and residues $\gamma_T \in \kappa(T)$, a unique $\theta \in V$ satisfies $\theta(T)^p = \gamma_T$ at every $T \in \cT$.
+        If $\theta \ne 0$, then
+        \[
+            \pol_A(\theta^p) \le p \max_{v \in V \setminus \{0\}} \pol_A(v).
+        \]
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    Let $j = 2g_A - 1 + \sigma$, identifying each $T$ with its place.
+    Evaluation on $\mathcal{L}(j\infty)$ has kernel
+    \[
+        \mathcal{L}\Bigl(j\infty - \sum_{T \in \cT} T\Bigr).
+    \]
+    Both divisors have degree at least $2g_A - 1$, so~\ref{res:R2} gives codimension $\sigma$ for the kernel.
+    This equals the dimension of the target.
+    Any complement to the kernel therefore gives the required $V$.
+    Since Frobenius permutes each finite residue field, we can interpolate the unique $p$th roots of the prescribed residues.
+    The resulting $\theta$ satisfies $\pol_A(\theta^p) = p \pol_A(\theta)$ whenever it is nonzero.
+\end{proof}
+
+\section{The ordinary step}
+\label{sec:step}
+
+We want to factor $e = xy$ on a new curve and then repeat the construction with $x$ in place of $e$.
+The cover should have just one point at infinity and allow us to control the values of $y$ over a finite set of closed points.
+We achieve both ends by adding a second equation whose leading terms are $x^{m}$ and $y^{n}$.
+A bound on the poles of its other coefficients forces these leading terms to have equal pole order.
+Taking the coefficients to be $p$th powers leaves us free to interpolate their values in finite residue fields and makes their differentials vanish.
+This last feature reduces the smoothness check in Lemma~\ref{lem:smooth} to the zeros and critical points of $e$.
+
+\subsection{The two equations}
+
+Let $A$ be a one-point ring and $e \in A$ a nonconstant element.
+Write $\sP = \pol_A(e) > 0$ as in Lemma~\ref{lem:one-point-facts}\textup{(a)}.
+
+\begin{definition}
+    \label{def:step}
+    Fix integers $m \ge 1$, $n \ge 2$ and $1 \le b^{*} < n$, and elements $\theta_b \in A$ for $1 \le b \le b^{*}$.
+    Let $M = m + n$ and define
+    \begin{align*}
+        \Phi(Y) &= Y^{n} + \sum_{b = 1}^{b^{*}} \theta_b^{p} Y^{b}, \\
+        G(x, y) &= x^{m} + \Phi(y) + 1, \\
+        P(Y) &= Y^{m}\bigl(\Phi(Y) + 1\bigr) + e^{m}.
+    \end{align*}
+    The \textbf{ordinary step} over $(A, e)$ is the algebra
+    \[
+        R = A[x, y] / (xy - e, G(x, y)).
+    \]
+    We use $x, y$ also for the images of the variables in $R$ and call them the \textbf{endpoint} and the \textbf{ratio}, respectively.
+\end{definition}
+
+On the open set where $y$ is invertible, the relation $xy = e$ eliminates $x$.
+The equation that remains is
+\begin{equation}
+    \label{eq:step-P}
+    Y^{m} G(e / Y, Y) = e^{m} + Y^{m} \Phi(Y) + Y^{m} = P(Y).
+\end{equation}
+In fact $P(y) = y^{m} G(x, y) = 0$ throughout $R$.
+Since $P$ is monic and $x^{m} = -\Phi(y) - 1$, the algebra $R$ is finite over $A$.
+In particular each closed point $U$ of $R$ lies above a closed point $T = U \cap A$ of $A$.
+As in Section~\ref{sec:curves}, write $\deg(U / T) = [\kappa(U) : \kappa(T)]$.
+Whenever $R_U$ is a discrete valuation ring, write $\ram(U / T) = v_U(\tau)$ for a uniformizer $\tau$ of $A_T$.
+
+Over $T$, the part of the fibre with $y$ invertible is described by one polynomial.
+Write $\Phi_T, P_T$ for the reductions of $\Phi, P$ in $\kappa(T)[X]$.
+If $e(T) = 0$, the factor $X^{m}$ of $P_T$ disappears on inverting $X$.
+Accordingly we define the \textbf{fibre polynomial} and its degree by
+\[
+    \Pi_T(X) =
+    \begin{cases}
+        \Phi_T(X) + 1 & e(T) = 0, \\
+        P_T(X) & e(T) \ne 0,
+    \end{cases}
+    \qquad
+    N_T = \deg \Pi_T =
+    \begin{cases}
+        n & e(T) = 0, \\
+        M & e(T) \ne 0.
+    \end{cases}
+\]
+In each case $\Pi_T$ is monic with nonzero constant term.
+
+We use the following hypotheses, recording the form of the second equation explicitly in~\ref{hyp:O4}.
+\begin{enumerate}[label=\textup{(O\arabic*)}]
+    \item \label{hyp:O1}
+        $p \nmid m$.
+    \item \label{hyp:O2}
+        $M$ is prime, $M \ne p$ and $M \nmid m \sP$.
+    \item \label{hyp:O3}
+        For $1 \le b \le b^{*}$ with $\theta_b \ne 0$,
+        \[
+            \pol_A(\theta_b^{p}) \le (n - b) \frac{m \sP}{M}.
+        \]
+    \item \label{hyp:O4}
+        $G(x, y) = x^{m} + \Phi(y) + 1$, where $\Phi$ is monic of degree $n$, $\Phi(0) = 0$, and all lower coefficients of $\Phi$ are $p$th powers in $A$.
+    \item \label{hyp:O5}
+        $\Pi_T$ is separable for every $T \in Z(e) \cup \Crit(e)$.
+\end{enumerate}
+
+For any positive multiple $\lambda$ of $\pol_A$, the bound in~\ref{hyp:O3} reads $\lambda(\theta_b^{p}) \le (n - b)(m / M) \lambda(e)$.
+If $d e \ne 0$, Lemma~\ref{lem:one-point-facts}\textup{(b), (f)} makes~\ref{hyp:O5} a finite list of tests.
+We will impose the stronger condition of irreducibility at these and other selected points in Section~\ref{sec:tower}.
+
+\subsection{One pole and a basis}
+
+\begin{proposition}
+    \label{prop:step}
+    Assume \ref{hyp:O2} and \ref{hyp:O3}.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item $P$ is irreducible and separable over $K_A$.
+            In $K_1 = K_A[Y] / (P)$ there is a unique place $\infty_1$ above $\infty$, with ramification index $M$ and residue degree one.
+            The place $\infty_1$ is rational, and $K_1$ is a function field with full constant field $\Fp$.
+        \item $R$ is a domain, free over $A$ with basis
+            \[
+                1, y, \ldots, y^{n}, x, \ldots, x^{m - 1},
+            \]
+            where the list of positive powers of $x$ is empty for $m = 1$.
+            For $\eta$ the class of $Y$ in $K_1$, the substitution $y \mapsto \eta$, $x \mapsto e / \eta$ embeds $R$ into $K_1$ and identifies $\Frac R$ with $K_1$.
+        \item Write $\pol_1 = -\ord_{\infty_1}$.
+            Then $\pol_1 = M \pol_A$ on $K_A^{\times}$, and
+            \[
+                \pol_1(y) = m \sP, \qquad \pol_1(x) = n \sP.
+            \]
+            Write $y^{\langle j \rangle} = y^{j}$ for $0 \le j \le n$ and $y^{\langle -k \rangle} = x^{k}$ for $1 \le k < m$.
+            For $a_j \in K_A$, not all zero, we have the \textbf{maximum rule}
+            \[
+                \pol_1\biggl(\sum_{j = 1 - m}^{n} a_j y^{\langle j \rangle}\biggr)
+                = \max_{a_j \ne 0} \pol_1(a_j y^{\langle j \rangle}).
+            \]
+        \item For $c > 0$, extend $\lambda = c \pol_A$ from $K_A^{\times}$ to $K_1^{\times}$ by $\lambda = (c / M) \pol_1$.
+            Then
+            \[
+                \lambda(y) = \frac{m}{M} \lambda(e),
+                \qquad
+                \lambda(x) = \frac{n}{M} \lambda(e).
+            \]
+        \item We have $xR + yR = R$.
+            For a closed point $T$ of $A$ with residue field $\kappa$,
+            \[
+                R / TR \cong
+                \begin{cases}
+                    \kappa[X] / (\Pi_T) & e(T) \ne 0, \\
+                    \kappa[X] / (\Pi_T) \times \kappa[X] / (X^{m} + 1) & e(T) = 0.
+                \end{cases}
+            \]
+            On the factor defined by $\Pi_T$, $y$ maps to the unit $X$ and $x$ to $e(T) X^{-1}$.
+            The second factor, when present, has $y = 0$ and $x = X$ a unit.
+            Thus the closed points above $T$ where $y$ is nonzero correspond to the monic irreducible factors $\chi$ of $\Pi_T$.
+            Those where $y$ vanishes occur only for $e(T) = 0$ and correspond to the monic irreducible factors $\chi$ of $X^{m} + 1$.
+            In either case $\kappa(U) \cong \kappa[X] / (\chi)$ and $\deg(U / T) = \deg \chi$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    \textup{(a)}
+    Let $\eta$ be a root of $P$ and $\mathfrak{P}$ any place of $K_A(\eta)$ over $\infty$.
+    Such a place exists by~\ref{res:R3}.
+    Write $r = \ram(\mathfrak{P} / \infty)$, and divide $\ord_{\mathfrak{P}}$ by $r$ to obtain a valuation $v$ extending $\ord_{\infty}$.
+    Since $P(0) = e^{m} \ne 0$, we may set $\xi = e / \eta$.
+    Equation~\eqref{eq:step-P} gives
+    \begin{equation}
+        \label{eq:four-terms}
+        \xi^{m} + \eta^{n} + \sum_{b = 1}^{b^{*}} \theta_b^{p} \eta^{b} + 1 = 0.
+    \end{equation}
+    Write $\rho = -v(\eta)$, so $-v(\xi) = \sP - \rho$.
+    The first two terms have equal pole orders exactly at $\rho_0 = m \sP / M$.
+    By~\ref{hyp:O3}, each nonzero intermediate term satisfies
+    \[
+        -v(\theta_b^{p} \eta^{b})
+        \le (n - b) \rho_0 + b \rho.
+    \]
+    If $\rho < \rho_0$, the pole order $m(\sP - \rho)$ of $\xi^{m}$ exceeds $n \rho_0 > 0$, an upper bound for all the others.
+    If $\rho > \rho_0$, the pole order $n \rho$ of $\eta^{n}$ exceeds every other pole order since $b < n$.
+    A vanishing sum cannot have a unique term of largest pole order.
+    Therefore
+    \begin{equation}
+        \label{eq:ord-eta}
+        \ord_{\mathfrak{P}}(\eta) = -r \frac{m \sP}{M}.
+    \end{equation}
+    The denominator on the right forces $M \mid r$ by~\ref{hyp:O2}.
+    Now~\ref{res:R3} gives
+    \[
+        M \le r \le [K_A(\eta) : K_A] \le \deg P = M.
+    \]
+    Equality proves irreducibility and exhausts the sum of ramification indices times residue degrees over $\infty$.
+    Thus $\mathfrak{P} = \infty_1$ is the only place above $\infty$ and its residue field is $\Fp$.
+    Every finite extension of $\Fp$ in $K_1$ embeds into this residue field by reduction, since its nonzero elements have finite multiplicative order.
+    This proves the assertion on constants.
+    Finally $P$ is separable since its degree is prime to $p$.
+    Under~\ref{hyp:O1} one can also see that $P' \ne 0$ from the coefficient $m$ of $Y^{m - 1}$.
+
+    \smallskip
+    \textup{(b)}
+    The $A$-span of the displayed monomials contains $1$ and is stable under multiplication by both generators.
+    Indeed $xy = e$ handles mixed products, and the two powers at the ends reduce by
+    \[
+        x^{m} = -\Phi(y) - 1,
+        \qquad
+        y^{n + 1} = -e x^{m - 1} - \sum_{b = 1}^{b^{*}} \theta_b^{p} y^{b + 1} - y.
+    \]
+    The second identity is $yG = 0$ and uses $b^{*} + 1 \le n$.
+    These reductions also hold for $m = 1$.
+    Hence the monomials span $R$.
+    By~\eqref{eq:four-terms} the stated substitution defines a homomorphism from $R$ to $K_1$.
+    Its image contains all powers of $\eta$, so the $M$ monomials map to a spanning set of the $M$-dimensional $K_A$-space $K_1$.
+    Their images are therefore linearly independent, proving both freeness and injectivity.
+    The fraction field of the image contains $K_A$ and $\eta$, as required.
+
+    \smallskip
+    \textup{(c), (d)}
+    Total ramification gives $\pol_1 = M \pol_A$ on $K_A^{\times}$.
+    Formula~\eqref{eq:ord-eta} and $xy = e$ give the stated orders of $y$ and $x$, hence also their sizes in~\textup{(d)}.
+    Since $n \equiv -m \pmod{M}$, each nonzero summand in~\textup{(c)} satisfies
+    \[
+        \pol_1(a_j y^{\langle j \rangle}) \equiv j m \sP \pmod{M}.
+    \]
+    The indices run through $M$ consecutive integers and $m \sP$ is invertible modulo $M$.
+    Thus the pole orders are pairwise distinct and the largest survives in the sum.
+
+    \smallskip
+    \textup{(e)}
+    The equality $1 = -x^{m} - \Phi(y)$ shows that $x$ and $y$ are comaximal.
+    Over $T$ with $e(T) \ne 0$ both are units and~\eqref{eq:step-P} identifies the fibre ring with $\kappa[X, X^{-1}] / (P_T)$.
+    The class of $X$ is already invertible in $\kappa[X] / (P_T)$ since $P_T(0) \ne 0$.
+    Over $T$ with $e(T) = 0$, the ideals generated by $x$ and $y$ in the fibre ring are comaximal with zero product.
+    The Chinese remainder theorem splits this ring into its quotients by $x$ and by $y$.
+    Setting $x = 0$ gives $\Phi_T(y) + 1 = 0$, and setting $y = 0$ gives $x^{m} + 1 = 0$.
+    The two quotients and their maximal ideals give the asserted description.
+\end{proof}
+
+\subsection{Reduced fibres and simple zeros}
+
+We say that $R$ is \textbf{étale over $A$ above $T$} if $R / TR$ is reduced.
+For a finite free algebra this agrees with étaleness at all points above $T$, since a reduced finite algebra over the perfect field $\kappa(T)$ is a product of finite separable field extensions.
+
+\begin{lemma}
+    \label{lem:fibres}
+    Assume \ref{hyp:O1}--\ref{hyp:O3}, and let $T$ be a closed point of $A$.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item $R$ is étale over $A$ above $T$ exactly when $\Pi_T$ is separable.
+            In that case, for each $U$ above $T$, the ring $R_U$ is a discrete valuation ring with $TR_U = UR_U$, and every uniformizer of $A_T$ is a uniformizer of $R_U$.
+            Thus $\ram(U / T) = 1$ and $v_U = v_T$ on $K_A^{\times}$.
+        \item If $e(T) = 0$, there is a point above $T$ where $x$ vanishes and $y$ is a unit, and another where $y$ vanishes and $x$ is a unit.
+        \item If $v_T(e) = 1$ and $\Pi_T$ is separable, then every zero of $x$ above $T$ is simple.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \textup{(a)}
+    In Proposition~\ref{prop:step}\textup{(e)}, the possible extra factor defined by $X^{m} + 1$ is reduced because $p \nmid m$.
+    Indeed the polynomial and its derivative $m X^{m - 1}$ are coprime.
+    The remaining factor is reduced exactly when $\Pi_T$ is squarefree, equivalently separable over the finite field $\kappa(T)$.
+
+    In a reduced fibre the localization $R_U / TR_U$ is a field.
+    Hence $UR_U = TR_U = \tau R_U$ for any uniformizer $\tau$ of $A_T$.
+    The Noetherian local domain $R_U$ has nonzero principal maximal ideal, so it is a discrete valuation ring.
+    Comparing powers of $\tau$ gives the valuation assertions.
+
+    \smallskip
+    \textup{(b), (c)}
+    Over a zero of $e$ both factors in the product of Proposition~\ref{prop:step}\textup{(e)} have positive dimension over $\kappa(T)$, so each has a closed point.
+    At any point $U$ where $x$ vanishes, $y$ is a unit.
+    Under the hypotheses of~\textup{(c)} we conclude from~\textup{(a)} that
+    \[
+        v_U(x) = v_U(e) - v_U(y) = v_T(e) = 1.
+    \]
+\end{proof}
+
+\subsection{Smoothness away from the prescribed fibres}
+
+A repeated factor of $P_T$ can occur over a point outside $Z(e) \cup \Crit(e)$.
+At such a point we can differentiate $P$ in the direction of a parameter on the base curve.
+Only the constant coefficient $e^{m}$ contributes.
+
+\begin{lemma}
+    \label{lem:smooth}
+    Under \ref{hyp:O1}--\ref{hyp:O5}, every localization of $R$ at a closed point is a discrete valuation ring.
+    In particular $R$ is Dedekind and is the one-point ring of $(K_1, \infty_1)$.
+    We have $K_R = K_1$, $\pol_R = \pol_1$ and $[R : A] = M$.
+    The extension is free of rank $M$ and satisfies Lemma~\ref{lem:one-point-facts}\textup{(d), (e)}.
+
+    The element $x$ is nonconstant and has a zero.
+    Every zero of $x$ lies above a zero of $e$.
+    If all zeros of $e$ are simple, then all zeros of $x$ are simple and $d x \ne 0$.
+\end{lemma}
+
+\begin{proof}
+    Let $U$ be a closed point of $R$ over $T$ in $A$.
+    By Proposition~\ref{prop:step}, $R$ is a finite extension of $A$ and a domain, so $R_U$ is a one-dimensional Noetherian local domain.
+    If $T \in Z(e) \cup \Crit(e)$, hypothesis~\ref{hyp:O5} and Lemma~\ref{lem:fibres}\textup{(a)} already give the assertion.
+
+    Suppose then that $e(T) \ne 0$ and $T \notin \Crit(e)$.
+    Since $y$ is a unit at $U$, we use the presentation
+    \[
+        R[y^{-1}] \cong A[Y, Y^{-1}] / (P),
+        \qquad
+        y \longleftrightarrow Y,
+        \qquad
+        x \longleftrightarrow e / Y
+    \]
+    from~\eqref{eq:step-P}.
+    Let $\mathfrak{n}$ be the inverse image of $U$ in $A[Y]$ under $Y \mapsto y$.
+    Then $Y \notin \mathfrak{n}$ and $R_U \cong \mathcal{O} / P\mathcal{O}$ for $\mathcal{O} = A[Y]_{\mathfrak{n}}$.
+    Modulo $T$, the ideal $\mathfrak{n}$ is generated by a monic irreducible factor of $P_T$.
+    For a monic lift $\chi$ of this factor and a uniformizer $\tau$ of $A_T$ we have
+    \[
+        \mathfrak{n} \mathcal{O} = (\tau, \chi) \mathcal{O}.
+    \]
+
+    Extend the derivation $\partial_T$ associated to $\tau$ in Section~\ref{sec:curves} to $A_T[Y]$ by $\partial(Y) = 0$ and then to $\mathcal{O}$ by the quotient rule.
+    By~\ref{hyp:O4}, $\partial(\theta_b^{p}) = 0$ for all $b$, so
+    \[
+        \partial(P) = m e^{m - 1} \partial_T(e) \in \mathcal{O}^{\times}.
+    \]
+    Here $p \nmid m$, and both $e$ and $\partial_T(e)$ are units at $T$.
+    The product rule sends $(\mathfrak{n}\mathcal{O})^{2}$ into $\mathfrak{n}\mathcal{O}$.
+    Thus $P \notin (\mathfrak{n}\mathcal{O})^{2}$.
+    In an expression $P = \gamma_1 \tau + \gamma_2 \chi$ over $\mathcal{O}$, at least one coefficient is a unit.
+    Passing to $R_U$ eliminates one generator of its maximal ideal, which is therefore principal.
+    This proves that $R_U$ is a discrete valuation ring also in this case.
+
+    It follows that $R$ is Dedekind.
+    To identify it, let $A_1$ be the one-point ring of $(K_1, \infty_1)$.
+    Every other place of $K_1$ lies above a place of $K_A$ distinct from $\infty$ by Proposition~\ref{prop:step}\textup{(a)}.
+    Its valuation ring contains $A$ by Lemma~\ref{lem:one-point-structure}\textup{(iii)}, hence also $R$ by integrality.
+    Thus $R \subseteq A_1$.
+    Conversely, $A_1$ is integral over $\Fp[e]$ by Lemma~\ref{lem:one-point-structure}\textup{(ii)}, and $R$ contains $\Fp[e]$ and is integrally closed in $K_1$.
+    This gives equality, and the assertions about the extension follow from Proposition~\ref{prop:step} and Lemma~\ref{lem:one-point-facts}.
+
+    Finally, $\pol_R(x) = n \sP > 0$, so $x$ is nonconstant and has a zero by Lemma~\ref{lem:one-point-facts}\textup{(b)}.
+    Each zero lies above a zero of $e = xy$.
+    If all zeros of $e$ are simple, hypothesis~\ref{hyp:O5} and Lemma~\ref{lem:fibres}\textup{(c)} make every zero of $x$ simple as well.
+    One such zero suffices for $d x \ne 0$ by Lemma~\ref{lem:one-point-facts}\textup{(f)}.
+\end{proof}
+
+\begin{remark}
+    \label{rem:jacobian}
+    The same division into two cases is visible in the Jacobian.
+    At $U$ over $T$, differentiating $xy - e$ and $G$ gives the relations
+    \[
+        \begin{pmatrix}
+            y & x & -\partial_T(e) \\
+            m x^{m - 1} & \Phi'(y) & 0
+        \end{pmatrix}
+        \begin{pmatrix}
+            d x \\ d y \\ d\tau
+        \end{pmatrix}
+        = 0
+    \]
+    on the generators $d x, d y, d\tau$ of $(\Omega_R)_U$.
+    The three minors are
+    \[
+        y \Phi'(y) - m x^{m},
+        \qquad m x^{m - 1} \partial_T(e),
+        \qquad \Phi'(y) \partial_T(e).
+    \]
+    The first, the relative Jacobian, is nonzero at $U$ exactly when the fibre is reduced there.
+    Indeed, where $y$ is a unit the first minor equals $y^{1 - m} P'(y)$ by~\eqref{eq:step-P}.
+    Where $y$ vanishes, the minor has value $-m x(U)^{m} \ne 0$ and Proposition~\ref{prop:step}\textup{(e)} gives the separable local fibre equation $X^{m} + 1 = 0$.
+    Thus the first minor suffices over $Z(e) \cup \Crit(e)$.
+    Elsewhere $x$ and $\partial_T(e)$ are units at $U$, so the second minor is nonzero.
+    Its form depends on the zero in the last column, where general coefficients $c_b$ in place of $\theta_b^{p}$ would contribute $\sum_b \partial_T(c_b) y^{b}$.
+    This explains the choice of powers in~\ref{hyp:O4}.
+    The proof of smoothness works even when $d e = 0$, in which case~\ref{hyp:O5} tests every closed point.
+\end{remark}
+
+\section{Prescribing fibres}
+\label{sec:fibres}
+The relation $xy = e$ gives a distinguished function $y$ on each ordinary cover.
+We will arrange that its nonzero values above two distinct points of the old curve have quotient outside a prescribed finite set $\Xi$.
+Interpolation lets us specify one polynomial at each of finitely many closed points.
+The difficulty is that several points over $\Fpbar$ may have the same kernel.
+Their polynomials are then Frobenius conjugates, and one choice must separate all of them.
+
+The count in Proposition~\ref{prop:fibre-choice} rests on a difference of exponents.
+For a fibre polynomial of degree $N$ over a field of order $\fq$, a forbidden relation between conjugates eliminates at most $\fq^{N / 2}$ possible roots.
+The coefficients left free by the equations of the cover will give us far more than $\fq^{N / 2}$ irreducible polynomials to choose from.
+
+\subsection{Counting irreducibles with prescribed coefficients}
+Let $\mathbb{F}$ be a field of order $\fq$.
+For a monic polynomial $f \in \mathbb{F}[X]$, write $f^{*} = X^{-\deg f}f$.
+The polynomial $f^{*}$ in $X^{-1}$ has constant term one, and $(fg)^{*} = f^{*}g^{*}$ for monic $f, g$.
+Fix integers $\ell \ge 0$ and $h \ge 1$.
+The congruence $R_{\ell, X^{h}}$ of Hayes~\cite{Hayes} and Hsu~\cite[Definitions~0.1 and~0.3]{Hsu} records two residues,
+\[
+    f \bmod X^{h}
+    \qquad\text{and}\qquad
+    f^{*} \bmod X^{-(\ell + 1)}.
+\]
+The second records the first $\ell$ coefficients after the leading term, in descending order and padded with zeros when necessary.
+
+A monic polynomial $f$ represents an invertible class precisely when $f(0) \ne 0$.
+Indeed, the two residues multiply componentwise.
+Every pair with second component of constant term one occurs, since in a monic polynomial of degree $\ell + h$ the two lists of coefficients occupy disjoint positions.
+In particular we can realize the pair of inverses whenever $f(0) \ne 0$.
+The group of invertible classes has order
+\[
+    r = \fq^{\ell}\lvert(\mathbb{F}[X] / (X^{h}))^{\times}\rvert
+      = \fq^{\ell + h - 1}(\fq - 1).
+\]
+Write $\pi_N(f, R_{\ell, X^{h}})$ for the number of monic irreducibles of degree $N$ in the class of $f$.
+We use the two ends of the coefficient list here.
+For estimates with prescribed coefficients in arbitrary positions see Ha~\cite{Ha}.
+
+\begin{theorem}[{cf.\ Hsu~\cite[Corollary~2.5]{Hsu}}]
+    \label{thm:hsu-quoted}
+    Let $f$ be monic with $f(0) \ne 0$, let $N \ge 1$, and write $s = \ell + h$.
+    Then
+    \[
+        \fq^{N} - (s + 3)\fq^{N / 2 + s}
+        \le r N \pi_N(f, R_{\ell, X^{h}})
+        \le \fq^{N} + s \fq^{N / 2 + s}.
+    \]
+\end{theorem}
+
+\begin{proof}
+    We give the short deduction for the modulus $X^{h}$ to make the uniformity in the field clear.
+    Extend each character $\chi$ of the group of invertible classes by zero on multiples of $X$.
+    The Euler product over monic irreducibles is
+    \[
+        L(u, \chi) = \prod_{P}(1 - \chi(P)u^{\deg P})^{-1}.
+    \]
+    For the principal character it equals $(1 - u) / (1 - \fq u)$, by counting monic polynomials with nonzero constant term.
+    For any other character it is a polynomial of degree at most $s - 1$, since in each degree at least $s$ every invertible class occurs equally often.
+    By the Riemann hypothesis for curves over finite fields, in the form due to Rhin~\cite[Chapitre~2]{Rhin}, its reciprocal roots have absolute value at most $\sqrt{\fq}$.
+    See also Gorodetsky~\cite[\S3.1.2, (3.4)--(3.7)]{Gorodetsky}.
+
+    The coefficient of $u^{N}$ in $uL'(u, \chi) / L(u, \chi)$ is the sum of $(\deg P)\chi(P^{j})$ over $j \deg P = N$, $j \ge 1$.
+    Thus the principal character gives $\fq^{N} - 1$ and each other character contributes at most $(s - 1)\fq^{N / 2}$ in absolute value.
+    Let $\Psi$ be the sum of $\deg P$ over the same prime powers lying in the class of $f$.
+    Multiplying each character sum by $\overline{\chi(f)}$ and applying orthogonality gives
+    \[
+        \bigl|r\Psi - (\fq^{N} - 1)\bigr|
+        \le (r - 1)(s - 1)\fq^{N / 2}.
+    \]
+    In $\Psi$ the terms with $j = 1$ give $N\pi_N(f, R_{\ell, X^{h}})$.
+    The remaining terms contribute at most $\sum_{d = 1}^{\lfloor N / 2 \rfloor} \fq^{d} < 2\fq^{N / 2}$ to $\Psi$, since the degree-$d$ irreducibles have disjoint sets of $d$ roots in the field of order $\fq^{d}$.
+    The two bounds follow from $r \le \fq^{s}$.
+\end{proof}
+
+\begin{theorem}
+    \label{thm:hsu}
+    Suppose $N \ge 20$ and $\ell + h \le N / 4$.
+    Prescribe the first $\ell$ coefficients $c_1, \ldots, c_{\ell} \in \mathbb{F}$ after the leading term and a residue $a$ modulo $X^{h}$, where $\deg a < h$ and $a(0) \ne 0$.
+    At least $\fq^{N - \ell - h} / (2N)$ monic irreducibles of degree $N$ satisfy these prescriptions.
+\end{theorem}
+
+\begin{proof}
+    The specified polynomials of degree $N$ form the degree-$N$ part of the invertible class of
+    \[
+        f_0 = X^{N} + \sum_{j = 1}^{\ell} c_j X^{N - j} + a,
+    \]
+    since $N - \ell \ge h$.
+    For $N \ge 20$ we have $2^{N / 4} \ge N / 2 + 6$, as the difference is positive at $20$ and increasing thereafter.
+    Consequently, with $s = \ell + h$,
+    \[
+        (s + 3)\fq^{N / 2 + s}
+        \le (N / 4 + 3)\fq^{3N / 4}
+        \le \tfrac{1}{2}\fq^{N}.
+    \]
+    Apply the lower bound of Theorem~\ref{thm:hsu-quoted} and use $r \le \fq^{s}$.
+\end{proof}
+
+\subsection{The two shapes of the fibre}
+In the ordinary step of Definition~\ref{def:step}, the fibre polynomial $\Pi_T$ describes the part of the fibre over a closed point $T$ where $y \ne 0$.
+There $x = e(T) / y$.
+For $e(T) \ne 0$ the equation is $P_T(y) = 0$ by~\eqref{eq:step-P}.
+For $e(T) = 0$ it reduces to $\Phi_T(y) + 1 = 0$.
+The latter fibre has a second part, given by $y = 0$ and $x^{m} + 1 = 0$, independent of the coefficients we will choose.
+These assertions hold at the level of coordinate rings by Proposition~\ref{prop:step}(e).
+
+\begin{definition}
+    \label{def:fibre-classes}
+    Let $A$ be a one-point ring, $e \in A$, $m \ge 1$, $n \ge 2$, $M = m + n$, $1 \le b^{*} < n$ and $\ell = n - 1 - b^{*}$.
+    For each closed point $T$ define $N_T$, $h_T$ and $a_T$ by the table
+    \[
+        \begin{array}{c|ccc}
+            & N_T & h_T & a_T \\ \hline
+            e(T) = 0 & n & 1 & 1 \\
+            e(T) \ne 0 & M & m + 1 & X^{m} + e(T)^{m}.
+        \end{array}
+    \]
+    The \textbf{fibre class} $\mathcal{H}_T$ consists of all polynomials
+    \[
+        X^{N_T} + \sum_{b = 1}^{b^{*}} c_b X^{h_T - 1 + b} + a_T,
+        \qquad c_b \in \kappa(T).
+    \]
+    This definition makes sense even for constant $e$.
+\end{definition}
+
+\begin{lemma}
+    \label{lem:fibre-classes}
+    With the notation of Definition~\ref{def:fibre-classes}, the following hold.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item The fibre polynomial of an ordinary step belongs to $\mathcal{H}_T$ with $c_b = \theta_b(T)^{p}$.
+        \item The class $\mathcal{H}_T$ consists of the monic polynomials of degree $N_T$ congruent to $a_T$ modulo $X^{h_T}$ whose first $\ell$ coefficients after the leading term vanish.
+        We have $\deg a_T < h_T$, $a_T(0) \ne 0$ and $N_T - \ell - h_T = b^{*}$.
+        \item Let $\cT$ be a finite set of closed points and let $V \subseteq A$ be an $\Fp$-subspace mapping bijectively onto $\prod_{T \in \cT} \kappa(T)$ by evaluation.
+        Any choice of one polynomial in each $\mathcal{H}_T$, for $T \in \cT$, is realized by unique coefficients $\theta_1, \ldots, \theta_{b^{*}} \in V$ in the fibre formulas.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    The formulas for $\Phi_T + 1$ and $P_T$ give (a).
+    In both rows of the table $N_T - h_T = n - 1$ and $a_T$ has degree less than $h_T$ and nonzero constant term.
+    Thus the free positions run from $h_T$ through $N_T - \ell - 1$, giving (b).
+    For (c), fix $b$ and read the coefficient of $X^{h_T - 1 + b}$ at each $T$.
+    Take its unique $p$-th root in $\kappa(T)$.
+    Interpolating these roots in $V$ determines $\theta_b$ by Lemma~\ref{lem:interpolation}(b).
+\end{proof}
+
+\subsection{Separating the values of the ratio}
+A point $\psi \colon A \to \Fpbar$ has a closed point $T$ as its kernel.
+Indeed, the image is a field because every nonzero element of $\Fpbar$ has finite multiplicative order.
+The $\deg T$ points with kernel $T$ correspond to the embeddings of $\kappa(T)$ into $\Fpbar$.
+For $\Pi \in \kappa(T)[X]$ write $\psi(\Pi)$ for the polynomial obtained by applying the corresponding embedding to its coefficients.
+
+Call a set $\Xi \subseteq \Fpbar^{\times}$ \emph{stable under Frobenius} if it contains the $p$-th power of each of its members.
+If $\Xi$ is finite and stable under Frobenius, this map permutes $\Xi$.
+Injectivity on $\Fpbar$ then gives
+\begin{equation}
+    \label{eq:frob-stable}
+    \zeta^{p^{c}} \in \Xi \quad\Longleftrightarrow\quad \zeta \in \Xi
+    \qquad (\zeta \in \Fpbar^{\times},\ c \ge 0).
+\end{equation}
+
+\begin{proposition}
+    \label{prop:fibre-choice}
+    Let $A$ be a one-point ring and $e \in A$.
+    Fix a finite set $\cT$ of closed points of $A$ and write $\sigma = \sum_{T \in \cT} \deg T$.
+    Let $\Xi \subseteq \Fpbar^{\times}$ be finite and stable under Frobenius and inversion.
+    For positive integers $m, n$, write $M = m + n$, $\eps = 1 / 32$ and $b^{*} = \lfloor n - \eps M \rfloor$.
+    Suppose
+    \[
+        M \ge 32(m + 1)
+        \qquad\text{and}\qquad
+        2^{13M / 32} > 4M^{2}|\Xi|\sigma.
+    \]
+    Then $M > 16m$, $n \ge 20$ and $1 \le b^{*} < n$.
+    One can choose $\Pi_T \in \mathcal{H}_T$ for every $T \in \cT$ with the following two properties.
+    \begin{enumerate}[leftmargin=3.8em]
+        \item[\textup{(IRR)}] Each $\Pi_T$ is irreducible over $\kappa(T)$.
+        \item[\textup{(FR)}] Let $\psi_1, \psi_2$ be distinct points of $A$ with kernels $T_1, T_2 \in \cT$, possibly equal.
+        For any roots $\eta_i$ of $\psi_i(\Pi_{T_i})$, both $\eta_i$ are nonzero and $\eta_2 / \eta_1 \notin \Xi$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    We choose the polynomials one closed point at a time, in any order.
+    At $T$, the possible conflicts come from roots chosen at earlier points and from conjugates at $T$ itself.
+    Throughout this step write $d = \deg T$, $\fq_T = p^{d}$, $N = N_T$ and $E = Nd$.
+
+    \emph{Number of candidates.}
+    The first inequality gives $M > 16m$, $n \ge 31M / 32 + 1 \ge 63$ and
+    \[
+        n > b^{*} > n - M / 32 - 1 \ge 15M / 16.
+    \]
+    Thus $0 \le \ell = n - 1 - b^{*} < M / 32$ and
+    $\ell + h_T < M / 32 + m + 1 \le M / 16 < N / 4$.
+    By Lemma~\ref{lem:fibre-classes}(b) and Theorem~\ref{thm:hsu}, the number of irreducibles in $\mathcal{H}_T$ is at least
+    \begin{equation}
+        \label{eq:supply}
+        \frac{\fq_T^{N - \ell - h_T}}{2N}
+        = \frac{\fq_T^{b^{*}}}{2N}
+        \ge \frac{\fq_T^{b^{*}}}{2M}.
+    \end{equation}
+
+    \emph{The roots over a closed point.}
+    Fix an embedding $\iota \colon \kappa(T) \to \Fpbar$.
+    For any irreducible candidate $\Pi$, take one root $t$ of $\iota(\Pi)$.
+    Then $t \in \mathbb{F}_{p^{E}}^{\times}$ because $\Pi$ has degree $N$ and nonzero constant term.
+    For $0 \le c < d$, the embedding $\iota_c$ obtained by following $\iota$ with the $c$-fold Frobenius gives the root set
+    \[
+        \left\{t^{p^{c + kd}} \mid 0 \le k < N\right\}
+    \]
+    of $\iota_c(\Pi)$, since the roots over $\mathbb{F}_{\fq_T}$ are conjugate under the $\fq_T$-power map.
+    Write $\operatorname{Rt}(\Pi)$ for the union over all $c$.
+    This set is stable under Frobenius and has at most $E$ elements.
+    With $\iota$ fixed, distinct irreducible candidates have disjoint root sets under $\iota$.
+    We can therefore bound the number of rejected candidates by counting the possible values of $t$.
+
+    \emph{Earlier closed points.}
+    Let $\mathcal{U}$ be the union of the sets $\zeta \operatorname{Rt}(\Pi_{T'})$ over all earlier $T'$ and all $\zeta \in \Xi$.
+    This set is stable under Frobenius and
+    \[
+        |\mathcal{U}| \le |\Xi|\sum_{T'\text{ earlier}} N_{T'}\deg T'
+        \le |\Xi|M\sigma.
+    \]
+    If a root over $T$ and a root over $T'$ violate (FR), the root over $T$ lies in $\mathcal{U}$, since $\Xi$ is closed under inversion.
+    By~\eqref{eq:frob-stable} applied to $\mathcal{U}$ this forces $t \in \mathcal{U}$.
+    At most $|\Xi| M\sigma$ candidates are lost.
+
+    \emph{Two embeddings at $T$.}
+    By the description of the roots, a conflict here gives $\eta_i = t^{p^{u_i}}$ with $0 \le u_i < E$ and $u_1 \not \equiv u_2 \pmod{d}$.
+    Let $a$ be the least positive residue of $u_2 - u_1$ modulo $E$.
+    Then $0 < a < E$, $d \nmid a$, and
+    \[
+        \frac{\eta_2}{\eta_1}
+        = \bigl(t^{p^{a} - 1}\bigr)^{p^{u_1}}.
+    \]
+    By~\eqref{eq:frob-stable}, a violation of (FR) forces $t^{p^{a} - 1} = \zeta$ for some $\zeta \in \Xi$.
+    For each $(a, \zeta)$ the solutions in $\mathbb{F}_{p^{E}}^{\times}$ form either the empty set or a coset of the subgroup fixed by the $a$-fold Frobenius.
+    This subgroup has order
+    \[
+        p^{\gcd(a, E)} - 1 < p^{E / 2} = \fq_T^{N / 2},
+    \]
+    since $\gcd(a, E)$ is a proper divisor of $E$.
+    There are at most $E|\Xi| \le M\sigma|\Xi|$ pairs to consider.
+    This excludes at most $|\Xi|M\sigma \fq_T^{N / 2}$ candidates.
+
+    \emph{Comparison.}
+    The total number excluded is at most $2|\Xi|M\sigma\fq_T^{N / 2}$.
+    Since $b^{*} > 15M / 16$ and $N \le M$,
+    \[
+        \fq_T^{b^{*} - N / 2}
+        > 2^{7M / 16}
+        > 2^{13M / 32}
+        > 4M^{2}|\Xi|\sigma.
+    \]
+    Hence the number excluded is strictly smaller than~\eqref{eq:supply}.
+    We can make the choice at $T$, and the two tests ensure (FR) at every stage.
+\end{proof}
+
+For nonconstant $e$, Lemma~\ref{lem:fibre-classes}(c) now realizes all the choices by a single family of functions $\theta_b$ in any interpolation space $V$ for $\cT$.
+The argument works in particular for $p = 2$, when the tower takes $M$ and $m$ odd and the fibre polynomial at a zero of $e$ has even degree $n$.
+
+\begin{remark}
+    \label{rem:twist}
+    The second test matters even when $\Xi = \{1\}$.
+    A root of degree $N$ over $\mathbb{F}_{\fq_T}$ can have degree less than $Nd$ over $\Fp$, so two different embeddings of the residue field can give polynomials with a common root.
+    For the twist set $\Xi_i$ in round $i$ of Section~\ref{sec:tower}, Lemma~\ref{lem:twist-set} gives the required stability.
+    In that round (FR) says precisely that $(\eta_2 / \eta_1)^{j} \notin F_i^{\times}$ for $1 \le j \le i$.
+    This is the form used in Section~\ref{sec:return}.
+\end{remark}
+
+\subsection{A first step over the binary field}
+\begin{example}
+    \label{ex:first-step}
+    Take $A = \mathbb{F}_{2}[z]$ and $e = z$.
+    The two rational points $T_0 = (z)$ and $T_1 = (z + 1)$ form our set $\cT$.
+    They already include $Z(e) \cup \Crit(e) = \{T_0\}$, since $dz$ generates $\Omega_A$.
+    Here $\pol_A = \deg$, $\sP = 1$ and we use the normalization $\lambda = 8\deg$ of Section~\ref{sec:tower}.
+    Evaluation at $0, 1$ maps $V = \{0, 1, z, z + 1\}$ bijectively onto $\mathbb{F}_{2}^{2}$.
+
+    Take $m = 3$, $n = 50$, $M = 53$ and $b^{*} = \lfloor 50 - 53 / 32 \rfloor = 48$.
+    Thus $\ell = 1$.
+    Choose the two polynomials
+    \[
+        \begin{aligned}
+            \Pi_{T_0} &= X^{50} + X^{4} + X^{3} + X^{2} + 1, \\
+            \Pi_{T_1} &= X^{53} + X^{10} + X^{4} + X^{3} + 1.
+        \end{aligned}
+    \]
+    Both have zero coefficient just below the leading term.
+    Their prescribed residues are $1$ modulo $X$ and $X^{3} + 1$ modulo $X^{4}$, respectively.
+    The earlier draft reported irreducibility checks in PARI/GP~\cite{PARI}.
+    One can reproduce them by starting at $r_0 = X$ and computing $r_{j + 1} = r_j^{2} \bmod \Pi$ for each polynomial.
+    The tests give
+    \[
+        \begin{array}{c|c|l}
+            \Pi & r_{\deg \Pi} & \gcd(\Pi, r_j - X) = 1 \text{ for} \\ \hline
+            \Pi_{T_0} & X & j = 10, 25 \\
+            \Pi_{T_1} & X & j = 1.
+        \end{array}
+    \]
+    The middle column forces each irreducible factor to have degree dividing $\deg \Pi$.
+    Every proper divisor of $\deg \Pi$ divides one of the indices in the last column, so both polynomials are irreducible.
+    Their roots have different degrees over $\mathbb{F}_{2}$.
+    Since each $\kappa(T_i)$ has just one embedding in $\Fpbar$, this also proves (FR) for $\Xi = \{1\}$.
+
+    To recover $\theta_b$, pair the coefficients in degrees $b$ and $3 + b$, respectively.
+    The pair is $(0, 1)$ for $b = 1, 7$, $(1, 0)$ for $b = 2, 3, 4$ and $(0, 0)$ elsewhere.
+    Squaring fixes the residue fields, so interpolation gives
+    \[
+        \theta_1 = \theta_7 = z,
+        \qquad
+        \theta_2 = \theta_3 = \theta_4 = z + 1,
+    \]
+    with all other $\theta_b$ zero.
+    The ordinary step is therefore
+    \[
+        \begin{aligned}
+            R &= \mathbb{F}_{2}[z][x, y] / (xy - z, G), \\
+            G &= x^{3} + y^{50} + z^{2}(y^{7} + y)
+                + (z + 1)^{2}(y^{4} + y^{3} + y^{2}) + 1.
+        \end{aligned}
+    \]
+    Indeed, over $T_0$ setting $x = 0$ gives $\Pi_{T_0}(y)$.
+    Over $T_1$ substituting $x = 1 / y$ and multiplying by $y^{3}$ gives $\Pi_{T_1}(y)$.
+
+    We check the hypotheses of Section~\ref{sec:step}.
+    Conditions~\ref{hyp:O1} and~\ref{hyp:O2} hold since $m = 3$ and $53$ is a prime distinct from $2$ and $3$.
+    For~\ref{hyp:O3}, every nonzero $\theta_b$ has $b \le 7$, so
+    \[
+        \lambda(\theta_b^{2}) = 16
+        < \frac{1032}{53}
+        \le \frac{24(50 - b)}{53}
+        = (n - b)\frac{m}{M}\lambda(e).
+    \]
+    The displayed $G$ has the form required by~\ref{hyp:O4}, and separability of $\Pi_{T_0}$ gives~\ref{hyp:O5}.
+    Thus Proposition~\ref{prop:step} and Lemma~\ref{lem:smooth} give a one-point ring $R$ of degree $53$ over $A$ with
+    \[
+        \lambda(x) = \frac{400}{53} > 7,
+        \qquad
+        \lambda(y) = \frac{24}{53}.
+    \]
+
+    Smoothness is also visible in the plane model obtained by substituting $z = xy$ in $G$.
+    The resulting polynomial $\widetilde{G}$ has $x$-derivative $x^{2}$ because $z$ occurs only through squares.
+    Any singular point would therefore have $x = 0$.
+    But $\widetilde{G}(0, y) = \Pi_{T_0}(y)$ has derivative $y^{2}$, nonzero at all its roots.
+
+    The direct checks here allow smaller parameters than the uniform estimates in the tower.
+    We have $M > 16m$ and $2^{13M / 32} > 2^{21} > 4M^{2}|\Xi|\sigma = 22472$.
+    However, Proposition~\ref{prop:fibre-choice} asks for $M \ge 128$, and the construction in Section~\ref{sec:tower} would require $m \ge 32 \cdot 16 / 7$, hence $m \ge 74$, to ensure~\ref{hyp:O3}.
+    This example illustrates a single ordinary step and plays no role in the construction.
+\end{example}
+
+\section{Splitting a function without introducing small divisors}
+\label{sec:split}
+
+A split has two jobs.
+It must give a prescribed function $f$ a factorization $f = BC$ to which Lemma~\ref{lem:frobenius-identity} applies.
+It must also leave the small divisors of \emph{every} old function undisturbed.
+We arrange the second property by making the smaller of $B$ and $C$ a function of least positive size among \emph{all} the new elements.
+Its size will exceed a third of the size of $f$.
+
+Fix a one-point ring $A$ as in Definition~\ref{def:one-point}, with fraction field $K_A$ and place $\infty$.
+The equation $B^{\mu} + C^{\nu} = 1$ will force the two pole orders into the ratio $\nu : \mu$.
+The difficulty is cancellation in sums of monomials in $B$ and $C$.
+If $p$ divides the pole order of $f$, different monomials can have the same pole order after multiplication by coefficients in $A$.
+We will use a trace to separate the coefficients.
+The cost in pole order depends only on the extension $K_A / \Fp(f)$, so we can allow for it when choosing $\mu$ and $\nu$.
+
+\subsection{The order of the differential at infinity}
+
+Choose a uniformizer $\pi \in K_A$ at $\infty$ and write $\mathcal{O}_{\infty}$ for its valuation ring.
+The residue field is $\Fp$.
+For $a \in K_A^{\times}$, successively subtracting the leading term gives a unique Laurent expansion
+\[
+    a \sim \sum_{j \le \pol_A(a)} \alpha_j \pi^{-j},
+    \qquad \alpha_j \in \Fp, \qquad \alpha_{\pol_A(a)} \ne 0.
+\]
+Thus for every integer $N$, retaining the terms with $j > -N$ gives an element of $K_A$ which differs from $a$ by an element of $\pi^N \mathcal{O}_{\infty}$.
+Since $\ord_{\infty}(\pi) = 1$, we have $\pi \notin K_A^p$.
+By Lemma~\ref{lem:differentials}\textup{(i)}, $d\pi$ is a basis of $\Omega_{K_A}$.
+Write $da = \partial_{\pi}(a)\, d\pi$.
+
+\begin{lemma}\label{lem:termwise}
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item $\partial_{\pi}(\mathcal{O}_{\infty}) \subseteq \mathcal{O}_{\infty}$.
+        \item In the expansion above the Laurent series of $\partial_{\pi}(a)$ is
+        \[
+            \sum_{j \le \pol_A(a)} (-j)\alpha_j \pi^{-j - 1},
+        \]
+        with the zero series allowed.
+        \item For any other uniformizer $\pi'$, the element $\partial_{\pi}(\pi')$ is a unit of $\mathcal{O}_{\infty}$.
+        Consequently $\ord_{\infty}(\partial_{\pi'}(a)) = \ord_{\infty}(\partial_{\pi}(a))$ whenever $da \ne 0$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    As in Section~\ref{sec:curves}, $d\pi$ generates $\Omega_{\mathcal{O}_{\infty}}$.
+    To see the finiteness needed here, choose $s \in A \setminus \Fp$ and normalize $\Fp[s^{-1}]$ in $K_A$.
+    This normalization is finite by~\cite[Tag~0335]{Stacks}, as in Lemma~\ref{lem:one-point-structure}\textup{(ii)}.
+    Its localization at the centre of $\infty$ is a discrete valuation ring since $s^{-1}$ vanishes there.
+    Thus it equals $\mathcal{O}_{\infty}$, which dominates it and has the same fraction field.
+    In particular $\Omega_{\mathcal{O}_{\infty}}$ is finitely generated.
+    The cotangent sequence at the rational point $\infty$ and Nakayama's lemma give the asserted generator, which remains nonzero in $\Omega_{K_A}$.
+    This proves (i).
+
+    If $P_N$ denotes the truncation above, write $a = P_N + \pi^N w$ with $w \in \mathcal{O}_{\infty}$.
+    By (i),
+    \[
+        \partial_{\pi}(a) - \partial_{\pi}(P_N)
+        = N\pi^{N - 1} w + \pi^N \partial_{\pi}(w) \in \pi^{N - 1}\mathcal{O}_{\infty}.
+    \]
+    Letting $N$ increase proves (ii).
+    A uniformizer $\pi'$ has leading term $\alpha\pi$ with $\alpha \in \Fp^{\times}$, so its derivative has constant term $\alpha$ and no negative powers.
+    Now use $\partial_{\pi}(a) = \partial_{\pi'}(a)\partial_{\pi}(\pi')$.
+\end{proof}
+
+\begin{definition}\label{def:omega}
+    For $f \in A \setminus K_A^p$ write
+    \[
+        H = \pol_A(f), \qquad \omega = \ord_{\infty}(\partial_{\pi}(f)).
+    \]
+    Thus $\omega$ is the \emph{order of the differential} $df$ at $\infty$.
+\end{definition}
+
+Here $H \ge 1$ and $df \ne 0$ by Lemma~\ref{lem:one-point-facts}\textup{(a), (f)}.
+The integer $\omega$ records how much of the leading part of $f$ is a $p$th power.
+
+\begin{lemma}\label{lem:omega}
+    For $f \sim \sum_{j \le H} \alpha_j \pi^{-j}$ as above, there is a largest index $j_0$ with $p \nmid j_0$ and $\alpha_{j_0} \ne 0$.
+    We have $\omega = -j_0 - 1$, so $\omega \ne -1$ and $p \nmid (\omega + 1)$.
+    If $p \nmid H$, then $j_0 = H$ and $\omega = -H - 1$.
+    If $p \mid H$, then $j_0 < H$ and $\omega \ge -H$.
+\end{lemma}
+
+\begin{proof}
+    In Lemma~\ref{lem:termwise}\textup{(ii)} the derivative is nonzero.
+    Its term of least order comes from the largest index with $j\alpha_j \ne 0$ in $\Fp$.
+    This index equals $H$ precisely when $p \nmid H$.
+\end{proof}
+
+We next compute the denominator in the trace-dual basis used below.
+Write $\infty_f$ for the pole of $f$ in the rational function field $\Fp(f)$.
+The only place of $K_A$ above $\infty_f$ is $\infty$, since $f \in A$.
+
+\begin{lemma}\label{lem:different}
+    Let $H$ and $\omega$ be as in Definition~\ref{def:omega}.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item $[K_A : \Fp(f)] = H$, with basis $1, \pi, \ldots, \pi^{H - 1}$.
+        \item The minimal polynomial of $\pi$ over $\Fp(f)$ has the form
+        \[
+            \Psi(X) = X^H + \sum_{k = 0}^{H - 1} r_k(f^{-1}) X^k,
+        \]
+        where the $r_k \in \Fp(Y)$ are regular at $0$ and vanish there.
+        Moreover $r_0(Y) = Y u_0(Y)$ with $u_0$ regular and nonzero at $0$.
+        \item We have $\ord_{\infty}(\Psi'(\pi)) = 2H + \omega$.
+        In particular $K_A / \Fp(f)$ is separable.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    Since $f^{-1}$ has order $1$ at $\infty_f$ and $H$ at $\infty$, the ramification index is $H$.
+    Both residue fields are $\Fp$, so the degree is $H$ by~\cite[Theorem~7.6]{Rosen}.
+    Orders of nonzero elements of $\Fp(f)$ lie in $H\Z$.
+    Thus the nonzero terms in any linear combination of $1, \pi, \ldots, \pi^{H - 1}$ over $\Fp(f)$ have distinct orders modulo $H$.
+    The term of least order cannot cancel, proving (i).
+
+    Apply the same observation to $\Psi(\pi) = 0$.
+    The minimum order must occur at least twice, and only $\pi^H$ and the constant term can have equal orders.
+    Hence both have order $H$, and each remaining nonzero term $r_k(f^{-1})\pi^k$ has order greater than $H$.
+    Dividing coefficient orders by $H$ gives (ii) at the uniformizer $f^{-1}$ of $\infty_f$.
+
+    Differentiate $\Psi(\pi) = 0$ to get
+    \[
+        \Psi'(\pi) = f^{-2} \partial_{\pi}(f)
+        \sum_{k = 0}^{H - 1} r_k'(f^{-1})\pi^k.
+    \]
+    The sum has residue $r_0'(0) = u_0(0) \ne 0$.
+    Taking orders proves (iii), including separability since $\Psi'(\pi) \ne 0$.
+\end{proof}
+
+\begin{lemma}[Euler's trace formula]\label{lem:euler}
+    Suppose $k_1 = k_0(\pi_{\ast})$ is separable of degree $n_{\ast}$ over $k_0$.
+    Write the monic minimal polynomial as
+    \[
+        \Psi_{\ast}(X) = \sum_{k = 0}^{n_{\ast}} g_k X^k
+        = (X - \pi_{\ast})\sum_{l = 0}^{n_{\ast} - 1} \beta_l X^l.
+    \]
+    For $0 \le i, l < n_{\ast}$,
+    \[
+        \Tr_{k_1 / k_0}\left(\frac{\pi_{\ast}^i \beta_l}{\Psi_{\ast}'(\pi_{\ast})}\right)
+        = \delta_{i l},
+        \qquad
+        \beta_l = \sum_{k = l + 1}^{n_{\ast}} g_k \pi_{\ast}^{k - l - 1},
+    \]
+    where $\delta_{i l}$ is the Kronecker delta.
+\end{lemma}
+
+\begin{proof}
+    Polynomial division gives the formula for $\beta_l$.
+    At the distinct roots $\pi_1, \ldots, \pi_{n_{\ast}}$ of $\Psi_{\ast}$, Lagrange interpolation gives
+    \[
+        X^i = \sum_{k = 1}^{n_{\ast}}
+        \frac{\pi_k^i}{\Psi_{\ast}'(\pi_k)}
+        \frac{\Psi_{\ast}(X)}{X - \pi_k}.
+    \]
+    Indeed, both sides have degree less than $n_{\ast}$ and agree at every root.
+    The coefficient of $X^l$ in the $k$th quotient $\Psi_{\ast}(X) / (X - \pi_k)$ is the image of $\beta_l$ under the embedding sending $\pi_{\ast}$ to $\pi_k$.
+    Comparing coefficients now gives the trace identity.
+\end{proof}
+
+\subsection{Choosing the exponents}
+
+For a prime $L$, define
+\[
+    \Delta = pL, \qquad
+    \nu = \max\{k \in \Z : 1 \le k < \Delta / 2,\ \gcd(k, \Delta) = 1\},
+    \qquad \mu = \Delta - \nu.
+\]
+For $f \in A \setminus K_A^p$, with $H$ and $\omega$ as in Definition~\ref{def:omega}, impose the following conditions.
+\begin{enumerate}[label=\textup{(L\arabic*)}]
+    \item\label{hyp:L1} $L \nmid pH$.
+    \item\label{hyp:L2} $L \ge 17$.
+    \item\label{hyp:L3} $L \ge 14 + 6\omega / H$.
+\end{enumerate}
+These conditions exclude only finitely many primes.
+When $\omega \le H / 2$, condition~\ref{hyp:L2} already implies~\ref{hyp:L3}.
+
+\begin{definition}\label{def:split-ring}
+    The \textbf{split of $A$ along $f$} with prime $L$ satisfying~\ref{hyp:L1}--\ref{hyp:L3} is the extension
+    \[
+        A \longrightarrow A^{+} = A[B, C] / (BC - f, B^{\mu} + C^{\nu} - 1).
+    \]
+    We call $f$ the \textbf{input} and use $B, C$ also for the images of the variables.
+\end{definition}
+
+We will need two estimates.
+The first forces ramification at infinity.
+The second absorbs the denominator from Lemma~\ref{lem:different}.
+
+\begin{lemma}\label{lem:split-numbers}
+    Assume~\ref{hyp:L1} and~\ref{hyp:L2}.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item For odd $p$ we have $\nu = (\Delta - 1) / 2$ and $\mu = (\Delta + 1) / 2$.
+        For $p = 2$ we have $\nu = L - 2$ and $\mu = L + 2$.
+        \item Both $\nu$ and $\mu$ are prime to $\Delta$.
+        In particular $pL$ is coprime to $\mu\nu$ and $\mu \equiv -\nu \pmod{p}$.
+        \item We have $1 / 3 < \nu / \Delta < 1 / 2 < \mu / \Delta$ and $\nu \ge 15$.
+        \item Under~\ref{hyp:L3} we also have
+        \begin{equation}\tag{R}\label{eq:ram-ineq}
+            H\left(\frac{\mu\nu}{\Delta} - 1\right) > \omega + 1
+        \end{equation}
+        and
+        \begin{equation}\tag{G}\label{eq:gap-ineq}
+            \left(\frac{L}{2} - 1\right)\frac{\nu H}{\Delta} \ge 2H + \omega.
+        \end{equation}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    For odd $\Delta$, the integer $(\Delta - 1) / 2$ is coprime to $\Delta$.
+    For $\Delta = 2L$ the integer $L - 1$ is even and $L - 2$ is coprime to $2L$.
+    This proves (i), and (ii) follows from $\mu = \Delta - \nu$.
+    The ratios $\nu / \Delta$ are $1 / 2 - 1 / (2\Delta)$ and $1 / 2 - 1 / L$, respectively, giving (iii) since $L \ge 17$.
+
+    For (iv), $\mu\nu / \Delta > \Delta / 6 \ge L / 3$.
+    If $\omega < 0$, the left side of~\eqref{eq:ram-ineq} is positive and $\omega + 1 \le 0$.
+    If $\omega \ge 0$, condition~\ref{hyp:L3} gives
+    \[
+        H\left(\frac{\mu\nu}{\Delta} - 1\right)
+        > H\left(\frac{L}{3} - 1\right)
+        \ge \frac{11H}{3} + 2\omega > \omega + 1.
+    \]
+    Finally the left side of~\eqref{eq:gap-ineq} exceeds $(L - 2)H / 6$, which is at least $2H + \omega$ by~\ref{hyp:L3}.
+\end{proof}
+
+\subsection{The split and its least new pole order}
+
+The $\Delta$ consecutive integers $-\nu < j \le \mu$ index the elements
+\[
+    E_j =
+    \begin{cases}
+        B^j & (0 \le j \le \mu),\\
+        C^{-j} & (-\nu < j < 0).
+    \end{cases}
+\]
+Keeping both signs in the indexing will let us estimate the size of $E_j$ in terms of $|j|$.
+
+\begin{proposition}\label{prop:split}
+    Let $A$ be a one-point ring, $f \in A \setminus K_A^p$, and $L$ a prime satisfying~\ref{hyp:L1}--\ref{hyp:L3}.
+    For the split $A \to A^{+}$ of Definition~\ref{def:split-ring} the following hold.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item We have $p \nmid \mu\nu$, $\gcd(\nu, \Delta) = 1$ and $1 / 3 < \nu / \Delta < 1 / 2$.
+        The algebra $A^{+}$ is finite \'{e}tale and free over $A$ with basis
+        $1, B, \ldots, B^{\mu}, C, \ldots, C^{\nu - 1}$.
+        \item The ring $A^{+}$ is a one-point ring and $K_{A^{+}} / K_A$ is separable of degree $\Delta$.
+        The unique place $\infty^{+}$ over $\infty$ has ramification index $\Delta$ and residue degree one.
+        Thus $\pol_{A^{+}} = \Delta\pol_A$ on $K_A^{\times}$.
+        \item The new factors have pole orders $\pol_{A^{+}}(B) = \nu H$ and $\pol_{A^{+}}(C) = \mu H$.
+        \item \textup{(Gap.)} Every $u \in A^{+} \setminus A$ satisfies
+        \[
+            \pol_{A^{+}}(u) \ge \nu H,
+            \qquad
+            \lambda(u) \ge \frac{\nu}{\Delta}\lambda(f) > \frac{1}{3}\lambda(f)
+        \]
+        for the sizes in \textup{(g)}.
+        The first two bounds are attained at $B$.
+        \item The map $\Spec A^{+} \to \Spec A$ is surjective.
+        A closed point $T$ with $f(T) = 0$ has lifts $U_1, U_2$ with residue field $\kappa(T)$ and
+        \[
+            (B(U_1), C(U_1)) = (1, 0), \qquad (B(U_2), C(U_2)) = (0, 1).
+        \]
+        For every closed point $U$ above any closed point $T$ we have $\ram(U / T) = 1$ and $v_U = v_T$ on $K_A^{\times}$.
+        For $a \in A$, the sets $Z(a)$ and $\Crit(a)$ pull back to their preimages, and the multiplicities of all zeros are preserved.
+        Simple zeros therefore remain simple, and a nonzero $da$ in $\Omega_{K_A}$ stays nonzero in $\Omega_{K_{A^{+}}}$.
+        \item We have $\mu, \nu \ge 1$, $p \nmid \mu$ and $p \mid (\mu + \nu)$.
+        Thus $B, C$ give a split of $f$ as in Definition~\ref{def:axioms}, to which Lemma~\ref{lem:frobenius-identity} applies.
+        \item \textup{(Sizes.)} For any real $c > 0$, the size $\lambda = c\pol_A$ extends to $c\Delta^{-1}\pol_{A^{+}}$ and satisfies
+        \[
+            \lambda(B) = \frac{\nu}{\Delta}\lambda(f), \qquad
+            \lambda(C) = \frac{\mu}{\Delta}\lambda(f).
+        \]
+        \item $A^{+} \cap K_A = A$.
+    \end{enumerate}
+\end{proposition}
+
+We prove the proposition in four steps.
+First we study the affine fibres.
+We then prove total ramification at infinity and use the resulting valuation to bound cancellation.
+The final step describes how points and differentials behave under the split.
+
+\subsection{Step 1. The affine fibres}
+
+First replace $A$ by $\Fp[t]$ and $f$ by the indeterminate $t$.
+In this universal algebra the equations of the split give
+\[
+    B^{\Delta} - B^{\nu} + t^{\nu} = 0, \qquad
+    C^{\Delta} - C^{\mu} + t^{\mu} = 0.
+\]
+In particular the algebra is finite.
+The $\Fp[t]$-span of the $E_j$ contains $1$ and is stable under multiplication by $B$ and $C$.
+Indeed $BC = t$ reduces mixed products, and at the two ends of the list we use
+\[
+    B^{\mu + 1} = B - tC^{\nu - 1}, \qquad C^{\nu} = 1 - B^{\mu}.
+\]
+Hence the $E_j$ span the algebra.
+
+Over $\Fp(t)$, $B$ is invertible and $C = t / B$.
+Substitution gives the generic algebra
+\[
+    \Fp(t)[X] / (X^{\Delta} - X^{\nu} + t^{\nu})
+\]
+with $X$ corresponding to $B$.
+Indeed $X$ is invertible in the quotient since the constant term is nonzero, and $X, t / X$ satisfy the two defining equations.
+The generic dimension is therefore $\Delta$.
+The $\Delta$ spanning elements $E_j$ form a basis there, so any relation among them over $\Fp[t]$ has all coefficients zero.
+Changing base along $t \mapsto f$ gives the asserted basis of $A^{+}$.
+In particular $A$ embeds in $A^{+}$.
+
+The relative differentials of the two relations have coefficient matrix
+\[
+    \begin{pmatrix}
+        C & B\\
+        \mu B^{\mu - 1} & \nu C^{\nu - 1}
+    \end{pmatrix}
+    \qquad\text{with determinant}\qquad
+    \nu C^{\nu} - \mu B^{\mu} = \nu.
+\]
+Here $\mu = -\nu$ in $\Fp$, and $\nu$ is a unit by Lemma~\ref{lem:split-numbers}.
+Thus $\Omega_{A^{+} / A} = 0$.
+The algebra is finitely presented and free, hence \'{e}tale.
+This proves (a).
+
+For a closed point $T$ write $\kappa = \kappa(T)$.
+If $f(T) \ne 0$, the same substitution as above gives
+\[
+    A^{+} / TA^{+} \cong \kappa[X] / (X^{\Delta} - X^{\nu} + f(T)^{\nu}).
+\]
+The derivative $-\nu X^{\nu - 1}$ is coprime to the polynomial.
+If $f(T) = 0$, the ideals $(B)$ and $(C)$ of the fibre are comaximal by $B^{\mu} + C^{\nu} = 1$, and their product is zero.
+Consequently
+\[
+    A^{+} / TA^{+} \cong
+    \kappa[C] / (C^{\nu} - 1) \times \kappa[B] / (B^{\mu} - 1).
+\]
+Both polynomials are separable since $p \nmid \mu\nu$.
+In either case the fibre is a nonzero product of fields.
+
+Let $U$ be a maximal ideal of $A^{+}$.
+Its contraction $T$ is maximal by integrality.
+If $\tau$ is a uniformizer at $T$, localizing the fibre at $U$ gives a field, so
+\[
+    UA^{+}_U = TA^{+}_U = \tau A^{+}_U.
+\]
+Freeness over $A$ makes $\tau$ a nonzerodivisor.
+The Noetherian local ring $A^{+}_U$ therefore has positive dimension and principal maximal ideal, hence is a discrete valuation ring with uniformizer $\tau$.
+
+\subsection{Step 2. Total ramification at infinity}
+
+The generic algebra of the split is
+\[
+    K^{+} = K_A \otimes_A A^{+} \cong K_A[X] / (\Gamma),
+    \qquad \Gamma(X) = X^{\Delta} - X^{\nu} + f^{\nu}.
+\]
+As in Step~1, $\Gamma$ is separable.
+Write $K^{+} = \prod_{\rho} K_{\rho}$ for the resulting product of fields, whose degrees over $K_A$ sum to $\Delta$.
+Let $B_{\rho}, C_{\rho}$ be the images of $B, C$ in $K_{\rho}$.
+To show that there is only one factor it suffices to show that each place above $\infty$ has ramification index divisible by $\Delta$.
+Indeed, by~\cite[Theorem~7.6]{Rosen} each factor has at least one such place and
+\begin{equation}\label{eq:sum-ef}
+    \sum_{\mathfrak{w} \mid \infty}
+    \ram(\mathfrak{w} / \infty)\deg(\mathfrak{w} / \infty) = [K_{\rho} : K_A].
+\end{equation}
+
+Fix one such $\mathfrak{w}$ and measure poles in the units of $K_A$ by writing
+\[
+    \pol_{\mathfrak{w}} = -\frac{\ord_{\mathfrak{w}}}{\ram(\mathfrak{w} / \infty)}.
+\]
+This extends $\pol_A$, and the denominator of every value divides $\ram(\mathfrak{w} / \infty)$.
+Pole orders add on products.
+For a sum with a unique term of largest pole order, this largest order is the order of the sum.
+
+Since $B_{\rho}C_{\rho} = f$, the two orders add to $H > 0$.
+At least one is positive, so in $B_{\rho}^{\mu} + C_{\rho}^{\nu} = 1$ the two summands must have equal positive pole orders.
+Solving gives
+\begin{equation}\label{eq:pol-BC}
+    \pol_{\mathfrak{w}}(B_{\rho}) = \frac{\nu H}{\Delta},
+    \qquad
+    \pol_{\mathfrak{w}}(C_{\rho}) = \frac{\mu H}{\Delta}.
+\end{equation}
+By~\ref{hyp:L1} and Lemma~\ref{lem:split-numbers}, the first fraction in lowest terms has denominator $\Delta$ if $p \nmid H$ and $L$ if $p \mid H$.
+In the latter case we still need a value with denominator $p$.
+
+\medskip
+\noindent\emph{Recovering the factor $p$ when $p \mid H$.}
+In the Laurent expansion of $f$, every term above the index $j_0 = -\omega - 1$ of Lemma~\ref{lem:omega} is a $p$th power.
+Remove these terms by defining
+\[
+    \gamma = \sum_{\substack{j_0 < j \le H\\p \mid j}}
+        \alpha_j \pi^{-j / p} \in K_A, \qquad
+    \widetilde{f} = f - \gamma^p.
+\]
+Here $\alpha_j^p = \alpha_j$ and $j_0 < H$, so $\pol_A(\gamma) = H / p$ and $\pol_A(\widetilde{f}) = j_0$.
+In the expansion
+\[
+    f^{\nu} - \gamma^{p\nu} =
+    \sum_{k = 1}^{\nu} \binom{\nu}{k}\gamma^{p(\nu - k)}\widetilde{f}^{\, k},
+\]
+the term at $k = 1$ is nonzero since $p \nmid \nu$.
+Its pole order $\eta = (\nu - 1)H + j_0$ exceeds the order of any other nonzero term by $(k - 1)(H - j_0)$ for the corresponding $k$.
+Thus the difference has pole order $\eta$, prime to $p$ since $\eta \equiv j_0 \pmod{p}$.
+
+Now $\Gamma(B_{\rho}) = 0$ gives
+\[
+    (B_{\rho}^L + \gamma^{\nu})^p = B_{\rho}^{\nu} - (f^{\nu} - \gamma^{p\nu}).
+\]
+By~\eqref{eq:pol-BC} and~\eqref{eq:ram-ineq},
+\[
+    \eta - \pol_{\mathfrak{w}}(B_{\rho}^{\nu})
+    = \eta - \frac{\nu^2 H}{\Delta}
+    = H\left(\frac{\mu\nu}{\Delta} - 1\right) - (\omega + 1) > 0.
+\]
+It follows that $B_{\rho}^L + \gamma^{\nu}$ has pole order $\eta / p$ in our units.
+The ramification index is therefore divisible by both $p$ and $L$, as required.
+
+\medskip
+\noindent\emph{The one-point ring.}
+Summing~\eqref{eq:sum-ef} over $\rho$ now leaves exactly one field and exactly one place $\infty^{+}$, with ramification index $\Delta$ and residue degree one.
+In particular $K^{+}$ is a separable field extension of $K_A$.
+The residue field at $\infty^{+}$ is $\Fp$, so the algebraic constants in $K^{+}$ are precisely $\Fp$.
+Indeed, reduction embeds every finite subfield in the residue field, since its nonzero elements are roots of unity.
+
+Freeness embeds $A^{+}$ in its generic fibre $K^{+}$, which is thus its fraction field.
+By Step~1 the ring $A^{+}$ is Dedekind.
+Every place of $K^{+}$ other than $\infty^{+}$ lies over a place where $A$ is regular, so its valuation ring contains $A^{+}$ by integrality.
+Conversely, each maximal localization of $A^{+}$ gives a place different from $\infty^{+}$, since it contains $f$.
+Intersecting these localizations shows that $A^{+}$ is the one-point ring for $\infty^{+}$.
+
+This proves (b), and multiplying~\eqref{eq:pol-BC} by $\Delta$ gives (c).
+The size formulas in (g) follow by rescaling.
+Finally, an element of $K_A$ has only its $E_0$ coefficient in the $K_A$-basis $(E_j)$ of $K^{+}$.
+Membership in $A^{+}$ forces that coefficient to lie in $A$, proving (h).
+
+\subsection{Step 3. The gap in pole orders}
+
+Write $\pol^{+} = \Delta^{-1}\pol_{A^{+}}$, so that $\pol^{+}$ agrees with $\pol_A$ on $K_A^{\times}$.
+By~\eqref{eq:pol-BC} the orders of $E_j$ in these units are $j\nu H / \Delta$ for $j \ge 0$ and $|j|\mu H / \Delta$ for $j < 0$.
+Since $\mu = \Delta - \nu > \nu$, we obtain
+\begin{equation}\label{eq:gap-classes}
+    \pol^{+}(E_j) \equiv \frac{j\nu H}{\Delta} \pmod{H\Z},
+    \qquad
+    \pol^{+}(E_j) \ge \frac{|j|\nu H}{\Delta}.
+\end{equation}
+These classes modulo $H\Z$ are distinct, because $\gcd(\nu, \Delta) = 1$ and the indices run through $\Delta$ consecutive integers.
+Thus we can read off the largest pole order in a sum $\sum_j \xi_j E_j$ when $\xi_j \in \Fp(f)$, since $\pol_A$ takes values in $H\Z$ on $\Fp(f)^{\times}$.
+For coefficients in $K_A$, we first project onto the coordinates in the basis $1, \pi, \ldots, \pi^{H - 1}$.
+
+\medskip
+\noindent\emph{The field over which to take the trace.}
+Let $\mathcal{E} = \Fp(f)(B) \subseteq K^{+}$.
+The polynomial $\Gamma$ of Step~2 is irreducible over $K_A$, hence also over $\Fp(f)$.
+It follows that $[\mathcal{E} : \Fp(f)] = \Delta$ and $[K^{+} : \mathcal{E}] = H$.
+Since $K^{+} = \mathcal{E}(\pi)$, the basis in Lemma~\ref{lem:different}\textup{(i)} remains a basis over $\mathcal{E}$.
+Multiplication by any $a \in K_A$ has the same matrix before and after extending scalars, so
+\begin{equation}\label{eq:trace-restriction}
+    \Tr_{K^{+} / \mathcal{E}}(a) = \Tr_{K_A / \Fp(f)}(a)
+    \qquad (a \in K_A).
+\end{equation}
+
+For $w \in K^{+}$ with nonzero trace we have
+\begin{equation}\label{eq:trace-ineq}
+    \pol^{+}(\Tr_{K^{+} / \mathcal{E}}(w)) \le \pol^{+}(w).
+\end{equation}
+Indeed, the place of $\mathcal{E}$ below $\infty^{+}$ has only one extension to $K^{+}$, since $f$ must have a pole at every extension.
+Choose a place above it in a normal closure of $K^{+} / \mathcal{E}$, using~\cite[Theorem~7.6]{Rosen}.
+Along every $\mathcal{E}$-embedding of $K^{+}$ the chosen valuation restricts to a positive multiple of $\ord_{\infty^{+}}$.
+These multiples agree by evaluation on $f$.
+Since the extension is separable by Lemma~\ref{lem:different}\textup{(iii)}, the trace is the sum over these embeddings.
+The valuation inequality for that sum gives~\eqref{eq:trace-ineq}.
+
+\medskip
+\noindent\emph{Bounding the loss in the projection.}
+With $\Psi$ as in Lemma~\ref{lem:different}, write
+\[
+    \Psi(X) = (X - \pi)\sum_{l = 0}^{H - 1} \beta_l X^l,
+    \qquad
+    \pi_l^{\ast} = \frac{\beta_l}{\Psi'(\pi)}.
+\]
+By Lemma~\ref{lem:euler}, the $\pi_l^{\ast}$ are trace-dual to the $\pi^l$ over $\Fp(f)$, hence also over $\mathcal{E}$ by~\eqref{eq:trace-restriction}.
+The same lemma expresses each $\beta_l$ as a polynomial in $\pi$ with coefficients in $\mathcal{O}_{\infty}$.
+Thus $\pol_A(\beta_l) \le 0$ and $\pol_A(\pi_l^{\ast}) \le 2H + \omega$ by Lemma~\ref{lem:different}\textup{(ii), (iii)}.
+Since $\pol_A(\pi^l) = -l$, we have
+\begin{equation}\label{eq:J}
+    J = \max_{0 \le l < H} \bigl(\pol_A(\pi^l) + \pol_A(\pi_l^{\ast})\bigr)
+    \le 2H + \omega.
+\end{equation}
+
+We claim that in any expansion $u = \sum_j a_j E_j$ over $K_A$,
+\begin{equation}\label{eq:trace-estimate}
+    \pol^{+}(u) \ge \pol_A(a_j) + \pol^{+}(E_j) - J
+    \qquad (a_j \ne 0).
+\end{equation}
+Expand $a_j = \sum_{l = 0}^{H - 1} \xi_{l j} \pi^l$ with $\xi_{l j} \in \Fp(f)$.
+All $E_j$ lie in $\mathcal{E}$ because $C = f / B$.
+Consequently
+\[
+    \Tr_{K^{+} / \mathcal{E}}(\pi_l^{\ast}u) = \sum_j \xi_{l j} E_j.
+\]
+The nonzero summands on the right have distinct orders modulo $H\Z$ by~\eqref{eq:gap-classes}.
+For every $\xi_{l j} \ne 0$ the sum is therefore nonzero, and~\eqref{eq:trace-ineq} gives
+\[
+    \pol^{+}(\xi_{l j} E_j)
+    \le \pol^{+}(\Tr_{K^{+} / \mathcal{E}}(\pi_l^{\ast}u))
+    \le \pol_A(\pi_l^{\ast}) + \pol^{+}(u).
+\]
+After multiplication by $\pi^l$, each such summand has pole order at most $J + \pol^{+}(u)$ by~\eqref{eq:J}.
+Summing over $l$ gives the same bound for $a_j E_j$, proving~\eqref{eq:trace-estimate}.
+
+\medskip
+\noindent\emph{Why cancellation cannot produce a small element.}
+Take $u \in A^{+} \setminus A$ and write $u = \sum_j a_j E_j$ with $a_j \in A$.
+Call an index $j$ \textbf{occupied} if $a_j \ne 0$.
+At least one occupied index is nonzero, and $\pol_A(a_j)$ is a nonnegative integer at each occupied index by Lemma~\ref{lem:one-point-facts}\textup{(a)}.
+
+If the orders of the nonzero terms are distinct modulo $\Z$, the largest is $\pol^{+}(u)$.
+By~\eqref{eq:gap-classes} any occupied $j \ne 0$ then gives $\pol^{+}(u) \ge \nu H / \Delta$.
+
+Otherwise two distinct occupied indices $j, j'$ satisfy $\Delta \mid (j - j')\nu H$.
+Since $L \nmid \nu H$ and $0 < |j - j'| < \Delta$, we must have $p \mid H$ and $L \mid (j - j')$.
+One of the two indices, say $j$, thus satisfies $|j| \ge L / 2$.
+For this coefficient the lower bound~\eqref{eq:trace-estimate} gives
+\[
+    \pol^{+}(u)
+    \ge \frac{L}{2}\frac{\nu H}{\Delta} - (2H + \omega)
+    \ge \frac{\nu H}{\Delta},
+\]
+using~\eqref{eq:gap-classes}, \eqref{eq:J} and~\eqref{eq:gap-ineq}.
+This is the required gap in both cases.
+It is sharp since $B = E_1$ lies outside $A$ and has $\pol^{+}(B) = \nu H / \Delta$.
+Rescaling proves all of (d).
+
+\subsection{Step 4. Points and differentials}
+
+The fibre computation in Step~1 gives surjectivity on closed points, and the generic point lifts by Step~2.
+Above a zero $T$ of $f$, evaluation at $(B, C) = (1, 0)$ and $(0, 1)$ gives the two required quotients onto $\kappa(T)$.
+For any $U$ above $T$ a uniformizer $\tau$ at $T$ remains a uniformizer at $U$.
+This proves the valuation assertions of (e) and preserves all zero multiplicities.
+By Lemma~\ref{lem:differentials}\textup{(ii)}, $d\tau$ generates both local differential modules freely.
+Thus in $da = \partial_T(a)\, d\tau$ the coefficient upstairs is the image of the coefficient downstairs.
+It vanishes modulo $U$ precisely when it vanishes modulo $T$, proving the assertion about critical points.
+Finally, separability and Lemma~\ref{lem:one-point-facts}\textup{(f), (g)} preserve the nonvanishing of $da$ in the fraction field.
+
+Part (f) follows from the defining equations and Lemma~\ref{lem:split-numbers}\textup{(ii)}.
+In fact, using the matrix of Step~1 for the absolute differentials gives
+\[
+    dB = C^{\nu - 1}\, df, \qquad dC = B^{\mu - 1}\, df.
+\]
+Both children are therefore primitive.
+This completes the proof of Proposition~\ref{prop:split}.\hfill$\square$
+
+\begin{remark}\label{rem:split}
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item The split leaves the endpoint unchanged.
+        By Proposition~\ref{prop:split}\textup{(b), (e)}, a nonconstant endpoint with simple zeros and nonzero differential retains these properties, and its critical set pulls back to the full preimage.
+        \item The bound $J$ depends only on $A, f, \pi$.
+        The extra restriction~\ref{hyp:L3} on $L$ is needed only when $p \mid H$ and $\omega > H / 2$.
+        The case $p \mid H$ occurs regularly in Section~\ref{sec:tower}.
+        For $i \ge 3$, the bound $j(i) \le i - 2$ for Definition~\ref{def:split-input} places $f_i$ in the ring before the preceding split, which multiplied its pole order by a multiple of $p$.
+    \end{enumerate}
+\end{remark}
+
+\section{Building the tower}
+\label{sec:tower}
+
+For Theorem~\ref{thm:A} we need a strictly ascending infinite chain of principal ideals and, at the same time, enough alternative factorizations to prove atomicity in every subring.
+Each round advances the chain by an ordinary step as in Section~\ref{sec:step}.
+Starting in the second round, we first split an element chosen from an earlier stage.
+The two operations have quite different effects on pole orders.
+We arrange that the ratios in the chain have sizes tending to zero, while every element added by a split has size greater than two.
+
+A further requirement concerns the fibres of the ordinary steps.
+We must eventually control all the points above any given closed point, even when the residue degrees grow without bound.
+We do this by measuring degrees on the original $z$-line.
+The resulting interpolation problem is finite in each round, and we can bound the sizes of all its coefficients before choosing the exponents of the ordinary step.
+
+\subsection{Normalizing pole orders}
+
+Fix a prime $p$, let $z$ be an indeterminate and take $\eps = 1 / 32$.
+The \textbf{seed} is $A_{0} = \Fp[z]$ with endpoint $e_{0} = z$.
+On this one-point ring the pole order is the degree.
+The only zero of $z$ is the simple zero $(z)$, and $dz$ generates $\Omega_{A_{0}}$, so $\Crit(z) = \varnothing$.
+
+\begin{lemma}
+    \label{lem:size}
+    Let $A$ be a one-point ring containing $A_{0}$ and integral over it.
+    For $a \in K_{A}^{\times}$ define the \textbf{size}
+    \[
+        \lambda_{A}(a) = 8\,\frac{\pol_{A}(a)}{\pol_{A}(z)}.
+    \]
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item The denominator is a positive integer.
+        For $a, b \in K_{A}^{\times}$ we have
+        \[
+            \lambda_{A}(ab) = \lambda_{A}(a) + \lambda_{A}(b), \qquad
+            \lambda_{A}(a + b) \le \max\{\lambda_{A}(a), \lambda_{A}(b)\}
+            \quad (a + b \ne 0).
+        \]
+        On $A \setminus \{0\}$ the values lie in $(8 / \pol_{A}(z))\Z_{\ge 0}$ and the zero set is $\Fp^{\times}$.
+        \item If $A'$ is another such ring containing $A$, then $\lambda_{A'}$ restricts to $\lambda_{A}$ on $K_{A}^{\times}$.
+        \item On $A_{0} \setminus \{0\}$ we have $\lambda_{A_{0}}(a) = 8\deg a$, so $\lambda_{A_{0}}(z) = 8$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    The negative of the valuation at infinity, $\pol_{A}$, is positive on nonconstant elements of $A$ and zero on nonzero constants by Lemma~\ref{lem:one-point-facts}(a).
+    This proves (a).
+    For (b), $A'$ is finite over $A_{0}$ by Lemma~\ref{lem:one-point-facts}(c), hence finite over $A$.
+    Part (d) of that lemma multiplies both pole orders in the quotient by $[A' : A]$.
+    Part (c) follows by taking the pole at infinity on the projective line.
+\end{proof}
+
+We henceforth write $\lambda$ on all stages.
+On each stage it is a positive multiple of pole order, as required in Propositions~\ref{prop:step} and~\ref{prop:split}.
+
+\subsection{The chain of endpoints}
+
+The \textbf{stages} will be the rings in the chain
+\[
+    A_{0} = A_{0}^{+} \subseteq A_{1} \subseteq A_{1}^{+}
+    \subseteq A_{2} \subseteq A_{2}^{+} \subseteq \cdots.
+\]
+A stage is \textbf{later} than another if it contains it.
+In \textbf{round} $i \ge 1$ we pass from $A_{i - 1}$ to $A_{i - 1}^{+}$ by a split if $i \ge 2$, leaving the endpoint $e_{i - 1}$ unchanged.
+We then take an ordinary step over $(A_{i - 1}^{+}, e_{i - 1})$ as in Definition~\ref{def:step}.
+It gives $A_{i}$, the new endpoint $e_{i} = x_{i}$ and the ratio $y_{i}$.
+The equation $e_{i - 1} = e_{i}y_{i}$ gives
+\begin{equation}
+    \label{eq:telescope}
+    e_{j} = e_{i}\prod_{k = j + 1}^{i}y_{k}
+    \quad (0 \le j \le i), \qquad
+    z = e_{i}\prod_{k = 1}^{i}y_{k}.
+\end{equation}
+
+\subsection{Scheduling the splits}
+
+For Lemma~\ref{lem:dichotomy} we need to split every primitive multiple of the endpoint in each $A_{j}$.
+Thus the set of \textbf{requests} at $A_{j}$ is
+\[
+    \cR_{j} = \{f \in A_{j} \setminus K_{A_{j}}^{p} : e_{j} \mid f \text{ in } A_{j}\}.
+\]
+Two facts allow us to defer a request.
+The endpoint at any later stage divides $e_{j}$ by~\eqref{eq:telescope}, and primitivity persists in separable extensions by Lemma~\ref{lem:one-point-facts}(g).
+
+\begin{lemma}
+    \label{lem:requests}
+    If $A_{j}$ is a one-point ring containing $A_{0}$ and $e_{j}$ is nonconstant and primitive in $A_{j}$, then $\cR_{j}$ is countably infinite.
+\end{lemma}
+
+\begin{proof}
+    The ring $A_{j}$ is countable by finiteness over $\Fp[z]$.
+    For every positive integer $t$ prime to $p$, the power $e_{j}^{t}$ is primitive.
+    Indeed, writing $1 = tu + pv$ with $u, v \in \Z$ gives $e_{j} = (e_{j}^{t})^{u}(e_{j}^{v})^{p}$, so a $p$th root of $e_{j}^{t}$ in $K_{A_{j}}$ would also give one of $e_{j}$.
+    These requests have distinct pole orders $t\pol_{A_{j}}(e_{j})$.
+\end{proof}
+
+As soon as $A_{j}$ is constructed, enumerate $\cR_{j}$ without repetition as $f_{j, 1}, f_{j, 2}, \ldots$.
+For $j \ge 0$ and $l \ge 1$, assign the pair $(j, l)$ to round
+\[
+    i = 2 + \frac{s(s + 1)}{2} + (l - 1), \qquad s = j + l - 1.
+\]
+For fixed $s$, letting $l$ run from $1$ to $s + 1$ fills the interval from $2 + s(s + 1) / 2$ through $1 + (s + 1)(s + 2) / 2$.
+These intervals partition the rounds $i \ge 2$.
+Write $(j(i), l(i))$ for the pair assigned to round $i$.
+Since $j(i) \le s \le s(s + 1) / 2 \le i - 2$, its list is already available.
+
+\begin{definition}
+    \label{def:split-input}
+    The \textbf{split input} of round $i \ge 2$ is $f_{i} = f_{j(i), l(i)}$.
+\end{definition}
+
+Each request on each list is served once.
+A function occurring on several lists may therefore be split several times.
+
+\subsection{Which fibres to protect}
+
+We use the conventions of Section~\ref{sec:intro} and the notation of Section~\ref{sec:curves}.
+A point $\psi$ of $A$ is a homomorphism $A \to \Fpbar$.
+Its image is a field since it is a domain algebraic over $\Fp$.
+Thus $T = \ker \psi$ is a closed point.
+For $\Pi \in \kappa(T)[X]$ we write $\psi(\Pi)$ for the polynomial obtained from the induced embedding $\kappa(T) \hookrightarrow \Fpbar$.
+
+Suppose $A$ is a one-point ring integral over the \textbf{$z$-line} $\Fp[z] \subseteq A$.
+For a closed point $T$ of $A$, define its \textbf{$z$-degree} by
+\[
+    \deg_{z}(T) = [\Fp(z(T)) : \Fp].
+\]
+This is the degree of the contraction $T \cap \Fp[z]$, since the image of $\Fp[z]$ in the finite field $\kappa(T)$ is $\Fp(z(T))$.
+It divides $\deg T$ and stays constant under passage to a point above $T$.
+Likewise $\deg_{z}(\psi) = [\Fp(\psi(z)) : \Fp] = \deg_{z}(\ker \psi)$.
+
+\begin{definition}
+    \label{def:protected}
+    For $e \in A$ and $i \ge 1$, define
+    \[
+        \cT(A, e, i) = \{T \in \operatorname{Max} A : \deg_{z}(T) \le i\} \cup \Crit(e).
+    \]
+    The critical points are computed on $A$.
+\end{definition}
+
+\begin{lemma}
+    \label{lem:protected}
+    If $de \ne 0$, the set $\cT(A, e, i)$ is finite and contains $\Crit(e)$.
+    If also $e \mid z$ in $A$, it contains $Z(e)$.
+\end{lemma}
+
+\begin{proof}
+    There are finitely many monic irreducibles in $\Fp[z]$ of degree at most $i$.
+    Each has finitely many zeros on $A$, and $de$ has finitely many zeros by Lemma~\ref{lem:one-point-facts}(b),(f).
+    If $e \mid z$, every zero of $e$ lies over $(z)$ and has $z$-degree one.
+\end{proof}
+
+In round $i$ the ring $A_{i - 1}^{+}$ determines the \textbf{protected set} and two integers.
+\[
+    \cT_{i} = \cT(A_{i - 1}^{+}, e_{i - 1}, i), \qquad
+    \sP_{i} = \pol_{A_{i - 1}^{+}}(e_{i - 1}), \qquad
+    \sigma_{i} = \sum_{T \in \cT_{i}} \deg T.
+\]
+Let $F_{i}$ be the compositum in $\Fpbar$ of the fields $\mathbb{F}_{p^{\deg T}}$ for $T \in \cT_{i}$.
+To distinguish points even after taking small powers of the new ratio, we use the \textbf{twist set}
+\[
+    \Xi_{i} = \{\zeta \in \Fpbar^{\times} : \zeta^{d} \in F_{i}^{\times}
+    \text{ for some } 1 \le d \le i\}.
+\]
+
+\begin{lemma}
+    \label{lem:twist-set}
+    For finite $\cT_{i}$, the field $F_{i}$ is finite and contains the image of every point of $A_{i - 1}^{+}$ with kernel in $\cT_{i}$.
+    The set $\Xi_{i}$ is stable under Frobenius and inversion, and $|\Xi_{i}| \le i^{2}|F_{i}|$.
+\end{lemma}
+
+\begin{proof}
+    A point with kernel $T$ has image $\mathbb{F}_{p^{\deg T}}$.
+    The compositum has degree $\operatorname{lcm}\{\deg T : T \in \cT_{i}\}$ over $\Fp$.
+    For fixed $d$ the permitted $\zeta$ are the roots of $X^{d(|F_{i}| - 1)} - 1$, a set stable under both operations.
+    Summing the degrees for $1 \le d \le i$ gives the bound.
+\end{proof}
+
+Choose $V_{i} \subseteq A_{i - 1}^{+}$ as in Lemma~\ref{lem:interpolation}(a), so evaluation identifies this $\Fp$-space with $\prod_{T \in \cT_{i}} \kappa(T)$.
+It is finite, and we set
+\[
+    \Theta_{i} = \max_{0 \ne \theta \in V_{i}} \lambda(\theta^{p})
+    = p\max_{0 \ne \theta \in V_{i}} \lambda(\theta),
+\]
+taking $\Theta_{i} = 0$ for the zero space.
+This one bound will serve for every coefficient, however many the next step requires.
+
+\subsection{One round of the construction}
+
+Suppose the stages through $A_{i - 1}$ have been constructed.
+The induction hypotheses at the start of round $i$ are as follows.
+\begin{enumerate}[label=\textup{(H\arabic*)}]
+    \item\label{hyp:H1} The stages are one-point rings containing $A_{0}$.
+    Each is finite over its predecessor, with separable extension of fraction fields.
+    \item\label{hyp:H2} The endpoint $e_{i - 1}$ is nonconstant with only simple zeros in $A_{i - 1}$ and $de_{i - 1} \ne 0$.
+    The relations $e_{j - 1} = e_{j}y_{j}$ hold for $1 \le j < i$.
+    \item\label{hyp:H3} With $n_{j} = M_{j} - m_{j}$ from earlier rounds, we have
+    \[
+        \lambda(e_{i - 1}) = 8\prod_{j = 1}^{i - 1}\frac{n_{j}}{M_{j}}, \qquad
+        0 < \frac{m_{j}}{M_{j}} < 2^{-j - 3} \quad (1 \le j < i).
+    \]
+    In particular $7 < \lambda(e_{i - 1}) \le 8$.
+    \item\label{hyp:H4} The lists $l \mapsto f_{j, l}$ have been fixed for $0 \le j < i$.
+\end{enumerate}
+
+The reason for the exponent bound in~\ref{hyp:H3} is to keep the total loss of size below one.
+Indeed, for $0 < \alpha_{j} < 2^{-j - 3}$ and $k \ge 0$,
+\begin{equation}
+    \label{eq:size-product}
+    8 \ge 8\prod_{j = 1}^{k}(1 - \alpha_{j})
+    \ge 8\Bigl(1 - \sum_{j = 1}^{k}\alpha_{j}\Bigr)
+    > 8\Bigl(1 - \sum_{j \ge 1}2^{-j - 3}\Bigr) = 7.
+\end{equation}
+The middle inequality follows by induction, since multiplying $1 - S$ by $1 - \alpha$ gives $1 - S - \alpha + S\alpha$.
+Apply this with $\alpha_{j} = m_{j} / M_{j}$.
+
+\begin{lemma}
+    \label{lem:split-input}
+    For $i \ge 2$ under~\ref{hyp:H1}--\ref{hyp:H4}, the input $f_{i}$ is primitive and nonconstant in $A_{i - 1}$, is divisible there by $e_{i - 1}$, and satisfies $\lambda(f_{i}) \ge \lambda(e_{i - 1}) > 7$.
+\end{lemma}
+
+\begin{proof}
+    Write $j = j(i)$ and $f_{i} = e_{j}w$ in $A_{j}$.
+    Primitivity persists by~\ref{hyp:H1}, and every constant is a $p$th power.
+    By~\eqref{eq:telescope} the quotient by $e_{i - 1}$ is $w\prod_{k = j + 1}^{i - 1}y_{k} \in A_{i - 1}$.
+    Its size is nonnegative by Lemma~\ref{lem:size}(a), so~\ref{hyp:H3} gives the bounds.
+\end{proof}
+
+\begin{construction}
+    \label{con:round}
+    Under~\ref{hyp:H1}--\ref{hyp:H4}, make the following choices in order.
+    \begin{enumerate}[label=\textup{Step~\arabic*.}, start=0, leftmargin=*]
+        \item \emph{Split the scheduled input.}
+        For $i = 1$ take $A_{0}^{+} = A_{0}$.
+        Otherwise let $f_{i}$ be as in Definition~\ref{def:split-input} and write
+        \[
+            H_{i} = \pol_{A_{i - 1}}(f_{i}), \qquad
+            \omega_{i} = \ord_{\infty}(df_{i})
+        \]
+        as in Definition~\ref{def:omega}.
+        Choose a prime $L_{i}$ satisfying~\ref{hyp:L1}--\ref{hyp:L3}, namely
+        \[
+            L_{i} \nmid pH_{i}, \qquad L_{i} \ge 17, \qquad
+            L_{i} \ge 14 + 6\omega_{i} / H_{i}.
+        \]
+        Use $\Delta_{i} = pL_{i}$ and the associated exponents $\mu_{i}, \nu_{i}$ of Section~\ref{sec:split} to form
+        \[
+            A_{i - 1}^{+} =
+            A_{i - 1}[B_{i}, C_{i}] /
+            (B_{i}C_{i} - f_{i}, B_{i}^{\mu_{i}} + C_{i}^{\nu_{i}} - 1).
+        \]
+
+        \item \emph{Fix the interpolation data.}
+        On $A_{i - 1}^{+}$ compute $\sP_{i}$, $\cT_{i}$, $\sigma_{i}$, $F_{i}$ and $\Xi_{i}$.
+        Choose $V_{i}$ and compute $\Theta_{i}$ as above.
+
+        \item \emph{Allow for the size of the coefficients.}
+        Choose an integer $m_{i}$ with
+        \[
+            p \nmid m_{i}, \qquad m_{i} \ge i, \qquad
+            m_{i} \ge \frac{\Theta_{i}}{7\eps}.
+        \]
+
+        \item \emph{Choose the degree.}
+        Choose a prime $M_{i} \ne p$ satisfying
+        \begin{enumerate}[label=\textup{(M\arabic*)}]
+            \item\label{cond:M1} $M_{i} > m_{i}\sP_{i}$,
+            \item\label{cond:M2} $M_{i} > 2^{i + 3}m_{i}$,
+            \item\label{cond:M3} $M_{i} \ge 32(m_{i} + 1)$,
+            \item\label{cond:M4} $2^{13M_{i} / 32} > 4M_{i}^{2}|\Xi_{i}|\sigma_{i}$.
+        \end{enumerate}
+        Define $n_{i} = M_{i} - m_{i}$ and $b_{i}^{*} = \lfloor n_{i} - \eps M_{i} \rfloor$.
+
+        \item \emph{Prescribe the protected fibres.}
+        Use Proposition~\ref{prop:fibre-choice} with these exponents, $\cT_{i}$ and $\Xi_{i}$ to choose polynomials $\Pi_{T}^{*}$ satisfying (IRR) and (FR).
+        In terms of $a = e_{i - 1}(T)$ and $Q_{T}(X) = \sum_{b = 1}^{b_{i}^{*}} c_{T, b}X^{b}$ with $c_{T, b} \in \kappa(T)$, their form is
+        \[
+            \Pi_{T}^{*}(X) =
+            \begin{cases}
+                X^{n_{i}} + Q_{T}(X) + 1 & a = 0, \\
+                X^{M_{i}} + X^{m_{i}}(Q_{T}(X) + 1) + a^{m_{i}} & a \ne 0.
+            \end{cases}
+        \]
+
+        \item \emph{Interpolate.}
+        For each $1 \le b \le b_{i}^{*}$ take the unique $\theta_{i, b} \in V_{i}$ with $\theta_{i, b}(T)^{p} = c_{T, b}$ for all $T \in \cT_{i}$.
+
+        \item \emph{Advance the chain.}
+        Define
+        \begin{align*}
+            \Phi_{i}(Y) &= Y^{n_{i}} + \sum_{b = 1}^{b_{i}^{*}}\theta_{i, b}^{p}Y^{b}, \\
+            G_{i} &= x_{i}^{m_{i}} + \Phi_{i}(y_{i}) + 1, \\
+            A_{i} &= A_{i - 1}^{+}[x_{i}, y_{i}] / (x_{i}y_{i} - e_{i - 1}, G_{i}).
+        \end{align*}
+        Take $e_{i} = x_{i}$ and fix an enumeration $l \mapsto f_{i, l}$ of $\cR_{i}$ without repetition.
+    \end{enumerate}
+\end{construction}
+
+\begin{remark}
+    \label{rem:order}
+    Fixing $V_{i}$ before the two exponents separates two requirements.
+    The lower bound on $m_{i}$ absorbs the cost of interpolation and ensures $m_{i} \to \infty$ for Proposition~\ref{prop:cutoff}.
+    We can then take $M_{i}$ large enough both to make the next ratio small and to have enough irreducibles to separate the points in Proposition~\ref{prop:separation}.
+    The bounds are convenient sufficient conditions.
+    For instance, Example~\ref{ex:first-step} verifies the ordinary step conditions and the fibre conclusions directly with $m_{1} < 32\Theta_{1} / 7$.
+\end{remark}
+
+\subsection{Existence and estimates}
+
+\begin{theorem}
+    \label{thm:tower}
+    Construction~\ref{con:round} can be continued indefinitely.
+    The hypotheses~\ref{hyp:H1}--\ref{hyp:H4} hold at the start of each round $i \ge 1$.
+    Every resulting tower has the following properties.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item Each inclusion in $A_{i - 1} \subseteq A_{i - 1}^{+} \subseteq A_{i}$ is a finite free extension of one-point rings with separable fraction field extension.
+        The first degree is $pL_{i}$ for $i \ge 2$ and one for $i = 1$.
+        The second degree is $M_{i}$.
+        Pole orders on the old field multiply by the corresponding degree.
+        In particular $\sP_{1} = 1$ and $\sP_{i} = pL_{i}\pol_{A_{i - 1}}(e_{i - 1})$ for $i \ge 2$.
+
+        \item We have $e_{i - 1} = e_{i}y_{i}$, $z = e_{i}y_{1}\cdots y_{i}$ and
+        \begin{align*}
+            \lambda(y_{i}) &= \frac{m_{i}}{M_{i}}\lambda(e_{i - 1}) \in (0, 2^{-i}), \\
+            \lambda(e_{i}) &= \frac{n_{i}}{M_{i}}\lambda(e_{i - 1})
+            = 8\prod_{j = 1}^{i}\frac{n_{j}}{M_{j}} \in (7, 8).
+        \end{align*}
+        In both $A_{i}$ and $A_{i}^{+}$ the endpoint $e_{i}$ is nonconstant with simple zeros and $de_{i} \ne 0$.
+
+        \item The ordinary step over $(A_{i - 1}^{+}, e_{i - 1})$ satisfies~\ref{hyp:O1}--\ref{hyp:O5}.
+        The set $\cT_{i}$ is finite and contains all closed points of $z$-degree at most $i$ as well as $Z(e_{i - 1}) \cup \Crit(e_{i - 1})$.
+        At each $T \in \cT_{i}$ the fibre polynomial $\Pi_{T}$ equals the irreducible polynomial $\Pi_{T}^{*} \in \kappa(T)[X]$ and the step is \'etale above $T$.
+        The following separation holds.
+
+        \smallskip
+        \noindent\textup{($\mathrm{FR}_{i}$)}
+        Let $\psi_{1}, \psi_{2}$ be distinct points of $A_{i - 1}^{+}$ with kernels $T_{1}, T_{2} \in \cT_{i}$, allowing $T_{1} = T_{2}$.
+        For each $k = 1, 2$ let $\eta_{k}$ be any root of $\psi_{k}(\Pi_{T_{k}})$.
+        Then $\eta_{1}, \eta_{2}$ are nonzero and $\eta_{2} / \eta_{1} \notin \Xi_{i}$, or equivalently
+        \[
+            (\eta_{2} / \eta_{1})^{d} \notin F_{i}^{\times}
+            \qquad (1 \le d \le i).
+        \]
+
+        \item For $i \ge 2$, we have $\lambda(f_{i}) \ge \lambda(e_{i - 1}) > 7$ and
+        \[
+            \lambda(u) \ge \frac{\nu_{i}}{\Delta_{i}}\lambda(f_{i}) > \frac{7}{3}
+            \qquad (u \in A_{i - 1}^{+} \setminus A_{i - 1}).
+        \]
+
+        \item For a point $\varphi$ of $A_{i}$ with $\varphi(y_{i}) \ne 0$, let $\psi$ be its restriction to $A_{i - 1}^{+}$ and $T = \ker \psi$.
+        Then $\varphi(y_{i})$ is a root of $\psi(\Pi_{T})$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    At the seed $z$ has size eight and $dz \ne 0$.
+    Thus $z$ is primitive by Lemma~\ref{lem:one-point-facts}(f), so Lemma~\ref{lem:requests} supplies the first list.
+    This gives~\ref{hyp:H1}--\ref{hyp:H4} for $i = 1$.
+    Assume them at the start of round $i$.
+
+    \emph{The split preserves the old endpoint.}
+    For $i \ge 2$, Lemma~\ref{lem:split-input} gives $H_{i} > 0$ and $df_{i} \ne 0$, so $\omega_{i}$ is finite and only finitely many primes are excluded in Step~0.
+    By Proposition~\ref{prop:split}(a),(b),(e) we obtain a finite free \'etale extension of one-point rings of degree $\Delta_{i}$.
+    The old pole orders multiply by $\Delta_{i}$, while simple zeros of $e_{i - 1}$ stay simple and its differential stays nonzero.
+    This gives the first extension in (i) and the assertion of (ii) concerning the passage from $A_{i - 1}$ to $A_{i - 1}^{+}$.
+    Part (d) of that proposition and $\nu_{i} / \Delta_{i} > 1 / 3$ give (iv).
+    In round one we simply have $A_{0}^{+} = A_{0}$ and $\sP_{1} = 1$.
+
+    \emph{Choosing the exponents.}
+    In either case $e_{i - 1}$ divides $z$ by~\eqref{eq:telescope}.
+    Lemmas~\ref{lem:protected} and~\ref{lem:twist-set} give the finite sets in Step~1, with all zeros and critical points protected.
+    The nonconstant endpoint has a zero, so $\sigma_{i} \ge 1$.
+    Lemma~\ref{lem:interpolation}(a) gives $V_{i}$ and hence a finite $\Theta_{i}$.
+    Any sufficiently large integer prime to $p$ works for $m_{i}$.
+    Once it is fixed, all sufficiently large primes work for $M_{i}$, since $2^{13M / 32} / M^{2} \to \infty$.
+    We have $n_{i} \ge 31m_{i} + 32 \ge 63$ by~\ref{cond:M3}, and $n_{i} > 15M_{i} / 16$ by~\ref{cond:M2}.
+    In particular $1 \le b_{i}^{*} < n_{i}$ and $n_{i} - b \ge \eps M_{i}$ throughout the interpolation range.
+
+    \emph{Controlling the affine fibres and the pole at infinity.}
+    Conditions~\ref{cond:M3} and~\ref{cond:M4} give precisely the numerical hypotheses of Proposition~\ref{prop:fibre-choice}.
+    Lemma~\ref{lem:twist-set} gives the required symmetries of $\Xi_{i}$.
+    Thus Step~4 is possible, and Lemma~\ref{lem:interpolation}(b) supplies the coefficients in Step~5.
+    At a protected point $T$ the reduction of $\Phi_{i}$ is $X^{n_{i}} + Q_{T}(X)$.
+    If $e_{i - 1}(T) = 0$ the fibre polynomial is this reduction plus one.
+    Otherwise it is the reduction of
+    \[
+        P_{i}(X) = X^{m_{i}}(\Phi_{i}(X) + 1) + e_{i - 1}^{m_{i}}.
+    \]
+    Both formulas give $\Pi_{T} = \Pi_{T}^{*}$.
+    Consequently (IRR) gives separability over the finite residue fields, and (FR) gives $(\mathrm{FR}_{i})$ by the definition of $\Xi_{i}$.
+
+    The choices of $m_{i}$ and $M_{i}$ give~\ref{hyp:O1} and~\ref{hyp:O2}, using $0 < m_{i}\sP_{i} < M_{i}$ from~\ref{cond:M1}.
+    For every nonzero $\theta_{i, b}$ we now obtain the estimate required in~\ref{hyp:O3},
+    \[
+        \lambda(\theta_{i, b}^{p}) \le \Theta_{i} \le 7\eps m_{i}
+        < \eps m_{i}\lambda(e_{i - 1})
+        \le (n_{i} - b)\frac{m_{i}}{M_{i}}\lambda(e_{i - 1}).
+    \]
+    Condition~\ref{hyp:O4} follows from the formula for $\Phi_{i}$ with $1 \le b \le b_{i}^{*} < n_{i}$.
+    We have checked~\ref{hyp:O5} on the entire protected set.
+    By Lemma~\ref{lem:fibres}(a) the step is \'etale there, proving (iii).
+
+    \emph{The new endpoint.}
+    By Proposition~\ref{prop:step}(a),(b), $A_{i}$ is a domain free over $A_{i - 1}^{+}$ with basis
+    \[
+        1, y_{i}, \ldots, y_{i}^{n_{i}}, x_{i}, \ldots, x_{i}^{m_{i} - 1}.
+    \]
+    Its fraction field is obtained by adjoining a root of the separable irreducible polynomial $P_{i}$ of degree $M_{i}$.
+    Lemma~\ref{lem:smooth} gives a one-point ring and a nonconstant endpoint $e_{i} = x_{i}$ with only simple zeros and $de_{i} \ne 0$.
+    The pole orders scale by $M_{i}$ by Lemma~\ref{lem:one-point-facts}(d), completing (i).
+    Sizes on the old field are unchanged by Lemma~\ref{lem:size}(b).
+    Proposition~\ref{prop:step}(d) assigns the proportions $m_{i} / M_{i}$ and $n_{i} / M_{i}$ of the old endpoint size to $y_{i}$ and $e_{i}$ respectively.
+    By~\ref{cond:M2} the first size is positive and smaller than $8 \cdot 2^{-i - 3} = 2^{-i}$.
+    The product formula in~\ref{hyp:H3} gains one factor $n_{i} / M_{i}$, giving the bounds for the second size by~\eqref{eq:size-product}.
+    The equation $e_{i - 1} = e_{i}y_{i}$ extends~\eqref{eq:telescope}.
+    This proves (ii) up to $A_{i}$.
+
+    For (v), equation~\eqref{eq:step-P} gives $P_{i}(y_{i}) = 0$.
+    If $e_{i - 1}(T) \ne 0$, reduction gives $\Pi_{T}$.
+    If $e_{i - 1}(T) = 0$, the reduction is $X^{m_{i}}\Pi_{T}(X)$ and $\varphi(y_{i}) \ne 0$ allows cancellation.
+
+    Finiteness and separability are transitive, and the new endpoint meets~\ref{hyp:H2} and~\ref{hyp:H3}.
+    Its nonzero differential gives primitivity, hence a new list by Lemma~\ref{lem:requests}.
+    This restores all four hypotheses.
+    The split at the start of the next round proves the assertion of (ii) about $A_{i}^{+}$.
+\end{proof}
+
+\begin{remark}
+    \label{rem:after-split}
+    A split makes $\sP_{i} = pL_{i}\pol_{A_{i - 1}}(e_{i - 1})$ divisible by $p$.
+    Since we know $\sP_{i}$ before choosing $M_{i}$, condition~\ref{cond:M1} still gives~\ref{hyp:O2}.
+    The order of $de_{i - 1}$ at infinity can even be nonnegative.
+    The smoothness argument uses only its affine zeros, and the size argument uses the pole order of the function itself.
+    When a function is selected for a split, condition~\ref{hyp:L3} accommodates any finite order of its differential at infinity.
+\end{remark}
+
+Fix any tower given by Theorem~\ref{thm:tower}.
+Let $D = \bigcup_{i \ge 0} A_{i}$ and $K = \Frac D$.
+Since $A_{i}^{+} \subseteq A_{i + 1}$, the union includes all stages, and $K = \bigcup_{i \ge 0} K_{A_{i}}$.
+
+\subsection{Persistence of protection}
+
+\begin{lemma}
+    \label{lem:persistence}
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item Let $T'$ be a closed point of $A_{j}$ or $A_{j}^{+}$.
+        For $i \ge \max\{\deg_{z}(T'), j + 1\}$, every closed point of $A_{i - 1}^{+}$ above $T'$ belongs to $\cT_{i}$.
+        \item Let $\varphi$ be a point of a stage or of $D$.
+        For $i \ge \deg_{z}(\varphi)$ such that $A_{i - 1}^{+}$ lies in the domain of $\varphi$, the kernel of $\varphi$ on $A_{i - 1}^{+}$ belongs to $\cT_{i}$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    For (a), $i - 1 \ge j$ ensures that $A_{i - 1}^{+}$ contains the given stage.
+    Each lift of $T'$ has the same contraction to $\Fp[z]$, hence the same $z$-degree, at most $i$.
+    In (b) the kernel is a closed point with $z$-degree $[\Fp(\varphi(z)) : \Fp] \le i$.
+    Both assertions follow from Definition~\ref{def:protected}.
+\end{proof}
+
+By Lemma~\ref{lem:persistence} and Theorem~\ref{thm:tower}(iii), a single bound depending only on $T'$ makes every subsequent ordinary step \'etale above the entire fibre over $T'$.
+At the same time $(\mathrm{FR}_{i})$ separates distinct points over this fibre, including different embeddings of the same residue field.
+
+\subsection{The union}
+
+\begin{proposition}
+    \label{prop:basic}
+    The domain $D$ and its fraction field $K$ have the following properties.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item Size gives a well-defined map $\lambda \colon K^{\times} \to \R$ with
+        \[
+            \lambda(ab) = \lambda(a) + \lambda(b), \qquad
+            \lambda(a + b) \le \max\{\lambda(a), \lambda(b)\} \quad (a + b \ne 0).
+        \]
+        On $D \setminus \{0\}$ it is nonnegative and vanishes precisely on $\Fp^{\times} = D^{\times}$.
+        On each stage $A$ its values lie in $(8 / \pol_{A}(z))\Z_{\ge 0}$.
+        The field $\Fp$ is algebraically closed in $K$.
+
+        \item For every nonconstant $s \in D$, each stage containing $s$ is finite over $\Fp[s]$, and $D$ is integral over $\Fp[s]$.
+        This applies to $z$ and to every product $\beta\prod_{l \in I}y_{l}^{a_{l}}$ for $\beta \in \Fp^{\times}$, finite nonempty $I \subseteq \N_{\ge 1}$ and positive integers $a_{l}$.
+        The domain $D$ has dimension one and $K$ is algebraic over $\Fp(z)$.
+
+        \item $D$ is integrally closed.
+
+        \item For every stage $A$ we have $D \cap K_{A} = A$.
+        For $a, b \in A$, divisibility $a \mid b$ is equivalent in $A$, in any later stage and in $D$.
+
+        \item Each $e_{i - 1} = e_{i}y_{i}$ has $\lambda(y_{i}) > 0$.
+        In particular $y_{i}$ is a nonunit and $D$ fails ACCP by the chain
+        \[
+            e_{0}D \subsetneq e_{1}D \subsetneq e_{2}D \subsetneq \cdots.
+        \]
+
+        \item At any point $\varphi$ of $D$ the values $\varphi(e_{i})$ and $\varphi(y_{i})$ cannot both vanish.
+        At most one ratio vanishes at $\varphi$.
+
+        \item If $S_{0} \subseteq D$ and $D$ is integral over $S_{0}$, every point of $S_{0}$ extends to a point of $D$.
+        This applies to each stage and each $\Fp[s]$ in (b).
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    (a) Any finite set of elements of $K$ lies in a common stage field, so Lemma~\ref{lem:size} gives the assertions on size.
+    A unit and its inverse have nonnegative sizes summing to zero, hence both are constants.
+    An element of $K$ algebraic over $\Fp$ belongs to $\Fp$ by Lemma~\ref{lem:one-point-facts}(a) in a stage field containing it.
+
+    (b) Apply Lemma~\ref{lem:one-point-facts}(c) in each stage containing $s$.
+    Their union is $D$, proving integrality.
+    The indicated products have size $\sum_{l \in I}a_{l}\lambda(y_{l}) > 0$ by Theorem~\ref{thm:tower}(ii), and so are nonconstant.
+    Integrality over $\Fp[z]$ gives algebraicity over $\Fp(z)$ on fraction fields and equality of dimensions by lying over, going up and incomparability.
+
+    (c) If $a \in K$ satisfies a monic equation over $D$, choose a stage $A$ containing its coefficients with $a \in K_{A}$.
+    The ring $A$ is Dedekind by Lemma~\ref{lem:one-point-facts}(c), so $a \in A$.
+
+    (d) The domain $D$ is integral over $A_{0}$, hence over any stage $A$.
+    Normality of $A$ gives $D \cap K_{A} = A$.
+    Apply this to $b / a$ for $a \ne 0$.
+    The case $a = 0$ depends only on whether $b = 0$.
+
+    (e) Theorem~\ref{thm:tower}(ii) and (a) show that $y_{i}$ is a nonunit.
+    Equality of consecutive ideals would make it a unit by cancellation of $e_{i} \ne 0$.
+
+    (f) Since $\Phi_{i}(0) = 0$, the identity $1 = -e_{i}^{m_{i}} - \Phi_{i}(y_{i})$ gives $(e_{i}, y_{i}) = D$.
+    If $\varphi(y_{i}) = 0$, then $\varphi(e_{i}) \ne 0$.
+    Every later ratio divides $e_{i}$ by~\eqref{eq:telescope} and therefore has nonzero image.
+
+    (g) For a point $\psi$ of $S_{0}$, choose a prime $\mathfrak{q}$ of $D$ lying over $\mathfrak{p} = \ker \psi$.
+    The embedding $\Frac(S_{0} / \mathfrak{p}) \hookrightarrow \Fpbar$ induced by $\psi$ extends to $\Frac(D / \mathfrak{q})$ since the field extension is algebraic and $\Fpbar$ is algebraically closed.
+    Composition with reduction modulo $\mathfrak{q}$ gives the desired point.
+\end{proof}
+
+\section{Small divisors and tame elements}
+\label{sec:small}
+
+The chain starting at $zD$ supplies divisors $y_i$ of arbitrarily small positive size.
+Could a fixed element acquire other small divisors as we pass up the tower?
+Proposition~\ref{prop:cutoff} gives a precise answer.
+Beyond a stage determined by the element, each ordinary step can contribute only a bounded power of its ratio, and a split cannot contribute anything at all.
+The proof compares the pole order of a divisor at infinity with the total degree of the points in each fibre where it can vanish.
+
+This description serves two purposes.
+Lemma~\ref{lem:dichotomy} uses it to identify elements whose nonunit divisors have size bounded away from zero, as required in axiom~\ref{ax:dichotomy}.
+Lemma~\ref{lem:blocks} extracts a family of products of the $y_i$ with disjoint supports from any infinite strictly ascending chain of principal ideals in a subring.
+These products will separate points in Section~\ref{sec:return}.
+
+\subsection{Divisibility in the tower}
+
+In round $i$ of Construction~\ref{con:round} we have
+\[
+    A_{i - 1} \subseteq A_{i - 1}^{+} \subseteq A_i,
+    \qquad
+    e_{i - 1} = e_i y_i,
+    \qquad
+    e_i = x_i.
+\]
+For $i \ge 2$ the first inclusion is the split $f_i = B_i C_i$.
+In round $1$ we have $A_0^{+} = A_0 = \Fp[z]$ and $e_0 = z$.
+The second inclusion in each round is an ordinary step of degree $M_i = m_i + n_i$.
+Both $A_j$ and $A_j^{+}$ have endpoint $e_j$.
+For any stage $A$, Proposition~\ref{prop:basic}(a),(d) gives
+\[
+    D \cap K_A = A,
+    \qquad
+    \lambda(a) = \frac{8}{\pol_A(z)} \pol_A(a)
+    \quad (a \in K_A^{\times}).
+\]
+In particular, a divisibility between elements of $A$ holds in $D$ precisely when it holds in $A$.
+The positive sizes on $A$ are bounded below by $8 / \pol_A(z)$.
+Both facts will allow us to descend through the tower.
+
+\subsection{The norm estimate for an ordinary step}
+
+Consider one ordinary step $A \subseteq R$ over $(A, e)$ as in Section~\ref{sec:step} (Definition~\ref{def:step}), with $e$ nonconstant, $de \ne 0$ and hypotheses~\ref{hyp:O1}--\ref{hyp:O5}.
+Write $M = m + n$ and $\Nm = \Nm_{K_R / K_A}$.
+By Lemma~\ref{lem:smooth}, $R$ is a one-point ring.
+Fix $\rho > 0$ and use the size $\lambda = \rho \pol_A$ on $K_A^{\times}$, extended as $(\rho / M) \pol_R$ on $K_R^{\times}$.
+Lemma~\ref{lem:one-point-facts}(b),(d) gives
+\[
+    \lambda(a) = \rho \sum_T \deg(T) v_T(a)
+    \quad (0 \ne a \in A),
+    \qquad
+    \lambda(\Nm u) = M \lambda(u)
+    \quad (u \in K_R^{\times}).
+\]
+Here and below $T$ ranges over the closed points of $A$.
+We will also use the maximum rule of Proposition~\ref{prop:step}(b)--(d).
+In the $A$-basis
+\[
+    1, y, \dots, y^{n}, x, \dots, x^{m - 1},
+    \qquad
+    \lambda(y) = \frac{m}{M} \lambda(e),
+    \qquad
+    \lambda(x) = \frac{n}{M} \lambda(e),
+\]
+the size of a nonzero sum is the largest size of its nonzero terms, including their coefficients.
+
+In a fibre over $T$, the value of $y$ distinguishes the closed points $U$ where $y(U) \ne 0$ by their minimal polynomials.
+Indeed, this part of the fibre has coordinate ring $\kappa(T)[X] / (\Pi_T)$, with $y$ represented by $X$, by Proposition~\ref{prop:step}(e).
+Thus the minimal polynomials $\chi_U$ of these values over $\kappa(T)$ are the distinct monic irreducible factors of $\Pi_T$, and $\deg \chi_U = \deg(U / T)$.
+The remaining points, called \textbf{zero-ratio points}, can occur only if $e(T) = 0$.
+They correspond to the distinct monic irreducible factors of $X^m + 1$ in the coordinate $x$.
+In particular,
+\begin{equation}
+    \label{eq:zero-ratio}
+    \sum_{\substack{U \mid T \\ y(U) = 0}} \deg(U / T) \le m.
+\end{equation}
+
+\begin{lemma}
+    \label{lem:sd-step}
+    Let $f \in A$ be nonconstant and $r \ge 1$ an integer.
+    Assume the following conditions.
+    \begin{itemize}
+        \item[\textup{(E)}] The step is étale above each zero of $f$, and $v_T(f) \le r$ for every $T$.
+        \item[\textup{(N1)}] $M \ge 2mr$.
+        \item[\textup{(N2)}] $m \lambda(e) > 2 \lambda(f)$.
+    \end{itemize}
+    If $g \mid f$ in $R$ and $\lambda(g) < \min(1, \lambda(x))$, there exist an integer $a$ and $g_0 \in A$ such that
+    \[
+        g = y^a g_0, \qquad 0 \le a \le r, \qquad
+        g_0 \mid f \text{ in } A,
+        \qquad \lambda(g_0) \le \lambda(g).
+    \]
+\end{lemma}
+
+\begin{proof}
+    Any term involving a positive power of $x$ in the basis expansion of $g$ would have size at least $\lambda(x)$.
+    Thus only powers of $y$ occur.
+    Factoring out its lowest power, write
+    \[
+        g = y^a \gamma, \qquad
+        \gamma = \sum_{j = 0}^{d} g_j y^j,
+        \qquad g_j \in A, \quad g_0 g_d \ne 0, \quad a + d \le n.
+    \]
+    In particular $\gamma \mid f$ in $R$.
+    We will show that $d = 0$.
+
+    \emph{Removing the common zeros of the coefficients.}
+    At each $T$ let
+    \[
+        s_T = \min_{g_j \ne 0} v_T(g_j),
+        \qquad
+        s = \rho \sum_T \deg(T) s_T.
+    \]
+    The sum is finite and $s \le \lambda(g_j)$ for every nonzero coefficient.
+    The quantities $s_T$ let us remove the common vanishing locally, even if the coefficients generate a nonprincipal ideal.
+
+    Since $R$ is free over $A$, the norm of an element of $R$ is the determinant of its multiplication matrix over $A$.
+    In particular $\Nm \gamma$ divides $f^M$ in $A$.
+    If $s_T > 0$, then $\gamma \in TR$ and this matrix vanishes modulo $T$.
+    Consequently
+    \begin{equation}
+        \label{eq:off-zeros}
+        s_T = v_T(\Nm \gamma) = 0
+        \qquad \text{if } f(T) \ne 0.
+    \end{equation}
+
+    Now let $T$ be a zero of $f$ and choose a uniformizer $\tau$ of $A_T$.
+    Write $\gamma' = \tau^{-s_T} \gamma$.
+    The polynomial
+    \[
+        H_T(X) = \sum_{j = 0}^{d} \overline{\tau^{-s_T} g_j} X^j
+        \in \kappa(T)[X]
+    \]
+    is nonzero by the choice of $s_T$.
+    For $U \mid T$, étaleness gives $v_U(\tau) = 1$ and $v_U(f) = v_T(f)$ by Lemma~\ref{lem:fibres}(a).
+    The residue of $\gamma' \in R_U$ is $H_T(y(U))$, and
+    \[
+        0 \le v_U(\gamma') = v_U(\gamma) - s_T \le v_T(f) \le r.
+    \]
+    By Lemma~\ref{lem:one-point-facts}(e), the degrees $\deg(U / T)$ sum to $M$.
+    The same lemma expresses the \textbf{excess} of the norm at $T$ as
+    \begin{equation}
+        \label{eq:excess}
+        v_T(\Nm \gamma) - M s_T
+        = \sum_{U \mid T} \deg(U / T) v_U(\gamma').
+    \end{equation}
+
+    \emph{Bounding the excess.}
+    Each contributing point with $y(U) \ne 0$ gives a factor $\chi_U$ of $H_T$.
+    These factors are pairwise coprime, so the sum of their degrees is at most $d$.
+    Their contribution to~\eqref{eq:excess} is at most $d v_T(f)$.
+
+    At all zero-ratio points the residue is the same constant $H_T(0)$.
+    A contribution here requires $v_T(g_0) > s_T$.
+    In that case $v_T(g_0) - s_T \ge 1$, and~\eqref{eq:zero-ratio} bounds the total contribution by $mr$.
+    Together with~\eqref{eq:off-zeros}, this proves at every $T$ that
+    \begin{equation}
+        \label{eq:local}
+        0 \le v_T(\Nm \gamma) - M s_T
+        \le d v_T(f) + mr \bigl(v_T(g_0) - s_T\bigr).
+    \end{equation}
+    Multiply~\eqref{eq:local} by $\rho \deg(T)$ and sum.
+    Since $\lambda(\Nm \gamma) = M \lambda(\gamma)$, we obtain
+    \begin{equation}
+        \label{eq:sum}
+        M \bigl(\lambda(\gamma) - s\bigr)
+        \le d \lambda(f) + mr \bigl(\lambda(g_0) - s\bigr).
+    \end{equation}
+
+    \emph{Comparison at infinity.}
+    The constant and leading terms in the basis expansion give
+    \begin{equation}
+        \label{eq:lower}
+        \lambda(\gamma) \ge \lambda(g_0),
+        \qquad
+        \lambda(\gamma) \ge \lambda(g_d) + d \lambda(y)
+        \ge s + \frac{dm}{M} \lambda(e).
+    \end{equation}
+    Substituting the first bound in~\eqref{eq:lower} into~\eqref{eq:sum} absorbs the contribution of the zero-ratio points.
+    Using the second bound and (N1) now gives
+    \[
+        d \lambda(f) \ge (M - mr) \bigl(\lambda(\gamma) - s\bigr)
+        \ge \frac{dm}{2} \lambda(e).
+    \]
+    Condition (N2) forces $d = 0$.
+    Hence $g = y^a g_0$, with $f / g_0 = y^a(f / g) \in R \cap K_A = A$ and $\lambda(g_0) \le \lambda(g)$.
+
+    To bound $a$ when $a > 0$, choose a zero $T$ of $e$ and a point $U$ above it where $y$ vanishes.
+    They exist by Lemmas~\ref{lem:one-point-facts}(b) and~\ref{lem:fibres}(b).
+    Then $f$ vanishes at $U$ and hence at $T$, so (E) gives
+    \[
+        a \le a v_U(y) \le v_U(f) = v_T(f) \le r. \qedhere
+    \]
+\end{proof}
+
+\begin{remark}
+    \label{rem:sd-step}
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item The proof needs only $\lambda(g) < \lambda(x)$.
+        In the tower $\lambda(x) > 7$, and we apply the lemma with $\lambda(g) < 1$.
+        Étaleness enters only over the zeros of $f$.
+        \item Keeping the factor $M - mr$ in the last comparison allows us to replace (N1) and (N2) by
+        \[
+            M > mr, \qquad m \lambda(e) (M - mr) > M \lambda(f).
+        \]
+        \item To see the role of $\lambda(f)$, fix $\beta \in \Fp^{\times}$ and let $g = 1 + \beta y$.
+        By Cayley--Hamilton, $g$ divides $f = \Nm g$ in $R$.
+        The polynomial $P$ of~\eqref{eq:step-P} is monic and irreducible of degree $M$ by Proposition~\ref{prop:step}(a).
+        Since $P(y) = 0$ and $[K_R : K_A] = M$, it is the characteristic polynomial of multiplication by $y$.
+        Thus
+        \[
+            \begin{aligned}
+                f &= (-\beta)^M P(-1 / \beta) \\
+                  &= 1 + \sum_{0 < b \le b^{*}} \theta_b^{\, p} (-\beta)^{n - b}
+                     + (-\beta)^n + (-\beta)^M e^m.
+            \end{aligned}
+        \]
+        By~\ref{hyp:O3}, each nonzero $\theta_b^{\, p}$ has size at most $(n - b) m \lambda(e) / M < m \lambda(e)$.
+        Only the last summand has size $m \lambda(e)$, so $\lambda(f) = m \lambda(e)$.
+        Meanwhile $\lambda(g) = m \lambda(e) / M$ by the maximum rule, which is less than $\min(1, \lambda(x))$ if $m < n$ and $m \lambda(e) < M$.
+        The basis shows that $g \notin A$, and $g$ takes the value $1$ at every zero of $y$, of which there is at least one by Lemma~\ref{lem:fibres}(b).
+        Hence $g$ has no expression $y^a g_0$ with $a \ge 0$ and $g_0 \in A$.
+        The same divisor works for every nonzero multiple of $f$ in $A$.
+        Any replacement for (N2) must therefore exclude such multiples whenever (E), (N1) and the size bound on $g$ hold.
+    \end{enumerate}
+\end{remark}
+
+\subsection{Lifting zeros of the endpoint}
+
+We return to the tower.
+Above a zero of an endpoint, the next ordinary step gives us a choice.
+We can follow a zero of the new endpoint or pass to a zero of the new ratio.
+
+\begin{lemma}
+    \label{lem:late-ratios}
+    Let $j \ge 0$, let $A$ be $A_j$ or $A_j^{+}$, and let $T$ be a closed point of $A$ where $e_j$ vanishes.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item In every later stage the endpoint vanishes at some closed point above $T$.
+        \item For each $i > j$ there is a closed point $U$ of $A_i$ above $T$ with $y_i(U) = 0$.
+        \item If $w \in A$ and $e_j \nmid w$ in $A$, then $y_i \nmid w^a$ in $D$ for every $i > j$ and every integer $a \ge 1$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    A split leaves the endpoint unchanged, and every point lifts by Proposition~\ref{prop:split}(e).
+    At an ordinary step, Lemma~\ref{lem:fibres}(b) gives both kinds of lifts described above.
+    Always following the endpoint proves (a).
+    Following it as far as $A_{i - 1}^{+}$ and then choosing a zero of $y_i$ proves (b).
+
+    For (c), the zeros of $e_j$ in $A$ are simple by Theorem~\ref{thm:tower}(ii), or directly from $e_0 = z$.
+    The principal ideal $e_j A$ in the Dedekind domain $A$ is therefore the intersection of the maximal ideals in $Z(e_j)$.
+    Choose $T' \in Z(e_j)$ with $w(T') \ne 0$.
+    Above $T'$ part (b) gives a zero of $y_i$ where every positive power of $w$ is nonzero.
+    This rules out divisibility in $A_i$ and hence in $D$.
+\end{proof}
+
+\subsection{A cutoff for each element}
+
+Two features of the construction let us apply Lemma~\ref{lem:sd-step} in all sufficiently late rounds.
+The protected fibres eventually include every lift of every zero of a given $f$, so the multiplicities of those zeros stabilize.
+Independently, $m_i$ and $M_i / m_i$ tend to infinity.
+
+\begin{proposition}
+    \label{prop:cutoff}
+    Let $f \in D$ be nonconstant.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item There exists an integer $c_1 \ge 0$ such that $f \in A_{c_1}$ and $\deg_z(T) \le c_1 + 1$ for every zero $T$ of $f$ in $A_{c_1}$.
+        For any such $c_1$, each zero $U$ of $f$ in a stage containing $A_{c_1}$ has
+        \[
+            v_U(f) = v_T(f), \qquad T = U \cap A_{c_1}.
+        \]
+        In particular the largest multiplicity $r$ of a zero of $f$ in $A_{c_1}$ is positive, persists in every later stage, and is independent of the choice of $c_1$.
+        \item Let $c \ge c_1$ be an integer satisfying $2^{c + 3} \ge r$ and $7c \ge 2 \lambda(f)$.
+        If $g \mid f$ in $D$ and $\lambda(g) < 1$, let $j$ be the least index $j \ge c$ with $g \in A_j$.
+        Then
+        \[
+            g = g_0 \prod_{c < i \le j} y_i^{a_i},
+            \qquad g_0 \in A_c, \quad g_0 \mid f \text{ in } A_c,
+            \quad \lambda(g_0) \le \lambda(g),
+        \]
+        where $0 \le a_i \le r$ are integers.
+        Thus in a product over all $i > c$ we can take $a_i = 0$ for $i > j$.
+    \end{enumerate}
+    Write $c_1(f)$ for the least index in (a), $r(f)$ for the common maximum there and $c(f)$ for the least $c$ in (b) with $c_1 = c_1(f)$.
+\end{proposition}
+
+\begin{proof}
+    (a) Choose $j_0$ with $f \in A_{j_0}$.
+    The set of zeros in this stage is finite and nonempty by Lemma~\ref{lem:one-point-facts}(b).
+    The $z$-degree of a closed point depends only on its contraction to $\Fp[z]$ and so is unchanged on lifting.
+    We may therefore take
+    \[
+        c_1 = \max\bigl(\{j_0\} \cup
+        \{\deg_z(T) - 1 : T \in Z(f) \text{ in } A_{j_0}\}\bigr).
+    \]
+
+    Fix any admissible $c_1$.
+    For $i > c_1$ all zeros of $f$ in $A_{i - 1}^{+}$ lie over zeros in $A_{c_1}$ of $z$-degree at most $c_1 + 1 \le i$.
+    They belong to $\cT_i$ by Lemma~\ref{lem:persistence}(a).
+    The ordinary step is étale above these points by Theorem~\ref{thm:tower}(iii), so its ramification indices there are one by Lemma~\ref{lem:fibres}(a).
+    The same holds everywhere in a split by Proposition~\ref{prop:split}(a),(e).
+    Thus multiplicities are preserved at each step, including the split immediately after $A_{c_1}$ if there is one.
+    Every zero lifts by integrality, so the maximum persists.
+    Comparing any two admissible indices at the later stage gives the independence assertion.
+
+    (b) In every round $i > c$, part (a) and its proof give (E).
+    Construction~\ref{con:round} and Theorem~\ref{thm:tower}(ii),(iii) give
+    \[
+        \begin{aligned}
+            M_i &> 2^{i + 3} m_i \ge 2 \cdot 2^{c + 3} m_i \ge 2m_i r, \\
+            m_i \lambda(e_{i - 1}) &> 7m_i \ge 7i > 7c \ge 2 \lambda(f).
+        \end{aligned}
+    \]
+    These are (N1) and (N2).
+    The hypotheses on the ordinary step hold by Theorem~\ref{thm:tower}(ii),(iii) and the initial choice $e_0 = z$.
+    The size in Lemma~\ref{lem:sd-step} agrees with the tower size for $\rho = 8 / \pol_{A_{i - 1}^{+}}(z)$ by Theorem~\ref{thm:tower}(i).
+
+    Begin at $A_j$, where $g$ divides $f$ by Proposition~\ref{prop:basic}(d).
+    At a stage $A_i$ with $i > c$, let $h$ be the divisor currently under consideration, initially $g$.
+    Since $\lambda(h) < 1 < \lambda(e_i)$, Lemma~\ref{lem:sd-step} gives
+    \[
+        h = y_i^{a_i} h', \qquad 0 \le a_i \le r, \qquad
+        h' \in A_{i - 1}^{+}, \quad h' \mid f, \quad \lambda(h') \le \lambda(h).
+    \]
+    The gap in Proposition~\ref{prop:split}(d) applies to every element introduced by the split, whatever its relation to $f_i$.
+    Indeed each element of $A_{i - 1}^{+} \setminus A_{i - 1}$ has size greater than $7 / 3$ by Theorem~\ref{thm:tower}(iv) for $i \ge 2$, and $A_0^{+} = A_0$.
+    Hence $h' \in A_{i - 1}$ and it still divides $f$ there.
+    Repeat down to $A_c$.
+    The final divisor is $g_0$ and the recorded powers give the asserted product, empty if $j = c$.
+\end{proof}
+
+\begin{remark}
+    \label{rem:cutoff}
+    The stage where the divisor first occurs matters.
+    Fix $i \ge 1$ and $\beta \in \Fp^{\times}$, and take
+    \[
+        g = 1 + \beta y_i, \qquad
+        f = \Nm_{K_{A_i} / K_{A_{i - 1}^{+}}}(g).
+    \]
+    By Remark~\ref{rem:sd-step}(c) and Theorem~\ref{thm:tower}(ii), $g \mid f$ and $\lambda(g) = \lambda(y_i) < 2^{-i}$.
+    A representation as in Proposition~\ref{prop:cutoff}(b) with $c < i$ would involve no ratio later than $y_i$.
+    All preceding factors lie in $A_{i - 1}^{+}$, so the representation would express $g$ as a power of $y_i$ times an element of $A_{i - 1}^{+}$, ruled out in Remark~\ref{rem:sd-step}(c).
+    Indeed, $2 \lambda(f) = 2m_i \lambda(e_{i - 1}) > 14i$, so the size condition alone places the cutoff beyond round $i$.
+\end{remark}
+
+\subsection{Blocks in subrings without ACCP}
+
+A \textbf{block} is an element of $D$ with a specified representation
+\[
+    \beta \prod_{l \in I} y_l^{a_l},
+    \qquad \beta \in \Fp^{\times},
+    \qquad a_l \in \Z_{\ge 1},
+\]
+where $I$ is a nonempty finite set of positive integers called its \textbf{support}.
+For an integer $r \ge 1$ we call it an \textbf{$r$-block} if every $a_l \le r$.
+Blocks are \textbf{disjoint} when their supports are disjoint.
+Every block has positive size $\sum_{l \in I} a_l \lambda(y_l)$.
+
+\begin{lemma}
+    \label{lem:blocks}
+    Suppose $S \subseteq D$ is a subring and
+    \[
+        w_0 S \subsetneq w_1 S \subsetneq w_2 S \subsetneq \cdots,
+        \qquad w_0 \ne 0.
+    \]
+    Then $w_0$ is nonconstant and $S$ contains an infinite sequence of pairwise disjoint $r$-blocks with $r = r(w_0)$.
+    Only finitely many of their supports meet any given initial segment of the positive integers.
+    In particular, such a family exists for some $r \ge 1$ in every subring failing ACCP.
+\end{lemma}
+
+\begin{proof}
+    Write $w_{j - 1} = g_j w_j$ with $g_j \in S$ for $j \ge 1$.
+    Strictness makes each $g_j$ a nonzero nonunit of $S$.
+    Proposition~\ref{prop:basic}(a) gives axiom~\ref{ax:size}, so $\lambda(g_j) > 0$ by Lemma~\ref{lem:units}.
+    Since
+    \[
+        \sum_{l = 1}^{j} \lambda(g_l)
+        = \lambda(w_0) - \lambda(w_j) \le \lambda(w_0),
+    \]
+    we have $\lambda(w_0) > 0$ and $\lambda(g_j) \to 0$.
+
+    Let $c = c(w_0)$, $r = r(w_0)$ and $\ell_c = 8 / \pol_{A_c}(z)$.
+    Each $g_j$ divides $w_0$, and eventually $\lambda(g_j) < \min(1, \ell_c)$.
+    For these $j$, Proposition~\ref{prop:cutoff}(b) writes $g_j$ as a product of an element of $A_c$ and powers of later ratios with exponents at most $r$.
+    The factor in $A_c$ has size less than $\ell_c$, hence zero, and belongs to $\Fp^{\times}$.
+    The support of the remaining product is nonempty since $\lambda(g_j) > 0$.
+    Thus each sufficiently late quotient is itself an $r$-block in $S$, even though its individual ratios may lie outside $S$.
+
+    Each fixed index $i$ occurs in at most $\lambda(w_0) / \lambda(y_i)$ of these supports, by the same sum estimate.
+    After any finite selection we can therefore choose a later quotient with support disjoint from all those already selected.
+    We may also insist that its size be strictly smaller than all the previous sizes, so the chosen elements are distinct.
+    Disjointness implies that at most $N$ of their supports meet $\{1, \dots, N\}$.
+    Finally, a failure of ACCP gives a strict infinite chain as above after passing to a subsequence and discarding an initial zero ideal if necessary.
+\end{proof}
+
+\subsection{Tame elements and the dichotomy}
+
+For nonzero $w \in D$, recall from Section~\ref{sec:criterion} that $\delta(w)$ is the infimum of the sizes in $(0, 1)$ of its divisors in $D$, with the empty infimum equal to $+\infty$.
+Tameness means $\delta(w) > 0$.
+
+\begin{lemma}
+    \label{lem:tame}
+    Let $j \ge 0$ and let $A$ be $A_j$ or $A_j^{+}$.
+    If $0 \ne w \in A$ and $e_j \nmid w$ in $A$, then $w^a$ is tame for every integer $a \ge 1$.
+\end{lemma}
+
+\begin{proof}
+    For constant $w$ the infimum is empty since every divisor of $w^a$ is a unit.
+    Otherwise fix $a \ge 1$, let $f = w^a$ and set $c' = \max(c(f), j)$.
+    Apply Proposition~\ref{prop:cutoff}(b) to a divisor $g$ of $f$ with $0 < \lambda(g) < 1$.
+    Any ratio $y_i$ appearing with positive exponent in that representation divides $w^a$, so Lemma~\ref{lem:late-ratios}(c) rules out every $i > c'$.
+    Thus all such $g$ belong to $A_{c'}$, and
+    \[
+        \delta(w^a) \ge \frac{8}{\pol_{A_{c'}}(z)} > 0. \qedhere
+    \]
+\end{proof}
+
+The preceding lemma explains why we scheduled splits of primitive multiples of the endpoint.
+The split makes each child nonzero at some zero of that endpoint, which ensures tameness of all its powers.
+
+\begin{lemma}
+    \label{lem:dichotomy}
+    Let $u \in D$ be nonconstant and let $j \ge 0$ satisfy $u \in A_j$.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item There are a power $q$ of $p$ and a primitive $f \in A_j$ with $u = f^q$.
+        \item If $e_j \nmid f$, then $f^{q'}$ is tame for every power $q'$ of $p$, in particular for $q' = q$.
+        \item If $e_j \mid f$, then $f \in \cR_j$ and $f_i = f$ for some round $i \ge j + 2$.
+        In every round $i \ge 2$ with $f_i = f$, the endpoint $e_{i - 1}$ divides neither $B_i$ nor $C_i$ in $A_{i - 1}^{+}$.
+        Both $B_i^{q'}$ and $C_i^{q'}$ are tame for every power $q'$ of $p$.
+        \item The domain $D$ with size $\lambda$ satisfies axiom~\ref{ax:dichotomy}.
+        For each $u$ use the least $j$ with $u \in A_j$ and the pair $(q, f)$ from \textup{(a)}.
+        In case \textup{(c)} assign the split $f = B_i C_i$ from the least round $i$ with input $f$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    (a) If $v^{p^a} = u$ for some $v \in K_{A_j}$ and integer $a \ge 0$, then $v \in A_j$ by integral closedness.
+    Since $v$ is nonconstant,
+    \[
+        p^a \le p^a \pol_{A_j}(v) = \pol_{A_j}(u).
+    \]
+    Choose the largest such $a$ and let $q = p^a$ and $f = v$.
+    Maximality gives $f \notin K_{A_j}^{p}$, as required.
+    Part (b) now follows from Lemma~\ref{lem:tame}.
+
+    (c) A primitive multiple of $e_j$ belongs to $\cR_j$ by definition.
+    If $f$ is the $l$th request there, the schedule in Section~\ref{sec:tower} assigns $(j, l)$ to a round $i$ with $j \le i - 2$.
+
+    Consider any round $i$ whose split input is $f$.
+    Choose a zero $T$ of $e_{i - 1}$ in $A_{i - 1}$, which exists by Lemma~\ref{lem:one-point-facts}(b).
+    The input $f_i$ is divisible by $e_{i - 1}$ by Lemma~\ref{lem:split-input}, so $f(T) = 0$.
+    Proposition~\ref{prop:split}(e) gives two points above $T$ at which $(B_i, C_i)$ takes the values $(1, 0)$ and $(0, 1)$ respectively.
+    Hence neither child is divisible by $e_{i - 1}$ in $A_{i - 1}^{+}$.
+    Applying Lemma~\ref{lem:tame} in that stage proves the assertion about their powers.
+
+    (d) The algebraic constants in $D$ are exactly $\Fp$ by Proposition~\ref{prop:basic}(a).
+    Each $u \in D \setminus \Fp$ therefore has a first stage $A_j$ and a representation as in (a).
+    Part (b) gives the tame alternative.
+    In case (c), Proposition~\ref{prop:split}(f) gives $B_i C_i = f$ and
+    \[
+        B_i^{\mu} + C_i^{\nu} = 1, \qquad p \nmid \mu, \qquad p \mid \mu + \nu.
+    \]
+    This is a split in the sense of Definition~\ref{def:axioms}, and (c) gives the required tameness of $B_i^q$ and $C_i^q$.
+\end{proof}
+
+\section{Frobenius return from point separation}
+\label{sec:return}
+Let $S \subseteq D$ be a subring failing ACCP.
+Lemma~\ref{lem:blocks} gives us an infinite family of disjoint blocks in $S$ with a common bound on their exponents.
+The individual ratios in these products may lie outside $S$.
+We will use the products themselves to distinguish any two points of $D$.
+At the round that contributes the last ratio of a block, all its earlier factors belong to the preceding stage.
+
+The passage from point separation to Frobenius powers uses only commutative algebra.
+Integrality over the algebra generated by one block makes it possible to detect nilpotence by evaluation in $\Fpbar$.
+Applying this observation to a tensor product will give the Frobenius powers needed for axiom~\ref{ax:return}.
+
+\subsection{Values at the preceding stage}
+Recall that a point is a homomorphism to $\Fpbar$.
+Fix two distinct points $\varphi_{1}, \varphi_{2}$ of $D$.
+For every sufficiently large $i$, their restrictions $\psi_{1}, \psi_{2}$ to $A_{i - 1}^{+}$ are distinct and have kernels in $\cT_{i}$.
+Indeed, the points differ on some $A_{j}$, so their restrictions are distinct for $i > j$.
+By Lemma~\ref{lem:persistence}\textup{(b)}, the kernel of $\psi_{k}$ belongs to $\cT_{i}$ for $i \ge [\Fp(\varphi_{k}(z)) : \Fp]$, a finite bound.
+By Theorem~\ref{thm:tower}\textup{(iii)} and Lemma~\ref{lem:twist-set}, both $\psi_{k}$ take their values in $F_{i}$.
+
+Suppose that $\eta_{k} = \varphi_{k}(y_{i})$ is nonzero for $k = 1, 2$.
+Then $\eta_{k}$ is a root of $\psi_{k}(\Pi_{\ker \psi_{k}})$ by Theorem~\ref{thm:tower}\textup{(v)}.
+The choice of fibre polynomials in Proposition~\ref{prop:fibre-choice} now enters through $(\mathrm{FR}_{i})$ of Theorem~\ref{thm:tower}\textup{(iii)}.
+It gives
+\[
+    \left(\frac{\eta_{2}}{\eta_{1}}\right)^{d} \notin F_{i}^{\times}
+    \qquad (1 \le d \le i).
+\]
+Thus multiplication by elements of the preceding stage cannot compensate for the discrepancy between the two values of $y_{i}^{d}$ if the resulting products are nonzero at both points.
+
+\subsection{Separation by disjoint blocks}
+
+\begin{proposition}
+    \label{prop:separation}
+    Let $r \ge 1$ be an integer and $\cQ$ an infinite family of pairwise disjoint $r$-blocks.
+    Two points of $D$ that agree on every member of $\cQ$ are equal.
+\end{proposition}
+
+\begin{proof}
+    Suppose that distinct points $\varphi_{1}, \varphi_{2}$ agree on $\cQ$.
+    By Proposition~\ref{prop:basic}\textup{(f)}, at most one ratio $y_{l}$ vanishes at each point.
+    Since the supports are disjoint, at most two blocks vanish at one or both points.
+    Also, only finitely many supports meet any fixed initial segment of the indices.
+    Choose $\gamma \in \cQ$ nonzero at both points whose largest index $i$ is at least $r$ and large enough for the preceding argument to apply.
+    Write
+    \[
+        \gamma = \rho y_{i}^{d},
+        \qquad
+        \rho = \beta \prod_{\substack{l \in I \\ l < i}} y_{l}^{a_{l}} \in A_{i - 1},
+        \qquad 1 \le d = a_{i} \le r,
+    \]
+    where $I$ is the support of $\gamma$ and $\beta \in \Fp^{\times}$.
+    Since $\psi_{k}(\rho) \eta_{k}^{d} = \varphi_{k}(\gamma)$, equality on $\gamma$ forces
+    \[
+        \left(\frac{\eta_{2}}{\eta_{1}}\right)^{d}
+        = \frac{\psi_{1}(\rho)}{\psi_{2}(\rho)}
+        \in F_{i}^{\times},
+    \]
+    contradicting $(\mathrm{FR}_{i})$.
+\end{proof}
+
+\begin{remark}
+    \label{rem:conjugate-points}
+    It matters that $(\mathrm{FR}_{i})$ distinguishes two embeddings of the same residue field.
+    If $\psi_{1}$ and $\psi_{2}$ have the same kernel $T$, they differ by a power of Frobenius on $\kappa(T)$.
+    The two specialized fibre polynomials are then conjugate.
+
+    Such pairs occur throughout the tower.
+    Take a zero of the nonconstant function $e_{1}$ on $A_{1}$ and extend a point there to a point $\varphi$ of $D$ by Lemma~\ref{lem:one-point-facts}\textup{(b)} and Proposition~\ref{prop:basic}\textup{(g)}.
+    We have $\varphi(z) = 0$ since $z = e_{1} y_{1}$, and $\varphi(y_{1}) \ne 0$ by Proposition~\ref{prop:basic}\textup{(f)}.
+    Hence $\varphi(y_{1})$ is a root of the first fibre polynomial at $(z)$ in $A_{0}^{+} = \Fp[z]$.
+    This point is protected, so the polynomial is irreducible over $\Fp$ by Theorem~\ref{thm:tower}\textup{(iii), (v)}.
+    Its degree is $n_{1} = M_{1} - m_{1} > 1$ by condition~\ref{cond:M3}.
+    Consequently $\varphi$ and $a \mapsto \varphi(a)^{p}$ coincide on $A_{0}$ and differ on $A_{1}$, while their kernels agree at every stage.
+\end{remark}
+
+\subsection{From point separation to powers of Frobenius}
+The algebra generated by the blocks may have infinitely many generators.
+We first show how to test nilpotence one element at a time.
+
+\begin{lemma}
+    \label{lem:facts}
+    Let $B$ be an $\Fp$-algebra integral over a finitely generated $\Fp$-subalgebra $A$.
+    An element of $B$ is nilpotent if and only if it vanishes at every point of $B$.
+\end{lemma}
+
+\begin{proof}
+    Every homomorphism to a field kills nilpotents.
+    Conversely, if $b \in B$ is not nilpotent, the localization $A[b][1 / b]$ is a nonzero finitely generated $\Fp$-algebra.
+    Its quotient by a maximal ideal is a finite extension of $\Fp$ by Zariski's lemma.
+    Embedding that field in $\Fpbar$ gives a point of $A[b]$ at which $b$ is nonzero.
+
+    Let $\mathfrak{m}$ be the kernel of this point.
+    The image of the point is a finite domain, so $\mathfrak{m}$ is maximal.
+    The inclusion $A[b] \subseteq B$ is integral, so there is a prime $\mathfrak{n}$ of $B$ over $\mathfrak{m}$.
+    The domain $B / \mathfrak{n}$ is integral over the field $A[b] / \mathfrak{m}$ and hence is an algebraic field extension.
+    The chosen embedding of $A[b] / \mathfrak{m}$ in $\Fpbar$ extends to this field, giving the desired point of $B$.
+\end{proof}
+
+\begin{lemma}
+    \label{lem:sep-ppower}
+    Let $\mathcal{D}$ be a commutative $\Fp$-algebra and $\mathcal{G} \subseteq \mathcal{D}$ a set separating its points.
+    Suppose that $\mathcal{D}$ is integral over $\Fp[g_{0}]$ for some $g_{0} \in \mathcal{G}$.
+    Then for every $v \in \mathcal{D}$ there exists an integer $h \ge 0$ with
+    \[
+        v^{p^{h}} \in \Fp[\mathcal{G}].
+    \]
+\end{lemma}
+
+\begin{proof}
+    Let $R = \Fp[\mathcal{G}]$ and consider the multiplication map
+    \[
+        \mu \colon B = \mathcal{D} \otimes_{R} \mathcal{D}
+        \longrightarrow \mathcal{D},
+        \qquad a \otimes b \longmapsto ab.
+    \]
+    The two structure maps $\mathcal{D} \to B$ are split by $\mu$ and agree on $\Fp[g_{0}]$.
+    Each image is integral over $\Fp[g_{0}]$, and together they generate $B$.
+    Hence $B$ is integral over $\Fp[g_{0}]$.
+
+    A point of $B$ restricts to two points of $\mathcal{D}$ that agree on $R$.
+    By separation they agree on all of $\mathcal{D}$.
+    Thus every point of $B$ factors through $\mu$, and Lemma~\ref{lem:facts} shows that every element of $\ker \mu$ is nilpotent.
+    Since $\mu$ is surjective, the diagonal
+    \[
+        \Spec \mathcal{D} \longrightarrow
+        \Spec \mathcal{D} \times_{\Spec R} \Spec \mathcal{D}
+        = \Spec B
+    \]
+    is surjective on underlying spaces.
+    This makes $\Spec \mathcal{D} \to \Spec R$ universally injective by \cite[Tag 01S4]{Stacks}.
+    It is also integral and surjective by integrality over $R$ and lying over.
+    It follows from \cite[Tag 04DF]{Stacks} that it is a universal homeomorphism.
+
+    For an inclusion of $\Fp$-algebras, the induced morphism on spectra is a universal homeomorphism precisely when some Frobenius power of each element of the larger algebra lies in the smaller one \cite[Tag 0CNF]{Stacks}.
+    Indeed, inverting $p$ gives the zero ring on both sides, the kernel is zero, and the additional condition on $p^{h}v$ in that criterion holds automatically after increasing $h$ to at least one.
+    Applying the criterion to $R \subseteq \mathcal{D}$ proves the lemma.
+\end{proof}
+
+\begin{remark}
+    \label{rem:integrality}
+    Point separation alone would allow $\mathcal{D} = \Fp[x, x^{-1}]$ with $\mathcal{G} = \{x\}$.
+    The image of $x$ determines a point, yet $x^{-p^{h}}$ never belongs to $\Fp[x]$.
+    The map on spectra misses the origin.
+    In our tower the single point at infinity on each curve gives the required integrality over the algebra generated by any one block.
+\end{remark}
+
+\subsection{Subrings with a strict chain}
+
+\begin{theorem}
+    \label{thm:return}
+    If $S \subseteq D$ is a subring failing ACCP, then for every $v \in D$ there is an integer $h \ge 0$ such that $v^{p^{h}} \in S$.
+    Consequently $D$ is integral over $S$, the field $K = \Frac D$ is purely inseparable over $\Frac S$, and $\Spec D \to \Spec S$ is a universal homeomorphism.
+    In particular, $\dim S = 1$.
+\end{theorem}
+
+\begin{proof}
+    Take a strictly ascending chain of principal ideals of $S$, discarding the zero ideal if it occurs.
+    By Lemma~\ref{lem:blocks} there is an infinite family $\cQ$ of pairwise disjoint $r$-blocks in $S$ for some fixed $r \ge 1$.
+    Choose $g_{0} \in \cQ$.
+    Its size is positive since every ratio in the block has positive size.
+    Thus $D$ is integral over $\Fp[g_{0}]$ by Proposition~\ref{prop:basic}\textup{(a), (b)}.
+    Proposition~\ref{prop:separation} gives point separation, so Lemma~\ref{lem:sep-ppower} gives, for each $v \in D$,
+    \[
+        v^{p^{h}} \in \Fp[\cQ] \subseteq S
+        \qquad\text{for some } h \ge 0.
+    \]
+    The same family $\cQ$ works for all $v$, though $h$ may depend on $v$.
+
+    Integrality over $S$ follows already from $\Fp[g_{0}] \subseteq S$.
+    For a fraction in $K$, take the larger of the exponents for its numerator and denominator to get a Frobenius power in $\Frac S$.
+    The criterion of \cite[Tag 0CNF]{Stacks} applied to $S \subseteq D$ gives the universal homeomorphism.
+    Hence $\dim S = \dim D = 1$ by Proposition~\ref{prop:basic}\textup{(b)}.
+\end{proof}
+
+\section{Proofs of the main results}
+\label{sec:proofs}
+
+Fix a prime $p$ and any run of Construction~\ref{con:round}.
+Theorem~\ref{thm:tower} ensures that each round can be completed.
+We use the resulting domain $D = \bigcup_{i \ge 0} A_i$ and the size $\lambda$ of Proposition~\ref{prop:basic}.
+
+\subsection{Atomicity in every subring}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+    The element $z$ is transcendental in the initial polynomial ring and remains so under the stage inclusions.
+    Proposition~\ref{prop:basic}(a)--(c) gives integral closedness, integrality over $\Fp[z]$, dimension one and both assertions about constants.
+    At each ordinary step,
+    \[
+        e_{i - 1} = e_i y_i, \qquad
+        \lambda(y_i) = \frac{m_i}{M_i}\lambda(e_{i - 1}) > 0
+    \]
+    by Theorem~\ref{thm:tower}(ii).
+    All the endpoints have positive size as well.
+    Cancellation shows that the inclusion $e_{i - 1}D \subseteq e_i D$ is strict, since equality would make $y_i$ a unit.
+
+    For the remaining assertion we verify the three conditions in Definition~\ref{def:axioms}.
+    The field of algebraic constants is $\Fp$, and Proposition~\ref{prop:basic}(a) gives the size condition~\ref{ax:size}.
+    Lemma~\ref{lem:dichotomy}(d) supplies~\ref{ax:dichotomy}, with the choice of a split made independently of the subring.
+    To see~\ref{ax:return}, suppose $S$ fails ACCP and the assignment for $u \in S$ uses a split $f_i = B_i C_i$.
+    By Theorem~\ref{thm:return} some Frobenius power of each of $B_i$ and $C_i$ belongs to $S$.
+    Increasing the two exponents to their maximum gives a common power.
+    Theorem~\ref{thm:criterion} now gives atomicity in every subring.
+\end{proof}
+
+\subsection{Recovery in a subring with a chain}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+    Theorem~\ref{thm:return} applies to the fixed run and gives all the assertions.
+    The proof uses only the conditions imposed in Construction~\ref{con:round}, so the conclusion holds for every allowed run.
+\end{proof}
+
+\subsection{A subring defined by one fibre}
+
+\begin{proof}[Proof of Corollary~\ref{cor:accp}]
+    The first assertion is the contrapositive of the recovery statement.
+    For the second we show that every Frobenius power of $y_1$ lies outside $\Fp + e_1 D$.
+
+    Choose any maximal ideal $\mathfrak{m}$ of $D$ containing $e_1$.
+    Its contraction to $A_0$ is $(z)$ since $z = e_1 y_1$.
+    At the point $\mathfrak{m} \cap A_1$ the coordinate $x_1 = e_1$ vanishes.
+    Proposition~\ref{prop:step}(e) identifies the corresponding residue of $y_1$ as a root of the fibre polynomial at $(z)$.
+    By Theorem~\ref{thm:tower}(iii) that polynomial is irreducible of degree $n_1 > 1$ over $\Fp$.
+    Hence the image of $y_1$ in $D / \mathfrak{m}$ lies outside $\Fp$.
+    The same holds for every Frobenius power, since Frobenius on this field is injective and fixes $\Fp$ pointwise.
+    All elements of $\Fp + e_1 D$ have image in $\Fp$.
+\end{proof}
+
+\subsection{The conjecture}
+
+\begin{proof}[Proof of Corollary~\ref{cor:cgh}]
+    By Theorem~\ref{thm:A} every subring of $D$ is atomic, while the choice of $D$ itself as subring witnesses failure of hereditary ACCP.
+\end{proof}
+
+\subsection{Two consequences for subrings}
+
+\begin{remark}
+    \label{rem:split-subring}
+    Fix a split $f_i = B_i C_i$ and $N \ge 0$.
+    The ring $S = D^{p^N}[f_i]$ contains the strict chain given by the $e_j^{p^N}$, since the successive ratios $y_j^{p^N}$ still have positive size.
+    In this particular ring we can find both children directly.
+    The equations of Proposition~\ref{prop:split}(f) allow us to apply Lemma~\ref{lem:frobenius-identity}, which gives
+    \[
+        B_i, C_i \in \Fp[f_i, B_i^{p^N}, C_i^{p^N}] \subseteq S.
+    \]
+    Thus adjoining just the product to a Frobenius image already gives the individual factors.
+\end{remark}
+
+\begin{remark}
+    \label{rem:residue-fields}
+    The residue fields at the common zeros of the endpoints must be infinite.
+    To see why, let $\mathfrak{m}$ be any maximal ideal of $D$.
+    Its residue field is algebraic over $\Fp$ by integrality over $\Fp[z]$.
+
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item If $D / \mathfrak{m} \ne \Fp$, choose $v$ with residue outside $\Fp$.
+        As in the proof of Corollary~\ref{cor:accp}, every Frobenius power of $v$ lies outside $\Fp + \mathfrak{m}$.
+        Thus every subring of $\Fp + \mathfrak{m}$ satisfies ACCP.
+        If $D / \mathfrak{m} = \Fp$, then $\Fp + \mathfrak{m} = D$.
+
+        \item The increasing union of the proper ideals $e_i D$ is a proper ideal, so some maximal ideal contains all the endpoints.
+        Let $\mathfrak{m}$ be any such ideal.
+        Its residue field contains the residue of $y_1$ from the proof of Corollary~\ref{cor:accp}, so it is larger than $\Fp$.
+        If it were finite of order $\fq$, then $y_i^{\fq - 1} \equiv 1 \pmod{\mathfrak{m}}$ for every $i \ge 1$, since $e_i$ and $y_i$ have no common zero by Proposition~\ref{prop:basic}(f).
+        Now both the endpoints $e_i^{\fq - 1}$ and the ratios $y_i^{\fq - 1}$ belong to $\Fp + \mathfrak{m}$.
+        These ratios are nonunits and give a strict chain there, contradicting (a).
+    \end{enumerate}
+
+    The construction also quantifies this growth.
+    At each ordinary step the contraction of $\mathfrak{m}$ to $A_{i - 1}^{+}$ contains $z$ and is protected.
+    The point above it at which $e_i$ vanishes has relative degree $n_i \ge 2$ by the irreducible fibre condition.
+    Thus the degrees at least double from $A_{i - 1}$ to $A_i$.
+\end{remark}
+
+\section*{Formalization and provenance}
+\phantomsection
+\label{sec:formal}
+
+GPT-6 Astra found an initial construction in positive characteristic.
+Claude Fable 5.2 and Claude Opus 5.5 developed the construction with constant field exactly $\Fp$ and wrote the research draft of 3 December 2026.
+OpenAI Codex (GPT-6.3 Astra) wrote the present exposition for Matthew Toeniskoetter.
+The draft is AI-authored and makes no claim of human verification.
+
+The \href{https://github.com/mtoenisk/math-drafts/tree/main/2026-12/ha-prime}{accompanying Lean formalization} proves Theorem~\ref{thm:A} and the conclusions of Theorem~\ref{thm:B} for the constructed witness in each prime characteristic.
+
+\section*{Index of notation}
+\phantomsection
+\label{sec:symbols}
+\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.45\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
+    \toprule
+    \textbf{Symbol or term} & \textbf{Meaning} & \textbf{Defined in} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Symbol or term} & \textbf{Meaning} & \textbf{Defined in} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    $\Fp$, $\Fpbar$, $\fq$ & prime field, fixed algebraic closure, cardinality of a finite field & Sec.~\ref{sec:intro} \\
+    point $\varphi$, $\psi$, constant & ring homomorphism to $\Fpbar$, element of $\Fp$ & Sec.~\ref{sec:intro} \\
+    closed point $T$, $U$, $\kappa(T)$, $\deg T$ & maximal ideal, residue field, degree & Sec.~\ref{sec:intro} \\
+    $k$ & elements of $D$ algebraic over $\Fp$ & Sec.~\ref{sec:criterion} \\
+    $\lambda$, size & axiom~\ref{ax:size}, on the tower $8 \pol_{A} / \pol_{A}(z)$ & Def.~\ref{def:axioms}, Lem.~\ref{lem:size} \\
+    $\delta(w)$, tame & infimum of the sizes in $(0, 1)$ of divisors of $w$, $\delta(w) > 0$ & Def.~\ref{def:axioms} \\
+    split $B C = f$, children $B$, $C$ & $B^{\mu} + C^{\nu} = 1$, $p \nmid \mu$, $p \mid \mu + \nu$ & Def.~\ref{def:axioms} \\
+    $\Lambda_{h}$, $\Lambda_{h}'$ & polynomials of the Frobenius identity & Lem.~\ref{lem:frobenius-identity} \\
+    $a(T)$, $v_{T}$, $Z(a)$, $\deg(U / T)$, $\ram(U / T)$ & value, valuation, zero set, residue degree, ramification index & Sec.~\ref{sec:curves} \\
+    one-point ring, $K_{A}$, $g_{A}$, $\pol_{A}$ & fraction field, genus, pole order & Def.~\ref{def:one-point} \\
+    $\partial_{T}$, $\Crit(a)$ & derivation at $T$, zeros of $d a$ & Sec.~\ref{sec:curves} \\
+    $[A' : A]$, $\Nm$ & degree and norm of $K_{A'} / K_{A}$ & Lem.~\ref{lem:one-point-facts}\textup{(d)} \\
+    primitive & $a \notin K_{A}^{\, p}$ & Sec.~\ref{sec:curves} \\
+    ordinary step, $m$, $n$, $M$, $b^{*}$, $\theta_{b}$ & data of an ordinary step & Def.~\ref{def:step} \\
+    $\Phi$, $P$, $G$, $x$, $y$, $\sP$ & step polynomials, endpoint, ratio, $\sP = \pol_{A}(e)$ & Sec.~\ref{sec:step} \\
+    $\Pi_{T}$, $N_{T}$ & fibre polynomial and its degree & Sec.~\ref{sec:step} \\
+    \ref{hyp:O1}--\ref{hyp:O5} & hypotheses of the ordinary step & Sec.~\ref{sec:step} \\
+    maximum rule & pole order of a combination of basis elements & Prop.~\ref{prop:step}\textup{(c)} \\
+    étale above $T$ & $R / T R$ reduced & Sec.~\ref{sec:step} \\
+    $\mathcal{H}_{T}$, $\ell$, $h_{T}$, $a_{T}$ & classes of fibre polynomials & Def.~\ref{def:fibre-classes} \\
+    $\eps = 1 / 32$, (IRR), (FR) & properties of the chosen fibre polynomials & Prop.~\ref{prop:fibre-choice} \\
+    $H$, $\omega$ & $\pol_{A}(f)$, order of $d f$ at $\infty$ & Def.~\ref{def:omega} \\
+    $L$, $\Delta$, $\mu$, $\nu$, \ref{hyp:L1}--\ref{hyp:L3} & prime of a split, $\Delta = p L$, exponents, hypotheses on $L$ & Sec.~\ref{sec:split} \\
+    $A^{+}$ & split of $A$ along $f$ with the prime $L$ (ring extension) & Def.~\ref{def:split-ring} \\
+    $J$ & constant of the trace estimate & \eqref{eq:J} \\
+    round, stage, $A_{i}$, $A_{i}^{+}$, $e_{i} = x_{i}$, $y_{i}$ & stages, endpoint and ratio of round $i$ & Sec.~\ref{sec:tower} \\
+    $\cR_{j}$, $f_{j, l}$, $f_{i}$ & requests of $A_{j}$, their enumeration, split input of round $i$ & Sec.~\ref{sec:tower} \\
+    $\deg_{z}$, $\cT(A, e, i)$, $\cT_{i}$ & $z$-degree, protected sets & Sec.~\ref{sec:tower} \\
+    $\sP_{i}$, $\sigma_{i}$, $F_{i}$, $\Xi_{i}$, $V_{i}$, $\Theta_{i}$, \ref{hyp:H1}--\ref{hyp:H4} & data of round $i$ ($\Xi_{i}$ the twist set), hypotheses of round $i$ & Sec.~\ref{sec:tower} \\
+    $m_{i}$, $M_{i}$, $n_{i}$, $b_{i}^{*}$, \ref{cond:M1}--\ref{cond:M4} & exponents of round $i$ & Constr.~\ref{con:round} \\
+    $L_{i}$, $\Delta_{i}$, $\mu_{i}$, $\nu_{i}$, $B_{i}$, $C_{i}$ & split of round $i$ & Constr.~\ref{con:round} \\
+    $(\mathrm{FR}_{i})$ & separation property of round $i$ & Thm.~\ref{thm:tower}\textup{(iii)} \\
+    $D$, $K$ & the domain and its fraction field & Sec.~\ref{sec:tower} \\
+    (E), (N1), (N2) & hypotheses of the single-step lemma & Lem.~\ref{lem:sd-step} \\
+    $c_{1}(f)$, $r(f)$, $c(f)$ & cutoff data of $f$ & Prop.~\ref{prop:cutoff} \\
+    block, support, $r$-block, disjoint & $\beta \prod_{l \in I} y_{l}^{a_{l}}$ with $\beta \in \Fp^{\times}$ & Sec.~\ref{sec:small} \\
+\end{longtable}
+\endgroup
+
+\begin{thebibliography}{99}
+
+    \bibitem{AAZ}
+    D.~D. Anderson, D.~F. Anderson, and M.~Zafrullah,
+    \emph{Factorization in integral domains},
+    J. Pure Appl. Algebra \textbf{69} (1990), no.~1, 1--19.
+    \href{https://doi.org/10.1016/0022-4049(90)90074-R}{doi:10.1016/0022-4049(90)90074-R}.
+    MR1082441.
+
+    \bibitem{CGH}
+    J.~Coykendall, F.~Gotti, and R.~E. Hasenauer,
+    \emph{Hereditary atomicity in integral domains},
+    J. Pure Appl. Algebra \textbf{227} (2023), no.~4, Paper No.~107249, 17~pp.
+    \href{https://doi.org/10.1016/j.jpaa.2022.107249}{doi:10.1016/j.jpaa.2022.107249}.
+    MR4510800.
+    arXiv:2112.00264.
+
+    \bibitem{Gorodetsky}
+    O.~Gorodetsky,
+    \emph{Mean values of arithmetic functions in short intervals and in arithmetic progressions in the large-degree limit},
+    \href{https://arxiv.org/abs/1810.00483v2}{arXiv:1810.00483v2} (2022).
+
+    \bibitem{Grams}
+    A.~Grams,
+    \emph{Atomic rings and the ascending chain condition for principal ideals},
+    Proc. Cambridge Philos. Soc. \textbf{75} (1974), 321--329.
+    \href{https://doi.org/10.1017/S0305004100048532}{doi:10.1017/S0305004100048532}.
+    MR0340249.
+
+    \bibitem{Ha}
+    J.~Ha,
+    \emph{Irreducible polynomials with several prescribed coefficients},
+    Finite Fields Appl. \textbf{40} (2016), 10--25.
+    \href{https://doi.org/10.1016/j.ffa.2016.02.006}{doi:10.1016/j.ffa.2016.02.006}.
+    MR3502004.
+    arXiv:1601.06867.
+
+    \bibitem{HAnoACCP}
+    M.~Toeniskoetter,
+    \emph{A hereditarily atomic domain without ACCP},
+    \href{https://arxiv.org/abs/2611.31549}{arXiv:2611.31549} (2026).
+
+    \bibitem{Hayes}
+    D.~R. Hayes,
+    \emph{The distribution of irreducibles in {${\rm GF}[q, x]$}},
+    Trans. Amer. Math. Soc. \textbf{117} (1965), 101--127.
+    \href{https://doi.org/10.2307/1994199}{doi:10.2307/1994199}.
+    MR0169838.
+
+    \bibitem{Hsu}
+    C.-N. Hsu,
+    \emph{The distribution of irreducible polynomials in $\mathbf{F}_{q}[t]$},
+    J. Number Theory \textbf{61} (1996), no.~1, 85--96.
+    \href{https://doi.org/10.1006/jnth.1996.0139}{doi:10.1006/jnth.1996.0139}.
+    MR1418321.
+
+    \bibitem{PARI}
+    The PARI~Group,
+    \emph{PARI/GP version 2.19.0},
+    Univ.\ Bordeaux, 2026.
+    \url{https://pari.math.u-bordeaux.fr/}.
+
+    \bibitem{Rhin}
+    G.~Rhin,
+    \emph{R\'epartition modulo $1$ dans un corps de s\'eries formelles sur un corps fini},
+    Dissertationes Math. (Rozprawy Mat.) \textbf{95} (1972), 75~pp.
+    MR0349612.
+
+    \bibitem{Roitman}
+    M.~Roitman,
+    \emph{Polynomial extensions of atomic domains},
+    J. Pure Appl. Algebra \textbf{87} (1993), no.~2, 187--199.
+    \href{https://doi.org/10.1016/0022-4049(93)90122-A}{doi:10.1016/0022-4049(93)90122-A}.
+    MR1224218.
+
+    \bibitem{Rosen}
+    M.~Rosen,
+    \emph{Number Theory in Function Fields},
+    Graduate Texts in Mathematics, vol.~210, Springer-Verlag, New York, 2002.
+    \href{https://doi.org/10.1007/978-1-4757-6046-0}{doi:10.1007/978-1-4757-6046-0}.
+    MR1876657.
+
+    \bibitem{Stacks}
+    The Stacks project authors,
+    \emph{The Stacks project},
+    \url{https://stacks.math.columbia.edu}, 2026.
+
+    \bibitem{Zaks}
+    A.~Zaks,
+    \emph{Atomic rings without a.c.c. on principal ideals},
+    J. Algebra \textbf{74} (1982), no.~1, 223--231.
+    \href{https://doi.org/10.1016/0021-8693(82)90015-1}{doi:10.1016/0021-8693(82)90015-1}.
+    MR0644228.
+
+\end{thebibliography}
+\end{document}

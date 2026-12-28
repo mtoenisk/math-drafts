@@ -70,12 +70,14 @@
 \maketitle
 
 \begin{abstract}
-    An abelian group $G$ occurs as the Picard group of a hereditarily atomic Prüfer domain failing the ascending chain condition on principal ideals (ACCP) if and only if $G$ is countable and $2G$ is infinite.
-    For countable $G$ the same criterion characterizes realization by an atomic Prüfer domain that is neither a field nor Dedekind.
-    For necessity we prove that bounded Picard exponent forces every maximal localization of a nonfield atomic Prüfer domain to be a discrete valuation ring, and that finiteness of the subgroup of doubles forces the domain to be Dedekind.
-    For sufficiency we realize every eligible group by an almost Dedekind overring of the integer-valued polynomials in $\Q(t)$.
-    Every subring satisfies weak ACCP.
-    Precisely the subrings of finite additive index fail ACCP, and there is one of each positive finite index.
+    Let $D$ be an atomic Prüfer domain that is not a field.
+    If $\Pic(D)$ has bounded exponent, then every maximal localization of $D$ is a discrete valuation ring.
+    If $2\Pic(D)$ is finite, then $D$ is Dedekind.
+    A countable abelian group $G$ occurs as the Picard group of an atomic Prüfer domain that is neither a field nor Dedekind if and only if $2G$ is infinite.
+    The same groups occur if we require the domain to fail the ascending chain condition on principal ideals (ACCP), even if we also require every subring to be atomic.
+    In this hereditary case, failure of ACCP itself forces countability of the Picard group.
+    We realize every eligible group in an almost Dedekind overring of the integer-valued polynomials in $\Q(t)$.
+    Every subring satisfies weak ACCP, and precisely the subrings of finite additive index fail ACCP.
     \par\smallskip
     \noindent\emph{Keywords.} Picard group, ideal class group, Prüfer domain, almost Dedekind domain, hereditary atomicity, ACCP.
 \end{abstract}
@@ -85,7 +87,7 @@
 \smallskip
 \begingroup
 \small
-\guideentry{thm:classification}{The classification and its countability hypothesis}
+\guideentry{thm:classification}{Atomic Prüfer domains and the classification for countable groups}
 \guideentry{thm:realization}{Realization in the rational function field}
 \guideentry{thm:dvr}{Bounding the order of an atom at a maximal ideal}
 \guideentry{sec:necessary}{Why the image of doubling matters}
@@ -100,68 +102,72 @@
 \endgroup
 \clearpage
 
-\section{Which groups occur?}
+\section{When does atomicity force a Prüfer domain to be Dedekind?}
 \label{sec:intro}
 
+Let $D$ be an atomic Prüfer domain that is not a field.
+How much can its Picard group tell us about the ideals of $D$?
 Consider the two countable groups
 \[
     G_2 = \bigoplus_{n \ge 1} \Z / 2\Z,
     \qquad
     G_3 = \bigoplus_{n \ge 1} \Z / 3\Z .
 \]
-A nonfield atomic Prüfer domain with Picard group $G_2$ must be Dedekind.
-With Picard group $G_3$ there is an example in which every subring is atomic and some nonzero element can be divided by nonunits indefinitely.
-The distinction persists if we add any finite abelian group to $G_2$.
-What matters is the size of the image of doubling.
+If $\Pic(D) \cong G_2$, then $D$ must be Dedekind.
+If $\Pic(D) \cong G_3$, even an infinite strictly ascending chain of principal ideals is possible.
+Adding any finite abelian group to $G_2$ leaves the first conclusion unchanged.
 
 All rings are commutative with identity and subrings contain the same identity.
 A \emph{Prüfer domain} is a domain in which every nonzero finitely generated ideal is invertible.
 Equivalently its localizations at maximal ideals are valuation domains.
 We write $\Pic(D)$ for the \emph{Picard group} of $D$, also called its \emph{ideal class group}.
 It is the group of invertible fractional ideals modulo nonzero principal fractional ideals, written additively.
-For any abelian group $G$ write $2G = \{2g : g \in G\}$.
+For an abelian group $G$ write $2G = \{2g : g \in G\}$.
 
 An \emph{atom} is a nonzero nonunit which is not a product of two nonunits.
-A domain is \emph{atomic} if every nonzero nonunit is a finite product of atoms, and \emph{hereditarily atomic} if each of its subrings is atomic.
-We always compute units and factorizations in the ring under consideration.
+A domain is \emph{atomic} if every nonzero nonunit is a finite product of atoms.
 The \emph{ascending chain condition on principal ideals} (ACCP) requires every ascending chain of principal ideals to stabilize.
+
+\subsection{Two criteria for atomic Prüfer domains}
+
+Our first result concerns the localizations of $D$.
+If $h\Pic(D) = 0$ for some positive integer $h$, then $D$ is \emph{almost Dedekind}, meaning that every maximal localization is a discrete valuation ring (DVR).
+In fact the normalized order of every atom at every maximal ideal is at most $h$.
+Theorem~\ref{thm:dvr} allows the exponent to depend on the atom.
+
+Our second result is global.
+If $2\Pic(D)$ is finite, then $D$ is Dedekind (Theorem~\ref{thm:dedekind}).
+Both criteria hold for groups of arbitrary cardinality.
+The key to the second is to show that each atom belongs to only finitely many maximal ideals.
+Squaring invertible ideals first controls the places where the atom has order at least two.
+Where its order is one, we use the parity of the orders of a second atom to construct an ideal whose class belongs to $2\Pic(D)$.
+
+\subsection{Classification for countable groups}
+
+For countable groups the obstruction from doubling is exact.
+We can even require the realizing domain to fail ACCP and to be \emph{hereditarily atomic}, meaning that every subring is atomic with respect to its own units and atoms.
 
 \begin{theorem}[Classification]
     \label{thm:classification}
-    Let $G$ be an abelian group.
+    Let $G$ be a countable abelian group.
     The following conditions are equivalent.
     \begin{enumerate}[label=\textup{(\roman*)}]
-        \item $G$ is countable and $2G$ is infinite.
+        \item $2G$ is infinite.
+        \item $G$ is the Picard group of an atomic Prüfer domain that is neither a field nor Dedekind.
+        \item $G$ is the Picard group of an atomic Prüfer domain failing ACCP.
         \item $G$ is the Picard group of a hereditarily atomic Prüfer domain failing ACCP.
-    \end{enumerate}
-    If $G$ is countable, these conditions are also equivalent to each of the following.
-    \begin{enumerate}[label=\textup{(\roman*)},resume]
-        \item $G$ is the Picard group of a nonfield atomic Prüfer domain which is not Dedekind.
-        \item $G$ is the Picard group of a nonfield hereditarily atomic Prüfer domain which is not Dedekind.
     \end{enumerate}
 \end{theorem}
 
-The countability in (i) is forced in (ii).
-The ratios in one infinite strictly ascending chain of principal ideals generate a countable field over which the fraction field is algebraic.
-The proof of this fact uses hereditary atomicity.
-The obstruction from doubling uses only atomicity and applies to groups of any cardinality.
+The equivalence is about existence.
+The domains realizing a given group in (ii) and (iii) may be different.
+One may also require hereditary atomicity in (ii), since a domain witnessing (iv) is already non-Dedekind.
 
-\subsection{The two obstructions}
+For an arbitrary abelian group $G$, condition \textup{(iv)} holds if and only if $G$ is countable and $2G$ is infinite.
+Indeed, in a hereditarily atomic domain failing ACCP the ratios of a single strict chain generate a countable field over which the fraction field is algebraic (Proposition~\ref{prop:countable}).
+This is the step that uses hereditary atomicity in the necessity argument.
 
-First we show that a nonfield atomic Prüfer domain with Picard group of bounded exponent is \emph{almost Dedekind}, meaning that every maximal localization is a discrete valuation ring (DVR).
-If $h\Pic(D) = 0$ with $h \ge 1$, the order of every atom at every maximal ideal is at most $h$.
-We prove a version allowing a different bound for each atom in Theorem~\ref{thm:dvr}.
-
-Suppose next that $2\Pic(D)$ is finite.
-At places where an atom has order at least two we can use squares of invertible ideals to produce a principal divisor if there are sufficiently many such places.
-This leaves a second difficulty.
-An atom could have order one at infinitely many maximal ideals.
-We deal with these ideals by taking the set where a second atom has odd order.
-This set determines an ideal class in $2\Pic(D)$.
-Repeating the construction on smaller neighborhoods gives a proper principal divisor of the first atom.
-This proves the Dedekind criterion in Theorem~\ref{thm:dedekind}.
-
-\subsection{One realization with prescribed subrings}
+\subsection{A realization with prescribed subrings}
 
 Write $\Int(\Z) = \{f \in \Q[t] : f(\Z) \subseteq \Z\}$.
 An \emph{SP-domain} is a domain in which every nonzero proper ideal is a finite product of radical ideals.
@@ -538,7 +544,7 @@ We give the argument, adapting the obstruction of Coykendall, Gotti and Hasenaue
     There are only countably many such lists, which proves countability of the Picard group.
 \end{proof}
 
-This proves the countability needed for the implication \textup{(ii)} $\Rightarrow$ \textup{(i)} of Theorem~\ref{thm:classification}.
+Thus any group occurring in Theorem~\ref{thm:classification}(iv) is automatically countable.
 Failure of ACCP gives a chain as above after deleting repetitions and any initial zero ideal.
 Theorem~\ref{thm:dedekind} forces infinitely many doubles, since a Dedekind domain is Noetherian.
 It remains to build the examples.
@@ -1446,9 +1452,12 @@ Thus $x_0 T_m \subsetneq x_1 T_m \subsetneq \cdots$.
 This proves failure of ACCP at every finite index and completes the proof of Theorem~\ref{thm:realization}.
 
 \begin{proof}[Proof of Theorem~\ref{thm:classification}]
-    Under (i), Theorem~\ref{thm:realization} gives (ii), since weak ACCP includes atomicity.
-    Conversely, under (ii) the group is countable by Proposition~\ref{prop:countable} and has infinitely many doubles by Theorem~\ref{thm:dedekind}.
-    For countable $G$ we have (ii) $\Rightarrow$ (iv) $\Rightarrow$ (iii), and (iii) implies (i) by Theorem~\ref{thm:dedekind}.
+    Assume $G$ is countable.
+    If $2G$ is infinite, Theorem~\ref{thm:realization} gives (iv), since weak ACCP includes atomicity.
+    A hereditarily atomic domain is atomic, so (iv) implies (iii).
+    Every Dedekind domain and every field satisfies ACCP, so (iii) implies (ii).
+    Finally, Theorem~\ref{thm:dedekind} gives (ii) $\Rightarrow$ (i) by contraposition.
+    For an arbitrary $G$ satisfying (iv), Proposition~\ref{prop:countable} supplies countability, proving the unrestricted assertion as well.
 \end{proof}
 
 \subsection{Examples and sharpness}
@@ -1456,7 +1465,7 @@ This proves failure of ACCP at every finite index and completes the proof of The
 
 The classification can be read directly from the multiplication-by-two map.
 Here are sample groups, with $G_2$ and $G_3$ as in the introduction.
-The third column concerns realization by a hereditarily atomic Prüfer domain failing ACCP.
+The third column records whether the group occurs in condition~\textup{(ii)} of Theorem~\ref{thm:classification}, or equivalently in \textup{(iii)} and \textup{(iv)}.
 
 \begin{center}
     \begin{tabular}{@{}lll@{}}
@@ -1475,7 +1484,7 @@ The third column concerns realization by a hereditarily atomic Prüfer domain fa
 The last group is divisible and nonzero, whereas a nonzero finitely generated abelian group cannot be a quotient of a divisible group.
 It is covered by the unbounded exponent case of Lemma~\ref{lem:profiles}.
 The countability hypothesis still matters.
-For instance, the additive group of $\R$ is also divisible but is excluded by Proposition~\ref{prop:countable}.
+For instance, Proposition~\ref{prop:countable} excludes the uncountable additive group of $\R$ from \textup{(iv)}, even though doubling is surjective.
 
 \begin{corollary}
     \label{cor:sharpness}

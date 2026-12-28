@@ -1,7 +1,17 @@
 # Math drafts
 
-Research drafts collected by Matthew Toeniskoetter, organized by month. Each monthly index links to the manuscripts and their LaTeX sources, identifies the authorship of each draft, and lists any accompanying computations or Lean formalizations.
+Research drafts collected by Matthew Toeniskoetter. Each monthly index gives authorship and review details, links to the LaTeX sources, and describes the accompanying computations or Lean proofs.
 
-| Month | Papers | Lean formalization |
-| --- | --- | --- |
-| [December 2026](2026-12/README.md) | [Galois field recovery](2026-12/galois-rigidity/galois-rigidity.pdf) and [arithmetic seam graphs](2026-12/seam-graphs/seam-graphs.pdf) | Neither draft is formalized. Both cite Lean proofs of analytic inputs. |
+## [December 2026](2026-12/README.md)
+
+### Hereditary atomicity
+
+- [A hereditarily atomic ring of algebraic integers without ACCP](2026-12/ha-integers/ha-integers.pdf) · [Lean guide and sources](2026-12/ha-integers/README.md)
+- [Hereditary atomicity without ACCP in every prime characteristic](2026-12/ha-prime/ha-prime.pdf) · [Lean guide and sources](2026-12/ha-prime/README.md)
+
+### Synthetic arithmetic cohomology
+
+- [Recovering Galois fields from a single arithmetic cohomology length](2026-12/galois-rigidity/galois-rigidity.pdf) · [LaTeX](2026-12/galois-rigidity/galois-rigidity.tex)
+- [Regular intersections and spectral products for arithmetic seam graphs](2026-12/seam-graphs/seam-graphs.pdf) · [LaTeX](2026-12/seam-graphs/seam-graphs.tex)
+
+The [December notes](2026-12/README.md#synthetic-arithmetic-cohomology) explain how these two papers fit together, which analytic inputs have Lean proofs, and how to reproduce the computations.

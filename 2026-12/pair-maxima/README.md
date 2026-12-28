@@ -8,7 +8,7 @@ For a Krull monoid with finite class group $G$ of order at least three and a pri
 
 ## What a sample remembers
 
-Choose two ordered lists of $k$ atoms, independently and with repetitions allowed. The entry in position $(i,j)$ is the maximum factorization length of the product of the $i$th atom in the first list and the $j$th atom in the second. The family $\mathcal M_k$ contains every numerical matrix obtainable this way, counted once. Atom labels are forgotten between matrices.
+Choose two ordered lists of $k$ atoms, independently and with repetitions allowed. For a row atom $u_i$ from the first list and a column atom $v_j$ from the second, the entry in position $(i,j)$ is the maximum factorization length of $u_i v_j$. The family $\mathcal M_k$ contains every numerical matrix obtainable this way, counted once. Atom labels are forgotten between matrices.
 
 [Theorem 1.1](pair-maxima.pdf#page=2) gives an explicit sufficient sample size in terms of the Davenport constant $D$. The input is the **whole family** of matrices of that size. Its largest entry recovers $D$.
 
@@ -17,7 +17,7 @@ Choose two ordered lists of $k$ atoms, independently and with repetitions allowe
 ## What the small examples show
 
 - For $C_3$ and $C_2^2$, the ordinary systems of sets of lengths agree, but the cyclicity test separates their two-by-two families.
-- For $C_3^2$ and $C_2^4$, the two-by-two families agree on all 182 matrices. The ordinary length set $\{2,5\}$ occurs only for $C_2^4$. [Equation (7.1)](pair-maxima.pdf#page=8) gives a three-by-three matrix that also separates these groups.
+- For $C_3^2$ and $C_2^4$, the two-by-two families agree on all 182 matrices. The ordinary length set $\lbrace 2,5 \rbrace$ occurs only for $C_2^4$. [Equation (7.1)](pair-maxima.pdf#page=8) gives a three-by-three matrix that also separates these groups.
 
 Thus the two invariants do not determine one another. Three is the least uniform sample size for groups in the stated class with $D\le 5$. The [closing questions](pair-maxima.pdf#page=11) ask whether three suffices in general and whether any absolute sample size suffices.
 

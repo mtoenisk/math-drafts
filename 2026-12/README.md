@@ -84,18 +84,38 @@ Let $p$ be an odd prime. For a class killed by $p$ over a totally real Galois fi
 
 OpenAI Codex recorded the first proofs on 26 December 2026 and completed the Lean formalization on 28 December. OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 28 December 2026. Separate AI agents reviewed the arguments. The guide distinguishes the formal proofs from the shorter arguments in the paper.
 
+## Artin L-functions and number fields
+
+### Simultaneous Simple Central Zeros in Hamiltonian 2-Extensions
+
+[PDF](hamiltonian-2-extensions/hamiltonian-2-extensions.pdf) · [LaTeX](hamiltonian-2-extensions/hamiltonian-2-extensions.tex)
+
+Research draft prepared for Matthew Toeniskoetter and written by OpenAI Codex (GPT-6) on 28 December 2026. Separate AI agents reviewed the proofs. The PDF was compiled with Tectonic 0.17.0.
+
+A finite Hamiltonian $2$-group is a nonabelian $2$-group in which every subgroup is normal. Such groups have the form $G=Q_8\times C_2^r$. Their $2^r$ nonlinear irreducible complex representations all have degree two and preserve an alternating form. [Proposition 1.2](hamiltonian-2-extensions/hamiltonian-2-extensions.pdf#page=3) explains this characterization.
+
+Fix $r\ge 0$. Consider totally imaginary $G$-extensions of $\mathbb Q$ with absolute discriminant in $(B,2B]$ for which the fixed field of the center is exactly $\mathbb Q(\sqrt5,\sqrt{41})$. [Theorem 1.1](hamiltonian-2-extensions/hamiltonian-2-extensions.pdf#page=2) counts fields up to isomorphism in which **all** the nonlinear Artin functions vanish simply at the center.
+
+- Part (i) gives $B^{2/|G|+o(1)}$ fields with all central derivatives at least $c_r\log B$ for some $c_r>0$. This argument does not use the extended Riemann hypothesis.
+- Part (ii) gives the full order $B^{2/|G|}(\log B)^{2^{r+1}-2}$, even requiring that all these derivatives be positive of size $(\log B)^{1/2+o(1)}$ and that none of the functions have another completed zero at height at most $\pi|G|/(5\log B)$. This gives a positive lower proportion among all $G$-extensions in the interval. The two derivative bounds describe different subfamilies.
+
+Each nonlinear factor occurs twice in the Dedekind zeta function. Together they contribute exactly one quarter of the degree of the field to its central order. Linear characters may contribute further zeros.
+
+**Analytic inputs and formalization.** This is a classical number theory paper. It uses no synthetic arithmetic cohomology. Part (ii) uses the extended Riemann hypothesis for Dedekind zeta functions in Lemma 5.2. Every auxiliary quadratic twist cuts out a quaternionic field, and Artin factorization transfers the cited Dedekind theorem to that twist. The [Project 14](https://math.mit.edu/~drew/alpoge-anon-claude/projects/14-l-function-zeros/index.html) and [OpenAI family 384](https://math.mit.edu/~drew/erh/) records cover the Lean proofs of the input. This draft has no Lean formalization or associated computation.
+
 ## Synthetic arithmetic cohomology
 
-Two companion research drafts dated 28 December 2026, prepared for Matthew Toeniskoetter and written by OpenAI Codex (GPT-6.3 Astra). Separate AI agents reviewed the proofs against the stated hypotheses.
+These three companion research drafts were prepared for Matthew Toeniskoetter on 28 December 2026. OpenAI Codex (GPT-6.3 Astra) wrote Papers I and II. OpenAI Codex (GPT-6) wrote Paper III. Separate AI agents reviewed the proofs against the stated hypotheses.
 
-**Lean status.** Neither draft has a Lean formalization. Both cite formal proofs of theorems used in their arguments. The Python checks below cover specific computations only.
+**Lean status.** None of the three drafts has a Lean formalization. All three cite formal proofs of theorems used in their arguments. The Python checks below cover specific computations only.
 
 | Paper | Manuscript | Files |
 | --- | --- | --- |
 | I | Recovering Galois fields from a single arithmetic cohomology length | [PDF](galois-rigidity/galois-rigidity.pdf) · [LaTeX](galois-rigidity/galois-rigidity.tex) |
 | II | Regular intersections and spectral products for arithmetic seam graphs | [PDF](seam-graphs/seam-graphs.pdf) · [LaTeX](seam-graphs/seam-graphs.tex) |
+| III | Concentration and variation in synthetic arithmetic cohomology | [PDF](concentration/concentration.pdf) · [LaTeX](concentration/concentration.tex) |
 
-Both PDFs were compiled with Tectonic 0.17.0.
+All three PDFs were compiled with Tectonic 0.17.0.
 
 ### I. Recovering Galois fields from a single arithmetic cohomology length
 
@@ -111,9 +131,24 @@ Read §§1–3 for the main construction. Section 6.5 works out the recovery of 
 
 Section 5 compares the product with exterior powers. For effective uncolored profiles with $h_1=1$, the higher lengths are generically algebraically independent on any compact interval of positive length. When supports may grow, the paper gives sharp bounds on higher lengths with the first two lengths held fixed.
 
+### III. Concentration and variation in synthetic arithmetic cohomology
+
+On two arithmetic axes with nonnegative adjusted widths, the Euler characteristic gives the difference of the lengths in degrees zero and one. [Theorem 4.1](concentration/concentration.pdf#page=10) computes both lengths separately for a nonnegative uncolored seam added to a rectangle of nonnegative raw widths. Hold the raw poles fixed, thin the balanced profile $f$ to a smooth compactly supported $k$ with $0\le k\le f$, and recompute the two adjusted widths. If $\Phi_B(k)$ is the resulting Euler characteristic, the two lengths are
+
+$$
+s_B(f)=\sup_{0\le k\le f}\Phi_B(k),\qquad
+d_B(f)=s_B(f)-\Phi_B(f).
+$$
+
+Corollary 4.2 tests when the degree-one length vanishes. For compact support the paper bounds the error after finitely many exact profile updates. Sections 5 and 6 give a two-term asymptotic law and a numerical example for narrowing seams.
+
+[Theorem 7.1](concentration/concentration.pdf#page=24) gives compact energy-one seams with the same support, endpoint masses and balanced Fourier magnitudes. At the same large adjusted widths, one degree-one length is zero and the other approaches one. This comparison permits signed raw coefficients, and the common support can grow with the widths. [Theorem 8.1](concentration/concentration.pdf#page=30) keeps even the frequency-by-frequency products around every closed walk fixed while individual lengths vary.
+
+[Section 9](concentration/concentration.pdf#page=34) adds a reference seam. Exact concentration thresholds across translations then determine the complex Fourier samples at zeta ordinates, weighted by multiplicity. The stability estimate holds on each fixed translation window. Recovering individual frequencies uses arbitrarily large windows. The final vanishing test characterizes simplicity at a selected zero.
+
 ### How the papers fit together
 
-The main result of Paper I uses the two-axis comparison. Its later reconstruction from measurements in several arities uses the product proved in Paper II. Paper II can be read independently and cites Paper I as an application.
+The main result of Paper I uses the two-axis comparison. Its later reconstruction from measurements in several arities uses the product proved in Paper II. Paper II can be read independently and cites Paper I as an application. Paper III uses the two-axis arithmetic frame directly for the envelope and the narrowing law. Its graph results also use Paper II.
 
 ### Analytic results and synthetic inputs
 
@@ -122,7 +157,7 @@ Paper I applies the extended Riemann hypothesis for Dedekind zeta functions to e
 - [Alpöge, Anonymous and Claude, Project 14](https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/projects/14-l-function-zeros/src/Statements/ExtendedRiemannHypothesisProvedB.lean) also supplies a [separate proof of Artin holomorphy](https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/projects/14-l-function-zeros/src/Statements/ArtinHolomorphyProved.lean). [Verification records](https://math.mit.edu/~drew/alpoge-anon-claude/projects/14-l-function-zeros/index.html)
 - [OpenAI, family 384, Lean proof](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean) accompanies [The extended Riemann hypothesis for Dedekind zeta functions](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf). [Verification records](https://math.mit.edu/~drew/erh/)
 
-The drafts rely separately on the cited results of [Synthetic arithmetic cohomology I. Construction and Riemann–Roch](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf) and [Artin holomorphy and positive interpolation](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026/paper.pdf). Section 2 of each paper specifies the setting. The frame, length, interpolation and tensor hypotheses are stated where used.
+The three cohomology drafts also use the results of [Synthetic arithmetic cohomology I. Construction and Riemann–Roch](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf) and [Artin holomorphy and positive interpolation](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026/paper.pdf). Section 2 of each paper specifies the setting. In particular, §5.1 of the construction imports the critical-line theorem for finite-image Artin functions and holomorphy for the nontrivial irreducibles. Paper III uses these results in the arithmetic frame. Its uncolored formulas sample the Riemann zeta zeros, but the proof in §3 also separates pieces by Galois label. Recovering zero data from the resulting lengths gives no independent proof of zero location.
 
 ### Reproducing the checks
 
@@ -135,3 +170,15 @@ python3 seam-graphs/check-bipartite.py
 
 - [Quadratic reconstruction](galois-rigidity/check-quadratic.py) checks the rational enclosures and the unique discriminant in Paper I, §6.5, given the analytic error bound proved there. [Expected output](galois-rigidity/quadratic-output.txt)
 - [Bipartite product](seam-graphs/check-bipartite.py) compares cycle-cover enumeration and elementary symmetric functions for six sample spectra through five vertices per part. [Expected output](seam-graphs/bipartite-output.txt)
+
+For Paper III use Python with NumPy. The supplied outputs used Python 3.12.14 and NumPy 2.3.5. From the same directory run
+
+```sh
+python3 concentration/envelope.py
+python3 concentration/direct_checks.py
+```
+
+- [Euler envelope](concentration/envelope.py) computes the threshold and length on three grids, then prints the comparison in Table 1. Compare with the [reference values](concentration/envelope.txt). The scaled width $c=1$ and $n=16384$ give the manuscript table.
+- [Dense check](concentration/direct_checks.py) independently assembles the matrix at $n=80$, integrates the diagonal tail and solves on the free indices. Compare with the [reference differences](concentration/direct-output.txt). The script checks that the largest discrepancy is below $10^{-11}$.
+
+The version line and last digits can vary by platform. Proposition 6.1 gives an asymptotic grid error bound in exact arithmetic. The printed floating-point values are numerical diagnostics.

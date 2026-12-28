@@ -34,6 +34,16 @@ In the fourth condition, countability follows from the existence of the domain. 
 
 OpenAI Codex obtained the structural results on 17 November 2026, the classification on 24 November and the Lean proofs on 1 December. OpenAI Codex (GPT-6.3 Astra) wrote this research draft for Matthew Toeniskoetter on 28 December 2026.
 
+### Completely unbounded almost Dedekind domains and divisorial ideals
+
+[PDF](unbounded/unbounded.pdf) · [LaTeX](unbounded/unbounded.tex) · [Reading guide](unbounded/README.md)
+
+A completely unbounded almost Dedekind domain can be atomic. In this example every unital subring is a finite factorization domain, and each rational prime is an atom whose local orders run through all positive integers.
+
+For any almost Dedekind domain, the divisorial ideal group is free abelian exactly when each nonzero element has bounded orders. In the example, the Picard group is free of countably infinite rank, while the divisorial class group is nonfree even though all its countable subgroups are free.
+
+OpenAI Codex obtained the construction on 22 November 2026, the freeness criterion on 23 November and the splitting of the principal ideals on 28 December. OpenAI Codex (GPT-6.3 Astra) wrote this research draft for Matthew Toeniskoetter on 28 December 2026. Separate AI agents reviewed the arguments. No human authorship or human verification is claimed.
+
 ## Polynomial factorization
 
 ### Counterexamples to two conjectures of Roitman on polynomial factorization

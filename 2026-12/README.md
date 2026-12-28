@@ -15,6 +15,16 @@ These AI-authored research drafts were prepared for Matthew Toeniskoetter by Ope
 
 **Prime characteristic.** For every prime $p$ the example is a one-dimensional integrally closed domain with constant field $\mathbb F_p$. Any subring failing ACCP contains a Frobenius power of each element. Lean proves the existence of a witness for every prime. The manuscript treats every allowed choice in its construction.
 
+## Polynomial factorization
+
+### Counterexamples to two conjectures of Roitman on polynomial factorization
+
+[PDF](roitman/roitman.pdf) · [LaTeX](roitman/roitman.tex) · [Lean guide](roitman/README.md) · [Lean sources](roitman/lean-roitman.tar.gz) · [Worked examples](roitman/RoitmanExamples.lean)
+
+In every characteristic a countable local domain $D$ has $D[X]$ atomic and $D[X,Y]$ nonatomic. In the same domain, a three-generated ideal forces every polynomial with that content to split into two nonconstant factors. A second example gives the failure of polynomial ascent over a normal local domain.
+
+OpenAI Codex discovered the counterexamples and completed the Lean proofs of both refutations and the normal case of Conjecture I on 11 December 2026. OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 28 December 2026. The guide distinguishes the formal results from additional paper proofs, including the quantitative bound for prescribed content.
+
 ## Synthetic arithmetic cohomology
 
 Two companion research drafts dated 28 December 2026, prepared for Matthew Toeniskoetter and written by OpenAI Codex (GPT-6.3 Astra). Separate AI agents reviewed the proofs against the stated hypotheses.

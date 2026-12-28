@@ -15,13 +15,23 @@ These AI-authored research drafts were prepared for Matthew Toeniskoetter by Ope
 
 **Prime characteristic.** For every prime $p$ the example is a one-dimensional integrally closed domain with constant field $\mathbb F_p$. Any subring failing ACCP contains a Frobenius power of each element. Lean proves the existence of a witness for every prime. The manuscript treats every allowed choice in its construction.
 
+## Atomicity in local domains
+
+### An atomic stable local domain without ACCP
+
+[PDF](stable-local/stable-local.pdf) · [LaTeX](stable-local/stable-local.tex) · [Reading guide](stable-local/README.md)
+
+Over every field there is a two-dimensional seminormal stable local domain that is atomic and fails ACCP. This gives a negative answer to the question following Corollary 3.2 of [Bashir, Geroldinger and Reinhart](https://pmc.ncbi.nlm.nih.gov/articles/PMC8404687/). The paper determines every set of lengths in the example. Over the field of two elements, $X(X-1)$ has one factorization of length two and countably infinitely many of each greater length, up to order and associates.
+
+The example specializes a pullback of Gabelli and Roitman. Its atomicity proof was recorded by 27 August 2026. OpenAI Codex (GPT-6.3 Astra) wrote this research draft for Matthew Toeniskoetter on 28 December 2026 and derived the general pullback criterion and exact factorization counts. Separate AI agents reviewed the arguments. No human authorship or human verification is claimed.
+
 ## Picard groups and Prüfer domains
 
 ### Picard groups of atomic Prüfer domains
 
 [PDF](picard/picard.pdf) · [LaTeX](picard/picard.tex) · [Lean guide](picard/README.md) · [Lean sources](picard/lean-picard.tar.gz) · [Worked examples](picard/PicardExamples.lean)
 
-For an atomic Prüfer domain $D$ that is not a field, bounded Picard exponent forces every maximal localization to be a discrete valuation ring. If $2\operatorname{Pic}(D)$ is finite, then $D$ is Dedekind.
+For an atomic Prüfer domain $D$ that is not a field, bounded Picard exponent forces every maximal localization to be a discrete valuation ring. If $2\mathrm{Pic}(D)$ is finite, then $D$ is Dedekind.
 
 For a countable abelian group $G$, [Theorem 1.1](picard/picard.pdf#page=2) gives four equivalent conditions.
 
@@ -30,7 +40,7 @@ For a countable abelian group $G$, [Theorem 1.1](picard/picard.pdf#page=2) gives
 3. $G$ is the Picard group of an atomic Prüfer domain failing ACCP.
 4. $G$ is the Picard group of a hereditarily atomic Prüfer domain failing ACCP.
 
-In the fourth condition, countability follows from the existence of the domain. [Theorem 1.2](picard/picard.pdf#page=3) realizes each eligible group by an almost Dedekind overring of $\operatorname{Int}(\mathbb Z)$ in $\mathbb Q(t)$. Its subrings failing ACCP are exactly those of finite additive index.
+In the fourth condition, countability follows from the existence of the domain. [Theorem 1.2](picard/picard.pdf#page=3) realizes each eligible group by an almost Dedekind overring of $\mathrm{Int}(\mathbb{Z})$ in $\mathbb Q(t)$. Its subrings failing ACCP are exactly those of finite additive index.
 
 OpenAI Codex obtained the structural results on 17 November 2026, the classification on 24 November and the Lean proofs on 1 December. OpenAI Codex (GPT-6.3 Astra) wrote this research draft for Matthew Toeniskoetter on 28 December 2026.
 

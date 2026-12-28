@@ -1,0 +1,1253 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs,array,longtable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={A hereditarily atomic ring of algebraic integers without ACCP},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft in commutative algebra},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\F}{\mathbb{F}}
+\DeclareMathOperator{\Cl}{Cl}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\Z}{\mathbb{Z}}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Hereditary atomicity in rings of integers}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries A hereditarily atomic ring of algebraic integers\\without ACCP}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    We construct an algebraic extension $K$ of $\Q$ in which the full ring of integers $D$ is hereditarily atomic.
+    Every nonzero nonunit in every subring of $D$ factors into irreducibles of that subring.
+    Yet the principal ideal $49D$ starts an infinite strictly ascending chain.
+    Every maximal localization of $D$ is a discrete valuation ring, and exactly one maximal ideal is noninvertible.
+    At this ideal, elements of valuation at most one have bounded factorization lengths.
+    When lengths are unbounded in a subring, multiplicative orders in finite residue fields allow us to find factors of valuation one inside the subring.
+    Adjoining any algebraic integer outside $K$ destroys hereditary atomicity.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:main}{The ring of integers and its exceptional prime}
+\guideentry{thm:tower}{Arithmetic requirements on the tower}
+\guideentry{prop:chains}{Why the chain starts at a square}
+\guideentry{prop:residues}{What long factorizations reveal about a subring}
+\guideentry{sec:return}{Bringing a factor back into the subring}
+\guideentry{sec:local}{Two prescribed norms in an unramified extension}
+\guideentry{sec:guards}{Restrictions on unit norms and capitulation}
+\guideentry{sec:steps}{The two extension steps}
+\guideentry{sec:schedule}{Meeting all requirements in one tower}
+\guideentry{sec:extensions}{What happens over a larger field}
+\guideentry{sec:formal}{Formalization and provenance}
+\endgroup
+\clearpage
+
+\section{A chain starting at 49}
+\label{sec:intro}
+
+In the ring $D$ we construct, a decomposition of $7$ into nonunits has at most two factors.
+The same bound works in every subring, and $7 = (3 + \zeta)(3 + \zeta^2)$ attains it in $D$ for a primitive cube root of unity $\zeta$.
+Starting with $7^2$ in $D$, one can divide by nonunits indefinitely.
+Nevertheless, in every subring, both numbers admit factorizations into irreducibles.
+The distinction between $7$ and $7^2$ comes from a single valuation.
+
+All rings are commutative with identity and subrings contain that identity.
+An \emph{atom} in a domain is a nonzero nonunit that cannot be written as a product of two nonunits.
+A domain is \emph{atomic} if every nonzero nonunit is a finite product of atoms.
+It is \emph{hereditarily atomic} if every subring is atomic, with units and atoms computed in the subring.
+The \emph{ascending chain condition on principal ideals} (ACCP) implies atomicity.
+Indeed, a nonzero nonunit with no factorization into atoms splits into two nonunits, one of which again has no such factorization.
+Following these factors gives an infinite strictly ascending chain of principal ideals.
+
+\begin{theorem}
+    \label{thm:main}
+    There is an infinite algebraic extension $K / \Q$ for which the integral closure $D = \OO_K$ of $\Z$ in $K$ has the following properties.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item $D$ is hereditarily atomic and has fraction field $K$.
+        \item Both $49D$ and $343D$ start infinite strictly ascending chains of principal ideals.
+        \item Every localization of $D$ at a maximal ideal is a discrete valuation ring.
+        Exactly one maximal ideal $E$ is noninvertible.
+        It satisfies $D / E \cong \F_{7}$ and $v_E(7) = 1$ in the normalized valuation.
+    \end{enumerate}
+\end{theorem}
+
+Thus $D$ is an \emph{almost Dedekind domain} of absolute transcendence degree zero.
+The theorem answers Question~10.2 of Toeniskoetter~\cite{Toen} affirmatively.
+The question arose from the conjecture of Coykendall, Gotti and Hasenauer that hereditary atomicity forces ACCP in every subring~\cite[Conjecture~6.1]{CGH}.
+Grams had already separated atomicity from ACCP~\cite[Theorem~1.3]{Grams}.
+The extra quantifier over subrings changes the problem considerably.
+For example, in the monoid version it restores the implication~\cite[Theorem~4.2]{GL}.
+
+The example of \cite[Theorems~1.1 and~1.2]{Toen} lies in $\Q(t)$.
+There the construction provides nonunit divisors of $t^2$ congruent to $1$ modulo any prescribed positive integer.
+For an algebraic integer $x \ne 0$ its monic minimal polynomial gives a positive integer $N \in x\Z[x]$.
+Any divisor of $x$ in $D$ then divides $N$.
+A divisor congruent to $1$ modulo $ND$ must be a unit.
+This rules out the same way of forcing divisors into subrings.
+Our construction instead uses a tower of number fields of varying degrees.
+It requires no unproved hypothesis on that tower.
+
+\subsection{The factorization argument}
+
+For $0 \ne x \in D$ write $h(x) = v_E(x)$ and call this integer the \textbf{height} of $x$.
+A nonzero element has \emph{bounded lengths} in a ring if there is a bound on the lengths of its decompositions into nonunits, without requiring the factors to be atoms.
+A domain in which every nonzero element has bounded lengths is a \emph{bounded factorization domain} (BFD).
+A longest decomposition gives an atomic factorization.
+
+\begin{theorem}
+    \label{thm:height}
+    The ring in Theorem~\ref{thm:main} can be chosen so that the following assertions hold.
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item Each nonzero element of height at most one has bounded lengths, uniformly over the subrings containing it.
+        \item If a subring $S$ is not a BFD, each $x \in S$ of height $h \ge 2$ is a product in $S$ of $h$ elements of height one.
+    \end{enumerate}
+\end{theorem}
+
+The two assertions explain the use of ideal classes of order three.
+Over $7$ one prime continues through the tower.
+At each step another prime separates from it permanently.
+Any nonempty finite product of distinct primes separated in this way represents a nonzero ideal class.
+This bounds lengths at height one.
+At height two, multiplicity two becomes available, and the same class relations supply principal divisors.
+
+The main difficulty is to find suitable divisors inside an arbitrary subring $S$.
+A single element with unbounded lengths forces $S$ to distinguish all maximal ideals of $D$ and recover all of their residue fields.
+Over $7$ this gives equality after localization.
+Elsewhere it gives a conductor at each rational prime separately.
+These local conductors suffice because only finitely many corrections are needed for any one factor.
+
+We first specify the tower and deduce both theorems from its properties.
+Sections~\ref{sec:local}--\ref{sec:schedule} then construct it.
+This order isolates the use of class field theory in the finite extensions.
+
+\section{The prime above 7 that keeps splitting}
+\label{sec:profile}
+
+Write $\zeta$ for a primitive cube root of unity.
+Begin with
+\[
+    F_0 = \Q(\zeta), \qquad A_0 = (3 + \zeta), \qquad c_0 = (3 + \zeta)^3.
+\]
+The field norm of $3 + \zeta$ is $7$.
+Write $P_0$ for the conjugate prime, so that $(7) = A_0 P_0$.
+In a tower $F_0 \subsetneq F_1 \subsetneq \cdots$ of number fields write $\OO_i = \OO_{F_i}$ and $n_i = [F_i : F_{i - 1}]$.
+We require the following ideal arithmetic for every $i \ge 1$.
+
+\begin{enumerate}[label=\textup{(\Alph*)}]
+    \item The \textbf{continuing prime} $A_{i - 1}$ splits without ramification as
+    \[
+        A_{i - 1}\OO_i = A_i P_i
+    \]
+    with relative residue degrees $1$ and $n_i - 1$, respectively.
+    Each $P_j$, including $P_0$, remains inert and unramified after its appearance.
+    We call these primes \textbf{leaves} and keep their names at higher levels.
+    \item There is $c_i \in \OO_i$ with $(c_i) = A_i^3$ and $N_{F_i / F_{i - 1}} c_i = c_{i - 1}$.
+    In particular
+    \[
+        z_i = c_{i - 1} / c_i \in \OO_i, \qquad (z_i) = P_i^3.
+    \]
+    \item Extension of ideals is injective on $\Cl(F_{i - 1})[3]$, the ideal classes killed by three.
+    At each odd $i$ the class $[A_i]$ lies outside the image of this subgroup.
+    At each even $i$ there is $\alpha_i \in \OO_i$ with $(\alpha_i) = A_i P_i^2$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=2.25cm,y=0.76cm,>=Latex,every node/.style={font=\small}]
+        \foreach \i in {0,1,2,3} {
+            \node[ink] (a\i) at (\i,0) {$A_{\i}$};
+            \node[gray] at (\i,0.8) {$F_{\i}$};
+        }
+        \foreach \i/\j in {0/1,1/2,2/3} {
+            \draw[->,thick,ink] (a\i) -- (a\j);
+            \node[sea] (p\j) at (\j,{\j-4}) {$P_{\j}$};
+            \draw[->,sea] (a\i) -- (p\j);
+            \draw[->,sea] (p\j) -- (4.1,{\j-4});
+        }
+        \draw[->,ink,thick] (a3) -- (4.1,0) node[right] {$E$};
+        \node[gray] at (4,0.8) {$K$};
+    \end{tikzpicture}
+    \caption{The places above $A_0$.
+    Each leaf has a unique continuation.
+    The other prime $P_0$ over $7$ stays inert from the outset.}
+    \label{fig:tree}
+\end{figure}
+
+Write $K = \bigcup_i F_i$ and $D = \bigcup_i \OO_i = \OO_K$.
+The sequence of primes $A_i$ defines the place $E$ of $K$.
+We use the same letter for a finite place and its maximal ideal.
+For a rational prime $p \ne 7$ we say that $p$ is \textbf{held} from a level onwards if we require every prime over $p$ at that level to remain inert and unramified thereafter.
+We require $3$ to be held from the start and every $p \ne 7$ to be held eventually.
+A \textbf{fixed place} is a leaf or a place over such a held prime, viewed from a level where its continuation is unique.
+For any subring $S$ of $D$ let $S_{(p)} = S\Z_{(p)}$.
+
+For a fixed place $V$ and a $V$-unit $b$ write
+\[
+    t_{\ell, V}(b) = v_{\ell}\bigl(\ord(\overline{b}\,)\bigr)
+\]
+for the exponent of $\ell$ in the multiplicative order of its residue.
+Every residue occurs in a finite field.
+In a finite extension of $\Q_p$ the \textbf{coefficient ring} is the integer ring of its maximal unramified subfield.
+Teichmüller representatives of nonzero residues are roots of unity of order prime to $p$ in that ring.
+
+\begin{theorem}[Existence of the tower]
+    \label{thm:tower}
+    A tower as above exists in which the absolute residue degrees along each fixed place are eventually divisible by every given positive integer.
+    The following properties hold simultaneously.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item Given a fixed place $V$ over $p$, positive integers $d, H$ and finitely many other fixed places $W$ over $p$, there is a prime $\ell > \max(7, H)$ with $d \mid \ord_{\ell}(p)$.
+        For all sufficiently large $i$, the numbers $t_{\ell, V}(z_i)$ increase by one at each step and are strictly greater than all $t_{\ell, W}(z_i)$.
+        At each listed place, including $V$, the exponents on $D^{\times}$ are bounded.
+        \item For each $s \ge 1$ there are arbitrarily late even $i$ at which $\alpha_i$ is congruent modulo $3^s$ to a Teichmüller unit at each place above $3$.
+        \item Let $p \ne 3, 7$ ramify in at least one layer.
+        For any $s \ge 1$ and any tuple of local units at the primes over $p$ of a finite layer, there is a global unit at a later level whose quotient by that tuple is congruent modulo $p^s$ to a tuple of coefficient units.
+        The congruences hold at every place over $p$, with the given units mapped into the corresponding completions.
+    \end{enumerate}
+\end{theorem}
+
+\begin{lemma}
+    \label{lem:basic}
+    The domain $D$ is almost Dedekind with fraction field $K$.
+    Its only noninvertible maximal ideal is $E$, with $v_E(7) = 1$ and $D / E = \F_{7}$.
+    Every fixed place over $p$ has residue field algebraic over $\F_p$ containing a field of order $p^d$ for every $d \ge 1$.
+    Each $x \in D \setminus \{0\}$ has finite support away from $7$ and
+    \[
+        v_{P_i}(x) = h(x) \quad\text{for all sufficiently large } i.
+    \]
+    Moreover, an element of a subring $S$ is a unit of $S$ whenever it is a unit of $D$.
+\end{lemma}
+
+\begin{proof}
+    Clearing an integer denominator brings any element of $K$ into $D$.
+    Maximal ideals correspond to compatible sequences of primes by integrality and passage to the union.
+    The localization at such a sequence is the union of the corresponding local rings.
+    The relative ramification indices are eventually one, so a uniformizer at a sufficiently late level stays a uniformizer.
+    This union is a valuation ring with value group $\Z$, hence a DVR.
+
+    At $E$ all the completions are $\Q_7$.
+    At a fixed place the assertion on residue fields follows by the divisibility of the degrees.
+    Such a place is the extension of an invertible prime ideal from a finite layer where it has become fixed.
+    Every finite subset of $E$, on the other hand, is contained in $P_i$ for all sufficiently large $i$.
+    Hence $E$ is not finitely generated.
+
+    Outside $7$ only primes dividing the absolute norm of $x$ from a layer containing it can occur, and each has finite fibre.
+    For $x \in \OO_j$, each $P_i$ with $i > j$ lies over $A_j$ with ramification index one.
+    Finally, the monic minimal polynomial over $\Q$ of a unit of $D$ has integer coefficients and constant term $\pm 1$.
+    Its inverse therefore belongs to the ring it generates over $\Z$.
+\end{proof}
+
+\begin{lemma}
+    \label{lem:small}
+    No nonempty finite product of distinct $P_i$ with $i \ge 1$ is principal in $D$.
+    A nonzero element of height at most one has bounded lengths uniformly in all subrings containing it.
+\end{lemma}
+
+\begin{proof}
+    Group the positive indices in pairs $(1, 2), (3, 4), \ldots$ and take the last pair $(i, i + 1)$ meeting the product.
+    Compute classes additively at level $i + 1$, suppressing extension maps.
+    The relations are
+    \[
+        [P_i] = [A_{i - 1}] - [A_i], \qquad
+        [A_i] = [A_{i + 1}] + [P_{i + 1}], \qquad
+        [A_{i + 1}] + 2[P_{i + 1}] = 0.
+    \]
+    Thus $[P_{i + 1}] = -[A_i]$.
+    Modulo the image of $\Cl(F_{i - 1})[3]$ the product represents either $-[A_i]$ or $-2[A_i]$.
+    Both are nonzero by (C), and injectivity keeps the class nonzero at every later level.
+    A generator in $D$ would generate the product at a finite level containing it, as is seen by comparing valuations above each prime of that level.
+
+    Now fix $x$ of height at most one.
+    Mark $E$, all places away from $7$ in the support of $x$, and an initial segment of leaves starting at $P_0$ beyond which $x$ has value $h(x)$.
+    Every nonunit factor of $x$ in any subring must meet a marked place.
+    Otherwise it is a nonunit in $D$ by Lemma~\ref{lem:basic} and has a finite, nonempty support on the remaining leaves, with each positive value equal to one.
+    This would make the corresponding product principal, since ideals agree if they agree at every maximal localization.
+    The sum of the values of $x$ at the marked places now bounds the number of factors.
+    For $x = 7$ it suffices to mark $E$ and $P_0$, giving the bound two.
+\end{proof}
+
+\begin{proposition}
+    \label{prop:chains}
+    Both $343D$ and $49D$ start infinite strictly ascending chains of principal ideals.
+\end{proposition}
+
+\begin{proof}
+    For $343$ use the successive divisors $z_1, z_2, \ldots$.
+    Each has value three at a single leaf and zero elsewhere.
+    For the square, use instead the elements
+    \[
+        b_i = \frac{\alpha_i z_{i + 2}}{\alpha_{i + 2}},
+        \qquad i = 2, 6, 10, \ldots .
+    \]
+    At level $i + 2$, the ideal of $\alpha_i$ is $P_i^2 P_{i + 1} P_{i + 2} A_{i + 2}$.
+    Cancelling gives
+    \[
+        b_i D = P_i^2 P_{i + 1} P_{i + 2}^2 .
+    \]
+    In particular $b_i$ is integral.
+    These triples are disjoint, and $49$ has value two at each leaf.
+    In either construction every finite initial product divides the starting element, and each successive divisor is a nonunit.
+    The complementary factors generate the required chain.
+\end{proof}
+
+\section{Recovering residues from long decompositions}
+\label{sec:residues}
+
+Let $S$ be a subring of $D$ in which some nonzero element $x$ admits arbitrarily long decompositions into nonunits.
+These decompositions give us divisors of $x$ in $S$ supported arbitrarily far out among the leaves.
+At a prescribed prime, we can read off the $\ell$-part of the multiplicative order of the divisor from the last leaf in its support, for a suitable auxiliary prime $\ell$.
+In this way a single element $x$ gives information about $S$ at every rational prime.
+
+\begin{proposition}
+    \label{prop:residues}
+    For every such $S$, contraction gives a bijection on maximal ideals from $D$ to $S$, and each induced map of residue fields is an isomorphism.
+    Moreover,
+    \[
+        S_{(7)} = D_{(7)}, \qquad \Q S = K.
+    \]
+    For every rational prime $p \ne 7$ there is an integer $s = s(p) \ge 1$ such that
+    \[
+        p^s D_{(p)} \subseteq S_{(p)}.
+    \]
+\end{proposition}
+
+\subsection{A divisor supported on late leaves}
+
+Write $H = v_E(x)$, so $H \ge 2$ by Lemma~\ref{lem:small}.
+Take $N \ge 1$ large enough that $v_{P_i}(x) = H$ for all $i \ge N$.
+We claim that there is a nonunit divisor $b$ of $x$ in $S$ satisfying
+\begin{equation}
+    \label{eq:leaf-product}
+    b^3 = \epsilon \prod_{i = N}^L z_i^{m_i},
+    \qquad
+    \epsilon \in D^\times, \quad
+    0 \le m_i \le H, \quad m_L > 0.
+\end{equation}
+The choice of $N$ here is unrestricted beyond the indicated lower bound.
+
+Indeed, let $\mathcal{M}$ consist of $E$, the leaves $P_0, \ldots, P_{N - 1}$ and the primes away from $7$ containing $x$.
+This set is finite by Lemma~\ref{lem:basic}.
+In any decomposition of $x$, at most $\sum_{V \in \mathcal{M}} v_V(x)$ factors can belong to the union of these primes.
+Take a longer decomposition in $S$ and let $b$ be a factor outside that union.
+The factor $b$ remains a nonunit in $D$.
+Indeed, if it were a unit, its monic minimal polynomial over $\Z$ would have constant term $\pm 1$, giving $b^{-1} \in \Z[b] \subseteq S$.
+Consequently its support is nonempty and consists entirely of leaves $P_i$ with $i \ge N$.
+The support is finite because $v_E(b) = 0$.
+Taking $L$ to be the largest index in the support and $m_i = v_{P_i}(b)$, we have $m_i \le v_{P_i}(x) = H$.
+Since $(z_i) = P_i^3$, the quotient $b^3 / \prod_{i = N}^L z_i^{m_i}$ is a unit at every maximal localization and hence a unit of $D$.
+
+\subsection{Prescribing a residue degree and separating primes}
+
+Fix a place $V$ over $p$ other than $E$, an integer $d \ge 1$ and a finite set $\mathcal{W}$ of other fixed places over $p$.
+The set $\mathcal{W}$ may be empty.
+We seek a divisor $b$ as above whose residue at $V$ generates a field of degree divisible by $d$ over $\F_p$.
+We also want its multiplicative order at $V$ to differ from its order at each $W \in \mathcal{W}$.
+
+Apply Theorem~\ref{thm:tower}(i) to $V$, $d$, $H$ and $\mathcal{W}$.
+It gives a prime $\ell > \max\{3, H\}$ with $d \mid \ord_\ell(p)$.
+For $U \in \{V\} \cup \mathcal{W}$ and $a \in D \setminus U$, write
+\[
+    r_U(a) = v_\ell\bigl(\ord(a \bmod U)\bigr).
+\]
+All the orders here are finite, since the residue fields are algebraic over $\F_p$.
+For a product, $r_U$ is at most the largest value on the factors, with equality whenever the maximum is attained just once.
+Indeed, the residues lie in a common finite field, and in the $\ell$-primary part of its multiplicative group the product of elements of order less than $\ell^r$ cannot cancel an element of order $\ell^r$.
+
+For all sufficiently large $i$ the $z_i$ are units at every place under consideration, the sequence $r_V(z_i)$ increases by one at each step, and $r_W(z_i) < r_V(z_i)$ for every $W \in \mathcal{W}$.
+Also the numbers $r_U(\epsilon)$ for all these $U$ and all $\epsilon \in D^\times$ have a common bound.
+Choose $N$ so large that the preceding properties hold for $i \ge N$ and $r_V(z_N)$ exceeds this bound.
+Now take $b$ as in~\eqref{eq:leaf-product}.
+Since $0 < m_L \le H < \ell$, raising $z_L$ to the power $m_L$ preserves its value of $r_V$.
+This last factor gives the unique maximum at $V$, whatever the unit $\epsilon$.
+At every $W \in \mathcal{W}$ all the factors have strictly smaller values than that maximum.
+As cubing preserves the $\ell$-part of the order, we obtain
+\[
+    r_V(b) = r_V(z_L) > 0, \qquad
+    r_W(b) < r_V(b) \quad (W \in \mathcal{W}).
+\]
+In particular $V$ and $W$ have distinct contractions to $S$, since equal contractions would give the same order for the image of $b$.
+
+If $f$ is the degree of $\F_p[b \bmod V]$ over $\F_p$, then $\ell \mid p^f - 1$.
+Hence $d \mid \ord_\ell(p) \mid f$.
+The image of $S$ in $D / V$ therefore contains the unique subfield of size $p^d$.
+Varying $d$ gives all of $D / V$.
+At $E$ the integers alone give the entire residue field $\F_7$.
+This finite field distinguishes the contraction of $E$ from those of the leaves, whose residue fields are infinite.
+Primes over different rational primes already have distinct contractions to $\Z$.
+Finally $D$ is integral over $S$ because it is integral over $\Z$.
+Lying over now gives the asserted bijection on maximal ideals.
+
+\subsection{From residue fields to local conductors}
+
+Fix a rational prime $p$.
+For $p = 7$ take $F = \Q$.
+For $p \ne 7$ take $F = F_j$ at a stage where $p$ is held.
+In both cases each later $F_i$ is unramified over $F$ at all primes above $p$.
+Let $R = S_{(p)} \OO_F$.
+We show that
+\[
+    R = D_{(p)}.
+\]
+For this it suffices to show $R_i = R$ for each $R_i = R \OO_{F_i}$, since their union is $D_{(p)}$.
+
+All extensions in the chain
+\[
+    S_{(p)} \subseteq R \subseteq R_i \subseteq D_{(p)}
+\]
+are integral.
+The bijection on maximal ideals and the residue field isomorphisms proved above persist on localizing at $p$, since this keeps precisely the maximal ideals over $p$.
+They also hold at each intermediate step.
+Indeed, every contraction map is surjective by lying over, and their composite is injective.
+Along each resulting chain of maximal ideals the residue field maps are inclusions whose composite is an isomorphism.
+
+Take a maximal ideal $\mathfrak{m}$ of $R$, let $k = R / \mathfrak{m}$ and write $\mathfrak{q} = \mathfrak{m} \cap \OO_F$.
+Since $\OO_{F_i}$ spans $R_i$ over $R$, multiplication presents the fibre $R_i / \mathfrak{m} R_i$ as a quotient of
+\[
+    k \otimes_{\OO_F / \mathfrak{q}}
+    \bigl(\OO_{F_i} / \mathfrak{q}\OO_{F_i}\bigr).
+\]
+Unramifiedness makes $\mathfrak{q}\OO_{F_i}$ a product of distinct primes.
+The Chinese remainder theorem thus expresses the second factor as a finite product of finite separable extensions of $\OO_F / \mathfrak{q}$.
+After extension of scalars to $k$ we again have a product of fields, since the defining separable polynomials factor without repetition over $k$.
+The same holds for any nonzero quotient.
+Our fibre has exactly one maximal ideal and its residue field is $k$, so the structural map $k \to R_i / \mathfrak{m} R_i$ is an isomorphism.
+
+It follows that $R_i = R + \mathfrak{m} R_i$.
+The $R$-module $R_i / R$ is finite, since an integral basis of $F_i$ spans $R_i$ over $R$.
+By Nakayama's lemma its localization at $\mathfrak{m}$ vanishes.
+This holds at every maximal ideal, proving $R_i = R$.
+
+At $7$ this gives $S_{(7)} = D_{(7)}$, and hence $\Q S = \Q D = K$.
+At any $p \ne 7$ we now have $D_{(p)} = S_{(p)} \OO_{F_j}$.
+Since $\Q S = K$, some positive integer $a$ takes a whole integral basis of $F_j$ into $S$ by multiplication.
+Thus $aD_{(p)} \subseteq S_{(p)}$.
+Removing the factor of $a$ prime to $p$ gives the claimed inclusion for $s = \max\{1, v_p(a)\}$.
+This completes the proof of Proposition~\ref{prop:residues}.
+
+\section{Bringing a factor back into the subring}
+\label{sec:return}
+
+Let $S$ be as in Proposition~\ref{prop:residues}.
+We have equality at $7$.
+Thus a factor of $x$ in $D$ supported over $7$ will work in $S$ as soon as it and its inverse belong to $S_{(p)}$ for every $p \ne 7$.
+We arrange this by changing the factor by a unit of $D$.
+The first point is to understand which local units can already be used in $S_{(p)}$.
+
+\begin{lemma}
+    \label{lem:unit-quotients}
+    For $p \ne 7$ the group $G_p = D_{(p)}^{\times} / S_{(p)}^{\times}$ is killed by a power of $p$.
+    If $p$ never ramifies then $G_p$ is trivial.
+    If $p \ne 3, 7$ the map $D^{\times} \to G_p$ is surjective.
+\end{lemma}
+
+\begin{proof}
+    Fix $s$ such that $p^s D_{(p)} \subseteq S_{(p)}$.
+    At a layer $F_j$ where $p$ is already held, reduction modulo $p^s$ is the product of reductions in the finitely many completed integer rings above $p$, by the Chinese remainder theorem.
+    We claim that the image of $S_{(p)}$ modulo $p^s D_{(p)}$ contains every tuple from the coefficient rings at that layer.
+
+    First prescribe a tuple of residues.
+    Proposition~\ref{prop:residues} and the Chinese remainder theorem in $S$ give one $a \in S$ with precisely those residues.
+    Pass to a common finite layer containing $a$.
+    For every sufficiently large multiple $k$ of all residue degrees there, $a^{p^k}$ equals the tuple of Teichmüller lifts modulo $p^s$.
+    In fact the $p^k$-th power fixes these lifts, kills the principal unit parts modulo $p^s$ and sends each component of positive valuation to zero modulo $p^s$.
+    The lifts are compatible with unramified extension.
+    Taking sums of these tuples with coefficients $1, p, \ldots, p^{s - 1}$ gives all the required digits in the coefficient rings.
+
+    Consequently a unit of $D_{(p)}$ congruent to a tuple of coefficient units modulo $p^s$ belongs to $S_{(p)}^{\times}$.
+    Apply the claim to it and to its inverse and use the conductor inclusion.
+    This proves triviality in the unramified case.
+    In general, at a prime of absolute ramification index $e$, the principal units modulo $p^s$ have a filtration of length at most $es$ with successive quotients killed by $p$.
+    The indices $e$ stay fixed once $p$ is held.
+    Taking the largest $e$ in this finite fibre shows that $p^{es}$ kills $G_p$.
+
+    Finally, if $p \ne 3$ ramifies, represent a given class by a unit at a sufficiently late finite layer.
+    Theorem~\ref{thm:tower}(iii) provides a global unit with the same class, by the claim.
+\end{proof}
+
+\begin{lemma}
+    \label{lem:correction}
+    For arbitrarily late even $i$ there is a single $\epsilon \in D^{\times}$ such that
+    \[
+        \alpha_i / \epsilon \in S_{(p)}^{\times} \qquad \text{for every }p \ne 7.
+    \]
+\end{lemma}
+
+\begin{proof}
+    Take the depth $s(3)$ from Proposition~\ref{prop:residues}.
+    Theorem~\ref{thm:tower}(ii) and the coefficient calculation above give arbitrarily late $\alpha_i$ trivial in $G_3$.
+    Since $\alpha_i$ is supported over $7$, it defines a class in every $G_p$ with $p \ne 7$.
+
+    Each $a \in D[1 / 7]^{\times}$ has nontrivial class in only finitely many of these groups.
+    Indeed $\Q S = K$, so one positive integer $m$ clears both $a$ and $a^{-1}$ into $S$.
+    Only the prime divisors of $m$ can contribute.
+    The integer depends on $a$.
+
+    For each nontrivial component of $\alpha_i$, say at $p$, take a global unit $\epsilon_p$ representing it by Lemma~\ref{lem:unit-quotients}.
+    This unit may introduce other components.
+    Raise it to an integer power congruent to one modulo the order of its $p$-component and to zero modulo the orders of all its other nontrivial components.
+    These finitely many moduli are powers of distinct primes.
+    Multiplying the resulting units gives $\epsilon$ with exactly the prescribed components.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main} and~\ref{thm:height} assuming Theorem~\ref{thm:tower}]
+    The structural assertions follow from Lemmas~\ref{lem:basic} and~\ref{lem:small}, and the chains from Proposition~\ref{prop:chains}.
+    A BFD is atomic.
+    For any other subring $S$, take $0 \ne x \in S$ of height $h \ge 2$.
+    Use Lemma~\ref{lem:correction} with $i$ beyond a layer containing $x$, and let $y = \alpha_i / \epsilon$.
+    The nonzero valuations of $y$ are
+    \[
+        v_{P_i}(y) = 2, \qquad v_E(y) = 1, \qquad v_{P_j}(y) = 1 \quad (j > i).
+    \]
+    At each of these places $x$ has value $h$.
+    Thus $y, x / y \in D$, so both belong to $S_{(7)} = D_{(7)}$.
+    At every other rational prime $y$ is a unit in $S_{(p)}$, and $x / y$ belongs to that ring as well.
+
+    Inside $K$ we have $S = \bigcap_p S_{(p)}$.
+    Indeed, for any element of the intersection the integers bringing it into $S$ form an ideal contained in no maximal ideal of $\Z$.
+    Thus $x = y(x / y)$ in $S$ with heights $1$ and $h - 1$.
+    Induction gives $h$ factors of height one.
+    Lemma~\ref{lem:small} gives atomic factorizations of these factors and of all nonunits of height zero.
+\end{proof}
+
+The same residue argument identifies the elements that start strict chains without having to choose units a second time.
+
+\begin{corollary}
+    \label{cor:bounded}
+    For every subring $S$ of $D$ and every $0 \ne x \in S$, the ideal $xS$ starts an infinite strictly ascending chain if and only if $x$ has unbounded lengths in $S$.
+    In particular $S$ satisfies ACCP if and only if it is a BFD.
+\end{corollary}
+
+\begin{proof}
+    Reading off the ratios in a strict chain gives one implication.
+    Conversely, from unbounded lengths choose successively the factors $b$ in~\eqref{eq:leaf-product}, each supported beyond the preceding ones.
+    Every finite initial product divides $x$ in $D$ by disjointness of the supports.
+    Each $b$ becomes a unit of $D[1 / 7]$ and hence of $S[1 / 7]$, since the former is integral over the latter.
+    Indeed, a monic equation for $b^{-1}$ expresses $b^{-1}$ as a polynomial in $b$ over $S[1 / 7]$.
+    Thus the complementary factors belong to $D \cap S[1 / 7] = S$, by the equality at $7$ and the intersection formula above.
+    They give the desired chain in $S$.
+\end{proof}
+
+\section{Local polynomials with two prescribed values}
+\label{sec:local}
+
+We now construct the finite extensions needed for Theorem~\ref{thm:tower}.
+In one of the steps we will prescribe both $Nu$ and $N(1 - u)$ for a generator $u$.
+These conditions fix two values of its minimal polynomial.
+At a ramified prime we also need to control $u$ modulo a power of the rational prime, up to multiplication by a unit from the unramified subfield.
+We enforce this congruence by interpolating over the unramified subfield and then scaling the roots.
+
+\begin{lemma}
+    \label{lem:fixedmod}
+    Let $k = \F_q$ and let $J \in k[Y]$ be monic of positive degree.
+    For every sufficiently large $n$, each invertible class modulo $J$ contains a monic irreducible of degree $n$.
+
+    Let $V$ be a discrete valuation ring with residue field $k$, and let $\widetilde{J} \in V[Y]$ be a monic lift of $J$.
+    For the same $n$, any class modulo $\widetilde{J}$ whose reduction is invertible modulo $J$ contains a monic polynomial of degree $n$ with irreducible reduction.
+\end{lemma}
+
+\begin{proof}
+    Take $n > \deg J$.
+    The indicator of irreducibility is a factorization function.
+    By Gorodetsky~\cite[Theorem~1.2]{Gor}, its mean on the monics of degree $n$ in any invertible class differs from its mean on all monics of degree $n$ coprime to $J$ by at most $q^{-n / 2 + o(n)}$ for fixed $q$ and $J$.
+    Each class has a monic representative of degree $n$, obtained by adding $Y^{n - \deg J} J$ to the remainder.
+    Every irreducible of degree $n$ is coprime to $J$.
+    At most $n q^{n / 2}$ elements of $\F_{q^n}$ lie in proper subfields over $k$, and each monic irreducible of degree $n$ accounts for $n$ elements of degree $n$.
+    The mean on the coprime set is therefore at least
+    \[
+        \frac{q^n - n q^{n / 2}}{n q^n},
+    \]
+    which exceeds the error for all sufficiently large $n$, uniformly in the class.
+
+    For the lifting assertion let $R$ be the prescribed remainder modulo $\widetilde{J}$.
+    Write a monic irreducible in the reduced class as $J Q + \overline{R}$.
+    For any monic lift $\widetilde{Q}$ of $Q$, the polynomial $\widetilde{J}\widetilde{Q} + R$ has the required properties.
+\end{proof}
+
+Let $M$ be a finite extension of $\Q_p$ with ring of integers $O$, maximal ideal $\mathfrak{m}$ and residue field $k$.
+Write $W$ for the ring of integers of the maximal unramified subfield of $M$ over $\Q_p$.
+Use $M_n$, $O_n$ and $W_n$ for the corresponding objects in the unramified extension of $M$ of degree $n$, and write $N$ for its norm to $M$.
+
+\begin{lemma}
+    \label{lem:local}
+    For every sufficiently large $n$ and every $a \in O^\times$ there is a unit $u \in O_n^\times$ such that
+    \[
+        M_n = M(u), \qquad Nu = 1, \qquad N(1 - u) = a.
+    \]
+    Suppose in addition that $f \in 1 + \mathfrak{m}$ satisfies $W[f] = O$, and fix $s \ge 1$.
+    For all sufficiently large $n$ satisfying $f^n \equiv 1 \pmod{p^s O}$, we may also require
+    \[
+        u \equiv f b \pmod{p^s O_n} \qquad \text{for some } b \in W_n^\times.
+    \]
+    In both assertions the lower bound on $n$ is independent of $a$.
+\end{lemma}
+
+\begin{proof}
+    A monic polynomial $G \in O[X]$ of degree $n$ with irreducible reduction has a root $u$ in $O_n$ by Hensel's lemma.
+    The residue of $u$ has degree $n$ over $k$, so $u$ generates $M_n$ over $M$ and $G$ is its minimal polynomial.
+    Hence $Nu = (-1)^n G(0)$ and $N(1 - u) = G(1)$.
+    For the first assertion use Lemma~\ref{lem:fixedmod} over $O$ with modulus $X(X - 1)$ and values $(-1)^n$ at $0$ and $a$ at $1$.
+    Both values are units.
+
+    For the second assertion we first construct a polynomial over $W$.
+    Let $m \in W[Y]$ be the minimal polynomial of $f^{-1}$ over $\Frac W$.
+    The minimal polynomials of $f$ and $f^{-1}$ have unit constant terms, so $W[f^{-1}] = W[f] = O$.
+    Thus evaluation at $f^{-1}$ induces an isomorphism $W[Y] / (m) \simeq O$.
+    The degree of $m$ is the absolute ramification index $e$ of $M$, and every conjugate of $f^{-1}$ reduces to $1$, so $\overline{m} = (Y - 1)^e$.
+
+    Since $m(0)$ is a unit, the Chinese remainder theorem gives
+    \[
+        W[Y] / (Y m(Y)) \simeq W \times O, \qquad
+        H \longmapsto \bigl(H(0), H(f^{-1})\bigr).
+    \]
+    The pair $\bigl((-1)^n, a / f^n\bigr)$ is a unit in this product.
+    Lemma~\ref{lem:fixedmod} with reduced modulus $Y(Y - 1)^e$ gives a monic $H$ of degree $n$ representing the pair, with irreducible reduction.
+    The residue fields of $W_n$ and $O_n$ agree, so $H$ has a root $b \in W_n^\times$ by Hensel's lemma.
+
+    Scaling the roots by $f$ gives $f^n H(X / f)$, which already takes the value $a$ at $1$.
+    To restore the constant term while preserving that value, define
+    \[
+        G(X) = f^n H(X / f) + (-1)^n (1 - f^n)(1 - X).
+    \]
+    For $n \ge 2$ this is monic of degree $n$.
+    It has the two required values and reduces to $\overline{H}$ because $f \equiv 1 \pmod{\mathfrak{m}}$.
+    Moreover, $G(fb) \in p^s O_n$ and $G'(fb)$ is a unit by separability of $\overline{H}$.
+    Hensel's lemma gives a root $u$ congruent to $fb$ modulo $p^s O_n$.
+    The only degree bounds used in the two constructions come from the fixed reduced moduli and the condition $n \ge 2$.
+\end{proof}
+
+\section{Restricting unit norms and capitulation}
+\label{sec:guards}
+
+A prime at which all ramification indices are multiples of $\ell$ imposes a restriction on every global unit norm.
+Its residue must be an $\ell$th power.
+We will choose one such prime for each unwanted unit class.
+The same restriction, applied to a prospective generator of an extended ideal, will keep certain ideal classes from becoming principal.
+
+Here and in the next section we construct one step $L / F$ of the tower.
+Let $F$ be a number field containing $\mu_{3}$, let $A$ be a prime of $F$ with $F_{A} = \Q_{7}$, and suppose that $(c) = A^{3}$ with $c$ a local cube at every prime over $3$.
+Fix a finite set $T$ of held primes of $F$ excluding $A$ and including all other primes over $3$ or $7$.
+Write $n = [L : F]$, let $j$ denote extension of ideals or ideal classes, and write $N$ for the norm and $U_{F} = \mathcal{O}_{F}^{\times}$ for the unit group.
+
+We require every prime in $T$ to remain inert and unramified.
+At $A$ we require
+\[
+    jA = A'P, \qquad f(A' / A) = 1, \qquad f(P / A) = n - 1.
+\]
+We also require an element $c' \in L$ with $(c') = (A')^{3}$ and $Nc' = c$ that is a local cube at every prime over $3$.
+The two residues
+\[
+    C = c / 7^{3} \bmod A, \qquad C' = c' / 7^{3} \bmod A'
+\]
+belong to $\F_{7}^{\times}$.
+Finally, let $B$ be a finite set of rational primes $\ell > 7$ dividing $n$.
+The extra condition on units is
+\begin{equation}
+    \label{eq:unitnorm}
+    N(U_{L}) \subseteq U_{F}^{\ell} \qquad (\ell \in B).
+\end{equation}
+
+\begin{lemma}
+    \label{lem:guards}
+    Suppose $n \ge 3$ and $n / \ell \ge 5$ for every $\ell \in B$.
+    Fix $a = c^{k}$ for an integer $k \ge 1$.
+    Consider monic polynomials $G \in \mathcal{O}_{F}[X]$ of degree $n$ with either of the following prescriptions.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item $G(0) = (-1)^{n} a$.
+        \item $G(0) = (-1)^{n}$ and $G(1) = a$.
+    \end{enumerate}
+    In either case there are compatible congruences on the coefficients of $G$ at finitely many primes outside any prescribed finite set such that, whenever $G$ is irreducible, the field $L$ generated by a root satisfies~\eqref{eq:unitnorm}.
+    In case~\textup{(i)} with $a = c$ and $v_{3}(n) = 1$, the congruences can also ensure
+    \[
+        \ker\bigl(j \colon \Cl(F)[3] \longrightarrow \Cl(L)[3]\bigr)
+        \subseteq \langle [A] \rangle.
+    \]
+\end{lemma}
+
+\begin{proof}
+    We first describe the restriction imposed by ramification.
+    For a prime $\mathfrak{q}$ of $F$ write $\kappa(\mathfrak{q})$ for its residue field.
+    If $z \in L$ is a unit at every $\mathfrak{Q}$ above $\mathfrak{q}$, then
+    \[
+        \overline{Nz}
+        = \prod_{\mathfrak{Q} \mid \mathfrak{q}}
+        N_{\kappa(\mathfrak{Q}) / \kappa(\mathfrak{q})}
+        (\bar{z}_{\mathfrak{Q}})^{e(\mathfrak{Q} / \mathfrak{q})}.
+    \]
+    Indeed, reduce the determinant of multiplication by $z$ modulo $\mathfrak{q}$.
+    In the factor at $\mathfrak{Q}$, the filtration by powers of $\mathfrak{Q}$ has $e(\mathfrak{Q} / \mathfrak{q})$ successive quotients of dimension one over $\kappa(\mathfrak{Q})$.
+    On each, multiplication by $z$ acts by $\bar{z}_{\mathfrak{Q}}$.
+    In particular, if $\ell$ divides every ramification index, then $\overline{Nz}$ is an $\ell$th power.
+
+    \medskip
+    \noindent\emph{Choosing the primes.}
+    We use the following consequence of Kummer theory and the Chebotarev density theorem.
+    Let $\ell$ be prime and suppose the class of $b \in F^{\times}$ lies outside the span of the classes of $a_{1}, \ldots, a_{r}$ in $F^{\times} / (F^{\times})^{\ell}$.
+    There are primes $\mathfrak{q}$ of arbitrarily large residue characteristic where all these elements are units, every $a_{i}$ reduces to an $\ell$th power and $b$ does not.
+
+    To see this, extend scalars to $F(\mu_{\ell})$.
+    Its degree over $F$ is prime to $\ell$, so taking norms shows that the map on classes modulo $\ell$th powers is injective.
+    By Kummer theory \cite[Theorem~5.30]{MilneFT}, adjoining the $\ell$th roots of the $a_{i}$ to this field still leaves $b$ without an $\ell$th root.
+    Adjoin also an $\ell$th root of $b$.
+    Both fields are Galois over $F$.
+    In the larger field take a nonidentity automorphism fixing the smaller field.
+    Chebotarev \cite[Chapter~V, Theorem~3.23]{MilneCFT} gives infinitely many primes of $F$ with this Frobenius conjugacy class.
+    Away from $\ell$ and the supports of our elements, Frobenius fixes the reductions of all roots of the $a_{i}$ and moves every root of $b$, as the $\ell$th roots of unity remain distinct.
+    This gives the required residues.
+
+    For each $\ell \in B$, take representatives of the nontrivial classes in the finite group $U_{F} / U_{F}^{\ell}$.
+    No such representative belongs to $\langle c \rangle (F^{\times})^{\ell}$.
+    Indeed, $v_{A}(c) = 3$ forces the exponent of $c$ in such an expression to be divisible by $\ell$, and any $\ell$th root in $F$ of a unit is a unit.
+    For each representative choose a separate prime where $c$ reduces to an $\ell$th power and the representative does not.
+    If all ramification indices there are divisible by $\ell$, the norm formula rules out the entire class of that representative.
+    This proves~\eqref{eq:unitnorm} subject to the required ramification.
+
+    For each class in $\Cl(F)[3]$ outside $\langle [A] \rangle$, take an integral ideal representative $I$ and write $I^{3} = (b)$.
+    We have $b \notin \langle c \rangle U_{F} (F^{\times})^{3}$, since equality $b = c^{h} \varepsilon w^{3}$ with $\varepsilon \in U_{F}$ would give $I = A^{h}(w)$ by unique factorization of fractional ideals.
+    Using a finite generating set for $U_{F}$, choose a new prime away from $I$ where $c$ and all units reduce to cubes and $b$ does not.
+    Suppose every ramification index there is divisible by $3$.
+    If $I\mathcal{O}_{L} = (z)$, then $z$ is a unit above that prime and
+    \[
+        (Nz) = I^{n} = (b^{n / 3}), \qquad
+        Nz = b^{n / 3} \varepsilon \quad (\varepsilon \in U_{F}).
+    \]
+    Since $3 \nmid n / 3$, the right side has noncube residue, contrary to the norm formula.
+
+    \medskip
+    \noindent\emph{Forcing the ramification.}
+    Fix one of the chosen primes $\mathfrak{q}$ and let $\ell$ be its assigned exponent, equal to $3$ in the ideal class test.
+    We may assume that $\lvert\kappa(\mathfrak{q})\rvert > n$ and that its residue characteristic avoids $B$ and $3$.
+    Let $\pi$ be a uniformizer in $F_{\mathfrak{q}}$ and let $J = X$ in case~\textup{(i)} and $J = X(X - 1)$ in case~\textup{(ii)}.
+    The prescribed values of $G$ reduce to nonzero $\ell$th powers, since $a$ is a power of $c$ and $\ell$ is odd.
+    Interpolate an $\ell$th root of each such residue by a monic polynomial of degree $n / \ell$ over $\kappa(\mathfrak{q})$.
+    This is possible since $n / \ell \ge \deg J$, including the case $\ell = 3$ where only the constant is prescribed.
+    Lift that polynomial to a monic polynomial $H$ over the local integer ring.
+
+    Choose $R$ of degree less than $\deg J$ by interpolation so that
+    \[
+        H(X)^{\ell} + \pi R(X)
+    \]
+    has the exact prescribed values.
+    The coefficients of $R$ are integral since the required corrections are divisible by $\pi$ and the two possible evaluation points differ by a unit.
+    We may replace $R$ by $R + tJ$ with $t$ integral to make $\bar{R}$ coprime to $\bar{H}$.
+    Indeed, each distinct root of $\bar{H}$ over an algebraic closure avoids the zeros of $\bar{J}$, so it excludes at most one residue for $t$.
+    The degree of $R$ remains less than $n$.
+
+    Require $G \equiv H^{\ell} + \pi R \pmod{\pi^{2}}$ coefficientwise.
+    Let $\theta$ be a root of $G$ and extend the valuation at $\mathfrak{q}$ to $L = F(\theta)$ in any way, keeping $v(\pi) = 1$.
+    The element $\theta$ is integral, $\bar{H}(\bar{\theta}) = 0$, and $R(\theta)$ is a unit.
+    Thus $\ell v(H(\theta)) = 1$, so $\ell$ divides the ramification index of this extension of the valuation.
+
+    Finally, let $G_{0}$ be $X^{n}$ plus the polynomial of degree less than $\deg J$ that gives the prescribed values for $G_{0}$.
+    Each local polynomial differs from $G_{0}$ by a multiple of $J$ of degree less than $n$.
+    Applying the Chinese remainder theorem to the coefficients of the quotients gives all the congruences simultaneously while preserving the exact values.
+\end{proof}
+
+\section{Two types of extension}
+\label{sec:steps}
+
+We use the notation of Section~\ref{sec:guards}.
+At every step the continuing prime $A$ splits as $A'P$.
+At an odd step we need a new class of order three, independent of all the old classes of order dividing three.
+At an even step we want the specific relation $[A'] + 2[P] = 0$.
+The two requirements lead us to construct different generators for the field extension.
+In both cases we prescribe a polynomial at the primes in $T$ and at $A$, leaving room for the auxiliary primes of Lemma~\ref{lem:guards}.
+
+\subsection{Preserving a norm under approximation}
+
+We record three details of the construction.
+First, if $M' / M$ is an unramified extension of local number fields with common uniformizer $\pi$, then
+\[
+    N(1 + \pi^{r}\OO_{M'}) = 1 + \pi^{r}\OO_M
+    \qquad (r \ge 1).
+\]
+Indeed, modulo $\pi^{r + 1}$ the norm of $1 + \pi^{r}w$ is $1 + \pi^{r}\Tr(w)$.
+The trace on the residue fields is surjective, so successive corrections at depths $r, r + 1, \ldots$ converge to a preimage.
+Together with surjectivity of the residue field norm, this lets us lift a prescribed residue to a unit of any compatible norm.
+
+Second, we can make a nonzero local element generate $M'$ over $M$ by an arbitrarily small change preserving its norm.
+To see this, let $r = [M' : M] > 1$ and choose $w$ of trace zero outside all proper intermediate fields, including $M$.
+There are only finitely many such fields, and none contains the entire trace kernel since that kernel and $M$ span $M'$.
+A finite union of proper subspaces cannot cover a vector space over an infinite field.
+For $t \in M$ close to zero consider
+\[
+    b(t) = \frac{(1 + tw)^{r}}{N(1 + tw)}.
+\]
+This has norm one, $b(0) = 1$ and $b'(0) = rw$.
+For $a \in M'^{\times}$ and a positive integer $k$, only finitely many such $t$ can give $ab(t)^{k}$ in a given proper intermediate field.
+Otherwise, projecting the rational function onto the quotient vector space by that field gives an identically zero function.
+The field would then contain the value $a$ and derivative $akrw$ of $ab(t)^{k}$ at zero, a contradiction.
+Taking $k = 3$ allows the perturbed element to remain a cube whenever $a$ is a cube.
+
+Third, the local generators yield a single global polynomial.
+At $A$ we prescribe an element of the product of $\Q_7$ and its unramified extension of degree $n - 1$.
+Each component generates its field.
+Since $n \ge 3$, their minimal polynomials have distinct degrees $1$ and $n - 1$.
+Their product is therefore separable of degree $n$.
+At each held prime we use the minimal polynomial of the chosen generator of the unramified extension of degree $n$.
+For sufficiently close monic polynomials the local fields, the degrees and any prescribed open conditions on the roots persist.
+Indeed, take disjoint small balls about the roots in a local splitting field, permuted by the Galois group.
+Hensel's lemma gives one root of the new polynomial in each ball.
+This bijection is Galois equivariant, so corresponding roots have the same stabilizer and generate the same local field.
+The cube condition on a nonzero element is open even above $3$, by Hensel's lemma applied at its cube root.
+
+Our prescribed monic polynomials of degree $n$ agree in their value at zero, and sometimes also at one.
+These values belong to $\OO_F$.
+Starting with any monic integral polynomial of degree $n$ having the required values, we can vary it by multiples of $X$ or $X(X - 1)$, respectively, of degree less than $n$.
+Such a starting polynomial exists by linear interpolation of the correction to $X^n$.
+The Chinese remainder theorem on the free coefficients gives the simultaneous approximations, including the open conditions of Lemma~\ref{lem:guards} at its separate primes.
+The polynomial is irreducible over $F$ because it is irreducible at a held prime above $3$.
+
+\subsection{Odd steps}
+
+\begin{lemma}
+    \label{lem:protect}
+    Suppose $C$ is a noncube in $\F_7^{\times}$.
+    For all sufficiently large $n$ satisfying $v_3(n) = 1$ and divisible by every prime in $B$, there is a step as in Section~\ref{sec:guards} for which $C'$ is a noncube, $j$ is injective on $\Cl(F)[3]$ and
+    \[
+        [A'] \notin j(\Cl(F)[3]).
+    \]
+    At each held prime one may prescribe the $\ell$-primary components of the residue of $c'$ for all $\ell \in B$, subject only to agreement of their residue norms with the corresponding components of $\bar{c}$.
+    The prescription uses a chosen identification with the unramified local extension.
+
+    The same conclusions hold for the first step from $F_0 = \Q(\zeta_3)$, $A_0 = (3 + \zeta_3)$ and $c_0 = (3 + \zeta_3)^3$, with $B$ empty and $n$ sufficiently large and prime to $3$.
+    Here $\zeta_3$ is a primitive cube root of unity, and no noncube hypothesis on $C$ is needed.
+\end{lemma}
+
+\begin{proof}
+    We construct $c'$ itself as a root of a monic polynomial with constant term $(-1)^n c$.
+    At $A$ choose the linear component $x$ of valuation three so that the residue of $x / 7^3$ is a noncube.
+    Choose the other component $y$ to be a unit with $Ny = c / x$ generating the unramified extension of degree $n - 1$.
+    At a held prime choose a unit of norm $c$.
+    On each primary part of the cyclic residue group the norm is surjective onto the corresponding part downstairs.
+    Thus we can complete the prescribed components to a residue of the required norm.
+    At primes above $3$ write $c = d^3$ locally and take the cube of a unit of norm $d$.
+    Cubing acts bijectively on every prescribed primary part since $\ell \in B$ implies $\ell > 7$, so we can impose the required components in this case as well.
+
+    Make these choices primitive and approximate the polynomials as above, imposing Lemma~\ref{lem:guards} as well.
+    The resulting root has $Nc' = c$.
+    It is integral, with valuation three at $A'$ and zero at $P$.
+    Its norm rules out any further prime divisors.
+    Thus $(c') = A'^{3}$, and $C'$ is a noncube.
+
+    To detect the class of $A'$, consider $L(\sqrt[3]{c'}) / L$.
+    It is cyclic of degree three since $L$ contains $\mu_3$ and $c'$ is a noncube at $A'$.
+    At every finite prime away from $3$, division by a cube reduces the local radicand to a unit, whose cube roots lie in an unramified extension by separable reduction.
+    At primes above $3$ the radicand is a local cube, and $L$ has no real places.
+    Hence the extension is everywhere unramified.
+    By Artin reciprocity \cite[Chapter~V, Theorem~3.5 and Example~3.9]{MilneCFT}, the action of arithmetic Frobenius on the chosen cube root, divided by that root, gives a character
+    $\chi \colon \Cl(L) \to \mu_3$.
+
+    At a prime of residue size $q$ above $7$, this character is computed by raising the unit part of the radicand modulo the prime to the power $(q - 1) / 3$.
+    Indeed Frobenius acts by the $q$th power on the reduction of the corresponding unit cube root, and reduction is injective on $\mu_3$.
+    In particular $\chi([A']) \ne 1$.
+    Identifying $\mu_3$ with its reduction at $A$, we obtain
+    \[
+        \chi(j[A])
+        = \chi([A'])\chi([P])
+        = \overline{(x / 7^3)}^{\, 2}\,\bar{y}^{(7^{n - 1} - 1) / 3}
+        = \bigl(\overline{x / 7^3}\, N\bar{y}\bigr)^2
+        = C^2.
+    \]
+    Here $N\bar{y}$ is the residue norm, and approximation has preserved both indicated unit residues.
+
+    For the ordinary odd steps, $C^2 \ne 1$.
+    Thus $j[A] \ne 0$, and $[A]$ has order three.
+    Lemma~\ref{lem:guards} confines the kernel on $\Cl(F)[3]$ to $\langle[A]\rangle$, so this kernel is zero.
+    The norm kills $j(\Cl(F)[3])$ since $Nj$ is multiplication by $n$ and $3 \mid n$.
+    On the other hand $N[A'] = [A] \ne 0$ because $A'$ has relative residue degree one.
+
+    For the first step, the Eisenstein integers are Euclidean for the norm, so the old class group is trivial.
+    The nontrivial value $\chi([A'])$ proves the required independence.
+\end{proof}
+
+\subsection{Even steps}
+
+At the next step we require an element $\alpha$ generating $A'P^2$.
+Its norm has valuation $1 + 2(n - 1) = 2n - 1$ at $A$, which explains the congruence on $n$ below.
+Sometimes we also need a global unit with prescribed local behavior.
+In that case we construct the unit first and recover $\alpha$ from its difference from one.
+
+\begin{lemma}
+    \label{lem:release}
+    Suppose $C$ is a noncube in $\F_7^{\times}$.
+    For all sufficiently large $n \equiv 2 \pmod{3}$ divisible by every prime in $B$, there is a step as in Section~\ref{sec:guards} for which $C'$ is a noncube, $j$ is injective on $\Cl(F)[3]$ and some $\alpha \in \OO_L$ satisfies
+    \[
+        (\alpha) = A'P^2, \qquad N\alpha = c^{(2n - 1) / 3}.
+    \]
+    We may impose either of the following additional requirements.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item Fix an integer $s \ge 1$.
+        If $c^{(2n - 1) / 3}$ is congruent to a Teichmüller unit modulo $3^s$ at every prime above $3$, then we may require the same of $\alpha$.
+        \item At finitely many held primes away from $3$ and $7$, fix local data $f, s$ as in Lemma~\ref{lem:local} before choosing $n$.
+        At each such prime of residue characteristic $p$, require $f^n \equiv 1 \pmod{p^s}$.
+        We may then require a single $u \in U_L$ with $u \equiv fb \pmod{p^s}$ at every specified prime, where $b$ is a unit of the maximal unramified subfield over $\Q_p$ in the corresponding completion of $L$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    In both constructions $Nj$ is multiplication by $n$, which gives injectivity on $\Cl(F)[3]$.
+    Once $\alpha$ has the stated ideal and norm, we take
+    \[
+        c' = \frac{c^2}{\alpha^3}.
+    \]
+    Indeed $(c)\OO_L = A'^{3}P^3$, so $(c') = A'^{3}$ and $Nc' = c^{2n} / c^{2n - 1} = c$.
+    The local cube condition above $3$ persists.
+    At $A'$ the unit part $c' / 7^3$ is $(c / 7^3)^2 / (\alpha / 7)^3$, whose residue is a noncube.
+
+    \medskip
+    \noindent\emph{The direct construction.}
+    Write $a = c^{(2n - 1) / 3}$ and prescribe a generator $\alpha$ of norm $a$.
+    At $A$ take $7$ on the linear component and $7^2 w$ on the other, where $w$ is a unit of norm $a / 7^{2n - 1}$.
+    At each held prime take a unit of norm $a$.
+    For (i), above $3$ lift a residue norm preimage by the Teichmüller representative.
+    Its norm is the Teichmüller representative of the residue of $a$, so the remaining factor belongs to $1 + 3^s\OO_{F_v}$ at the prime $v$ in question.
+    The unramified norm is surjective at this depth, as shown at the beginning of the section.
+    The variation making the generator primitive can preserve the congruence.
+    Apply Lemma~\ref{lem:guards} and the polynomial approximation with fixed constant term $(-1)^n a$.
+    The norm and the valuations at $A', P$ give precisely the desired ideal.
+    This construction works without the extra congruences as well.
+
+    \medskip
+    \noindent\emph{The construction with a global unit.}
+    For (ii) set $a = c^{(n + 1) / 3}$.
+    We seek a monic polynomial for $u$ of degree $n$ with values $(-1)^n$ at zero and $a$ at one, so that
+    \[
+        Nu = 1, \qquad N(1 - u) = a.
+    \]
+    At each held prime use Lemma~\ref{lem:local}, with the congruence wherever requested.
+    The lower bounds on $n$ there are uniform in the unit $a$.
+
+    At $A$ prescribe $\beta = 1 - u$ to have components $x = 49$ and $7z$ in the two factors.
+    Let $m = n - 1$.
+    The second component requires a generator $z$ of the unramified extension of $\Q_7$ of degree $m$, satisfying
+    \[
+        Nz = d, \qquad N(1 - 7z) = (1 - x)^{-1},
+        \qquad d = \frac{a}{x7^m} \in \Z_7^{\times}.
+    \]
+    The first equality fixes a constant coefficient.
+    The second will follow by adjusting the trace coefficient.
+
+    First choose an element of $\F_{7^m}$ of degree $m$ over $\F_7$ with trace zero and norm $\bar{d}$.
+    To see that this is possible, write $Q = 7^m$.
+    By additive and multiplicative character orthogonality the number of nonzero elements satisfying the two conditions is
+    \[
+        \frac{1}{42}
+        \sum_{\psi,\,\chi}\chi(\bar{d}^{-1})
+        \sum_{t \in \F_Q^{\times}} \psi(\Tr t)\chi(Nt),
+    \]
+    where $\psi$ runs through the additive characters of $\F_7$ and $\chi$ through the multiplicative characters of $\F_7^{\times}$.
+    Trace and norm are surjective, so a nontrivial character stays nontrivial after composition.
+    The two trivial characters contribute $(Q - 1) / 42$.
+    If exactly one is trivial, the inner sum is zero or $-1$.
+    If both are nontrivial, its squared absolute value is $Q$.
+    Indeed, on writing the ratio of the two summation variables as $r$, the square is
+    \[
+        \sum_{r \in \F_Q^{\times}} \chi(Nr)
+        \sum_{t \in \F_Q^{\times}} \psi(\Tr((r - 1)t))
+        = (Q - 1) - \sum_{r \ne 0,\, 1}\chi(Nr) = Q.
+    \]
+    The error in the count is therefore at most $\sqrt{Q}$.
+    At most $m\sqrt{Q}$ elements lie in proper subfields, so a choice of full degree exists for all sufficiently large $m$, uniformly in $\bar{d}$.
+
+    Lift the monic minimal polynomial of that element to $G \in \Z_7[X]$ with exact constant term $(-1)^m d$.
+    The coefficient of $X^{m - 1}$ is divisible by $7$ because the residue trace is zero.
+    Thus
+    \[
+        7^m G(1 / 7) \equiv 1 \equiv (1 - x)^{-1} \pmod{49}.
+    \]
+    Adding $7tX^{m - 1}$ to $G$ changes the left side by $49t$.
+    Choose $t \in \Z_7$ to obtain equality, preserving both the constant term and the irreducible reduction.
+    A root $z$ of the adjusted polynomial now has the required norms, since the new $7^m G(1 / 7)$ equals $N(1 - 7z)$.
+
+    The components $1 - x$ and $1 - 7z$ give the local polynomial for $u$ at $A$.
+    Apply Lemma~\ref{lem:guards} and approximate with both prescribed polynomial values fixed.
+    The resulting algebraic integer $u$ is a unit because its norm is one.
+    For $\beta = 1 - u$ the valuations at $A', P$ are $2, 1$, respectively.
+    They account for the whole ideal norm $A^{n + 1}$, so $(\beta) = A'^{2}P$.
+    Consequently $\alpha = c / \beta$ generates $A'P^2$ and has norm $c^n / a = c^{(2n - 1) / 3}$, as required.
+\end{proof}
+
+\section{Building one tower}
+\label{sec:schedule}
+
+We now prove Theorem~\ref{thm:tower}.
+A residue condition is useful only if it survives every later extension.
+We use one new rational prime $\ell$ for each condition.
+After the first prescription at that prime, the norm equations take over.
+
+\begin{lemma}
+    \label{lem:order}
+    Fix a prime $p$ and a positive integer $d$.
+    For every sufficiently large $a$ there is a prime $\ell$ with $\ord_{\ell}(p) = d2^a$.
+    In particular $\ell$ can avoid any given finite set.
+\end{lemma}
+
+\begin{proof}
+    Let $m = d2^a$.
+    A prime divisor $\ell$ of $\Phi_m(p)$ that does not divide $m$ has the required order, by separability of $X^m - 1$ modulo $\ell$.
+    If $m = \ell^b r$ with $b \ge 1$ and $\ell \nmid r$, reduction of the cyclotomic identity gives
+    \[
+        \Phi_m(X) \equiv \Phi_r(X)^{\varphi(\ell^b)} \pmod{\ell}.
+    \]
+    Hence such a divisor would satisfy $\ord_{\ell}(p) = r$.
+    For each odd $\ell \mid d$ this is impossible for large $a$, since $r$ grows.
+    A divisor $2$ is possible only for odd $p$ and $m$ a power of two.
+    In that case $\Phi_m(p) = p^{m / 2} + 1$ has exactly one factor of two for $m \ge 4$.
+    Finally the product formula gives
+    \[
+        \Phi_m(p) = p^{\varphi(m)}\prod_{j \mid m}(1 - p^{-j})^{\mu(m / j)}
+        \ge p^{\varphi(m)} \prod_{j \ge 1}(1 - p^{-j}) \longrightarrow \infty .
+    \]
+    Here $\mu$ is the Möbius function and the infinite product is positive.
+    A prime of order $m$ exceeds $m$.
+\end{proof}
+
+\subsection{Degrees and fixed places}
+
+Use the first step of Lemma~\ref{lem:protect} from $F_0$, with $3$ held and $P_0$ kept inert.
+The element $c_0$ is a cube, so the initial local cube condition is automatic.
+The first step gives a noncube $C'$ and every later step preserves that condition.
+Continue with Lemma~\ref{lem:protect} at odd indices and Lemma~\ref{lem:release} at even ones.
+These lemmas give (A)--(C) of Section~\ref{sec:profile}.
+The finite set $T$ always includes all the existing leaves and all the places above the rational primes already held.
+Each new leaf is included from the next step onwards.
+
+Maintain a growing finite set $B$ of rational primes $\ell > 7$.
+Admit $\ell$ only when it is unramified in the current field, and immediately hold the entire fibre over $\ell$.
+At the step adding $\ell$ and at every subsequent step impose
+\[
+    v_{\ell}(n_i) = 1, \qquad N_{F_i / F_{i - 1}}(U_{F_i}) \subseteq U_{F_{i - 1}}^{\ell}.
+\]
+In particular no rational prime that ever ramifies can lie in $B$.
+At each odd step $i \ge 3$ require $v_3(n_i) = 1$ and make $n_i$ divisible by every prime at most $i$.
+The requirements concern distinct prime powers or agree on their common prime.
+We can meet them with arbitrarily large $n_i$.
+Along any fixed place the relative residue degree is $n_i$ at every sufficiently late step.
+Each rational prime therefore divides the absolute residue degree to arbitrarily high powers, as required.
+
+\subsection{One residue test}
+
+Fix $V$ over $p$, comparison places $W$ and integers $d, H$ as in Theorem~\ref{thm:tower}(i).
+Wait until the listed places are fixed and their absolute residue degrees are multiples of $d$.
+Over $7$ only the leaves on this particular list matter.
+Further splittings of the continuing prime do not change the list.
+
+Just before an odd step $i \ge 3$, apply Lemma~\ref{lem:order} with $d2^a$ larger than the current listed residue degrees.
+Choose a fresh $\ell > \max(7, H)$ unramified in $F_{i - 1}$, with $\ord_{\ell}(p) = d2^a$.
+Admit $\ell$ to $B$ and impose also $2^a \mid n_i$.
+For each listed place the old residue size $q$ satisfies
+\[
+    \ell \nmid q - 1, \qquad \ell \mid q^{n_i} - 1 .
+\]
+The full $\ell$-primary subgroup upstairs thus has trivial residue norm.
+By Lemma~\ref{lem:protect} prescribe the $\ell$-primary component of $\bar{c}_i$ to have order $\ell$ at $V$ and order one at each $W$.
+
+At every subsequent step, $q$ now denotes the size immediately before that step, so $q \equiv 1 \pmod{\ell}$.
+For its degree $n$, the cyclic residue norm has kernel with $\ell$-part of order exactly $\ell$, since
+\[
+    v_{\ell}\left(\frac{q^n - 1}{q - 1}\right) = v_{\ell}(n) = 1.
+\]
+Indeed a power prime to $\ell$ leaves $v_\ell(q - 1)$ unchanged and an $\ell$th power increases it by one, by the binomial expansion.
+There is a unique prime upstairs over each listed place, unramified, so reduction of the field norm there is the residue norm.
+Consequently a residue of order exponent $b$ upstairs has norm of exponent $\max(b - 1, 0)$.
+
+Write $j = i + r - 1$, counting the prescribing step as $r = 1$.
+By $N c_j = c_{j - 1}$, at step $r$ of the test the exponent of $c_j$ at $V$ is $r$ and at every $W$ it is at most $r - 1$.
+The ratio $z_j = c_{j - 1} / c_j$ has the same equality and bounds, since the preceding exponent at $V$ is strictly smaller.
+By contrast, if old global units have exponents at most $b$, their $\ell$th powers have exponents at most $\max(b - 1, 0)$.
+The norm restriction bounds the exponents of all new global units by $\max(1, b)$.
+A bound at the prescribing step exists by finiteness of the residue fields.
+Every unit of $D$ and its inverse belong to some common finite layer.
+This proves (i) permanently.
+
+\subsection{Two kinds of approximation}
+
+For (ii), at an even step write $c = \omega v$ at each prime over $3$, with $\omega$ the Teichmüller part and $v$ a principal unit.
+Choose $3^h$ killing all the principal parts modulo $3^s$.
+Impose $2n \equiv 1 \pmod{3^{h + 1}}$.
+Then $n \equiv 2 \pmod{3}$ and $c^{(2n - 1) / 3}$ is congruent to a Teichmüller unit at each of these places.
+Lemma~\ref{lem:release}(i) applies.
+
+For (iii), let $p \ne 3, 7$ ramify and fix a tuple $t$ and precision $s$.
+Wait until $p$ is held and each residue field over it has more than two elements.
+Transport the tuple to that level and remove its Teichmüller parts.
+In each completion the remaining principal unit $t_0$ can be written $f_1 / f_2$ with both $f_j - 1$ uniformizers.
+In fact take $f_2 = 1 + \pi b$, where $\pi$ is a uniformizer and $\bar{b}$ avoids $0$ and the negative of the residue of $(t_0 - 1) / \pi$.
+Then $f_1 = t_0 f_2$ works.
+
+Each $f_j$ generates the integer ring over its coefficient ring.
+Indeed the translated generator is a uniformizer of a totally ramified extension, with Eisenstein minimal polynomial, and its powers give an integral basis by their distinct values modulo the ramification index.
+This persists on unramified extension.
+At two even steps apply Lemma~\ref{lem:release}(ii), once for each tuple $f_j$.
+The principal unit filtration shows that $f_j^n \equiv 1 \pmod{p^s}$ at all these places once $n$ is divisible by a sufficiently large power of $p$.
+Since $p \notin B$ and $p \ne 3$, this is compatible with all the degree conditions.
+The quotient of the two resulting global units gives (iii), since all the discarded factors were coefficient units.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:tower}]
+    To specify an order of choices, work in rounds indexed by $k \ge 1$.
+    At the beginning of round $k$ hold all rational primes at most $k$ other than $7$ and freeze the current layer for listing requests.
+    Include the tests over $p \le k$ and over $7$ on the fixed places already present there, with $d, H \le k$ and every subset of the other such places as comparison list.
+    Include a request of type (ii) at depth $k$.
+    For (iii) use all $p \le k$ other than $3, 7$ already ramified in the frozen layer, and all tuples of local units modulo $p^k$ there.
+
+    These lists are finite.
+    Work through them in order, inserting extra pairs of steps as needed for the waiting conditions.
+    Those waits are finite by the divisibility conditions at odd steps above.
+    At each step the local data are fixed before the degree is chosen.
+    The degree restrictions at $3$, the primes in $B$ and any one additional prime are compatible by the Chinese remainder theorem.
+    The degree bound in Lemma~\ref{lem:local} is uniform in the changing norm target.
+    Thus the construction never stops.
+    Every finite comparison list eventually occurs, every depth in (ii) is met arbitrarily late, and any earlier tuple in (iii) can be transported to a later frozen layer and reduced there.
+    This gives all three assertions on one tower.
+\end{proof}
+
+\section{Adjoining an algebraic integer}
+\label{sec:extensions}
+
+The chain from $343$ gives a restriction on the algebraic extensions of our example.
+Here we use only the divisors $z_i$, and no information about the residue tests.
+
+\begin{theorem}
+    \label{thm:over}
+    Let $K$ and $D$ be the field and ring constructed above.
+    If $L / K$ is a proper algebraic extension, then $\OO_L$ is not hereditarily atomic.
+    In fact $D[w]$ fails to be hereditarily atomic for each $w \in \OO_L \setminus K$.
+\end{theorem}
+
+\begin{proof}
+    Let $x = 343$ and $R = D_E$.
+    Each $z_i$ is a nonunit divisor of $x$ in $D$ and a unit in $R$.
+    For every $t \in D \setminus E$ we have
+    \[
+        (z_i, t)D = D \qquad\text{for all sufficiently large } i,
+    \]
+    since the only maximal ideal containing $z_i$ is $P_i$ and $v_{P_i}(t)$ is eventually zero.
+
+    Fix $w$ as in the statement and write
+    \[
+        B = D[w], \qquad T = R[xw], \qquad \Lambda = B \cap T .
+    \]
+    We show that $xw$ has no factorization into atoms of $\Lambda$.
+    Write $\mathfrak{m} = ER$.
+    The ring $T$ is finite over $R$, with a unique maximal ideal $\mathfrak{n} = \mathfrak{m} T + xwT$.
+    Indeed, multiplying a monic equation for $w$ by the corresponding power of $x$ shows that $xw$ is nilpotent modulo $\mathfrak{m} T$.
+    Hence every maximal ideal contains $xw$ and the quotient by $\mathfrak{n}$ is the residue field of $R$.
+
+    Suppose that $xw$ factors into atoms in $\Lambda$.
+    At least one of them belongs to $\mathfrak{n}$.
+    If there is just one, write $xw = as$ with $a$ that atom and $s$ a unit of $T$.
+    Since $T \subseteq (D \setminus E)^{-1}B$, there is some $t \in D \setminus E$ with $t \in sB$.
+    Choose $i$ large enough for $(z_i, t)D = D$.
+    Then $z_i$ is comaximal with $s$ in $B$ and divides $as$, so $a / z_i \in B$.
+    Also $a / z_i \in \mathfrak{n}$ since $z_i$ is a unit of $R$.
+    Thus $a / z_i$ is a nonunit of $\Lambda$, as is $z_i$ by integrality of $B$ over $D$.
+    This contradicts irreducibility of $a$.
+
+    There must therefore be at least two factors in $\mathfrak{n}$, giving $xw \in \mathfrak{n}^2$.
+    It follows that $\mathfrak{n} = \mathfrak{m} T + \mathfrak{n}^2$.
+    Nakayama's lemma on the cyclic $T$-module $\mathfrak{n} / \mathfrak{m} T$ gives $\mathfrak{n} = \mathfrak{m} T$.
+    Now $T = R + \mathfrak{m} T$, so Nakayama's lemma on the finite $R$-module $T / R$ gives $T = R$.
+    This implies $w \in K$, a contradiction.
+    Finally, any proper algebraic extension of $K$ contains such a $w$ by clearing an integer denominator.
+\end{proof}
+
+In particular the rational Galois closure has a ring of integers which fails hereditary atomicity.
+Indeed $K / \Q$ cannot be Galois.
+A Galois action would be transitive on the primes over $7$ and would preserve invertibility, whereas $E$ and $P_0$ differ in that respect.
+For an infinite Galois extension the transitivity follows by compactness, since the closed conditions of matching two primes on each finite Galois subextension have the finite intersection property.
+
+\section*{Formalization and provenance}
+\phantomsection
+\label{sec:formal}
+
+OpenAI Codex developed the unconditional construction.
+OpenAI Codex (GPT-6.3 Astra) wrote this AI-authored research draft for Matthew Toeniskoetter.
+The draft makes no claim of human verification.
+The earlier conditional approach in \cite[\S 10]{Toen} used a different tower.
+The \href{https://github.com/mtoenisk/math-drafts/tree/main/2026-12/ha-integers}{accompanying Lean formalization} proves Theorem~\ref{thm:main} for a single field and its full ring of integers.
+
+\begin{thebibliography}{9}
+    \bibitem{CGH}
+    J.~Coykendall, F.~Gotti and R.~E.~Hasenauer,
+    \emph{Hereditary atomicity in integral domains},
+    J. Pure Appl. Algebra \textbf{227} (2023), no.~4, 107249.
+    \href{https://arxiv.org/abs/2112.00264}{arXiv:2112.00264}.
+
+    \bibitem{Gor}
+    O.~Gorodetsky,
+    \emph{Mean values of arithmetic functions in short intervals and in arithmetic progressions in the large-degree limit},
+    \href{https://arxiv.org/abs/1810.00483v2}{arXiv:1810.00483v2} (2022).
+
+    \bibitem{GL}
+    F.~Gotti and B.~Li,
+    \emph{Arithmetic properties encoded in undermonoids},
+    \href{https://doi.org/10.1007/s00233-025-10578-3}{Semigroup Forum \textbf{112} (2026), 427--449}.
+
+    \bibitem{Grams}
+    A.~Grams,
+    \emph{Atomic rings and the ascending chain condition for principal ideals},
+    \href{https://doi.org/10.1017/S0305004100048532}{Proc. Cambridge Philos. Soc. \textbf{75} (1974), 321--329}.
+
+    \bibitem{MilneCFT}
+    J.~S.~Milne,
+    \emph{Class Field Theory},
+    \href{https://www.jmilne.org/math/CourseNotes/CFT.pdf}{course notes}, Chapter~V.
+
+    \bibitem{MilneFT}
+    J.~S.~Milne,
+    \emph{Fields and Galois Theory},
+    \href{https://www.jmilne.org/math/CourseNotes/FT.pdf}{course notes}, Chapter~5.
+
+    \bibitem{Toen}
+    M.~Toeniskoetter,
+    \emph{A hereditarily atomic domain without ACCP},
+    \href{https://arxiv.org/abs/2611.31549}{arXiv:2611.31549} (2026).
+\end{thebibliography}
+\end{document}

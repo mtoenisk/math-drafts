@@ -1,0 +1,10 @@
+(3,) D 3 atoms 4 row types 3 2x2 matrices 12
+(2, 2) D 3 atoms 5 row types 2 2x2 matrices 10
+(4,) D 4 atoms 7 row types 5 2x2 matrices 43
+(2, 2, 2) D 4 atoms 22 row types 15 2x2 matrices 59
+(5,) D 5 atoms 15 row types 13 2x2 matrices 138
+(2, 4) D 5 atoms 39 row types 34 2x2 matrices 194
+(3, 3) D 5 atoms 69 row types 65 2x2 matrices 182
+(2, 2, 2, 2) D 5 atoms 324 row types 309 2x2 matrices 182
+Only equal 2x2 families: [((2, 2, 2, 2), (3, 3))]
+3x3 matrix in C2^4 and absent in C3^2: ((4, 4, 4), (2, 3, 4), (2, 2, 4))

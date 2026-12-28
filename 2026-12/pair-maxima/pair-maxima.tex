@@ -1,0 +1,775 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={Recovering the class group from products of two atoms},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft in factorization theory},
+    pdfkeywords={Krull monoid, divisor class group, zero-sum sequence, factorization length, Davenport constant},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\LL}{\mathcal{L}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\Len}{\mathsf{L}}
+\newcommand{\Dav}{\mathsf{D}}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\supp}{supp}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newtheorem{question}[theorem]{Question}
+\newcommand{\Z}{\mathbb{Z}}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Recovering the class group from products of two atoms}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries Recovering the class group\\from products of two atoms}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    Let $H$ be a Krull monoid with finite class group $G$ of order at least three and a prime divisor in every class.
+    For atoms $u$ and $v$, let $M(u, v)$ be the greatest length of a factorization of $uv$.
+    We prove that the table of these integers determines $G$ up to isomorphism.
+    After equal rows and equal columns are identified, certain entries record the effect of replacing two letters of a minimal zero-sum sequence by their sum.
+    Counting the possible replacements recovers the number of group elements of each order at least four.
+    The number of rows with maximum three supplies the remaining information.
+    It suffices to know all square samples of a single order bounded in terms of the Davenport constant, even when no atom labels are retained between matrices.
+    The $2 \times 2$ matrices detect cyclicity, but $C_3^2$ and $C_2^4$ give the same family of $182$ such matrices.
+    A $3 \times 3$ matrix separates them.
+    We also show that the $2 \times 2$ family and the ordinary system of sets of lengths do not determine one another.
+    \par\smallskip
+    \noindent\emph{Keywords.} Krull monoid, divisor class group, factorization length, minimal zero-sum sequence, Davenport constant.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:reconstruction}{Reconstruction from the table and from finite samples}
+\guideentry{thm:small}{Cyclicity and the least sample size through Davenport constant five}
+\guideentry{sec:blocks}{From products of atoms to zero-sum sequences}
+\guideentry{sec:merge}{How the table detects the merger of two letters}
+\guideentry{sec:counts}{Recovering the numbers of elements of each order}
+\guideentry{ex:recovery}{A reconstruction from two row counts}
+\guideentry{sec:samples}{Reading the full table from unlabelled samples}
+\guideentry{sec:cyclic}{A two-by-two test for cyclicity}
+\guideentry{sec:finite}{The exhaustive comparison and a three-by-three witness}
+\guideentry{sec:ordinary}{Comparison with ordinary sets of lengths and open questions}
+\guideentry{sec:credits}{Computation and provenance}
+\endgroup
+\clearpage
+
+\section{Products with a common factor}
+\label{sec:intro}
+Suppose that $u$ and $v$ are irreducible elements of a Krull domain.
+Their product has a factorization of length two, but it may have much longer factorizations.
+Record just the greatest length $M(u, v)$.
+Under the hypotheses of Theorem~\ref{thm:reconstruction}, the possible answers form the interval from two to the Davenport constant.
+What more can we learn by keeping one atom fixed while varying the other?
+
+Let $H$ be a commutative cancellative monoid in which each nonunit has a nonempty finite set of factorization lengths.
+We write $\A(H)$ for the atoms up to associates, $\Len_H(x)$ for the set of lengths of factorizations of $x$ into atoms, and $\Len_H(x) = \{0\}$ for a unit.
+Define
+\[
+    M_H(u, v) = \max \Len_H(uv), \qquad u, v \in \A(H).
+\]
+For $k \ge 1$ the \textbf{sample family} of order $k$ is
+\[
+    \M_k(H) =
+    \left\{ \bigl(M_H(u_i, v_j)\bigr)_{1 \le i, j \le k}
+    \ \middle|\ u_1, \ldots, u_k, v_1, \ldots, v_k \in \A(H) \right\}.
+\]
+The two lists are independent and repetitions are allowed.
+In a single matrix the entries in a row use the same first atom and those in a column use the same second atom.
+Between matrices we retain no labels.
+We count each numerical matrix once, keeping the order of its rows and columns.
+In particular the diagonal need not come from squares.
+
+\begin{theorem}
+    \label{thm:reconstruction}
+    Let $H$ be a Krull monoid with finite class group $G$ of order at least three and a prime divisor in every class.
+    Write $D = \Dav(G)$ for the Davenport constant.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item The table of $M_H$ determines $G$ up to isomorphism, even if its rows and columns are permuted independently.
+        \item The family $\M_k(H)$ determines $G$ up to isomorphism whenever
+        \[
+            k \ge K(D) = 1 + \sum_{j = 3}^{D}
+            \binom{2^{D - 1} + j - 2}{j}.
+        \]
+    \end{enumerate}
+    The same conclusions hold for the multiplicative monoid of nonzero elements of a Krull domain with the stated hypotheses on its divisor class group and height-one primes.
+\end{theorem}
+
+The number $D$ can itself be read from any of the families as the largest entry that occurs.
+Part \textup{(ii)} concerns the set of all possible matrices of the given order.
+A single matrix, however large, could have every entry equal to two.
+
+The simplest example uses four products.
+Can we choose $u_1, u_2, v_1, v_2$ so that both $u_1v_1$ and $u_2v_2$ have maximum length three, while the two cross products have only length two?
+Equivalently, we ask whether the family contains the matrix
+\[
+    \begin{pmatrix}
+        3 & 2 \\
+        2 & 3
+    \end{pmatrix}.
+\]
+The answer is yes for $C_3$ and no for $C_2^2$, although the two groups have the same system of sets of lengths.
+Here $C_n$ denotes a cyclic group of order $n$ and $C_n^r$ the direct sum of $r$ copies.
+This example is the smallest instance of a general test.
+It also explains why the lower bound on $|G|$ matters.
+For the trivial group and the group of order two all products of two atoms have only length two, so even the full numerical table after removing repetitions is constant.
+\clearpage
+
+\begin{theorem}
+    \label{thm:small}
+    Under the hypotheses of Theorem~\ref{thm:reconstruction} the following hold.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item The group $G$ is cyclic if and only if
+        \[
+            \begin{pmatrix}
+                D & 2 \\
+                2 & D
+            \end{pmatrix}
+            \in \M_2(H).
+        \]
+        \item Among nonisomorphic groups with $D \le 5$, the only pair with equal $\M_2$ is $C_3^2$ and $C_2^4$.
+        Their families $\M_3$ are distinct.
+        Thus the least uniform sample order for $D \le 5$ is three.
+        \item Neither $\M_2(H)$ nor the ordinary system $\LL(H) = \{\Len_H(x) \mid x \in H\}$ determines the other.
+    \end{enumerate}
+\end{theorem}
+
+The classical characterization problem asks when $\LL(H)$ determines the class group.
+Geroldinger and Schmid \cite[Theorem~A]{GS} recall the small exceptions and then formulate the problem for $D \ge 4$.
+For a recent result on homocyclic groups see Zhong \cite[Theorem~1.1]{Zhong}.
+Baginski, Geroldinger, Grynkiewicz and Philipp \cite{BGGP} study the other lengths that occur when a product of two atoms has a factorization of length $D$.
+Theorem~\ref{thm:small}\textup{(iii)} uses the exception at $D = 3$ in one direction and a pair with $D = 5$ in the other.
+
+The reconstruction starts by identifying equal rows and equal columns.
+For a row with maximum $m \ge 4$ we count the columns with maximum $m - 1$ that attain it in that row.
+This count recognizes the pure powers among minimal zero-sum sequences of size at least four.
+Counting these powers gives the element orders from four up, with multiplicities.
+The number of unordered zero-sum triples of nonzero letters supplies the remaining information for orders two and three.
+
+\section{Reduction to minimal zero-sum sequences}
+\label{sec:blocks}
+Write $G$ additively.
+A \emph{sequence} over $G$ is a finite multiset of its elements.
+We use both the list notation $[g_1, \ldots, g_m]$ and the product notation $g_1 \cdots g_m$, where multiplication denotes concatenation.
+For a sequence $U$ write $|U|$ for its size, $\sigma(U)$ for its sum in $G$ and $-U$ for the sequence obtained by negating its letters.
+Thus $g^m$ consists of $m$ copies of $g$, with sum $mg$.
+
+The \emph{block monoid} $\B(G)$ consists of the sequences with sum zero.
+Its atoms are the nonempty zero-sum sequences having no proper nonempty zero-sum subsequence.
+The \emph{Davenport constant} $D = \Dav(G)$ is their maximum size.
+Indeed, the partial sums in any ordering of an atom, starting with the empty sum and omitting the final sum, are distinct, so $D \le |G|$.
+Also $D \ge 3$ for $|G| \ge 3$.
+An element of order at least three gives a pure power of that size, and two independent involutions $a, b$ give the atom $[a, b, a + b]$.
+
+In a divisor theory of a Krull monoid, replace each prime divisor by its class.
+For instance, a principal divisor $P_1 + \dots + P_m$ in a Krull domain gives the sequence $[P_1] \cdots [P_m]$.
+Since every class contains a prime divisor, the resulting block homomorphism $\beta \colon H \to \B(G)$ is a transfer homomorphism onto the full block monoid \cite[Lemma~3.2(1)]{GK}.
+It takes atoms onto atoms and preserves sets of lengths \cite[Eq.~(3.1)]{GK}.
+
+Write $M(U, V) = \max\Len_{\B(G)}(UV)$ and $\M_k(G) = \M_k(\B(G))$.
+We have
+\[
+    M_H(u, v) = M(\beta(u), \beta(v)), \qquad \M_k(H) = \M_k(G).
+\]
+Indeed, each sample over $G$ lifts by choosing a preimage once for each member of each list.
+All our arguments apply to any monoid admitting such a transfer.
+Every finite abelian group occurs as the class group of a Dedekind domain with a prime ideal in every class \cite[Section~3, after Lemma~3.2]{GK}.
+Thus the comparisons below also hold among Dedekind domains.
+
+\subsection{What a single row records}
+Identify rows if they have the same entry at every column, and similarly for columns.
+We call an equivalence class a \textbf{row type} or a \textbf{column type}.
+The \textbf{height} $h(U)$ of a row is its largest entry.
+Column heights are defined analogously.
+Deleting duplicate rows and columns preserves all heights and gives the \textbf{reduced table}.
+By the transfer, it suffices to describe this table for $\B(G)$.
+
+\begin{lemma}
+    \label{lem:height}
+    All atoms of size one or two give the same constant row of twos.
+    Each atom $U$ of size $m \ge 3$ has height $m$.
+    Among the columns of height $m$, precisely the column of $-U$ has entry $m$ in this row.
+    In particular, distinct block atoms of size at least three give distinct rows.
+\end{lemma}
+
+\begin{proof}
+    The zero letter is an atom by itself and must remain a singleton in any factorization.
+    For $|U|, |V| \ge 2$ we use the standard bound \cite[Lemma~2.2(1)]{BGGP}
+    \[
+        M(U, V) \le \min\{|U|, |V|\}.
+    \]
+    Indeed, distinguish the occurrences from the two inputs.
+    If a factor uses letters of only one input, minimality forces it to be that whole input, leaving the other atom.
+    In any factorization of length at least three each factor therefore meets both inputs.
+    This proves the bound and settles the rows of size two.
+
+    For $U = [g_1, \ldots, g_m]$ of size $m \ge 3$, the $m$ pairs $[g_i, -g_i]$ factor $U(-U)$.
+    Thus $h(U) = m$.
+    If $|V| = m$ and a factorization of $UV$ has length $m$, each factor must use precisely one letter from each input.
+    The letters in each pair cancel, so $V = -U$.
+    Equal rows of height $m$ must consequently come from the same block atom.
+\end{proof}
+
+The restriction on column height is essential.
+A shorter row can also attain its maximum against a longer column.
+Such entries carry the information we use next.
+
+\section{Reading sums of pairs from the table}
+\label{sec:merge}
+Call $V$ a \textbf{coarsening} of $U$ if the occurrences of $U$ can be partitioned into nonempty parts $U_1, \ldots, U_s$ with
+\[
+    V = [\sigma(U_1), \ldots, \sigma(U_s)].
+\]
+Every coarsening of an atom is an atom.
+Its sum is zero, and any proper nonempty zero-sum subsequence would lift to a proper nonempty zero-sum subsequence of $U$.
+
+\begin{proposition}
+    \label{prop:coarsen}
+    Let $U, V$ be block atoms with $|U| = m \ge s = |V| \ge 3$.
+    Then
+    \[
+        M(U, -V) = s
+        \quad\Longleftrightarrow\quad
+        V \text{ is a coarsening of } U.
+    \]
+\end{proposition}
+
+\begin{proof}
+    Write $V = [h_1, \ldots, h_s]$.
+    In a factorization of $U(-V)$ of length $s$, each factor meets both inputs and so uses exactly one occurrence from $-V$.
+    The factor containing $-h_i$ has the form $U_i[-h_i]$, with $\sigma(U_i) = h_i$.
+    The $U_i$ give the required partition.
+
+    Conversely, suppose we have such a partition.
+    Each $U_i[-h_i]$ is an atom.
+    A nonempty zero-sum subsequence omitting the marked occurrence of $-h_i$ would be contained in $U_i$, a proper part of $U$.
+    If a proper zero-sum subsequence used the marked occurrence, its nonempty complement would give the same contradiction.
+    Thus we obtain a factorization of length $s$, the maximum allowed by Lemma~\ref{lem:height}.
+\end{proof}
+
+In particular the entries of the table are exactly $2, \ldots, D$.
+For each $3 \le s \le D$, partition an atom of size $D$ into $s$ parts and use the opposite of the resulting coarsening.
+This proves the assertion about single entries in Section~\ref{sec:intro}.
+
+\subsection{Recognizing the pure powers}
+For a row $U$ of height $m \ge 4$ define
+\[
+    q(U) = \#\{\text{column types of height } m - 1
+        \text{ with entry } m - 1 \text{ in row } U\}.
+\]
+By Proposition~\ref{prop:coarsen}, this counts the distinct results of merging two letters of $U$ into their sum.
+Negation simply permutes the atoms of size $m - 1$.
+We never have to match a column label with a row label.
+
+\begin{example}
+    \label{ex:merge}
+    In $C_8$, written as residues modulo eight, consider $U = [1, 1, 2, 4]$.
+    Each row of the following table exhibits one column counted by $q(U)$.
+    \begin{center}
+        \begin{tabular}{cccc}
+            \toprule
+            Pair & Coarsening $V$ & Column $-V$ & Three factors of $U(-V)$ \\
+            \midrule
+            $1, 1$ & $[2, 2, 4]$ & $[6, 6, 4]$ & $[1, 1, 6]\,[2, 6]\,[4, 4]$ \\
+            $1, 2$ & $[3, 1, 4]$ & $[5, 7, 4]$ & $[1, 2, 5]\,[1, 7]\,[4, 4]$ \\
+            $1, 4$ & $[5, 1, 2]$ & $[3, 7, 6]$ & $[1, 4, 3]\,[1, 7]\,[2, 6]$ \\
+            $2, 4$ & $[6, 1, 1]$ & $[2, 7, 7]$ & $[2, 4, 2]\,[1, 7]\,[1, 7]$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    Thus $q(U) = 4$.
+    The atom $[2, 2, 2, 2]$ has the same height, but all six choices of two occurrences produce the single coarsening $[4, 2, 2]$.
+\end{example}
+
+\begin{proposition}
+    \label{prop:powers}
+    Let $U$ have height $m \ge 4$.
+    Write $s = |\supp(U)|$ for the number of distinct letters in $U$ and $j$ for the number that occur at least twice.
+    Then
+    \[
+        q(U) = \binom{s}{2} + j.
+    \]
+    In particular $q(U) = 1$ if and only if $U = g^m$ for some $g \in G$ of order $m$.
+\end{proposition}
+
+\begin{proof}
+    When $a, b$ are merged, their sum differs from both letters because neither is zero.
+    Thus the decreases in the multiplicities of letters recover the unordered pair, including the case $a = b$.
+    There are $\binom{s}{2}$ possible pairs of distinct letters and $j$ possible pairs of equal letters.
+    If there is only one pair, either $s = 1$ or $s = 2$ and $j = 0$.
+    The latter case would give $m = 2$.
+    Finally $g^m$ is an atom exactly when $g$ has order $m$.
+\end{proof}
+
+In fact $m$ and $q(U)$ determine both $s$ and $j$.
+For a given $s$ the range from $\binom{s}{2}$ to $\binom{s + 1}{2}$ meets the next range at just one endpoint.
+An ambiguity there requires all $s$ letters to repeat in one sequence and all $s + 1$ letters to occur once in the other.
+This would give $2s \le m = s + 1$, impossible for $m \ge 4$.
+
+\section{Recovering the element orders}
+\label{sec:counts}
+Write $n_m$ for the number of elements of $G$ of exact order $m$.
+Proposition~\ref{prop:powers} gives the formula
+\begin{equation}
+    \label{eq:tall}
+    n_m = \#\{\text{row types } U \mid h(U) = m,\ q(U) = 1\},
+    \qquad m \ge 4.
+\end{equation}
+Indeed each element of order $m$ gives one such row, and Lemma~\ref{lem:height} distinguishes the rows of different pure powers.
+The argument stops at $m = 3$, since all coarsenings to size two give the same column type.
+We can recover both missing counts without having to recognize the individual pure cubes.
+
+\begin{lemma}
+    \label{lem:triples}
+    Write $G[d] = \{g \in G \mid dg = 0\}$ and let
+    \[
+        N = |G|, \qquad u = |G[2]|, \qquad v = |G[3]|.
+    \]
+    If $t$ is the number of row types of height three, then
+    \begin{equation}
+        \label{eq:burnside}
+        6t = N^2 - 3u + 2v.
+    \end{equation}
+\end{lemma}
+
+\begin{proof}
+    A zero-sum triple of nonzero letters is minimal, since a zero-sum pair would leave a zero letter.
+    Thus $t$ counts unordered triples of nonzero letters summing to zero.
+    Apply Burnside's lemma to the action of the symmetric group on the ordered triples.
+    There are $(N - 1)(N - 2)$ such triples, since the second letter must avoid zero and the negative of the first.
+    A transposition fixes $N - u$ triples, given up to position by $(a, a, -2a)$ with $2a \ne 0$.
+    A three-cycle fixes $v - 1$ triples, with all letters equal to the same nonzero element of $G[3]$.
+    Hence
+    \[
+        6t = (N - 1)(N - 2) + 3(N - u) + 2(v - 1) = N^2 - 3u + 2v.
+        \qedhere
+    \]
+\end{proof}
+
+\begin{proposition}
+    \label{prop:counts}
+    The integer $t$ and the counts $n_m$ for $m \ge 4$ determine $G$ up to isomorphism.
+\end{proposition}
+
+\begin{proof}
+    We first recover the group order.
+    The count of triples and $1 \le u, v \le N$ give
+    \[
+        (N - 2)^2 < (N - 1)(N - 2) \le 6t \le N^2 + 2N - 3 < (N + 1)^2.
+    \]
+    For $a = \lfloor\sqrt{6t}\rfloor$ this leaves only three candidates,
+    \[
+        N \in \{a, a + 1, a + 2\}.
+    \]
+    If any $n_m$ with $m \ge 4$ is positive, precisely one candidate is divisible by $m$, since the actual group order is such a candidate.
+    This determines $N$.
+
+    Suppose instead that every $n_m$ with $m \ge 4$ is zero.
+    Elements of orders two and three cannot coexist, since their sum would have order six.
+    Thus $G$ is elementary abelian of exponent two or three.
+    Equation~\eqref{eq:burnside} becomes
+    \[
+        6t =
+        \begin{cases}
+            (N - 1)(N - 2) & \text{in exponent two},\\
+            (N - 1)(N + 3) & \text{in exponent three}.
+        \end{cases}
+    \]
+    In the first case $4 \mid N$, so $6t \equiv 2 \pmod{4}$ and $t$ is odd.
+    In the second case $N$ is odd and both factors are even, so $t$ is even.
+    Parity selects the formula and strict increase for $N \ge 3$ determines $N$.
+
+    With $N$ known, write $C = \sum_{m \ge 4} n_m$.
+    Counting the elements of $G$ and using~\eqref{eq:burnside} gives
+    \begin{equation}
+        \label{eq:linear}
+        u + v = N + 1 - C, \qquad -3u + 2v = 6t - N^2.
+    \end{equation}
+    These equations determine $u, v$, and hence $n_2 = u - 1$ and $n_3 = v - 1$.
+
+    Finally, for each prime $p \mid N$ we know
+    \[
+        |G[p^i]| = 1 + \sum_{j = 1}^{i} n_{p^j}.
+    \]
+    A cyclic summand of order $p^\lambda$ in the $p$-primary component contributes $\min\{i, \lambda\}$ to $\log_p |G[p^i]|$.
+    Thus $\log_p |G[p^i]| - \log_p |G[p^{i - 1}]|$ counts the summands of order at least $p^i$ for each $i \ge 1$.
+    This determines every elementary divisor.
+\end{proof}
+
+\begin{example}
+    \label{ex:recovery}
+    Suppose the reduced table has nine rows of height three.
+    Among the rows of height at least four, exactly four have $q = 1$, all of height four.
+    Then $t = 9$, $n_4 = 4$ and $C = 4$.
+    Since $\lfloor\sqrt{54}\rfloor = 7$, the group order is one of $7, 8, 9$.
+    Only $8$ is divisible by $4$.
+    The equations $u + v = 5$ and $-3u + 2v = -10$ give $u = 4$ and $v = 1$.
+    Thus $|G[2]| = 4$ and $|G[4]| = 8$.
+    There are two cyclic summands, exactly one of order at least four, so $G \cong C_2 \oplus C_4$.
+\end{example}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reconstruction}\textup{(i)}]
+    Read $t$ from the reduced table and the $n_m$ for $m \ge 4$ from~\eqref{eq:tall}.
+    Proposition~\ref{prop:counts} recovers $G$.
+    These operations use only equality of rows, equality of columns and the numerical entries, so independent permutations do not affect the answer.
+\end{proof}
+
+\section{Reconstruction from finite samples}
+\label{sec:samples}
+The preceding proof used the entire table to decide whether two rows were equal.
+In a small sample two different rows may look identical because all the columns that distinguish them are missing.
+The following observation explains how to recognize a sample that contains the whole reduced table.
+
+\begin{lemma}
+    \label{lem:sample}
+    Let $R$ be the number of row types of the full table.
+    If $k \ge R$, the family $\M_k(H)$ determines the reduced table up to independent permutations of the rows and columns.
+\end{lemma}
+
+\begin{proof}
+    By symmetry there are also $R$ column types.
+    No sample can have more than $R$ distinct rows or more than $R$ distinct columns.
+    By choosing one representative of each type on each side and repeating entries as necessary, we obtain a sample attaining both maxima simultaneously.
+    In any sample attaining both maxima every type must be represented on each side.
+    Deleting the repeated rows and columns in that sample gives the reduced table.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reconstruction}\textup{(ii)}]
+    Choose an atom of size $D$ and delete one letter.
+    The remaining sequence $S$ has no nonempty zero-sum subsequence.
+    Every $g \in G$ is the sum of a subsequence of $S$, allowing the empty subsequence.
+    Otherwise appending $-g$ to $S$ would give a zero-sum-free sequence of size $D$.
+    This is impossible, since adjoining the negative of the sum of any zero-sum-free sequence gives an atom.
+    Consequently $N \le 2^{D - 1}$.
+
+    By Lemma~\ref{lem:height} there is one constant row type and at most one additional type for each multiset of $j$ nonzero letters with $3 \le j \le D$.
+    Hence
+    \[
+        R \le 1 + \sum_{j = 3}^{D} \binom{N + j - 2}{j}
+        \le 1 + \sum_{j = 3}^{D} \binom{2^{D - 1} + j - 2}{j} = K(D).
+    \]
+    Any other group giving the same family has the same $D$, the largest entry occurring anywhere in the family.
+    Thus the bound applies to both tables.
+    Lemma~\ref{lem:sample} recovers their common reduced table, and part \textup{(i)} finishes the proof.
+\end{proof}
+
+The proof gives a reconstruction procedure.
+Find a sample with as many distinct rows and as many distinct columns as possible, delete repetitions, and count the rows in~\eqref{eq:tall} together with those of height three.
+After that only the arithmetic of Proposition~\ref{prop:counts} is needed.
+
+The bound $K(D)$ counts many multisets that cannot be atoms.
+Even the actual number of row types may greatly exceed the sample order needed to determine the group.
+For instance, $C_2^4$ has $309$ row types, but among all groups in Theorem~\ref{thm:reconstruction} the family of order three already identifies it, as we show in Section~\ref{sec:finite}.
+
+\clearpage
+\section{A test for cyclicity}
+\label{sec:cyclic}
+The two large entries in the matrix of Theorem~\ref{thm:small}\textup{(i)} ensure that every atom involved has size $D$.
+One of the two small entries then forces an element of order $D$.
+
+\begin{lemma}
+    \label{lem:rigid}
+    Suppose $|U| = |V| = D$ and $M(U, V) = 2$.
+    Every letter of $U$ generates $G$.
+\end{lemma}
+
+\begin{proof}
+    Every nonempty proper zero-sum subsequence of $UV$ has size $D$.
+    Indeed, it and its complement must both be atoms, since splitting either into more than one atom would give a factorization of length at least three.
+    Each has size at most $D$ and the sizes add to $2D$.
+
+    Deleting any occurrence from either $U$ or $V$ gives a sequence whose subsums cover $G$, by the argument in Section~\ref{sec:samples}.
+    For each $x \in G$ define
+    \[
+        f(x) = |S| \pmod{D}, \qquad S \mid U,\quad \sigma(S) = x.
+    \]
+    For $x \ne 0$, fix a subsequence $T$ of $V$ with sum $-x$.
+    Every admissible $S$ gives a proper nonempty zero-sum subsequence $ST$ of $UV$, so $|S| = D - |T|$.
+    For $x = 0$ the only possibilities are the empty sequence and $U$.
+    Thus $f \colon G \to \Z/D\Z$ is well defined.
+
+    Fix an occurrence of a letter $a$ in $U$.
+    Every $x$ has a representation omitting that occurrence.
+    Adjoining it gives
+    \[
+        f(x + a) = f(x) + 1 \qquad (x \in G).
+    \]
+    Iterating $\ord(a)$ times shows that $D$ divides $\ord(a)$.
+    The atom $a^{\ord(a)}$ gives $\ord(a) \le D$, so $\ord(a) = D$.
+    If $b \in G$ lay outside $\langle a\rangle$, then $a^{D - 1}b$ would be zero-sum-free of size $D$.
+    Hence $G = \langle a\rangle$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:small}\textup{(i)}]
+    If the indicated matrix occurs, the diagonal entries and Lemma~\ref{lem:height} force all four block atoms to have size $D$.
+    Apply Lemma~\ref{lem:rigid} to the two inputs of an off-diagonal entry.
+
+    Conversely, if $G$ is cyclic with generator $g$, the atom $g^{|G|}$ gives $D = |G|$.
+    Choose the rows $g^D, (-g)^D$ and the columns $(-g)^D, g^D$ in that order.
+    The mixed product factors into $D$ inverse pairs.
+    Each square has only length two, since a zero-sum sequence consisting of copies of one generator has size divisible by $D$.
+\end{proof}
+
+\section{The first coincidence of two-by-two families}
+\label{sec:finite}
+At Davenport constant five the groups $C_3^2$ and $C_2^4$ give reduced tables of very different sizes.
+Nevertheless every choice of two rows and two columns in either table can be matched in the other.
+
+\begin{proposition}
+    \label{prop:collision}
+    Among finite abelian groups of order at least three with $D \le 5$, the only equality of two-by-two families for nonisomorphic groups is
+    \[
+        \M_2(C_3^2) = \M_2(C_2^4).
+    \]
+    This family consists of $182$ matrices.
+    Moreover,
+    \begin{equation}
+        \label{eq:witness}
+        \begin{pmatrix}
+            4 & 4 & 4 \\
+            2 & 3 & 4 \\
+            2 & 2 & 4
+        \end{pmatrix}
+        \in \M_3(C_2^4) \setminus \M_3(C_3^2).
+    \end{equation}
+\end{proposition}
+
+\begin{proof}[Proof by exhaustive computation]
+    We give the search bounds, the algorithm and the witness.
+    The accompanying program \texttt{verify.py} uses direct enumeration of zero-sum partitions, independently of the merger criterion.
+
+    Write $G = C_{n_1} \oplus \dots \oplus C_{n_r}$ in invariant factors with $1 < n_1 \mid \dots \mid n_r$.
+    Taking each basis element $n_i - 1$ times gives a zero-sum-free sequence, so
+    \[
+        \sum_{i = 1}^r (n_i - 1) \le D - 1 \le 4.
+    \]
+    In rank one this leaves orders $3, 4, 5$.
+    In rank two the possibilities are $(2, 2), (2, 4), (3, 3)$.
+    In ranks three and four every invariant factor must be two.
+    The following table gives the results of the enumeration.
+    \begin{center}
+        \begin{tabular}{lrrrr}
+            \toprule
+            $G$ & $D$ & Block atoms & Row types & $|\M_2(G)|$ \\
+            \midrule
+            $C_3$ & 3 & 4 & 3 & 12 \\
+            $C_2^2$ & 3 & 5 & 2 & 10 \\
+            \addlinespace
+            $C_4$ & 4 & 7 & 5 & 43 \\
+            $C_2^3$ & 4 & 22 & 15 & 59 \\
+            \addlinespace
+            $C_5$ & 5 & 15 & 13 & 138 \\
+            $C_2 \oplus C_4$ & 5 & 39 & 34 & 194 \\
+            $C_3^2$ & 5 & 69 & 65 & $\mathbf{182}$ \\
+            $C_2^4$ & 5 & 324 & 309 & $\mathbf{182}$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \emph{Enumerating atoms.}
+    Include the singleton zero and enumerate all multisets of nonzero letters of sizes one through five.
+    Test every subset of positions, distinguishing repeated occurrences.
+    Retain a word if its sum is zero and no proper nonempty subset has sum zero.
+    The program also verifies that no zero-sum-free word of size five remains in any of the eight groups.
+    This excludes longer atoms, since deleting all but five occurrences of a longer atom would give such a word.
+
+    \emph{Computing the entries.}
+    For a nonempty zero-sum word $W$, let $F(W)$ be the greatest number of nonempty zero-sum parts in a partition of its occurrences.
+    In a maximizing partition every part is an atom, since otherwise it could be split.
+    We have $F(W) = 1$ on atoms.
+    For every other $W$, mark the first occurrence in a fixed ordering and use
+    \[
+        F(W) = 1 + \max_S F(W/S),
+    \]
+    where $S$ ranges over the proper zero-sum subsequences containing the marked occurrence and $W/S$ deletes the occurrences in $S$.
+    Every partition with at least two parts has exactly one part containing the mark.
+    Conversely each choice of $S$ and a partition of the complement gives a partition of $W$.
+    The recursion therefore computes $M(U, V) = F(UV)$ for every pair.
+    It uses words of size at most ten.
+
+    \emph{Comparing families.}
+    For each ordered pair of rows $r, s$ of the table, allowing equality, form the set
+    \[
+        P_{r, s} = \{(r_j, s_j) \mid j \text{ a column}\}.
+    \]
+    Its ordered pairs of vectors are exactly the possible two columns for those rows.
+    Taking the union over the row choices gives the complete family.
+    The program compares the sets of matrices themselves.
+    In particular it verifies that the two sets of size $182$ contain exactly the same matrices.
+
+    \emph{Separating the two groups.}
+    In $C_2^4$ encode the nonzero vectors by the integers $1, \ldots, 15$ in binary, with addition given by bitwise exclusive or.
+    For~\eqref{eq:witness} take the following rows and columns.
+    \[
+        \begin{aligned}
+            U_1 &= [1, 2, 4, 8, 15], & V_1 &= [3, 4, 8, 15], \\
+            U_2 &= [1, 2, 5, 6],     & V_2 &= [2, 4, 8, 14], \\
+            U_3 &= [1, 5, 9, 13],    & V_3 &= [1, 5, 6, 13, 15].
+        \end{aligned}
+    \]
+    For instance, merging $1$ and $2$ in $U_1$ gives $V_1$, so $M(U_1, V_1) = 4$ by Proposition~\ref{prop:coarsen}, since $-V_1 = V_1$.
+    The program verifies all nine entries directly.
+
+    In $C_3^2$ every required row must have height at least four.
+    For each ordered triple of such row types, the program collects all column vectors on those three rows.
+    None of the triples admits all three vectors
+    \[
+        (4, 2, 2),\qquad (4, 3, 2),\qquad (4, 4, 4).
+    \]
+    Since the columns can be chosen independently, this proves the nonoccurrence in~\eqref{eq:witness}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:small}\textup{(ii)}]
+    Truncating the matrices in $\M_k(H)$ gives the whole family of each smaller order, since any two shorter lists can be extended by repetitions.
+    Proposition~\ref{prop:collision} therefore proves both sufficiency of order three and failure of order two for $D \le 5$.
+    Groups with larger $D$ are excluded by the largest entry.
+\end{proof}
+
+For $D \le 4$ the same computation gives sufficiency of order two.
+Order one already fails at $D = 3$, since both groups there give the entries $2$ and $3$.
+
+\section{Comparison with ordinary sets of lengths}
+\label{sec:ordinary}
+The family $\M_2$ retains relationships between products, but it forgets all intermediate lengths of each product.
+The two pairs of groups in the introduction show that both choices matter.
+
+\begin{proof}[Proof of Theorem~\ref{thm:small}\textup{(iii)}]
+    Write $\LL(G) = \LL(\B(G))$.
+    First recall the classical equality $\LL(C_3) = \LL(C_2^2)$ \cite[Theorem~A(2)]{GS}.
+    Here is a direct way to see it.
+    Apart from the singleton zero, the atoms in $C_3$ are
+    \[
+        g^3,\qquad (-g)^3,\qquad [g, -g]
+    \]
+    for a generator $g$.
+    If a block has $a$ copies of $g$ and $b$ copies of $-g$, the number of inverse pairs in a factorization ranges from its least possible value to $\min\{a, b\}$ in steps of three, since it must be congruent to $a$ and $b$ modulo three.
+    Increasing that number by three replaces the two opposite cubes by three pairs.
+
+    In $C_2^2$ with nonzero elements $a, b, c$ the nonsingleton atoms are
+    \[
+        a^2,\qquad b^2,\qquad c^2,\qquad [a, b, c].
+    \]
+    The number of triples in a factorization must have the same parity as each of the three letter counts and can take every such value up to their minimum.
+    Replacing two triples by three squares again increases the length by one.
+
+    In either group the lengths of a block thus form an integer interval $[k, k + j]$ with $k \ge 2j \ge 0$.
+    Indeed, starting at the shortest factorization each of the $j$ replacements uses two of its factors.
+    Every such interval occurs by taking $j$ copies of the shorter side of the replacement and adjoining $k - 2j$ zero letters.
+    This proves the equality of ordinary systems.
+    Theorem~\ref{thm:small}\textup{(i)} distinguishes the two groups by their two-by-two families.
+
+    For the opposite direction take the groups of Proposition~\ref{prop:collision}.
+    In $C_2^4$ let $U$ consist of a basis and its sum.
+    The only atoms dividing $U^2$ are $U$ and the five squares of its letters.
+    In fact, a repeated letter in such an atom forces a square, and a squarefree atom on this support must be $U$ by minimality.
+    Hence $\Len_{\B(C_2^4)}(U^2) = \{2, 5\}$.
+
+    In $C_3^2$ a block admitting lengths two and five must be $U(-U)$ for an atom $U$ of size five, by Lemma~\ref{lem:height}.
+    We claim that $U = a^2 b^2 [a + b]$ for a basis $a, b$.
+    It contains no zero, no opposite pair and no three equal letters.
+    If it had four distinct letters, choose two of them, necessarily independent, and call them $a, b$.
+    The other two would represent the two remaining lines, with one letter from each of $\{\pm(a + b)\}$ and $\{\pm(a - b)\}$.
+    The choice $-a - b$ gives a zero-sum triple with $a, b$.
+    The choice $a + b$ gives one with the fourth letter and one of $a, b$.
+    Both contradict minimality.
+    Thus the multiplicities are $2, 2, 1$, and the sum condition proves the claim after naming the two repeated letters $a, b$.
+
+    We now have a factorization of length four,
+    \[
+        U(-U) = [a, b, -a - b]\,[-a, -b, a + b]\,[a, -a]\,[b, -b].
+    \]
+    Thus $\{2, 5\} \notin \LL(C_3^2)$, whereas Proposition~\ref{prop:collision} gives equality of the two-by-two families.
+\end{proof}
+
+\subsection{Two questions on sample size}
+Theorem~\ref{thm:reconstruction} gives a sufficient sample order depending only on $D$.
+The proof recovers every row type before determining the group.
+Theorem~\ref{thm:small} suggests asking how much of this information can be discarded.
+
+\begin{question}
+    \label{q:three}
+    If $G$ and $G'$ are finite abelian groups of order at least three and $\M_3(G) = \M_3(G')$, must $G \cong G'$?
+\end{question}
+
+\begin{question}
+    \label{q:absolute}
+    Is there an absolute positive integer $k$ such that $\M_k(G)$ determines every finite abelian group $G$ of order at least three up to isomorphism?
+\end{question}
+
+Any such $k$ is at least three.
+A counterexample to Question~\ref{q:three} would have to consist of two noncyclic groups with the same Davenport constant at least six.
+
+\section*{Computation and provenance}
+\phantomsection
+\label{sec:credits}
+OpenAI Codex obtained the reconstruction theorem on 26 December 2026 during Matthew Toeniskoetter's investigation of factorization in integral domains.
+The shorter argument for the two missing element orders, the cyclicity criterion, the sample comparison and the incomparability result were obtained on 28 December 2026.
+The accompanying Python program \texttt{verify.py} reproduces Proposition~\ref{prop:collision} using only the standard library.
+Its expected output is in \texttt{output.txt}.
+OpenAI Codex (\mbox{GPT-6.3 Astra}) wrote the program and this research draft on 28 December 2026.
+No human authorship or human verification is claimed.
+
+\begin{thebibliography}{9}
+    \bibitem{BGGP}
+    P.~Baginski, A.~Geroldinger, D.~J.~Grynkiewicz and A.~Philipp,
+    \emph{Products of two atoms in Krull monoids and arithmetical characterizations of class groups},
+    \href{https://doi.org/10.1016/j.ejc.2013.05.008}{European J. Combin. \textbf{34} (2013), 1244--1268}.
+
+    \bibitem{GK}
+    A.~Geroldinger and F.~Kainrath,
+    \emph{On transfer homomorphisms of Krull monoids},
+    \href{https://doi.org/10.1007/s40574-021-00301-9}{Boll. Unione Mat. Ital. \textbf{14} (2021), 629--646}.
+    \href{https://arxiv.org/abs/2104.13788}{arXiv:2104.13788}.
+
+    \bibitem{GS}
+    A.~Geroldinger and W.~A.~Schmid,
+    \emph{On the incomparability of systems of sets of lengths},
+    \href{https://doi.org/10.1016/j.ejc.2023.103694}{European J. Combin. \textbf{111} (2023), 103694}.
+    Numbering follows \href{https://arxiv.org/abs/2005.03316v2}{arXiv:2005.03316v2}.
+
+    \bibitem{Zhong}
+    Q.~Zhong,
+    \emph{On the characterization problem for Krull monoids with homocyclic class group},
+    \href{https://arxiv.org/abs/2610.34288v2}{arXiv:2610.34288v2} (2026).
+\end{thebibliography}
+\end{document}

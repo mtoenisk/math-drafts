@@ -1,0 +1,2760 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={Capitulation over totally real fields by rational cyclic extensions},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft on ideal classes in elementary abelian extensions},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\one}{\mathbf{1}}
+\DeclareMathOperator{\Cl}{Cl}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Frob}{Frob}
+\DeclareMathOperator{\Div}{Div}
+\DeclareMathOperator{\divi}{div}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Capitulation over totally real fields}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries Capitulation over totally real fields\\by rational cyclic extensions}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    Let $p$ be an odd prime and let $K/\Q$ be a finite totally real Galois extension with group $G$.
+    Given an ordinary ideal class $x$ of $K$ killed by $p$, we construct a cyclic extension $L/\Q$ of degree $p$ such that, for every intermediate field $k$ of $K/\Q$, the capitulation kernel over $k$ in $kL$ is exactly $N_{K/k}(\F_{p}[G]x)$.
+    We may require the primes in any prescribed finite set to split in each prime-conductor coordinate used to construct $L$.
+
+    Let $F_p$ be the compositum of all cyclic extensions of $\Q$ of degree $p$.
+    A class of order $p^e$ in $K$ becomes principal in a subextension of $KF_p/K$ of degree $p^e$, the least possible degree.
+    For every totally real number field $B$, the Picard group of the ring of integers of $BF_p$ has trivial $p$-primary subgroup.
+    At every finite stage a single finite compositum of rational cyclic extensions of degree $p$ kills exactly the $p$-primary subgroup of the class group.
+
+    The construction varies the conductor of a rational character while keeping a set of split test primes fixed.
+    Two coefficients of the residue readings recover the prescribed class and control the kernels over the subfields.
+    \par\smallskip
+    \noindent\emph{Keywords.} Capitulation, ideal class group, elementary abelian extension, ray class group, Picard group.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:line}{One field for all subfields of a Galois base}
+\guideentry{thm:degree}{The least principalizing degree}
+\guideentry{thm:tower}{Principalization at every finite stage and in the union}
+\guideentry{sec:marks}{Norms of elements with invariant divisor}
+\guideentry{sec:ray}{The integral presentation and crossed characters}
+\guideentry{sec:initial}{The initial character and the first correction}
+\guideentry{sec:helpers}{Simultaneous conditions on the auxiliary primes}
+\guideentry{sec:degrees}{The coefficient involving every row}
+\guideentry{prop:variation}{Changing the inertia map while keeping the tests fixed}
+\guideentry{sec:iteration}{Choosing the precision and the last pair of maps}
+\guideentry{sec:kernels}{Two digits and the simultaneous kernels}
+\guideentry{sec:descent}{Descent to an arbitrary totally real base}
+\guideentry{sec:credits}{Formalization and provenance}
+\endgroup
+\clearpage
+
+\section{How small can a principalizing extension be?}
+\label{sec:intro}
+Let $p$ be an odd prime and let $\mathfrak{a}$ be an ideal of a number field $K$ whose class has order $p$.
+If $\mathfrak{a}$ becomes principal in a finite extension $E$ of $K$, taking norms shows that $p$ divides $[E:K]$.
+Can we attain equality by adjoining to $K$ a cyclic field of degree $p$ over the rationals?
+If so, which other classes must become principal at the same time?
+
+Suppose that $K/\Q$ is Galois with group $G$.
+If $L/\Q$ is Galois and $\mathfrak{a}$ becomes principal in $KL$, then so does every conjugate of $\mathfrak{a}$.
+Thus the kernel contains the entire subgroup generated by the conjugates.
+There is a further restriction at every subfield $k$ of $K$.
+If $L$ is disjoint from $K$, the norm to $k$ of each of these conjugates becomes principal in $kL$.
+Our first result attains all these lower bounds at once.
+
+\subsection{The three conclusions}
+We work in a fixed algebraic closure of $\Q$.
+Write $f = \F_{p}$ and let $\Cl(B)$ denote the ordinary ideal class group of a number field $B$, written additively.
+Write $j_{E/B}$ for extension of ideals and $N_{E/B}$ for the ideal norm, also on classes.
+We call a cyclic extension of $\Q$ of degree $p$ a \textbf{line}.
+Let $F_p$ be the compositum of all lines.
+The field $F_p$ has characteristic zero, whereas the coefficient field $f$ has characteristic $p$.
+
+For $K/\Q$ finite Galois let $D$ be a finite set of rational primes containing $p$ and every prime ramified in $K$.
+If $q \equiv 1 \pmod{p}$ is prime, write $P_q$ for the unique line in $\Q(\mu_q)$.
+A prime $q \notin D$ is \textbf{eligible} if it splits completely in $K(\mu_p)$ and every member of $D$ splits completely in $P_q$.
+Let $R(K, D)$ be the compositum of the $P_q$ for eligible $q$.
+For this Galois base we write $d = [K:\Q]$ and $A = f[G]$.
+
+\begin{theorem}[Simultaneous kernels]
+    \label{thm:line}
+    Let $K/\Q$ be finite, totally real and Galois with group $G$, and let $D$ be as above.
+    For each $x \in \Cl(K)[p]$ there is a line $L \subseteq R(K, D)$ such that
+    \begin{equation}
+        \label{eq:kernel}
+        \ker\bigl(j_{kL/k} \colon \Cl(k) \longrightarrow \Cl(kL)\bigr)
+        = N_{K/k}\bigl(f[G]x\bigr)
+        \qquad (\Q \subseteq k \subseteq K).
+    \end{equation}
+\end{theorem}
+
+Here $f[G]x$ denotes the subgroup generated by the $G$-conjugates of $x$.
+The theorem includes $x = 0$.
+One may enlarge $D$ by any finite set before applying the theorem.
+Although $L$ has degree $p$, its conductor can have many prime factors.
+
+\begin{theorem}[Least degree]
+    \label{thm:degree}
+    With $K$ and $D$ as in Theorem~\ref{thm:line}, let $x \in \Cl(K)$ have order $p^e$.
+    Then
+    \[
+        \min\bigl\{[B:K] \mid K \subseteq B \subseteq KF_p,\ [B:K] < \infty,\
+             j_{B/K}x = 0\bigr\} = p^e.
+    \]
+    The minimum is attained by adjoining $e$ lines in $R(K, D)$ with pairwise disjoint conductor supports.
+\end{theorem}
+
+\begin{theorem}[The elementary tower]
+    \label{thm:tower}
+    Let $B$ be any totally real number field.
+    For every number field $B'$ with $B \subseteq B' \subseteq BF_p$ there is a finite compositum $E$ of lines for which
+    \[
+        \ker\bigl(\Cl(B') \longrightarrow \Cl(B'E)\bigr)
+        = \Cl(B')[p^\infty].
+    \]
+    Moreover,
+    \[
+        \Pic(\OO_{BF_p})[p^\infty] = 0.
+    \]
+\end{theorem}
+
+The same $E$ works for every class at the specified stage $B'$.
+The stage can acquire new classes even when all primary classes of $B$ have already capitulated.
+We allow $E$ to depend on $B'$.
+
+\begin{example}
+    If $K$ is real quadratic, the nontrivial automorphism sends every class to its inverse by the norm to $\Q$.
+    Thus for a class $x$ of order $p$, Theorem~\ref{thm:line} gives a line killing exactly $\langle x\rangle$ in $\Cl(K)$.
+    If $\Cl(K)[p]$ has rank greater than one, each of its one-dimensional subspaces can be singled out in this way.
+\end{example}
+
+\subsection{Earlier principalization results}
+Gras studied principalization in extensions abelian over $\Q$, including the structure of the auxiliary Galois group.
+For a real abelian base of degree prime to $p$, see \cite[Corollaire~(0.3), \S2 and Remarque~(4.5)]{Gras}.
+His construction works with the elementary divisors of character components.
+For instance, suppose a generator of a cyclic summand of order $p^e$ capitulates in a cyclic extension of degree $p^e$ abelian over $\Q$.
+Taking the norm down to the degree-$p$ step shows that the $p^{e - 1}$-multiple of this generator capitulates there.
+Coprimality of $[K:\Q]$ to $p$ makes this step the compositum with a rational line.
+For a concrete example, the class group of $\Q(\sqrt{79})$ has order three.
+Gras \cite[\S5(i)]{Gras} used a cubic field of conductor $97$, and Kurihara \cite[Remark~A.3]{Kurihara} observed that the real cubic field of conductor seven also suffices.
+
+Kurihara \cite[Theorem~1.1]{Kurihara} proved the vanishing of the entire Picard group over $B\Q^{\mathrm{ab},+}$, where $\Q^{\mathrm{ab},+}$ denotes the maximal real abelian extension of $\Q$.
+Bosca \cite[\S B, Main Theorem and Corollary~1]{Bosca} treated a relative base.
+If an infinite place of $k$ splits completely in a finite extension $K/k$, he obtains a finite abelian extension of $k$, split at infinity, whose compositum with $K$ principalizes all ideals of $K$.
+The restriction to exponent $p$ in Theorem~\ref{thm:tower} matters because a generator obtained in a larger abelian field need not descend to the elementary tower.
+
+Theorem~\ref{thm:line} controls the kernel even when $p$ divides $[K:\Q]$.
+It leaves the number of conductor primes unrestricted.
+In a different direction, Gras \cite[Conjecture~1.2]{GrasQuestion} asks for principalization of the entire $p$-class group using a single prime conductor, allowing higher degrees.
+
+\subsection{Why two coefficients appear}
+Write $pI = \divi(\alpha)$ for a divisor $I$ representing $x$.
+In a cyclic extension $E/K$ of degree $p$, an element $\beta$ with norm $\alpha$ gives a candidate generator of $j_{E/K}I$.
+The norm alone allows the valuations of $\beta$ to be distributed unevenly over a split prime.
+If its divisor is invariant, then
+\[
+    p\divi(\beta) = j_{E/K}\divi(\alpha) = p j_{E/K}I,
+\]
+and cancellation in the divisor group gives a generator.
+We must arrange this invariance and control every other generator that can occur.
+
+Our device for doing so is a list of split primes at which we record residue exponents.
+The list stays fixed as the line changes.
+The principal relations give two maps with orthogonal images.
+One records the residues of elements with invariant divisor.
+The other records inertia on crossed characters and can be changed by varying the conductor of the line.
+Section~\ref{sec:iteration} arranges a relation on the second map that forces an equation on the first through two powers of $\pi = \zeta_p - 1$.
+
+Here is the reason for keeping the second coefficient.
+The joint residual readings distinguish the power classes of the norm marks.
+A subfield requires a coefficient fixed by the subgroup defining that subfield.
+If $p$ divides the subgroup order, taking fixed vectors need not preserve a surjection.
+For example, the augmentation $f[C_p] \to f$ is zero on fixed vectors.
+The second coefficient supplies a preimage on the generator itself.
+Consequently a generator coming from a subfield already has the required symmetry.
+
+\subsection{What the variation must accomplish}
+The following description anticipates the notation of Sections~\ref{sec:initial} and~\ref{sec:kernels}.
+One orbit of test primes records a vector in $A$ and the other orbits record a vector in a space $D'$.
+For a virtual lift $v$ of $x$ the two vectors have the form $(0, \bar{w})$.
+Let $W \colon A \to D'$ be the map $c \mapsto c\bar{w}$.
+The construction will give a $d$-dimensional space of reduced witnesses and inject it into
+\[
+    \ker W \times \im W \subseteq A \times D' .
+\]
+This target also has dimension $d$.
+Thus the readings $(0, \bar{w})$ occur, giving the desired class.
+For the exact kernel statement we also have to recover a coefficient $c$ from any witness whose first vector vanishes.
+Both facts will follow from a single congruence modulo $\pi^2$.
+
+The difficulty is to arrange this congruence by adjoining a field of degree only $p$.
+The freedom comes from allowing many prime factors in its conductor.
+We arrange these primes in pairs, then vary which pairs occur in the defining character.
+We first permit separate choices at the primes of $K$ above one rational prime.
+At the end we must make the same choice at every member of that fibre.
+
+\subsection{Organization of the proof}
+Sections~\ref{sec:marks} and~\ref{sec:ray} describe the norm marks and the two maps.
+Section~\ref{sec:initial} constructs a starting character and gives the first correction.
+The main arithmetic step is Proposition~\ref{prop:variation}.
+In brief, at order $n$ we can prescribe a change in the inertia map through any available length $n < a \le 2n + 1$, provided the new map agrees with the old one modulo $\pi^n$.
+The prime choices in Section~\ref{sec:helpers}, the degree calculation in Section~\ref{sec:degrees} and the simultaneous selection in Section~\ref{sec:variation} prove this assertion.
+
+A reader interested first in the deduction of the theorems can take Proposition~\ref{prop:variation} as given after Section~\ref{sec:initial}.
+Section~\ref{sec:iteration} applies it at increasing lengths.
+Section~\ref{sec:kernels} proves Theorems~\ref{thm:line} and~\ref{thm:degree}.
+The proof of Theorem~\ref{thm:tower} in Section~\ref{sec:descent} needs only the existence of a principalizing line over a Galois base.
+
+\section{Norms of elements with invariant divisor}
+\label{sec:marks}
+Let $\Div(B)$ be the free abelian group on the finite primes of a number field $B$.
+Write $\divi(a)$ for the principal divisor of $a \in B^\times$.
+We use $j$ and $N$ on divisors and on classes, and $N$ also for the field norm.
+For a Galois extension $E/B$ the identities
+\[
+    N j = [E:B], \qquad j N = \sum_{\delta \in \Gal(E/B)} \delta
+\]
+hold on divisors by the ramification and residue degree formulas.
+Extension on divisors is injective.
+
+\subsection{Power classes and the capitulation kernel}
+Write $[a]$ for the class of $a$ in $B^\times/B^{\times p}$.
+For a finite set $S$ of finite primes of $B$ define
+\[
+    W_S(B) =
+    \{[a] \mid \ord_v(a) \equiv 0 \pmod{p}\text{ for all }v \notin S\},
+    \qquad V_B = W_\varnothing(B).
+\]
+We suppress the argument $B$ when it is understood.
+We call the elements of $V_B$ \textbf{virtual classes}.
+For $[a] \in V_B$ write $\lambda_B([a])$ for the ideal class of $\divi(a)/p$.
+In particular,
+\begin{equation}
+    \label{eq:virtual}
+    0 \longrightarrow \OO_B^\times/\OO_B^{\times p}
+    \longrightarrow V_B \xrightarrow{\lambda_B} \Cl(B)[p] \longrightarrow 0
+\end{equation}
+is exact.
+Indeed, a class killed by $p$ gives a principal divisor on multiplication by $p$, and two choices of generator differ by a unit.
+The maps $\lambda_B$ commute with conjugation and norms since the norm of a principal divisor is the divisor of the norm.
+
+Let $E/B$ be cyclic of degree $p$.
+Call $\beta \in E^\times$ with invariant divisor a \textbf{witness}, and call $[N_{E/B}\beta]$ its \textbf{mark}.
+Multiplication by a scalar from $B^\times$ leaves the mark unchanged.
+Write $P_{E/B}$ for the subgroup of marks.
+
+\begin{lemma}
+    \label{lem:marks}
+    We have $\ker j_{E/B} = \lambda_B(P_{E/B} \cap V_B)$.
+    For any extension $K/B$ of totally real fields, restriction on $p$th power classes is injective.
+\end{lemma}
+
+\begin{proof}
+    If $j I = \divi(\beta)$, then $\beta$ is a witness and $\divi(N\beta) = pI$.
+    Conversely, for a witness with $\divi(N\beta) = pI$ we have $p\divi(\beta) = pj I$.
+    This proves the first assertion.
+    For the second, if $u \in K$ satisfies $u^p \in B$, every embedding of $K$ fixing $B$ sends $u$ to the same real root.
+    Thus $u \in B$.
+\end{proof}
+
+\begin{lemma}
+    \label{lem:units}
+    Let $B$ be totally real of degree $d_B$ and write $C_S = \Cl(B)/\langle S\rangle$, where $\langle S\rangle$ is generated by the classes of the primes of $S$.
+    There is an exact sequence
+    \[
+        0 \longrightarrow \OO_{B, S}^\times/(\OO_{B, S}^\times)^p
+        \longrightarrow W_S(B) \longrightarrow C_S[p] \longrightarrow 0.
+    \]
+    In particular $\dim_f W_S(B) = d_B - 1 + |S| + \dim_f C_S[p]$.
+    If $S$ generates $\Cl(B)/p\Cl(B)$, then for every finite set $U$ disjoint from $S$, valuation gives an isomorphism
+    \[
+        W_{S \cup U}(B)/W_S(B) \simeq f[U].
+    \]
+\end{lemma}
+
+\begin{proof}
+    Divide the divisor away from $S$ by $p$ and take its class modulo $S$.
+    An element of $C_S[p]$ has a representative whose $p$-multiple is principal away from $S$, and a trivial image permits removal of that exterior divisor by a $p$th power.
+    This proves exactness.
+    Use the $S$-unit theorem \cite[Theorem~5.11]{MilneANT} and the absence of $p$-torsion in the units.
+    Under the generation hypothesis both $C_S$ and $C_{S \cup U}$ have order prime to $p$.
+    The valuation map on the quotient is injective and its two spaces have the same dimension.
+\end{proof}
+
+\subsection{Rational lines and the choice of primes}
+We use arithmetic Frobenius throughout.
+Let $G_B$ denote the absolute Galois group of $B$.
+For a character $\xi$ of $G_B$ the value $\xi_v(a)$ on a local element means evaluation on its local Artin symbol.
+At an unramified prime the character of a uniformizer is its Frobenius value.
+The sum of the local readings on a principal idèle is zero.
+We use the compatibility of global and local reciprocity with norms and conjugation \cite[Chapters~III, V and VII]{MilneCFT}.
+Real places make no contribution to characters of odd order.
+
+\begin{lemma}
+    \label{lem:line}
+    A finite compositum of distinct $P_q$ has Galois group the product of the cyclic groups of order $p$.
+    At $q$ its inertia group is the corresponding factor.
+    In particular $K \cap R(K, D) = \Q$.
+\end{lemma}
+
+\begin{proof}
+    The group of $\Q(\mu_q)/\Q$ is cyclic of order $q - 1$.
+    The prime $q$ is totally ramified and the extension is unramified at the other finite primes.
+    In the compositum, inertia at $q$ therefore maps onto the $q$-factor and trivially to the others.
+    These subgroups generate the product.
+    For eligible $q$ the field $K$ is unramified there.
+    Thus every such inertia group acts trivially on the intersection, giving the assertion on passing to the union.
+\end{proof}
+
+A line in a finite coordinate product is cut out by a nonzero sum of rational characters of the individual factors.
+The primes with nonzero coefficient form its \textbf{conductor support}.
+Every line is totally real since $p$ is odd.
+For a disjoint line $L$ we identify $\Gal(KL/\Q)$ with the direct product of $G = \Gal(K/\Q)$ and $\Gal(L/\Q)$.
+The action of $G$ on the compositum always fixes $L$ pointwise.
+
+\begin{lemma}[Primes with one specified Frobenius]
+    \label{lem:prime}
+    In a finite abelian extension of number fields $U/P$, any element of $\Gal(U/P)$ is the arithmetic Frobenius of an unramified prime of $P$ of absolute degree one, away from any prescribed finite set of rational primes.
+\end{lemma}
+
+\begin{proof}
+    The primes with the given symbol have positive Dirichlet density by \cite[V, Theorem~3.23]{MilneCFT}.
+    Those of higher residue degree have convergent reciprocal norm sum, bounded by $[P:\Q]\sum_q q^{-2}$ over rational primes $q$.
+\end{proof}
+
+We often need to prescribe a power residue at the same prime.
+The following observation explains the use of totally real fields in those choices.
+
+\begin{lemma}[Combining a residue prescription with an abelian prescription]
+    \label{lem:kummer}
+    Let $K_0$ be totally real and let $P/K_0$ be finite Galois with $\mu_p \subseteq P$ and complex conjugation $c$ central in $\Gal(P/K_0)$.
+    The map on $p$th power classes from $K_0$ to $P$ is injective.
+    Let $U/P$ be finite abelian, stable under $c$, which acts trivially on $\Gal(U/P)$.
+    Fix a finite-dimensional subspace $X \subseteq K_0^\times/K_0^{\times p}$, an identification $\mu_p \simeq f$ and a functional $\ell \in X^*$.
+    At one absolute degree-one prime of $P$ we can prescribe both the Frobenius in $U/P$ and the power residue functional $\ell$, avoiding any finite set of primes.
+\end{lemma}
+
+\begin{proof}
+    If $a \in K_0^\times$ has a $p$th root in $P$, it has its real root there since $\mu_p \subseteq P$.
+    Centrality of $c$ implies that all the conjugates of this root over $K_0$ are real, so they coincide.
+    Kummer duality \cite[Theorem~5.30]{MilneFT} therefore identifies $\Gal(P(\sqrt[p]{X})/P)$ with $\Hom(X, \mu_p)$.
+    Complex conjugation acts on this group by inversion.
+    Its common quotient with $\Gal(U/P)$ coming from the intersection is trivial, since it has odd order and both actions agree there.
+    Apply Lemma~\ref{lem:prime} to the compositum, prescribing the two components independently.
+
+    Avoid $p$ and the supports of representatives of a basis of $X$.
+    For $[a] \in X$ take a representative that is a unit there, for example a product of the chosen basis representatives.
+    At the resulting prime of norm $q$ the value on $[a]$ is the image of $\bar{a}^{(q-1)/p}$, using reduction on $\mu_p$ to identify the roots of unity.
+    Indeed the Frobenius on a chosen root of $a$ is its $q$th power modulo the prime.
+    This also explains the sign of the formula.
+\end{proof}
+
+In applications $P$ is often normal over $\Q$.
+An unramified degree-one prime then lies above a rational prime splitting completely in $P$.
+When a prescription is made in a field stable under a group action we select the prime and its prolongation together, and transport them by the indicated automorphisms.
+We do not make independent choices at the other points of its orbit.
+
+\subsection{The coefficient ring}
+Fix a primitive $p$th root $\zeta_p$ and write
+\[
+    O = \Z_{(p)}[\zeta_p], \qquad \pi = \zeta_p - 1, \qquad
+    O_a = O/\pi^a O, \qquad M = \Q(\zeta_p).
+\]
+Here $O$ is a discrete valuation ring with fraction field $M$ and residue field $f$.
+Indeed, reduction of the cyclotomic polynomial modulo $p$ gives $(X - 1)^{p - 1}$, so the finite integral extension of $\Z_{(p)}$ has just one maximal ideal.
+The identity $p = \prod_{i = 1}^{p - 1}(1 - \zeta_p^i)$ shows that $p$ is a unit times $\pi^{p - 1}$.
+Thus the maximal ideal is generated by $\pi$, proving the assertion.
+We normalize $v_\pi(\pi) = 1$.
+A bar on an integral vector or matrix means reduction modulo $\pi$.
+In particular $O_2$ contains a canonical copy of $f$, given by the integers, since $p$ is odd.
+
+For a finite set $I$ we identify a free module on $I$ with its coordinate vectors.
+We use the standard dot product in this basis to identify it with its dual.
+Group actions permuting the basis preserve the product.
+Dual actions are contragredient.
+In particular the action on $O[G]$ is $(g z)_h = z_{g^{-1}h}$.
+All Galois characters and crossed maps considered below are continuous, with finite discrete targets at each finite length.
+A congruence through length $a$ means equality modulo $\pi^a$.
+The digit of order $s$ of a difference divisible by $\pi^s$ is its image in $\pi^s O/\pi^{s + 1} O \simeq f$.
+
+\section{Crossed characters and an integral ray presentation}
+\label{sec:ray}
+We need to lift characters through several powers of $\pi$ while retaining specific values on inertia.
+The orders of the residue groups place a limit on this lifting.
+We first keep track of the principal relations alone, then impose the residue orders.
+The result is a single free lattice whose dual gives the required characters at every available precision.
+
+\subsection{Prescribing local characters}
+
+We use arithmetic reciprocity throughout.
+If $v$ is a finite place, let $\kappa(v)$ be its residue field and let $U_v^1$ be the principal units.
+The following observation applies even when some of the prescribed characters are zero on the entire local group.
+
+\begin{lemma}
+    \label{lem:ray}
+    Let $A_0$ and $J_0$ be disjoint finite sets of finite places of a number field $F$, with $A_0$ generating $\Cl(F)/p\Cl(F)$.
+    Prescribe continuous characters into a finite abelian $p$-group on $F_v^\times$ for $v \in A_0$ and on the local units for $v \in J_0$, all trivial on $U_v^1$.
+    They extend to a character of $G_F$ unramified outside $A_0 \cup J_0$ if and only if their sum vanishes on the group of $A_0$-units.
+    The extension is then unique.
+\end{lemma}
+
+\begin{proof}
+    Take the ordinary ray class group of squarefree modulus $A_0 \cup J_0$.
+    The archimedean places contribute no characters of odd order.
+    By reciprocity and the existence theorem \cite[V.3.5--3.7 and VII.8.1]{MilneCFT}, we can work with characters of this group.
+    Map the product of the prescribed domains modulo principal units into the group by matching a tuple with $c \in F^\times$ by approximation and taking the class of
+    \[
+        -\divi_{\mathrm{out}}(c),
+    \]
+    where the subscript omits all places of the modulus.
+    The minus sign comes from dividing the local idèle by the matching principal idèle.
+    The kernel consists exactly of the tuples of $A_0$-units, since a ray-principal exterior divisor can be removed from $c$ without changing its tuple.
+    The cokernel is $\Cl(F)/\langle A_0\rangle$.
+    Indeed a divisor away from the modulus whose ordinary class is generated by $A_0$ differs from an $A_0$-divisor by a principal divisor with zero valuations on $J_0$.
+    The cokernel therefore has order $h$ prime to $p$.
+    A character $\lambda$ on the image extends uniquely by the rule $c \mapsto h^{-1}\lambda(hc)$, using the inverse of multiplication by $h$ on the target.
+\end{proof}
+
+\subsection{The first digit}
+
+Here $K$ can be any totally real field of degree $d$.
+Let $\xi \colon G_K \to f$ be a continuous nonzero character, let $E$ be the fixed field of $\ker \xi$, and write $\Delta = \Gal(E/K) = \langle \sigma\rangle$ with $\xi(\sigma) = 1$.
+Suppose its ramified set $S$ is nonempty and tame.
+Let $R$ be a finite set of finite places split in $E/K$, and write $S' = S \cup R$.
+We require zero on the full local groups at $R$.
+Define
+\[
+    Q = \{b \in W_{S'} : \xi_v(b) = 0 \text{ for every } v \in S\}.
+\]
+Here and below $\xi_v$ on multiplicative elements includes the value on a uniformizer.
+
+Let $N \ge 1$ and choose a finite set $J$ of \textbf{tests} disjoint from $S'$, split in $E/K$, such that
+\begin{equation}
+    \label{eq:test-depth}
+    (p - 1)e_v \ge N, \qquad e_v = v_p(\#\kappa(v) - 1) \quad (v \in J).
+\end{equation}
+For each $v \in J$ fix a generator of the $p$-part of $\kappa(v)^\times$.
+The exponent of the $p$-component in this generator defines a logarithm on units with values in $\Z/p^{e_v}\Z$.
+Its reduction modulo $p$ reads a power class with valuation divisible by $p$, after multiplying a representative by a $p$th power to make it a unit.
+Require that the resulting $\log_J \colon W_{S'} \to f[J]$ be injective on $Q$.
+Suitable supplementary tests can always be found away from finite exclusions.
+Indeed $E(\mu_{p^N})/K$ is abelian and the power classes of $K$ inject there by Lemma~\ref{lem:kummer}.
+Apply that lemma to a basis of the dual of $Q$, using one prime for each functional.
+Choose the primes away from ramification and the supports of a fixed set of representatives.
+Their contractions to $K$ split in $E(\mu_{p^N})/K$ by normality and residue degree one, and their residue sizes are $1$ modulo $p^N$.
+Changing generators permits any nonzero rescaling of the resulting functionals.
+
+For $1 \le a \le N$ let $Z_a$ be the $O_a$-module of continuous \textbf{crossed columns}
+\[
+    z \colon G_K \longrightarrow O_a, \qquad
+    z(st) = z(s) + \zeta_p^{\xi(s)} z(t)
+\]
+that are unramified off $S \cup J$, factor through $\xi$ on each decomposition group at $S$, and vanish on each decomposition group at $R$.
+These conditions are independent of prolongations.
+In fact
+\begin{equation}
+    \label{eq:crossed-conjugation}
+    z(sts^{-1}) = \zeta_p^{\xi(s)}z(t) + (1 - \zeta_p^{\xi(t)})z(s).
+\end{equation}
+Define $u(t) = (\zeta_p^t - 1)/\pi$ for $t \in f$, performing the division in $O$ before reduction.
+Since $u(1) = 1$, the local condition at $S$ says precisely that $z$ is a scalar multiple of $u(\xi)$ there.
+We call the scalar at such a place the \textbf{slope} of $z$.
+The \textbf{defining column} $u(\xi)$ globally splits off by evaluation at any element of $\xi$-value one.
+Write
+\[
+    V_a = Z_a/O_a u(\xi), \qquad H_a \colon V_a \longrightarrow O_a[J]
+\]
+for the quotient and its \textbf{inertia map}.
+To define $H_a$, choose a prolongation at each test and evaluate on an inertia element $\iota_v$ representing the local Artin image of a unit lifting the chosen generator.
+Such a choice exists since local units map onto abelianized inertia.
+The restriction of $z$ to this local group is additive and kills principal units, so this choice works at every length.
+Conversely, any previously fixed inertia element giving a nonzero value under some tame order-$p$ character determines a generator in the residue $p$-part, since this group is cyclic.
+
+\begin{lemma}
+    \label{lem:first-space}
+    Let $j = |J|$ and $k = d + |R|$.
+    Then
+    \[
+        \dim_f Z_1 = j - k + 1, \qquad
+        \im H_1 = (\log_J Q)^\perp .
+    \]
+    If $S'$ generates $\Cl(K)/p\Cl(K)$, the local slopes at $S$ and the inertia values at $J$ identify $Z_1$ with $\Lambda(W_{S'})^\perp$, where
+    \[
+        \Lambda(b) = ((\xi_v(b))_{v \in S}, \log_J b).
+    \]
+\end{lemma}
+
+\begin{proof}
+    Let $D_{\mathrm{out}}$ be the free divisor group off $S' \cup J$ and $C_K = \Cl(K)/\langle S'\rangle$.
+    At length one the crossed law is additive.
+    Define $P$ as the quotient of
+    \[
+        D_{\mathrm{out}}/pD_{\mathrm{out}} \oplus f[S] \oplus f[J]
+    \]
+    by the tuples $(\divi_{\mathrm{out}} b, \xi_S(b), \log_J b)$ for $b \in K^\times$ a unit on $J$.
+    Then $\Hom_f(P, f) = Z_1$.
+    Indeed an unramified local character is specified by its value on the prime, a slope at $S$ by its value at $\xi_v = 1$, and a character on units at $J$ by its value on the residue generator.
+    In the ray class presentation a pair of an exterior divisor $I$ and a local tuple matched by $b$ represents $I - \divi_{\mathrm{out}} b$, as in Lemma~\ref{lem:ray}.
+    Thus principal pairs give exactly these relations after imposing our local conditions.
+
+    We have an exact sequence
+    \[
+        0 \longrightarrow (f[S] \oplus f[J])/\Lambda(W_{S'})
+        \longrightarrow P \longrightarrow C_K/p C_K \longrightarrow 0 .
+    \]
+    For the left term, vanishing of the exterior component modulo $p$ means precisely that the representative belongs to $W_{S'}$ modulo powers.
+    Approximation makes any such representative a unit on $J$ by a single $p$th power.
+    For the right term, removing the local components leaves ordinary classes modulo $S'$ and $p$, since representatives can be moved off $J$.
+
+    Detection makes $\Lambda$ injective.
+    Dividing exterior divisors by $p$ maps $W_{S'}$ onto $C_K[p]$, with kernel the $S'$-units modulo their $p$th powers.
+    Indeed a divisor whose class is killed by $p$ modulo $S'$ becomes principal off $S'$ on multiplication by $p$.
+    By Lemma~\ref{lem:units} we obtain
+    \[
+        \dim_f W_{S'} = d - 1 + |S'| + \dim_f C_K[p].
+    \]
+    Since $\dim_f C_K[p] = \dim_f C_K/p C_K$, the asserted dimension follows.
+    The kernel of $f[J] \to P$ is $\log_J Q$.
+    Duality gives the inertia assertion, as $u(\xi)$ has zero test inertia.
+    If $C_K/p C_K = 0$, the whole dual is read on $S$ and $J$.
+\end{proof}
+
+\subsection{The integral presentation}
+
+Write a subscript $(p)$ for tensoring an abelian group with $\Z_{(p)}$.
+Let $Y$ be the localization of the group of elements of $E^\times$ with $\Delta$-invariant divisor off $S'$, modulo $K^\times$.
+We call its elements \textbf{witnesses}.
+For $R = \varnothing$ the invariance is automatic also over $S$ by total ramification.
+Let $\mathcal{D} = O[J]$, with basis $e(v)$, and let
+\[
+    L_J = \bigoplus_{v \in J} p^{e_v} O e(v) \subseteq \pi^N \mathcal{D} .
+\]
+At a test $v$ let $w_0$ be the place of $E$ determined by our prolongation and write $w_i = \sigma^i w_0$.
+Use the residue identifications with $\kappa(v)$ at all $w_i$.
+For a witness represented by $b \in E^\times$ the valuations over each $v$ are equal.
+Multiplication by a base scalar makes $b$ a unit above all tests.
+Define the \textbf{weighted logarithm} by
+\begin{equation}
+    \label{eq:weighted-log}
+    w(b)_v = \sum_{i = 0}^{p - 1} \zeta_p^i \log_{w_i}(b)
+        \quad \text{in } O/p^{e_v}O .
+\end{equation}
+The diagonal contribution of a base unit vanishes, so this extends to $Y$ by localization.
+The group sum $1 + \sigma + \cdots + \sigma^{p - 1}$ on $E^\times/K^\times$ is zero.
+Thus the action of $\sigma$ as $\zeta_p$ makes $Y$ an $O$-module, and $w$ is $O$-linear.
+
+\begin{proposition}
+    \label{prop:ray}
+    Let $j = |J|$ and $k = d + |R|$, as in Lemma~\ref{lem:first-space}.
+    There is an exact sequence
+    \begin{equation}
+        \label{eq:ray-sequence}
+        0 \longrightarrow Y \xrightarrow{y} \mathcal{D}
+        \xrightarrow{i} Z \longrightarrow C \longrightarrow 0
+    \end{equation}
+    with $C$ finite, $Y$ and $Z$ free over $O$ of ranks $k$ and $j - k$, respectively, and $y$ lifting $w$ modulo $L_J$.
+    For $1 \le a \le N$ we have compatible identifications
+    \[
+        V_a \simeq Z^\vee/\pi^a Z^\vee, \qquad H_a = i^\vee \bmod \pi^a ,
+    \]
+    using the test basis to identify $\mathcal{D}^\vee$ with $\mathcal{D}$.
+    In particular $Z_a$ is free of rank $j - k + 1$ over $O_a$, and reduction to every shorter length is onto for both $Z_a$ and $V_a$.
+    The map $y$ stays injective under reduction and its image annihilates the inertia map at every available length.
+
+    When $R = \varnothing$, $y \bmod \pi$ reads the norm mark by $\log_J$.
+    If $K/\Q$ is Galois and $E = KL$ for a disjoint rational line $L$, the sequence \eqref{eq:ray-sequence} and the identifications of $V_a$ and $H_a$ are equivariant for the action of $G$ fixing $L$, provided the sets are stable and the tests form free $G$-orbits with transported choices.
+\end{proposition}
+
+\begin{proof}
+    \emph{Restriction.}
+    Let $X$ be the $p$-part of the following quotient of the ordinary ray class group of $E$.
+    Take squarefree modulus above $J$ and divide by the classes of primes above $S'$ and of invariant exterior divisors.
+    The exterior divisors here are supported off $S' \cup J$.
+    The group sum $1 + \sigma + \cdots + \sigma^{p - 1}$ kills $X$, so $X$ too is an $O$-module.
+    We claim that restriction induces
+    \begin{equation}
+        \label{eq:restriction}
+        V_a \simeq \Hom_O(X, O_a).
+    \end{equation}
+    The restriction of a crossed column to $G_E$ is additive, is trivial on the full groups above $S'$ and is unramified off $J$.
+    It is tame at the tests.
+    By \eqref{eq:crossed-conjugation}, conjugation by a lift of $\sigma$ multiplies its values by $\zeta_p$.
+    This kills the invariant sums on split exterior orbits.
+    At an inert exterior prime an arithmetic Frobenius lift $t$ downstairs gives an upstairs Frobenius $t^p$ with
+    \[
+        z(t^p) = \left(\sum_{i = 0}^{p - 1}\zeta_p^{i\xi(t)}\right)z(t) = 0 .
+    \]
+    This last check is needed because equivariance alone would allow an inert prime to have a value killed by $\pi$.
+
+    Conversely, by ray reciprocity an $O$-map on $X$ gives a character $\lambda$ of $G_E$ with the stated conjugation law.
+    Choose $s$ above $\sigma$ in a decomposition group at some place of $S$.
+    Then $\lambda(s^p) = 0$.
+    Define $z(hs^i) = \lambda(h)$ for $h \in G_E$ and $0 \le i < p$.
+    Multiplying two such normal forms gives the crossed law because conjugation by $s^i$ multiplies the character by $\zeta_p^i$ and the possible extra $s^p$ contributes zero.
+    On a decomposition group at $S$ the kernel of $\xi$ is killed, and the other local conditions follow by restriction to $G_E$.
+    The kernel of restriction consists of crossed maps on $\Delta$, determined by their value at $\sigma$, hence precisely the multiples of $u(\xi)$.
+    This proves \eqref{eq:restriction}.
+
+    \emph{The exterior relations.}
+    Let $\mathcal{P}$ be the group of divisors of $E$ off $S'$ and define
+    \[
+        \partial \colon (E^\times/K^\times)_{(p)}
+        \longrightarrow (\mathcal{P}/\mathcal{P}^\Delta)_{(p)}
+    \]
+    by principal divisors.
+    Each split orbit contributes one free $O$ to the target, since
+    $\Z_{(p)}[\Delta]/(1 + \cdots + \sigma^{p - 1}) \simeq O$.
+    Inert primes contribute zero.
+    The cokernel $C$ is finite by class group finiteness and the kernel is $Y$.
+
+    Write $U_E$ and $U_K$ for the $S'$-unit groups of $E$ and $K$, using all places above $S'$ in $E$.
+    The relative quotient $E^\times/K^\times$ is torsion free.
+    Indeed if $b^m \in K^\times$ for $m > 0$, then $\sigma b/b$ is a root of unity in the totally real field $E$.
+    Its norm is one, forcing $\sigma b/b = 1$ since $p$ is odd.
+    The group $(U_E/U_K)_{(p)}$ embeds in $Y$ and contains $h_K Y$ for $h_K = |\Cl(K)|$.
+    To see the latter assertion, off $S'$ every invariant divisor extends from $K$, and multiplying by $h_K$ allows its removal by a base scalar.
+    The $S$-unit theorem \cite[Theorem~5.11]{MilneANT} gives the difference of ranks
+    \[
+        (pd - 1 + |S| + p|R|) - (d - 1 + |S| + |R|) = (p - 1)k .
+    \]
+    Thus $Y$ is finitely generated and torsion free over $O$, since every nonzero element of $O$ divides a nonzero integer.
+    It is free of rank $k$.
+
+    Choose a finitely generated $O$-submodule $F$ of the exterior target, supported off $J$ and mapping onto $C$.
+    Representatives of generators can be moved off $J$ by approximation in $E$.
+    In the equivariant case include their $G$-translates.
+    Let $U = \partial^{-1}(F)$, so
+    \[
+        0 \longrightarrow Y \longrightarrow U
+        \xrightarrow{\partial} F \longrightarrow C \longrightarrow 0 .
+    \]
+    Both $F$ and $\partial U$ are free of the same finite rank, and $U$ is free of rank $\rank_O F + k$.
+    The valuations of an element of $U$ are constant on each test fibre after clearing a denominator prime to $p$.
+    Thus \eqref{eq:weighted-log} defines $w \colon U \to \mathcal{D}/L_J$ as well.
+
+    \emph{The principal matrix.}
+    We obtain the presentation
+    \begin{equation}
+        \label{eq:ray-matrix}
+        X \simeq (F \oplus \mathcal{D}/L_J)/(\partial, w)U .
+    \end{equation}
+    First use all exterior divisors off $S' \cup J$ and all residue tuples upstairs.
+    A divisor and tuple represent the divisor minus the exterior divisor of an element matching the tuple.
+    The relations are principal pairs, since the discrepancy of a ray-principal divisor can be absorbed into the matching element.
+    After quotienting by invariant exterior divisors, diagonal residues vanish by approximation in $K$.
+    On localization, the residues above $v$ modulo the diagonal become
+    \[
+        (\Z/p^{e_v}\Z)[\Delta]/(1 + \cdots + \sigma^{p - 1})
+        \simeq O/p^{e_v}O
+    \]
+    by the weights in \eqref{eq:weighted-log}.
+    The class of the generator at $w_0$ is the image of $e(v)$, with positive local Artin sign.
+    Consequently the map from $\mathcal{D}$ to $X$ is dual to evaluation on the chosen test inertia under \eqref{eq:restriction}.
+
+    To restrict the exterior component to $F$, subtract a representative in $F$ of its image in $C$.
+    The difference is $\partial b$ and has zero component at every test, so $b$ can be represented by a unit there after clearing denominators and adjusting by a base scalar.
+    Its principal pair transfers the difference to the residue summand.
+    Conversely every relation with exterior component in $F$ comes from $U$ by definition.
+    This proves \eqref{eq:ray-matrix}.
+
+    Choose an $O$-linear lift $\widetilde{w} \colon U \to \mathcal{D}$ and define
+    \[
+        Z = (F \oplus \mathcal{D})/(\partial, \widetilde{w})U ,
+        \qquad i \colon \mathcal{D} \longrightarrow Z
+    \]
+    by the inclusion of the second summand followed by the quotient.
+    Thus $X \simeq Z/i(L_J)$.
+    Since $L_J \subseteq \pi^N \mathcal{D}$, the reduction of $Z$ at length one has dimension $j - k$ by \eqref{eq:restriction} and Lemma~\ref{lem:first-space}.
+    The reduced matrix $(\partial, \widetilde{w})$ has rank
+    \[
+        \rank_O F + j - (j - k) = \rank_O U .
+    \]
+    Complete its columns to a basis modulo $\pi$ and lift the complementary vectors.
+    The determinant is a unit, proving split injectivity over $O$ and freeness of $Z$.
+    In particular $\ker i = \widetilde{w}(Y)$ and $y = \widetilde{w}|_Y$ is injective.
+    Projection onto the exterior summand identifies $Z/\im i$ with $F/\partial U = C$.
+    Since $\im i$ is free, $y$ stays injective after reduction.
+
+    For $a \le N$ the equality $Z/\pi^a Z \simeq X/\pi^a X$ now gives the asserted duality, compatibility and lifting.
+    When $R = \varnothing$, reduction of $y$ gives the test logs of the norm because every weight in \eqref{eq:weighted-log} reduces to one.
+    The norm lies in $Q$ modulo powers.
+    Its valuations off $S$ are multiples of $p$ by invariance, and it is a local norm at $S$.
+
+    \emph{Equivariance.}
+    For the disjoint rational compositum the action fixing $L$ commutes with $\sigma$.
+    Transport $w_0$ and the generator from one representative per free test orbit.
+    This makes $w$ equivariant.
+    Lift each representative coordinate of $w$ on an ordinary $O$-basis of $U$ and define the other coordinates by translation.
+    This gives the required equivariant $\widetilde{w}$.
+    The action on $V_a$ agrees with the dual action by naturality of Artin reciprocity.
+    Indeed two absolute lifts acting identically on $E$ differ by an element of $G_E$, whose conjugation acts trivially after restriction.
+    The representative test inertia and its prolongation can be kept fixed when changing the rational line, provided the test still splits.
+    For each new line the chosen prolongation determines its own $w_0$.
+    The translated coordinates then use the action fixing that line.
+\end{proof}
+
+\subsection{Exact norms and a two-digit pairing}
+
+The reduction of the kernel $Y$ of $\partial$ can be smaller than the kernel of the reduced map.
+The latter gives a useful source of exact norms.
+
+\begin{lemma}
+    \label{lem:norm}
+    Each $a \in K^\times$ with $[a] \in Q$ is a norm of an element of $E^\times$.
+    This conclusion requires no given tests.
+\end{lemma}
+
+\begin{proof}
+    Choose detecting split tests at length one.
+    By Lemma~\ref{lem:first-space} and Proposition~\ref{prop:ray},
+    \[
+        \ker(i \bmod \pi) = (\im H_1)^\perp = \log_J Q .
+    \]
+    Hence $(0, \log_J a)$ is in the image of the principal matrix modulo $\pi$.
+    Lift a preimage to $U$, clear a denominator $l$ prime to $p$ and choose a representative $b \in E^\times$ that is a unit at the tests.
+    Thus $\partial b \in \pi F$ and $w(b) \bmod \pi = l\log_J a$.
+    The norm of $b$ has valuations divisible by $p$ off $S'$.
+    At an inert prime this follows from the residue degree.
+    On a split orbit the sum of valuations modulo $p$ kills the diagonal and all $(\sigma - 1)$-differences, so it kills $\pi F$.
+    Hence the norm class belongs to $Q$, and its test logarithm is $l\log_J a$ by \eqref{eq:weighted-log}.
+    Detection gives $N_{E/K} b = a^l c^p$ for some $c \in K^\times$.
+    Choose integers $u, v$ with $lu + pv = 1$.
+    Then $N_{E/K}((b/c)^u a^v) = a$.
+\end{proof}
+
+For additive characters define
+\[
+    (\xi \wedge \eta)(s, t) = \xi(s)\eta(t) - \eta(s)\xi(t).
+\]
+An alternating defect leads to a signed local sum.
+The order of its two arguments matters in the prime construction.
+
+\begin{lemma}
+    \label{lem:primitive}
+    Let $\eta \colon G_K \to f$ be a continuous character, zero at $R$ and proportional to $\xi$ on each full local group at $S$.
+    Suppose its ramification outside $S$ is tame and split in $E$.
+    There exists a continuous $z \colon G_K \to f$ satisfying
+    \[
+        z(st) - z(s) - z(t) = \tfrac{1}{2}(\xi \wedge \eta)(s, t).
+    \]
+    For fixed prolongations $z$ restricts to local characters $z_v$.
+    For $[a] \in Q$ choose $\beta$ with $N_{E/K}\beta = a$ by Lemma~\ref{lem:norm}.
+    Let $\omega = \prod_{i = 0}^{p - 1}(\sigma^{-i}\beta)^i$.
+    Then
+    \begin{equation}
+        \label{eq:wedge-value}
+        C(\xi \wedge \eta)(a) := \sum_v z_v(a)
+        = -\sum_{v \text{ split in } E} \eta_v(\omega).
+    \end{equation}
+    At a split place evaluate $\omega$ in the completion given by the prolongation.
+    The sum is independent of $z$ and, if both characters kill $a$ locally everywhere, of all prolongations.
+\end{lemma}
+
+\begin{proof}
+    Take new detecting tests at length two, including every ramified place of $\eta$ outside $S$.
+    At each required place tame ramification implies $p \mid \#\kappa(v) - 1$, which suffices for \eqref{eq:test-depth} since $p - 1 \ge 2$.
+    The supplementary tests can avoid any further finite list.
+    For this choice $\eta \in Z_1$.
+    By Proposition~\ref{prop:ray} lift it to $\eta + \pi b$ in $Z_2$, using $O_2 = f[\pi]/(\pi^2)$.
+    The coefficient of $\pi$ in the crossed law gives
+    \[
+        b(st) - b(s) - b(t) = \xi(s)\eta(t).
+    \]
+    Thus $z = b - \xi\eta/2$, with pointwise product, has the required defect.
+
+    The wedge vanishes on every local group.
+    Indeed at a nonsplit unramified place both characters are unramified, and at the other places this follows from the hypotheses.
+    Two choices of $z$ differ by a global character, so principal reciprocity proves independence.
+    All sums are finite since the continuous functions factor through a finite quotient and the arguments are units almost everywhere.
+    Changing a prolongation conjugates local elements, and
+    \[
+        z(sts^{-1}) - z(t) = (\xi \wedge \eta)(s, t).
+    \]
+    This proves the assertion about local zeros.
+
+    The restriction of $z$ to $G_E$ is additive.
+    Apply principal reciprocity upstairs to $\beta$.
+    Over each nonsplit $v$ the contribution equals $z_v(a)$ by norm compatibility \cite[III.3.2]{MilneCFT}.
+    At a split place transport the completion at $w_i = \sigma^i w_0$ back to $w_0$.
+    Conjugation by a lift of $\sigma^i$ adds $i\eta$ on $G_E$.
+    The contribution of $w_i$ is therefore
+    \[
+        z_v(\sigma^{-i}\beta) + i\eta_v(\sigma^{-i}\beta).
+    \]
+    Summing over the fibre gives $z_v(a) + \eta_v(\omega)$, proving \eqref{eq:wedge-value}.
+\end{proof}
+
+Adding the functions $z$ gives additivity on sums of these wedges.
+In particular the sum reverses sign when the two arguments are interchanged, whenever both orders are defined.
+The auxiliary tests used here serve only to construct the function $z$.
+They do not change the tests used to read inertia in the main construction.
+
+\section{The initial character and the first correction}
+\label{sec:initial}
+There are two reasons to begin with pairs of conductor primes.
+A difference of two elements with the same reference divisor gives a copy of the regular representation in the local kernel.
+The cancellation of the local characters across the pair also partitions the ramification into translates.
+We use the partition to correct the second digit of inertia even when $p$ divides $|G|$.
+
+\subsection{Choosing both directions of a link}
+\label{subsec:links}
+We work over the Galois base $K$ of Theorem~\ref{thm:line} and write $e_g$ for the group basis of $A = f[G]$.
+Here $V = V_K$ denotes the space of virtual classes, and the subscript in $V_a$ denotes a length.
+On additive characters $\tau$ of $G_K$ we use $(g\tau)(t) = \tau(s_g^{-1} t s_g)$ for any lift $s_g$ of $g$.
+This action is independent of the lift.
+Fix a finite union $D_0$ of full fibres of places of $K$, including the fibres over $D$.
+Fix one or more \textbf{reference primes} $\mathfrak{b} \in D_0$ over rational primes $r \notin D$ split completely in $K(\mu_p)$.
+For a reference $\mathfrak{b}$ we seek a prime $\mathfrak{h}$ over a new rational prime $h_0$ split completely in $K(\mu_p)$, together with an element $\alpha \in K^\times$ satisfying
+\begin{equation}
+    \label{eq:prime-section}
+    \divi(\alpha) \equiv \mathfrak{h} - \mathfrak{b} \pmod{p}.
+\end{equation}
+We also choose a nonzero rational $f$-character $\gamma$ of conductor $h_0$.
+Index these choices by $i$, with reference $\mathfrak{b}_i$, and define
+\[
+    L_i(e_g) = [g\alpha_i], \qquad
+    R_i(a)_g = (\gamma_i|_{G_K})_{g\mathfrak{h}_i}(a),
+    \qquad D_i = R_i L_i .
+\]
+Here $L_i$ maps $A$ to $K^\times/K^{\times p}$, and $R_i$ maps in the opposite direction, using the full local character.
+Both are $A$-linear.
+We call $R_i L_j$ for $i \ne j$ a \textbf{link}.
+
+\begin{lemma}
+    \label{lem:links}
+    For a new index $j$ with prescribed reference, one may specify both $R_i L_j$ and $R_j L_i$ arbitrarily in $\End_A(A)$ for each earlier $i$, while requiring $R_j(W_{D_0}) = 0$.
+    The new rational prime can avoid any finite list.
+    At $\mathfrak{b}_j$ the element $\alpha_j$ can be taken equal to $r_j^{-1}$ times a principal unit, and at every other place of $D_0$ away from $p$ it can be taken to be a principal unit.
+\end{lemma}
+
+\begin{proof}
+    To specify $R_i L_j$ it suffices to specify its column at $e_1$.
+    At each place in the fibre of $\mathfrak{h}_i$ prescribe a unit on which the tame character takes the corresponding value.
+    Let $\mathfrak{m}$ be the squarefree product of all these earlier fibres and the places of $D_0$ away from $p$.
+    By approximation choose $z \in K^\times$ with the indicated unit residues and the required local values for $\alpha_j$ at the places of $D_0$ in $\mathfrak{m}$.
+    The fractional ideal $(z)\mathfrak{b}_j$ is prime to $\mathfrak{m}$.
+    Require $\mathfrak{h}_j$ to represent its class in the ordinary ray class group modulo $p$.
+    This prescription is compatible with splitting in $K(\mu_p)$ since the latter extension has degree prime to $p$.
+    Equality of the ray classes modulo $p$ gives
+    \[
+        \mathfrak{h}_j = (z)\mathfrak{b}_j(c)\mathfrak{a}^p,
+        \qquad c \equiv 1 \pmod{\mathfrak{m}},
+    \]
+    with $\mathfrak{a}$ prime to $\mathfrak{m}$.
+    Thus $\alpha_j = zc$ satisfies \eqref{eq:prime-section} and the first set of links.
+
+    For $R_j L_i$ specify instead its row at the identity, which also determines an $A$-linear map.
+    The classes $L_i(e_g)$ for all earlier $i$ and all $g$ are independent modulo $W_{D_0}$ by their distinct valuations in \eqref{eq:prime-section}.
+    Prescribe a functional on their span and $W_{D_0}$ with these row values and zero on $W_{D_0}$.
+    By Lemma~\ref{lem:kummer} the resulting Kummer prescription over $K(\mu_p)$ can be combined with the ray prescription, whose group over $K(\mu_p)$ is fixed by complex conjugation.
+    Choose an absolute degree-one prime there realizing both and avoid the supports of the finitely many representatives used for the functional.
+    Its contraction is $\mathfrak{h}_j$, and its rational prime $h_0$ splits completely in $K(\mu_p)$ by normality.
+    Normalize $\gamma_j$ so that its local Artin value on a unit $u$ at $\mathfrak{h}_j$ is the image of $\bar{u}^{(h_0 - 1)/p}$ under the identification $\mu_p \simeq f$ used in the prescription.
+    This is possible since the residue character and the restriction of any nonzero character of $P_{h_0}$ are both nonzero, and the space of $f$-valued tame characters on these units is one-dimensional.
+    The resulting identity row has the required values by the arithmetic Frobenius formula.
+    Stability of $W_{D_0}$ gives vanishing on that space in every row.
+\end{proof}
+
+Here are two consequences useful when signs are assigned later.
+Each $\gamma_i$ so chosen is locally zero at every rational prime $\ell$ below $D_0$, including $p$.
+Indeed $[\ell] \in W_{D_0}$, so the conductor contribution on $\ell$ vanishes, and rational reciprocity then kills the unramified value at $\ell$.
+Also $\gamma_i$ kills its own rational conductor prime $h_{0, i}$ locally there, by reciprocity on $h_{0, i}$.
+Write $N_G = \sum_{g \in G} e_g$.
+Taking ideal norms in \eqref{eq:prime-section} and using oddness to discard the sign gives
+\begin{equation}
+    \label{eq:links-sum}
+    L_i(N_G) = [h_{0, i}/r_i], \qquad D_i(N_G) = 0 .
+\end{equation}
+If $R_i L_j$ kills $N_G$ for $i \ne j$, then $R_i([h_{0, j}]) = 0$.
+Rational reciprocity gives full local vanishing of $\gamma_i$ at $h_{0, j}$.
+
+\subsection{A partition of the ramification}
+For a nonzero rational character $\widehat{\chi}$ on eligible coordinates let $\chi$ be its restriction to $G_K$, and let $T$ be the ramification of $\chi$.
+Apply Section~\ref{sec:ray} with $\xi = \chi$, ramified set $T$ and no additional split places on which vanishing is imposed.
+Thus
+\[
+    Q = \{a \in W_T : \chi_v(a) = 0 \text{ for all } v \in T\}.
+\]
+
+\begin{proposition}
+    \label{prop:initial}
+    One can choose $\widehat{\chi}$ with nonempty $T$ generating $\Cl(K)/p\Cl(K)$, an $A$-linear embedding $S \colon A \to W_T$ and an additive character $\psi_0$ of $G_K$ unramified off $T$ with the following properties.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item $V \oplus S(A) \subseteq Q$.
+        \item At each $v \in T$ exactly one of the characters $g\psi_0$ restricts to $\chi_v$ and the others vanish on the full local group.
+        Moreover $\sum_{g \in G} g\psi_0 = \chi$.
+        \item For any $N \ge 2$ there are split tests $J = J_* \sqcup J'$ through length $N$, in free $G$-orbits, split in the joint field of all $g\psi_0$.
+        The logarithm $\log_J$ is injective on $W_T$.
+        With $J_*$ a single orbit identified with $G$, one has
+        \[
+            \log_J S(a) = (a, 0), \qquad
+            \log_J V \subseteq 0 \oplus f[J'] .
+        \]
+    \end{enumerate}
+    All new rational primes can avoid any given finite set.
+\end{proposition}
+
+\begin{proof}
+    Choose a nonempty list generating $\Cl(K)/p\Cl(K)$, using the zero class when the quotient is zero.
+    Represent each term by a reference prime as above, with distinct rational primes underneath.
+    Indeed the ordinary unramified elementary $p$-extension of $K$ has Galois group $\Cl(K)/p\Cl(K)$ and is disjoint over $K$ from $K(\mu_p)$.
+    Lemma~\ref{lem:prime} gives a degree-one prime with the required class and trivial cyclotomic Frobenius, outside the exclusions and the ramification.
+    Its rational prime splits completely by normality.
+    Take $D_0$ to consist of the fibres over $D$ and over all the reference primes.
+
+    For each reference choose $p^d + 1$ candidates successively by Lemma~\ref{lem:links}, always using fresh rational primes.
+    Require $R_j(W_{D_0}) = 0$ and for $i$ earlier than $j$ require
+    \[
+        R_i L_j = R_j L_i =
+        \begin{cases}
+            D_i & \text{if } \mathfrak{b}_i = \mathfrak{b}_j,\\
+            0 & \text{otherwise}.
+        \end{cases}
+    \]
+    Only the earlier diagonal occurs here.
+    All links kill $N_G$ by \eqref{eq:links-sum}, so each rational character vanishes locally at the other conductors.
+    Since $\End_A(A)$ has $p^d$ elements, for each reference retain a pair $(i, j)$ with $D_i = D_j$.
+    Define $\widehat{\chi} = \sum_{(i, j)}(\gamma_i - \gamma_j)$.
+    The two full local rows at any retained pair are $R_i$ and $-R_j$.
+    In particular they ramify, the corresponding prime classes generate by \eqref{eq:prime-section}, and all conductor primes are eligible.
+
+    On the two section maps of that pair the two signed rows give the matrix
+    \[
+        \begin{pmatrix}
+            D_i & D_i\\
+            -D_i & -D_i
+        \end{pmatrix}.
+    \]
+    The entries between different pairs vanish.
+    All rows kill $W_{D_0}$, hence $V$.
+    For any one pair define $S = L_i - L_j$.
+    The reference valuations cancel, so $S$ takes values in $W_T$, and the matrix gives $S(A) \subseteq Q$.
+    The vector of valuations modulo $p$ on the positive fibre $(g\mathfrak{h}_i)_{g \in G}$ defines an $A$-map $P \colon W_T \to A$ with $P S = 1$ and $P(V) = 0$.
+    This proves (i).
+
+    Prescribe the full character $\chi_v$ at the identity place of each retained fibre and zero at the other places of $T$.
+    The sum of these prescribed values kills $W_{D_0}$ and kills every retained $L_i(A)$ by column cancellation.
+    Together these spaces span $W_{D_0 \cup T}$, since one may subtract the fresh valuations using \eqref{eq:prime-section}.
+    In particular the sum kills $W_T$.
+    Lemma~\ref{lem:ray} gives $\psi_0$ with these local values, unramified off $T$.
+    Its translates partition $T$ as asserted, and their sum agrees with $\chi$ there.
+    The difference is an unramified character vanishing on class generators modulo $p$, hence zero.
+
+    To obtain the tests, take as first functional $a \mapsto P(a)_1$ on $W_T$.
+    Choose linear forms separating the points of $\ker P$ and compose each with $1 - S P$.
+    For instance take a dual basis of $\ker P$.
+    The $G$-translates of the first functional recover $P$, so the resulting list and its translates separate $W_T$.
+    One may pad the list with zero functionals to have $\dim_f W_T$ terms, independently of $N$.
+
+    Let $P'$ be the compositum of $K(\mu_{p^N})$ with the fields of the characters $g\psi_0$.
+    This extension is abelian over $K$ and Galois over $\Q$, with central complex conjugation since the character fields are totally real.
+    Apply Lemma~\ref{lem:kummer} over $P'$ to each functional, taking a new absolute degree-one prime each time, away from $D_0$, $T$ and the supports of representatives of a basis of $W_T$.
+    Its rational prime $q$ splits completely in $P'$ and satisfies $p^N \mid q - 1$, so the residue order kills $O_N$.
+    At the contracted place of $K$ normalize the residue logarithm modulo $p$ by the $p$th power residue symbol as in Lemma~\ref{lem:links}.
+    This realizes the required functional, and the normalization extends to a generator of the cyclic residue $p$-part by choosing a generator with logarithm one.
+    Transport the choice to the whole fibre.
+    The resulting $J$ satisfies (iii).
+\end{proof}
+
+\subsection{Lifts of the rational action}
+The correction uses an auxiliary character over $K$ that need not come from $\Q$.
+To transport its values on test inertia we first choose lifts of $G$ on which the partition in Proposition~\ref{prop:initial} controls the failure of multiplicativity.
+
+\begin{lemma}
+    \label{lem:section-lifts}
+    There are representatives $s_g \in G_{\Q}$ of $g \in G$, with $s_1 = 1$, fixing the rational line of $\widehat{\chi}$, such that every word in the $s_g$ and their inverses lying in $G_K$ is killed by every $h\psi_0$.
+\end{lemma}
+
+\begin{proof}
+    Choose arbitrary representatives $u_g$, with $u_1 = 1$.
+    For $\alpha \in G_{\Q}$ write $\bar{\alpha} = \alpha|_K$ and define
+    \[
+        c(\alpha, h) = \psi_0(u_{\bar{\alpha} h}^{-1}\alpha u_h).
+    \]
+    Then $c(\alpha\beta, h) = c(\alpha, \bar{\beta} h) + c(\beta, h)$.
+    On $G_K$ the coordinates are the $h\psi_0$.
+    They are linearly independent by their disjoint nonempty inertia supports, so their joint image is all of $f[G]$.
+    Multiply each $u_g$ on the right by an element of $G_K$ to get $s_g$ with $c(s_g, h) = 0$ for all $h$, leaving $s_1 = 1$.
+    The product rule gives the same vanishing for every word.
+
+    The character $\alpha \mapsto \sum_h c(\alpha, h)$ restricts to $\chi$.
+    It agrees with $\widehat{\chi}$ on inertia at the conductor primes since they split in $K$.
+    On inertia elsewhere, sum over the cycles of left multiplication by $\bar{\alpha}$.
+    A cycle through $h$ of length $l$ contributes $c(\alpha^l, h)$, which vanishes since $\alpha^l$ lies in inertia over $K$ away from $T$.
+    The difference from $\widehat{\chi}$ is therefore everywhere unramified, including at infinity by oddness.
+    The ordinary class number of $\Q$ is one, proving the assertion.
+\end{proof}
+
+\subsection{Two digits of test inertia}
+Use the data of Proposition~\ref{prop:initial}.
+Choose a set $J_0$ of orbit representatives in $J$.
+At each $j \in J_0$ fix a prolongation and an inertia element $\iota_j$ lifting the local Artin symbol of a unit representing the chosen residue generator.
+Translate the prolongations and the elements by the $s_g$ of Lemma~\ref{lem:section-lifts}, so $\iota_{g j} = s_g \iota_j s_g^{-1}$.
+Use the action on the quotient $V_a$ fixing the rational line.
+In particular $H_a$ is equivariant.
+
+Identify $O_a[J_*]$ with $O_a[G]$ and write $H_2 = (F, B)$ in the decomposition $J = J_* \sqcup J'$.
+For a virtual class $v \in V$ write $\log_J v = (0, \bar{w})$.
+Choose $w \in O[J']$ lifting $\bar{w}$ with coefficients in $\Z_{(p)}$.
+For $z \in O[J']$ define the \textbf{bracket} $[w, z] \in O[G]$ by
+\begin{equation}
+    \label{eq:bracket}
+    [w, z]_g = \langle g w, z\rangle, \qquad
+    \langle a, [w, z]\rangle = \langle a w, z\rangle
+    \quad (a \in O[G]),
+\end{equation}
+where both pairings use the coordinate bases.
+This is equivariant in $z$ with $w$ fixed.
+We use the same notation over $O_a$, and write $[w, B]$ for the map $u \mapsto [w, B(u)]$.
+
+\begin{proposition}[First correction]
+    \label{prop:first}
+    There is an $O_2[G]$-linear map $B_1 \colon V_2 \to O_2[J']$ with
+    \[
+        B_1 \equiv B \pmod{\pi}, \qquad
+        \pi F + [w, B_1] = 0
+    \]
+    simultaneously for all the virtual classes above.
+\end{proposition}
+
+\begin{proof}
+    Since $v_\pi(p) = p - 1 \ge 2$, the ring $O_2$ is $f[\pi]/(\pi^2)$, with $f$ embedded by the integers.
+    We first construct an $A$-linear map $L \colon V_1 \to f[J]$ such that every $m \in V_1$ has a lift $\widetilde{m} \in V_2$ satisfying
+    \begin{equation}
+        \label{eq:first-lift}
+        H_2(\widetilde{m}) = H_1(m) + \pi L(m).
+    \end{equation}
+
+    Choose $c_g \in f^\times$ with $\sum_g c_g = 1$.
+    Use pairs $1, -1$ and a final $1$ for odd $d$, or pairs $1, -1$ and a final pair $2, -1$ for even $d$.
+    Let
+    \[
+        \psi = \sum_g c_g\, g\psi_0, \qquad \psi_g = g\psi .
+    \]
+    Then $\sum_g\psi_g = \chi$, and at every place of $T$ each $\psi_g$ is a nonzero multiple of $\chi$ locally.
+    Thus $\psi$ and $\chi$ have the same local kernel $Q$ and first space $Z_1$.
+    The tests split for both characters.
+
+    Choose an $f$-linear functional $\lambda$ on $Z_1$ with $\lambda(\chi) = 1$.
+    For $\tau \in Z_1$ define
+    \[
+        \lambda_g(\tau) = \lambda(g^{-1}\tau), \qquad
+        R(\tau) = \sum_g \lambda_g(\tau)\psi_g, \qquad
+        P_g\tau = \tau - \frac{1}{2}\bigl(\lambda_g(\tau)\chi + R(\tau)\bigr).
+    \]
+    We have $P_g\chi = 0$ and $P_g\tau = g P_1(g^{-1}\tau)$.
+    Use Proposition~\ref{prop:ray} for $\psi$ to lift a basis of $P_1 Z_1$ through length two, extending $f$-linearly.
+    Write the resulting lift of $P_1\tau$ as $P_1\tau + \pi r_\tau$.
+    Then $r_\chi = 0$, and the crossed law gives
+    \[
+        r_\tau(x y) - r_\tau(x) - r_\tau(y) = \psi(x)(P_1\tau)(y).
+    \]
+    In general call the left side the \textbf{defect} of the function, and write $(\alpha \otimes \beta)(x, y) = \alpha(x)\beta(y)$.
+
+    Define a function on $G_K$ by
+    \[
+        y_\tau(x) = \sum_g r_{g^{-1}\tau}(s_g^{-1} x s_g)
+                    + \frac{1}{2}\chi(x) R(\tau)(x).
+    \]
+    The defect of the sum is
+    \[
+        \sum_g \psi_g \otimes P_g\tau
+        = \chi \otimes \tau -
+        \frac{1}{2}\bigl(R(\tau) \otimes \chi + \chi \otimes R(\tau)\bigr).
+    \]
+    The pointwise product restores the two subtracted terms.
+    Therefore $\tau + \pi y_\tau$ satisfies the crossed law for $\chi$.
+    At each place of $T$ every summand factors through the same local character $\chi_v$, and unramifiedness persists away from $T \cup J$.
+    This gives a lift in $Z_2$.
+    For $\tau = \chi$ it is
+    \[
+        \chi + \frac{\pi}{2}\chi^2 = (1 + \pi/2)u(\chi),
+    \]
+    by expansion of $(\zeta_p^t - 1)/\pi$ before reduction.
+
+    To read the sum at the tests, let $b(\tau) \in f[J]$ record the values of $r_\tau$ on the chosen inertia elements.
+    For $t = \iota_{h j_0}$ with $j_0 \in J_0$, the element $s_g^{-1} t s_g$ is conjugate to $\iota_{g^{-1}h j_0}$ by $k = s_g^{-1}s_h s_{g^{-1}h}^{-1}$.
+    For a function with defect $\alpha \otimes \beta$, where $\alpha$ and $\beta$ are characters, replacing an argument $t'$ by $k t' k^{-1}$ changes the value by
+    \[
+        \alpha(k)\beta(t') - \alpha(t')\beta(k).
+    \]
+    Here $\alpha = \psi$ vanishes on $k$ by Lemma~\ref{lem:section-lifts} and on test inertia by splitting.
+    The product term in $y_\tau$ vanishes at the tests as well.
+    Consequently the second digit of inertia is
+    \[
+        L([\tau]) = \sum_{g \in G} g\,b(g^{-1}\tau).
+    \]
+    This sum is equivariant by reindexing, and $b(\chi) = 0$ makes it well defined on $V_1$.
+    This proves \eqref{eq:first-lift}.
+
+    Write $L'$ for the projection of $L$ onto $f[J']$.
+    For $u \in V_2$ define $B_1(u) = B(u) - \pi L'(\bar{u})$, which is $O_2[G]$-linear.
+    Any two lifts of $\bar{u}$ differ by an element of $\pi V_2$ by Proposition~\ref{prop:ray}.
+    Hence \eqref{eq:first-lift} gives
+    \[
+        B_1(u) = H_1(\bar{u})|_{J'} + \pi H_1(m')|_{J'}
+        \qquad\text{for some }m' \in V_1 .
+    \]
+    By Lemma~\ref{lem:first-space} every element of $\im H_1$ annihilates $\log_J Q$.
+    The latter contains the whole first orbit space by Proposition~\ref{prop:initial}, so $\pi F = 0$.
+    It also contains $(0, g\bar{w})$ for every $g \in G$.
+    Since $w$ reduces to the constant lift of $\bar{w}$ in $O_2$, both terms of $B_1(u)$ pair to zero with every $g w$.
+    This gives the required equation.
+\end{proof}
+
+\section{Auxiliary primes and simultaneous prescriptions}
+\label{sec:helpers}
+The next change of the rational character will depend on a choice among many primes.
+Two kinds of information have to be known before making that choice.
+The old characters must have specified Frobenius values at the new primes, and the new characters must have specified pairings with one another.
+The main point is that we can also prescribe the Frobenius values of functions with specified types of additive defect, even though the functions themselves will only be determined after the prime choices.
+
+It is useful to distinguish the three choices we will make.
+First, the primes within a block come in two positions, with opposite signs.
+Second, we arrange the blocks in rows, so that a difference of Frobenius readings in two successive rows records a bilinear form from preceding rows.
+Finally, we choose which blocks contribute to the new rational character.
+Proposition~\ref{prop:helpers} supplies the first two choices.
+The third will be made in Section~\ref{sec:variation} after the effect of an arbitrary selection has been computed.
+
+\subsection{The current character and the reference primes}
+\label{subsec:current}
+Let $\chi$, the \textbf{current character}, be the restriction of a rational character supported on eligible coordinates.
+Assume its ramification set $T$ over $K$ is nonempty and generates $\Cl(K)/p\Cl(K)$.
+Fix the split test orbits $J$, detecting $Q$ through their residual logarithms, with the prescribed orders through length $N$.
+Write $W = W_T$ and use $Z_1$ for the full space of first characters at this step, so $V_1 = Z_1/f\chi$.
+All these data are available initially by Proposition~\ref{prop:initial}.
+The construction in this section uses no partition of the current $T$.
+
+A \textbf{profile} is a functional $v_b \in Z_1^*$ satisfying $v_b(\chi) = 1$.
+Specify the finite list of profiles in advance.
+For each, choose a reference prime $\mathfrak{b}$ of $K$ above a rational prime $r$ split completely in $K(\mu_p)$ such that
+\[
+    \tau(\Frob_{\mathfrak{b}}) = v_b(\tau) \qquad (\tau \in Z_1).
+\]
+Indeed, evaluation identifies the group of the elementary field cut out by $Z_1$ with $Z_1^*$ by finite duality.
+The cyclotomic condition is compatible by coprimality, so Lemma~\ref{lem:prime} applies.
+For repetitions of a given profile we may use the same reference prime and the same lift $\rho \in G_K$ of its arithmetic Frobenius.
+
+Choose representatives $\mathcal{A} \subseteq K^\times$ of an $f$-basis of $W$.
+Fix a finite union $D_0$ of full fibres containing $T$, $J$, the reference fibres, the primes over $D$, the supports of $\mathcal{A}$ and any additional finite exclusions.
+Here the representatives can be fixed before choosing the references, so the latter can avoid the other specified fibres.
+The primes added below will avoid $D_0$, and the individual characters constructed over $K$ will vanish on its full local groups.
+
+\subsection{A common Frobenius calculation}
+\label{subsec:common-frob}
+For a finite set $F$ of places of $K$ away from $p$, let $A_F$ denote the elementary abelian $p$-extension given by the ordinary ray group of squarefree modulus $F$ modulo $p$.
+Let $K \subseteq M_0 \subseteq A_F$ and write $h \colon G_K \to H = \Gal(M_0/K)$ additively.
+Consider all continuous functions $w \colon G_K \to f$ vanishing on inertia off $F$ with
+\begin{equation}
+    w(st) = w(s) + w(t) + B_w(h(s), h(t))
+    \label{eq:helper-defect}
+\end{equation}
+for some bilinear form $B_w \colon H \times H \to f$.
+The form is unique since $h$ is onto.
+The restriction of $w$ to $\ker h$ is additive and invariant under conjugation by $G_K$.
+Indeed $w(su) = w(s) + w(u)$ for $u \in \ker h$, and the same formula applies to $(sus^{-1})s$.
+All these restrictions factor through the elementary ray field of $M_0$ at the places over $F$, by tameness and oddness.
+In particular finitely many characters suffice to record every restriction.
+
+\begin{lemma}
+    \label{lem:word}
+    Let $B/K$ be finite abelian with $A_F \subseteq B$.
+    Suppose $\rho \in \ker h$ and $\beta \in \Gal(B/K)$ agree on $A_F$.
+    Given $u, v \in H$ and $\epsilon \in f$, one lift $s \in \ker h$ of $\beta$ satisfies
+    \begin{equation}
+        w(s) = w(\rho) + \epsilon\bigl(B_w(u, v) - B_w(v, u)\bigr)
+        \label{eq:helper-word}
+    \end{equation}
+    simultaneously for every $w$ in \eqref{eq:helper-defect}.
+\end{lemma}
+
+\begin{proof}
+    In $\Gal(B/K)$ the subgroup generated by $p$th powers and inertia off $F$ fixes exactly $A_F$.
+    Its fixed field is elementary abelian of exponent dividing $p$, unramified off $F$, tame on $F$ and real at infinity.
+    Thus it lies in $A_F$ by ordinary ray reciprocity, and every indicated generator fixes $A_F$.
+
+    Lift $\beta(\rho|_B)^{-1}$ to a product $t$ of such powers and inertia elements in $G_K$.
+    Each factor lies in $\ker h$ and has zero reading by the inertia condition and the identity
+    \[
+        w(a^p) = p w(a) + \binom{p}{2} B_w(h(a), h(a)) = 0.
+    \]
+    Choose lifts $U, V'$ of $u, v$ and let $c = UV'(V'U)^{-1}$.
+    This element fixes $B$.
+    Comparing $UV'$ with $c V'U$ gives $w(c) = B_w(u, v) - B_w(v, u)$.
+    Take $s = \rho t c^j$, where $j$ is a nonnegative integer representing $\epsilon$.
+\end{proof}
+
+\subsection{Two primes with opposite signs}
+\label{subsec:signed-block}
+A \textbf{block} $b$ consists of two fresh rational primes, each split completely in $K(\mu_p)$, with a chosen prime of $K$ above each.
+Call these two choices the positive and negative positions.
+Each position has one place per label $g \in G$, obtained by translating the chosen prime by $g$.
+Use the same reference $\mathfrak{b}$ for both positions.
+We call the $2d$ places of $K$ in the two fibres the \textbf{helper places} of this block.
+The candidates for them will have the sections and local characters of Lemma~\ref{lem:links}.
+In particular the section $\alpha_j$ for candidate $\mathfrak{h}_j$ satisfies
+\[
+    \divi(\alpha_j) \equiv \mathfrak{h}_j - \mathfrak{b} \pmod{p}.
+\]
+Write $R_j$ for the row of local evaluations on the full fibre of its unsigned rational conductor character, and $L_j(e_g) = [g\alpha_j]$.
+Let $D'$ be a finite union of fibres containing $D_0$ and all completed blocks, fixed while the candidates for $b$ are chosen.
+Require $R_j W_{D'} = 0$, and for every $i < j$ in this list require
+\begin{equation}
+    R_i L_j = R_j L_i = R_i L_i .
+    \label{eq:helper-links}
+\end{equation}
+Here the right side has already been measured when $j$ is chosen.
+
+There are at most $c = p^d$ possibilities for $R_j L_j \in \End_A(A)$.
+Among $c + 1$ candidates retain two with the same diagonal $D_b$.
+Give the two rational characters opposite signs and denote their signed local restrictions at their respective places $v$ by $\gamma_v$.
+Order places and section columns by the positive position followed by the negative one.
+The matrix of signed local evaluations on those sections is
+\begin{equation}
+    M_b =
+    \begin{pmatrix}
+        D_b & D_b \\
+        -D_b & -D_b
+    \end{pmatrix}.
+    \label{eq:helper-matrix}
+\end{equation}
+Its square is zero, even after compressing to any common subset of labels in the two positions.
+Its transpose kills vectors constant across the two positions at each label.
+
+\begin{lemma}
+    \label{lem:helper-characters}
+    For every vector $t$ of $2d$ entries in $f$ there is a unique additive character $\xi_b(t)$ of $G_K$, zero on the full groups at $D'$, unramified outside $b$, and given at the places $v$ of $b$ by
+    \begin{equation}
+        t_v \gamma_v - (M_b^{\mathsf{t}} t)_v \ord_v .
+        \label{eq:helper-local}
+    \end{equation}
+\end{lemma}
+
+\begin{proof}
+    Test the sum of the proposed local values on the power classes supported modulo $p$ on $D'$ and the block.
+    Subtracting the translated sections to remove the fresh valuations leaves a class in $W_{D'}$, since the reference belongs to $D'$.
+    On $W_{D'}$ the sum vanishes by the conditions on $R_j$.
+    On each section the signed evaluation cancels its valuation term by \eqref{eq:helper-matrix}.
+    Since $T$ generates $\Cl(K)/p\Cl(K)$, Lemma~\ref{lem:ray} applies.
+
+    In particular the zeros at primes above $p$ are full zeros.
+    One can also see the Frobenius condition directly.
+    For each such place take a power class with valuation one there and valuations zero modulo $p$ elsewhere off $T$, using class generation by $T$.
+    It belongs to $W_{D'}$.
+    In the reciprocity sum, all other terms vanish by the preceding calculation and the full zeros away from $p$ in $D'$.
+    Since the local character at this place is unramified, the remaining term is its Frobenius value.
+\end{proof}
+
+Write $\xi_v$ for the character of the unit vector at $v$.
+Choose $\iota_v$ in inertia and an arithmetic Frobenius lift $F_v$ with $\gamma_v(\iota_v) = 1$ and $\gamma_v(F_v) = 0$.
+These choices are possible since $\gamma_v$ is nonzero on inertia.
+Let $\eta_{b, g}$ be the sum of the two $\xi_v$ at label $g$.
+By \eqref{eq:helper-local} its only nonzero local restrictions in the block are $\gamma_v$ at these two places.
+Uniqueness gives the permutation of the $\xi_v$ and the $\eta_{b, g}$ by $G$.
+The sum $\sum_g \eta_{b, g}$ is the restriction of the sum of the two signed rational conductor characters.
+The two sums agree on inertia everywhere, and their difference is unramified and zero at the generators $T$, by the splitting conditions following Lemma~\ref{lem:links}.
+
+\subsection{The two additional prescriptions}
+\label{subsec:additional-prescriptions}
+Suppose a family of blocks has already been completed, with the characters of one block zero on the local groups of all others.
+Let $M$ now denote the compositum of the fields of their $\xi_t$, indexed by the individual places $t$ in these blocks.
+This is elementary abelian over $K$ with basis of characters $\xi_t$, by evaluation on their separate inertia groups.
+It is Galois over $\Q$ by the permutation property, and totally real by oddness.
+Write $s_t \in \Gal(M/K)$ for the dual basis elements and $K_t$ for the degree-$p$ extension cut out by $\xi_t$.
+
+The first prescription uses only a specified earlier subfamily of whole blocks, which we call the \textbf{prefix}.
+Let $M_0$ be the compositum for this prefix, and let $F$ be the union of $T$, $J$ and the places of the prefix.
+Then $M_0 \subseteq A_F$.
+Keep $F$ and $M_0$ fixed while adding several blocks if desired, even as $M$ grows.
+Every reference splits in $M$, so the fixed $\rho$ lies in $G_M$.
+At both positions of the next block we want the same value \eqref{eq:helper-word} for every function \eqref{eq:helper-defect} on this prefix.
+The choice $\epsilon = 0$ will repeat the reference values, and $\epsilon = 1$ will add the alternating part of the prescribed defect.
+
+The second prescription uses \emph{all} completed blocks.
+For each $a \in \mathcal{A}$ and each completed place $t$ choose $\beta_{t, a} \in K_t^\times$ with norm $a$.
+Indeed $a$ is a local $p$th power at $t$ since it is a unit there and the nonzero tame inertia character kills it.
+The character $\xi_t$ vanishes on the groups at $T$, and the other exterior valuations of $a$ are divisible by $p$.
+Thus Lemma~\ref{lem:norm} applies to $\xi_t$, with $T$ as the additional split set.
+Define
+\[
+    \omega_{t, a} = \prod_{i = 0}^{p - 1} (s_t^{-i}\beta_{t, a})^i
+    \qquad \text{in } K_t^\times.
+\]
+We will prescribe the new residue character on each of these elements independently.
+
+\begin{lemma}
+    \label{lem:helper-weights}
+    The classes of all $\omega_{t, a}$ in $M(\mu_p)^\times/M(\mu_p)^{\times p}$ are independent modulo the image of $K^\times$.
+\end{lemma}
+
+\begin{proof}
+    The definition and the exact norm give
+    \[
+        \frac{s_t\omega_{t, a}}{\omega_{t, a}}
+        = \frac{a}{(s_t\beta_{t, a})^p}.
+    \]
+    Every $s_{t'}$ with $t' \ne t$ fixes $\omega_{t, a}$.
+    The map on power classes from $K$ to $M$ is injective by Lemma~\ref{lem:marks}.
+    The further map on power classes to $M(\mu_p)$ is injective by coprimality.
+    A relation modulo base classes therefore holds already over $M$.
+    Applying $s_t - 1$ to it yields a relation among the classes of $\mathcal{A}$ for the coefficients at $t$, forcing those coefficients to vanish.
+\end{proof}
+
+\begin{lemma}
+    \label{lem:helper-prime}
+    Enlarge $D_0$ to $D'$ by the completed fibres and the full fibres under the supports of the $\beta_{t, a}$ and their conjugates.
+    Keep this set fixed throughout the candidate list for the new block.
+    The choices of Lemma~\ref{lem:links} with $D'$ in place of $D_0$ can be made with all the following conditions at once.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item The new rational prime splits completely in $M(\mu_p)$.
+        At the chosen prime of $K$, the Frobenius on $Z_1$ has the given profile.
+        \item The same Frobenius gives \eqref{eq:helper-word} for every $w$ on the prefix, with prescribed $u, v \in H$ and $\epsilon \in f$.
+        \item At a chosen prolongation over the new prime, the unsigned local conductor character takes arbitrary prescribed values on the $\omega_{t, a}$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    Use the elementary ray prescription of Lemma~\ref{lem:links}, with the places of $D'$ away from $p$ and the earlier candidates in the unfinished list as modulus.
+    Its elementary ray field $B_0$ contains $A_F$ and $M$.
+    The class of $(z)\mathfrak{b}$ acts on $A_F$ by the reference Frobenius, since $z$ is a principal unit at $F$.
+    It acts trivially on $M$, since $z$ is also a principal unit at all completed conductors and the reference splits in $M$.
+    The restriction to $A_F$ already gives the profile, as every member of $Z_1$ factors through $A_F$.
+    Extend this action to $B = B_0 K(\mu_p)$ by the identity on $K(\mu_p)$, using coprimality.
+    Lemma~\ref{lem:word} gives one element $s$ of $G_K$ above this action, satisfying all the prefix equations.
+    In particular $s$ fixes $P = M(\mu_p)$.
+
+    Let $U/M_0$ be the compositum of the fields of the characters $w|_{G_{M_0}}$.
+    The extension $U/M_0$ is finite elementary abelian, so $U$ is totally real by oddness.
+    Conjugation invariance gives normality over $K$.
+    The field $BU$ is abelian over $P$.
+    Complex conjugation acts trivially on its group over $P$, as is seen by restriction to the abelian extension $B/K$ and the totally real field $U$.
+    The restriction of $s$ to $BU$ thus gives a single abelian prescription over $P$ to which Lemma~\ref{lem:kummer} applies.
+
+    For the Kummer prescription take the functional zero on $W_{D'}$, with the desired reverse links on all translates of the sections of the earlier candidates in this list.
+    These translates are independent modulo $W_{D'}$ by their separate new valuations.
+    Both spaces come from $K$ and remain embedded on passing to $P$.
+    Lemma~\ref{lem:helper-weights} allows all the weighted values to be added to this same functional.
+    Choose an absolute degree-one prime of $P$ satisfying both prescriptions, avoiding the finitely many excluded primes, the ramification and the supports of the chosen representatives.
+    Its rational prime splits completely in $P$ by normality.
+    Contraction therefore preserves the specified Frobenius elements, with the chosen prolongation.
+    The values on the prefix are independent of the Frobenius lift, by invariance on $\ker h$ and vanishing on inertia at the new place.
+    Normalize the unsigned conductor character as in Lemma~\ref{lem:links}.
+    Since the completions at the chosen primes of $P$, $M$, $K$ and $\Q$ agree, this single normalization realizes the values over $M$ as well as over $K$.
+    The ray prescription gives the section and the forward links as before.
+\end{proof}
+
+\subsection{Matching the last pair}
+\label{subsec:matching}
+For $g \in G$, conjugation by a lift acts on $H$ by translating the place coordinates.
+Since the prefix consists of whole blocks, $F$ is stable as well.
+This permits the following simultaneous choice.
+
+\begin{proposition}
+    \label{prop:helpers}
+    For any finite succession of blocks with assigned profiles and prefix prescriptions, one can choose the primes, sections and characters as above, using \eqref{eq:helper-links} within each list.
+    Each new row $R_j$ kills $W_{D'}$ for the enlarged set of Lemma~\ref{lem:helper-prime}.
+    The blocks have the local descriptions \eqref{eq:helper-matrix} and \eqref{eq:helper-local}.
+    Their individual rational conductor characters vanish locally at all rational primes below $D_0$, and all the $\xi_t$ of one block vanish on the full groups at every other block.
+    The signed local rows of one block kill all the translated sections of the others.
+    At label $g$ in block $b$ the old character $\tau \in Z_1$ has full local value $v_b(g^{-1}\tau)\ord_v$ at either place $v$ of that label.
+
+    For two blocks with the same prefix, profile and reference, take $\epsilon = 0$ in the first and $\epsilon = 1$ in the second, with the indicated $u, v \in H$.
+    At any two positions of the respective blocks with common label $g$, their Frobenius lifts $F_{\mathrm{first}, g}$ and $F_{\mathrm{second}, g}$ satisfy
+    \begin{equation}
+        w(F_{\mathrm{second}, g}) - w(F_{\mathrm{first}, g})
+        = B_w(gu, gv) - B_w(gv, gu)
+        \label{eq:helper-difference}
+    \end{equation}
+    for every $w$ in \eqref{eq:helper-defect}.
+    Within each block the readings for this prefix coincide across the two positions at each label.
+
+    The pairing $C$ of Lemma~\ref{lem:primitive} on $W$ can be made zero between the full character spaces spanned by the $\xi_t$ of distinct blocks.
+    Alternatively, arrange the last blocks in two successive lists, called rows, and prescribe a one-to-one matching between the rows with an arbitrary functional $\ell \in W^*$ for each matched pair.
+    For the later block $b$ and its earlier partner $b'$ one then has
+    \begin{equation}
+        C(\eta_{b, g} \wedge \eta_{b', h})(a)
+        = -\one_{g = h}\ell(g^{-1}a)
+        \qquad (g, h \in G, \ a \in W).
+        \label{eq:helper-pairing}
+    \end{equation}
+    The prefix for these two rows is fixed before either is chosen.
+    Pairings on all unrelated blocks still vanish.
+\end{proposition}
+
+\begin{proof}
+    At each block use Lemma~\ref{lem:helper-prime} successively, measuring $R_i L_i$ after each candidate and imposing \eqref{eq:helper-links} at every later candidate in its list.
+    Retain two positions with the same diagonal and apply Lemma~\ref{lem:helper-characters}.
+    The rational coordinate of each conductor splits the required old primes by the argument after Lemma~\ref{lem:links}, including the use of $[p] \in W_{D'}$.
+    All rational coordinates are therefore eligible.
+    The new characters vanish at the earlier blocks by construction, and the earlier ones vanish at the new block by splitting in $M$.
+    The new signed local rows kill earlier sections since those sections belong to $W_{D'}$.
+    The earlier rows kill new sections by the principal-unit condition at completed conductors.
+    The Frobenius prescription gives the stated value on $\tau$ by translation.
+    Apply \eqref{eq:helper-word} also to $s \mapsto w(\widetilde{g} s \widetilde{g}^{-1})$ for a lift $\widetilde{g}$ of $g$.
+    Its defect form is $(u, v) \mapsto B_w(gu, gv)$.
+    Subtracting the common reference values proves \eqref{eq:helper-difference}.
+
+    To check the pairing, take a completed place $t$ and a new place $v$.
+    The characters $\xi_t$ and $\xi_v$ vanish on one another's ramified groups, and locally kill every $a \in \mathcal{A}$ everywhere.
+    At the helper places this follows from the local $p$th powers, at $T$ from the full zeros, and elsewhere from the valuation condition.
+    Hence $C$ is independent of prolongations.
+    Apply Lemma~\ref{lem:primitive} with the earlier character first and reverse the order.
+    At the chosen prolongation over $v$ this gives
+    \begin{equation}
+        C(\xi_v \wedge \xi_t)(a) = \gamma_v(\omega_{t, a}).
+        \label{eq:helper-sign}
+    \end{equation}
+    Indeed the formula before reversal has a minus sign.
+    In its sum on split places the terms over the projected supports of the norm preimages vanish by the full zeros at $D'$.
+    At the remaining places $\omega_{t, a}$ is a unit, and only $v$ has nontrivial inertia for $\xi_v$.
+    On these units \eqref{eq:helper-local} gives exactly the signed $\gamma_v$.
+    The supplementary tests in Lemma~\ref{lem:primitive} can be taken afresh for this calculation, leaving $J$ unchanged.
+    By linearity and translation, zero prescriptions at the new identity position for all $t, a$ give all the required zero pairings.
+
+    The matching condition also works when the two profiles differ.
+    For a matched pair choose an integer $k$ with $2^k > c$.
+    Prepare $k$ alternative earlier blocks with the same prescribed data, retaining them all in $M$.
+    Index the $c + 1$ candidates of the later block by distinct binary words of length $k$.
+    For candidate $j$ with word $(b_{j, 1}, \ldots, b_{j, k})$, prescribe its unsigned identity reading on $\omega_{t, a}$ to be $-b_{j, i}\ell(a)$ if $t$ is the positive identity place of alternative $i$.
+    Prescribe zero on the remaining coordinates.
+    By Lemma~\ref{lem:helper-prime} we can impose all these conditions at a single prolongation over the identity place, common to every $t$ and $a$.
+
+    Choose two candidates with the same diagonal and a coordinate $i$ where their words differ.
+    Sign the candidate with bit one positively and the other negatively.
+    The signed difference in \eqref{eq:helper-sign} gives $-\ell(a)$ at the positive identity place of alternative $i$, with zero at every other place of that alternative.
+    Summing the two positions in each block and translating gives \eqref{eq:helper-pairing}.
+    Here translation acts on $a$ by the inverse since the pairing is defined by the sum of all local evaluations.
+    This use of equivariance requires no compatible choices of norm preimages.
+    With several matches, use separate alternatives for each, keeping all of them among the completed blocks through the last choice.
+    Discard the unused alternatives only at the end.
+\end{proof}
+
+Only the signed rational sums will be used to change the principalizing line.
+The fields of the individual characters and the extensions in the prime selection serve to prescribe local values.
+
+\section{Polynomial dependence and mixed readings}
+\label{sec:degrees}
+
+The auxiliary primes will be chosen in advance.
+To measure what changes when we include some of them, we allow a separate choice at each Galois label in each block.
+This gives a family of crossed columns over $K$.
+We shall keep one set of coordinates on the columns throughout the family.
+
+\subsection{The residual space at a partial choice}
+\label{sec:partial}
+
+Use the current character $\chi$, its ramified set $T$, the tests $J$ and a finite list of blocks from Proposition~\ref{prop:helpers}.
+Write $W = W_T$ and define
+\[
+    \Lambda \colon W \longrightarrow f[T] \oplus f[J],
+    \qquad
+    \Lambda(a) = \big((\chi_v(a))_{v \in T}, \log_J a\big).
+\]
+For each $v \in T$ fix an inertia element $t_v$ of $\chi$-value one, and for $j \in J$ use the inertia element $\iota_j$ corresponding to the chosen residue generator.
+We call
+\[
+    Bz = \big((z(t_v))_{v \in T}, (z(\iota_j))_{j \in J}\big)
+\]
+the \textbf{old readings} of a column $z$.
+The first entries are the local slopes since $u(1) = 1$.
+Write $B_0$ for this map on the original space $Z_1$ of additive characters.
+We have
+\begin{equation}
+    \label{eq:old-annihilator}
+    B_0 \colon Z_1 \xrightarrow{\ \sim\ } \Lambda(W)^\perp
+\end{equation}
+for the coordinate dot product.
+Indeed, the local data are the multiples of $\chi_v$ at $T$ and the multiples of the residue logarithms on the units at $J$.
+Reciprocity on a representative made a unit at $J$ gives the stated orthogonality, since all exterior valuations are divisible by $p$.
+Conversely, the equations on $W$ include those on all $T$-units, and Lemma~\ref{lem:ray} gives existence and uniqueness since $T$ generates $\Cl(K)/p\Cl(K)$.
+
+In a block $b$, a bit $x_{b, g}$ selects both signed positions at label $g$.
+For a helper place $v$ in either position write $x_v = x_{b, g}$, and let $F_x$ consist of all the selected places.
+Use the characters $\xi_v$ and their two-position sums $\eta_{b, g}$ from Proposition~\ref{prop:helpers}.
+For $\tau \in Z_1$ define
+\begin{equation}
+    \label{eq:selector-cols}
+    \begin{aligned}
+        E_b &= \sum_{g \in G} x_{b, g}\eta_{b, g},
+        &\chi_x &= \chi + \sum_{b} E_b,\\
+        \tau_x &= \tau + \sum_{b, g} x_{b, g}v_b(g^{-1}\tau)\eta_{b, g}.
+    \end{aligned}
+\end{equation}
+Here $v_b \in Z_1^*$ is the profile of $b$, so $\chi$ itself goes to $\chi_x$.
+Write $Z_a(x)$ and $V_a(x)$ for the full crossed space and its quotient for $\chi_x$, with ramified set $T \cup F_x$ and tests $J$.
+When every block is taken whole or omitted, $\chi_x$ is the restriction of a rational character.
+The intermediate choices only enter calculations over $K$.
+
+\begin{lemma}
+    \label{lem:residual}
+    For every $x$ the supported local kernel for $\chi_x$ is the original $Q$ inside $K^\times/K^{\times p}$.
+    The map $\tau \mapsto \tau_x$ identifies $Z_1$ with $Z_1(x)$ and preserves the old readings.
+    At every such choice the crossed spaces lift freely through length $N$.
+\end{lemma}
+
+\begin{proof}
+    At a helper place $v$ of label $g$ in block $b$ the full local characters are
+    \[
+        \chi_{x, v} = \ord_v + x_v\gamma_v,
+        \qquad
+        \tau_{x, v} = v_b(g^{-1}\tau)(\ord_v + x_v\gamma_v).
+    \]
+    In fact the old characters are unramified there with the specified Frobenius values, and the unramified corrections in the sum of the two positions cancel.
+    At $T$ and $J$ the corrections vanish on the full local groups.
+
+    Valuations give an isomorphism $W_{T \cup F_x}/W \simeq f[F_x]$.
+    For a preimage of a basis vector take the corresponding translated section of Proposition~\ref{prop:helpers}.
+    Its only other valuation modulo $p$ is $-1$ at its reference.
+    Add a class with valuation one there supported modulo $p$ on that reference and $T$.
+    Such a class exists since $T$ generates $\Cl(K)/p\Cl(K)$, and the helper rows kill it by the conditions at the old supported classes, which include the references.
+    For sections and helpers of different blocks the cross readings vanish by the construction.
+    Thus on the valuation coordinates the selected local equations have matrix $1 + M_{b, x}$ in each block, where $M_{b, x}$ is the restriction of
+    \[
+        M_b =
+        \begin{pmatrix}
+            D_b & D_b\\
+            -D_b & -D_b
+        \end{pmatrix}
+    \]
+    to the selected rows and columns.
+    The two positions retain identical sets of labels, so $M_{b, x}^2 = 0$.
+    All the selected valuations must vanish.
+    On $W$ the helper equations vanish identically, leaving exactly the original equations for $Q$.
+
+    The local formulas give $\tau_x \in Z_1(x)$ and $B\tau_x = B_0\tau$.
+    This proves injectivity by~\eqref{eq:old-annihilator}.
+    The same tests split and detect $Q$ for every choice, and their residue orders still annihilate $O_N$.
+    Proposition~\ref{prop:ray} over $K$ gives the common dimension $|J| - d + 1$ of the full first spaces and supplies the asserted lifts.
+\end{proof}
+
+\subsection{Two degree bounds from a fixed minor}
+\label{sec:two-degrees}
+
+Expand functions of the bits in the squarefree monomials $x_I = \prod_{(b, g) \in I} x_{b, g}$.
+These expansions are unique over every $O_a$ by inclusion and exclusion.
+Write $[x_I]$ for coefficient extraction.
+The \textbf{block degree} of $x_I$ is the number $d(I)$ of distinct $b$ occurring in $I$.
+Its \textbf{label degree} is $|I|$.
+For example, two different labels in one block contribute one to the first degree and two to the second.
+Products take unions of the indexing sets because $x_{b, g}^2 = x_{b, g}$.
+A pair of bounds applies to every monomial with nonzero coefficient, entry by entry for an array and pointwise on $G_K$ for a family of columns.
+
+\begin{proposition}
+    \label{prop:bounds}
+    Start with a basis of $Z_N$ at $x = 0$ whose first column is $u(\chi)$.
+    At every $x$ there are bases of $Z_N(x)$ with first column $u(\chi_x)$ reducing to the transported basis of Lemma~\ref{lem:residual}.
+    One square minor of the old readings is constant and invertible throughout the family.
+    For every basis column $z = z_x$ the block and label degrees modulo $\pi^{s + 1}$ satisfy
+    \begin{equation}
+        \label{eq:two-degrees}
+        \begin{aligned}
+            (\deg_{\mathrm{block}}, \deg_{\mathrm{label}})(Bz) &\le (2s, 3s - 1),\\
+            (\deg_{\mathrm{block}}, \deg_{\mathrm{label}})(z) &\le (2s + 1, 3s + 1)
+        \end{aligned}
+        \qquad (1 \le s < N).
+    \end{equation}
+    At $s = 0$ the old readings are constant and the columns affine.
+\end{proposition}
+
+\begin{proof}
+    Choose a square row minor of $B_0$ of full rank by~\eqref{eq:old-annihilator}.
+    These rows give an isomorphism onto a free coordinate module at each $x$ through length $N$, since they do so upon reduction by Lemma~\ref{lem:residual}.
+    Prescribe the coordinates of every basis column to equal those at $x = 0$.
+    Uniqueness gives the stated first column because its old readings always equal one at $T$ and zero at $J$.
+    Reduction gives compatible bases at all shorter lengths and~\eqref{eq:selector-cols} proves the assertion at $s = 0$.
+
+    For each helper $v$ take the normalized inertia $\iota_v$ and Frobenius lift $F_v$ with $\gamma_v(\iota_v) = 1$ and $\gamma_v(F_v) = 0$.
+    Write
+    \[
+        t = (z(\iota_v))_v, \qquad d' = (z(F_v))_v, \qquad
+        X = \operatorname{diag}(x_v).
+    \]
+    At a selected place both arguments have $\chi_x$-value one, so the local crossed column has the same value on them.
+    At an omitted place the inertia value is zero.
+    Consequently $t = Xd'$ at full precision.
+    Let $M$ be the block diagonal matrix with blocks $M_b$ and lift it to $\widetilde{M}$ over $O$ by lifting each $D_b$ once and repeating the signed entries.
+    Write $h = d' + \widetilde{M}^{\mathsf{t}} t$.
+    Since the same bits occur at the two positions, block multiplication gives $\widetilde{M}^{\mathsf{t}} X \widetilde{M}^{\mathsf{t}} = 0$.
+    Hence
+    \begin{equation}
+        \label{eq:helper-inertia}
+        (1 + X\widetilde{M}^{\mathsf{t}}) t = Xh,
+        \qquad
+        t = (X - X\widetilde{M}^{\mathsf{t}}X)h .
+    \end{equation}
+    Each entry of the last operator uses at most one block and two labels.
+
+    Suppose the claimed bounds hold through the preceding order and work in $O_{s + 1}$.
+    First consider the additive defect
+    \[
+        z(\alpha\beta) - z(\alpha) - z(\beta)
+        = \big(\zeta_p^{\chi_x(\alpha)} - 1\big)z(\beta)
+        \qquad (\alpha, \beta \in G_K).
+    \]
+    In the multiplier the constant term is divisible by $\pi$.
+    Every coefficient of label degree $j > 0$ is divisible by $\pi^j$, by expanding
+    \[
+        \zeta_p^{\chi_x(\alpha)}
+        = \zeta_p^{\chi(\alpha)}
+        \prod_{b, g}\big(1 + x_{b, g}(\zeta_p^{\eta_{b, g}(\alpha)} - 1)\big).
+    \]
+    Terms with $j > s$ disappear.
+    For $1 \le j \le s$ we need $z(\beta)$ only modulo $\pi^{s + 1 - j}$.
+    Thus the product has bounds
+    \[
+        \big(j + 2(s - j) + 1,\, j + 3(s - j) + 1\big)
+        \le (2s, 3s - 1)
+    \]
+    coordinatewise, using the affine bound when $j = s$.
+    The term from the constant multiplier has bounds $(2s - 1, 3s - 2)$.
+
+    Consider any $I$ with $d(I) > 2s$ or $|I| > 3s - 1$.
+    Since the preceding column bounds are $(2s - 1, 3s - 2)$, the coefficient vanishes modulo $\pi^s$.
+    Write $[x_I]z = \pi^s\lambda$ for a continuous function $\lambda \colon G_K \to f$.
+    The defect calculation makes $\lambda$ additive.
+    It is unramified off the old and helper places.
+    At each $v \in T$ the fixed local factor $u(\chi_v)$ reduces to $\chi_v$, so the restriction of $\lambda$ is $\lambda(t_v)\chi_v$.
+    Its chosen minor coordinates vanish since $I$ is nonempty.
+
+    Write $t_0 = (\lambda(\iota_v))_v$ on all helpers.
+    By Proposition~\ref{prop:helpers} the character $\xi(t_0) = \sum_{v} t_{0, v}\xi_v$ has this inertia vector, vanishes at $T$ and $J$ and takes values $-M^{\mathsf{t}}t_0$ on the helper Frobenius lifts.
+    Matching one normalized inertia value suffices at each helper, since tame inertia has a one-dimensional space of additive $f$-characters there.
+    Thus $\lambda - \xi(t_0)$ belongs to $Z_1$ with all its minor coordinates zero, so $\lambda = \xi(t_0)$.
+    In particular $[x_I]Bz = 0$.
+    Also $[x_I]d' = -\pi^s M^{\mathsf{t}}t_0$ and $[x_I]t = \pi^s t_0$ in the last digit, so $[x_I]h = 0$.
+    This proves the bounds $(2s, 3s - 1)$ for both $Bz$ and $h$.
+
+    Equation~\eqref{eq:helper-inertia} now bounds $t$ by $(2s + 1, 3s + 1)$.
+    For $I$ exceeding either of these bounds we get $t_0 = 0$, whence $\lambda = 0$.
+    This proves the column bounds and closes the induction.
+\end{proof}
+
+The fixed minor must contain the row of some inertia element $t_*$ at a place of $T$ since the defining column vanishes on all tests.
+Subtract that row from each other slope row in the minor.
+The defining column becomes a coordinate vector, so deleting its row and column gives a constant invertible minor on the quotient.
+The chosen rows may fail to be $G$-stable.
+
+\subsection{The first possible digit on a given set of blocks}
+\label{subsec:block-digits}
+
+There are two steps in passing from one pair of rows to the next.
+On an even number of blocks a column can have a bilinear defect.
+On one more block its leading coefficient is a character, whose inertia we can read from the preceding defect.
+We first give the two calculations for an arbitrary family of the signed blocks.
+
+For a set $U$ of blocks write $[U]z$ for the sum of the monomials of $z$ whose set of blocks is exactly $U$, retaining the label variables in each monomial.
+Multiplication takes unions of supports.
+Write $\mathcal{B}$ for the ring of squarefree polynomials over $f$ in the bits, with $x_{b, g}^2 = x_{b, g}$.
+Use one fixed linear combination $z$ of the basis columns of Proposition~\ref{prop:bounds} for all choices of the bits, reducing to $\tau_x$ for $\tau \in Z_1$.
+For $1 \le s < N$, $|U| = 2s$ and $|P| = 2s + 1$, define $w_U$, $h_P$ and $B_U$ by
+\[
+    [U]z = \pi^s w_U, \qquad
+    [P]z = \pi^s h_P, \qquad
+    [U]Bz = \pi^s B_U \pmod{\pi^{s + 1}}.
+\]
+These are last digits with coefficients in $\mathcal{B}$.
+Indeed the three expressions on the left vanish modulo $\pi^s$ by Proposition~\ref{prop:bounds}.
+For $s = 0$ we also use the odd coefficient
+\[
+    h_{\{b\}} = \sum_{g \in G} x_{b, g} v_b(g^{-1}\tau)\eta_{b, g}.
+\]
+Let $\mathcal{H}$ be the quotient of $G_K$ cut out by the single-place characters $\xi_v$ of the retained blocks.
+The inertia normalizations identify it with the full coordinate space.
+For a function $w$ on $G_K$ write $\partial w(\alpha, \beta) = w(\alpha\beta) - w(\alpha) - w(\beta)$.
+
+\begin{lemma}
+    \label{lem:block-digits}
+    Each $h_P$ is a linear combination over $\mathcal{B}$ of the characters $\xi_v$ in the blocks of $P$.
+    For every even support $U$ as above we have
+    \begin{equation}
+        \label{eq:even-defect}
+        \partial w_U(\alpha, \beta) = F_U(\alpha, \beta)
+        = \sum_{b \in U} E_b(\alpha) h_{U \setminus \{b\}}(\beta).
+    \end{equation}
+    In particular $F_U$ is a bilinear form on $\mathcal{H}$ using only the coordinates of $U$.
+    For each $a \in W$ the old readings satisfy
+    \begin{equation}
+        \label{eq:even-old}
+        \langle B_U, \Lambda(a)\rangle
+        = \sum_{b \in U} C(E_b \wedge h_{U \setminus \{b\}})(a),
+    \end{equation}
+    where the pairing of Lemma~\ref{lem:primitive} is extended by $\mathcal{B}$-linearity.
+\end{lemma}
+
+\begin{proof}
+    The defect of $z$ is $(\zeta_p^{\chi_x(\alpha)} - 1)z(\beta)$.
+    The constant term of the multiplier is divisible by $\pi$, so at order $s$ it reaches at most $2s - 1$ blocks.
+    A term of positive label degree $j$ costs at least $j$ powers of $\pi$ and reaches, after multiplication, at most
+    \[
+        j + 2(s - j) + 1 = 2s + 1 - j
+    \]
+    blocks if $j \le s$.
+    Larger $j$ give zero at this precision.
+    Thus $h_P$ is additive.
+    On $2s$ blocks only $j = 1$ contributes, and its block must be disjoint from those of the other factor.
+    At order one the part of the multiplier on block $b$ is $E_b(\alpha)$, proving~\eqref{eq:even-defect}.
+
+    Write $v \in b$ for a place of block $b$.
+    For $|P| \ge 3$ the old readings of $h_P$ vanish by the block bound.
+    At a block outside $P$ its inertia vanishes, as one sees by setting all bits outside $P$ to zero before extraction.
+    At a place of $P$ the tame additive inertia character is determined by the value $t_{P, v} = h_P(\iota_v)$.
+    On subtracting the corresponding combination of $\xi_v$ we obtain, coefficient by coefficient, a member of $Z_1$ with zero old readings.
+    By~\eqref{eq:old-annihilator} this gives
+    \begin{equation}
+        \label{eq:odd-expansion}
+        h_P = \sum_{b \in P}\sum_{v \in b} t_{P, v}\xi_v.
+    \end{equation}
+    This also holds on one block by the formula for $h_{\{b\}}$.
+
+    To read the even coefficient by reciprocity, consider the function
+    \[
+        w_U - \frac{1}{2}\sum_{b \in U} E_b h_{U \setminus \{b\}},
+    \]
+    with pointwise products.
+    By~\eqref{eq:even-defect} its defect is $\frac{1}{2}\sum_{b \in U} E_b \wedge h_{U \setminus \{b\}}$.
+    Only distinct blocks occur in each wedge.
+    Their characters vanish on each other's conductor groups and are unramified elsewhere, so this function restricts to a character on each local group.
+    At each helper place the class $a$ is locally a $p$th power by the zero residue conditions on $W$.
+    Away from the helpers and $T \cup J$ the restriction is unramified and the valuation of $a$ is divisible by $p$.
+    At $T$ and $J$ the subtracted products vanish.
+    At $T$ the remaining local readings are the slopes in $B_U$ times the respective $\chi_v$, since the defining local column reduces to $\chi_v$.
+    At $J$ we may use a representative of $a$ that is a unit, so only the recorded inertia values enter.
+    The sum of these local readings is $\langle B_U, \Lambda(a)\rangle$.
+    For a pair of single-place characters from different blocks, Lemma~\ref{lem:primitive} applies with extra split set $T$ for the first character.
+    Indeed $a \in W_T$ is locally a power at its conductor, and the conductor of the second character splits in its field.
+    Adding the primitives coefficientwise gives the same defect as above.
+    Their sum differs from the displayed function by a global character, whose local readings on $a$ sum to zero.
+    This proves~\eqref{eq:even-old}.
+\end{proof}
+
+For $b \in P$ with $|P| \ge 3$ there is a useful formula for the vector $t_{P, b} = (t_{P, v})_{v \in b}$.
+In the equation $z(\iota_v) = x_v z(F_v)$ only the supports $P$ and $P \setminus \{b\}$ on the right can produce $P$.
+The first gives the Frobenius value of~\eqref{eq:odd-expansion}, namely $-(M_b^{\mathsf{t}} t_{P, b})_v$.
+With $X_b$ the diagonal bit matrix on this block, we obtain
+\begin{equation}
+    \label{eq:odd-transition}
+    (1 + X_b M_b^{\mathsf{t}})t_{P, b}
+    = X_b \big(w_{P \setminus \{b\}}(F_v)\big)_{v \in b}.
+\end{equation}
+When the two positions at each label give equal values on the right, that vector is already the solution.
+Indeed $M_b^{\mathsf{t}}$ kills vectors constant across the two positions, the bits at those positions agree, and $(X_b M_b^{\mathsf{t}})^2 = 0$.
+
+\subsection{The calculation for two rows}
+For a first example take just two blocks, each at the identity label, and set the other label bits equal to zero.
+Denote the bits by $x_1, x_2$, the corresponding characters by $\eta_1, \eta_2$ and the profiles by $v_1, v_2$.
+Take $C(\eta_2 \wedge \eta_1) = -\ell$ on $W$ as in \eqref{eq:helper-pairing}.
+The one-block terms of the column are $x_j v_j(\tau)\eta_j$ modulo $\pi$.
+Hence \eqref{eq:even-old} gives
+\[
+    \begin{aligned}
+        \langle B_{\{1, 2\}}, \Lambda(a)\rangle
+        &= x_1 x_2 \bigl(v_2(\tau) C(\eta_1 \wedge \eta_2)(a)
+                    + v_1(\tau) C(\eta_2 \wedge \eta_1)(a)\bigr) \\
+        &= x_1 x_2\,\ell(a)(v_2 - v_1)(\tau).
+    \end{aligned}
+\]
+Both profiles have value one on $\chi$.
+Their difference can therefore be any functional on $V_1$.
+This is how a prescribed rank-one term appears at order one.
+At higher orders the next pair of rows will preserve the difference and multiply it by two more bits.
+
+\subsection{One block in each row}
+\label{subsec:mixed}
+
+Arrange the blocks in $2n$ rows, indexed within each row by a finite nonempty set $I$.
+Write $x_{j, i, g}$ for the bit at label $g$ in block $(j, i)$.
+The \textbf{mixed part} of $Bz$ is the sum of the terms meeting every row.
+It vanishes modulo $\pi^n$ by Proposition~\ref{prop:bounds}.
+Write $B_{\mathrm{mix}}(\tau)$ for its coefficient in $\pi^n O_{n + 1} \simeq f$, still a polynomial in the bits.
+This coefficient is linear in the residual input $\tau$, since changing the input coordinates by multiples of $\pi$ contributes only through the preceding orders, where the mixed part vanishes.
+
+\begin{proposition}[The mixed coefficient]
+    \label{prop:mixed}
+    Let $1 \le n < N$.
+    For each $i \in I$ take $y_i \in f[J]$ and $b_i \in V_1^*$, and define $\ell_i(a) = \langle \log_J a, y_i \rangle$ on $W$.
+    One can choose the blocks, subject to the exclusions of Proposition~\ref{prop:helpers}, so that for every $\tau \in Z_1$ and $a \in W$,
+    \begin{equation}
+        \label{eq:mixed}
+        \langle B_{\mathrm{mix}}(\tau), \Lambda(a)\rangle
+        = \sum_{i \in I,\, g \in G} \ell_i(g^{-1}a)b_i(g^{-1}\tau)
+            \prod_{j = 1}^{2n} x_{j, i, g}.
+    \end{equation}
+    Here $b_i$ is pulled back along $Z_1 \to V_1$.
+    In particular, modulo $B_0 Z_1$ the mixed coefficient is represented by the vector
+    \[
+        \left(0,\ \sum_{i \in I,\, g \in G} (g y_i)b_i(g^{-1}\tau)
+            \prod_{j = 1}^{2n} x_{j, i, g}\right).
+    \]
+\end{proposition}
+
+\begin{proof}
+    \emph{Choice of the blocks.}
+    We take the rows in consecutive pairs.
+    For the first pair choose profiles satisfying
+    \[
+        v_{2, i} - v_{1, i} = b_i.
+    \]
+    Both profiles can take value one on $\chi$ since $b_i(\chi) = 0$.
+    For each subsequent pair $2k - 1, 2k$, use a common profile and reference at each $i$.
+    The earlier field $M_0$ and set $F$ of Section~\ref{sec:helpers} are determined by the complete rows through $2k - 2$ and remain fixed throughout this pair.
+
+    Write $e_{j, i, g}$ for the coordinate vector dual to the single-place character of the positive position in block $(j, i)$ at label $g$.
+    For $k \ge 2$ use the reference reading in row $2k - 1$.
+    In the even row add the alternating difference of Lemma~\ref{lem:word} for the ordered pair
+    \[
+        e_{2k - 3, i, 1}, \quad e_{2k - 2, i, 1}.
+    \]
+    We use the same prescription at both positions.
+    For label $g$ the ordered pair has $g$ in place of $1$.
+    Indeed, the earlier field and set are $G$-stable, and the prescription applies also to each function precomposed with conjugation by a lift of $g$.
+
+    Require zero pairing between the character spaces of any two different blocks, with one exception for each index in the last pair.
+    There require
+    \begin{equation}
+        \label{eq:mixed-last-pair}
+        C(\eta_{2n, i, g}\wedge\eta_{2n - 1, i, h})(a)
+        = -\one_{g = h}\ell_i(g^{-1}a).
+    \end{equation}
+    This is the matching prescription~\eqref{eq:helper-pairing} of Proposition~\ref{prop:helpers}.
+    Prepare the alternatives in row $2n - 1$ with identical profiles and earlier readings for a given $i$, keeping all their fields until the selections in row $2n$ have been made.
+    Only the chosen alternatives enter the polynomial calculation.
+    For $n = 1$ the last pair is the first, with its prescribed difference of profiles and no earlier readings.
+
+    \emph{One support.}
+    At order $n$ the old readings have block degree at most $2n$.
+    Thus a mixed term uses exactly one block in every row.
+    Fix such a choice $(j, i_j)$ and let $U_k$ consist of the chosen blocks through row $2k$.
+    For a fixed $i, g$, abbreviate
+    \[
+        \epsilon_j = \one_{i_j = i} x_{j, i, g},
+        \qquad e_j = e_{j, i, g}.
+    \]
+    Extend the forms in~\eqref{eq:even-defect} by zero on missing coordinates and define
+    \[
+        \Delta_{k, i, g}
+        = F_{U_k}(e_{2k - 1}, e_{2k}) - F_{U_k}(e_{2k}, e_{2k - 1}).
+    \]
+    The first pair gives
+    \[
+        \Delta_{1, i, g}
+        = \epsilon_1\epsilon_2 (v_{2, i} - v_{1, i})(g^{-1}\tau)
+        = \epsilon_1\epsilon_2 b_i(g^{-1}\tau)
+    \]
+    by the formula for $h_{\{b\}}$.
+
+    For $k \ge 2$ the function $w_{U_{k - 1}}$ is among those tested at the new pair, coefficient by coefficient.
+    In fact its defect factors through the earlier elementary group by Lemma~\ref{lem:block-digits}.
+    It vanishes on inertia away from $F$, since it can be computed with all bits outside $U_{k - 1}$ set to zero.
+    Thus the prescription applies even though the lifted columns are chosen after the primes.
+    The new primes split in $M_0$, so the function is additive on their local groups and its values on $F_v$ are unchanged by adjusting the Frobenius lift by inertia.
+
+    Denote the Frobenius values of this one $w_{U_{k - 1}}$ in the two new blocks at $i, g$ by $r_{\mathrm{odd}}$ and $r_{\mathrm{even}}$, respectively.
+    Each value is common to the two signed positions.
+    In~\eqref{eq:even-defect} evaluation on $e_{2k - 1}$ in the first argument singles out the odd block.
+    In the remaining odd support, formula~\eqref{eq:odd-transition} then reads the even block.
+    Reversing the order gives the other reading, so
+    \[
+        \begin{aligned}
+            F_{U_k}(e_{2k - 1}, e_{2k}) &= \epsilon_{2k - 1}\epsilon_{2k} r_{\mathrm{even}},\\
+            F_{U_k}(e_{2k}, e_{2k - 1}) &= \epsilon_{2k - 1}\epsilon_{2k} r_{\mathrm{odd}}.
+        \end{aligned}
+    \]
+    If either of the two blocks at $i$ is missing, both sides are zero in each equality.
+    By~\eqref{eq:helper-difference} the difference $r_{\mathrm{even}} - r_{\mathrm{odd}}$ is exactly $\Delta_{k - 1, i, g}$.
+    We have proved the recurrence
+    \begin{equation}
+        \label{eq:pair-recurrence}
+        \Delta_{k, i, g}
+        = \epsilon_{2k - 1}\epsilon_{2k}\Delta_{k - 1, i, g}.
+    \end{equation}
+
+    \emph{The sign at the last pair.}
+    Apply~\eqref{eq:even-old} to $U_n$ and expand the odd factors by~\eqref{eq:odd-expansion}.
+    All pairings outside the last matched blocks vanish on their full character spaces.
+    Within these blocks the coefficients of the two single-place characters at a given label coincide, by~\eqref{eq:odd-transition} or, when $n = 1$, by the initial formula.
+    Hence these terms combine into multiples of $\eta_{j, i, g}$.
+    By~\eqref{eq:mixed-last-pair} only equal labels survive.
+    The odd-first order contributes with a plus sign and the even-first order with a minus sign, giving
+    \[
+        \langle B_{U_n}, \Lambda(a)\rangle
+        = \sum_{i \in I,\, g \in G} \ell_i(g^{-1}a)\Delta_{n, i, g}.
+    \]
+    By~\eqref{eq:pair-recurrence} a fixed $i, g$ contributes only for the choice $i_j = i$ in every row.
+    Summing over the choices proves~\eqref{eq:mixed}.
+    Equivariance of $\log_J$ and the annihilator identity~\eqref{eq:old-annihilator} give the stated representative.
+\end{proof}
+
+\section{Equivariant variation of test inertia}
+\label{sec:variation}
+We now change the rational line while keeping the test primes.
+An individual choice of labels in Section~\ref{sec:degrees} may give an extension of $K$ to which the action of $G$ need not extend.
+We shall compare the images of the various spaces in a single permutation module.
+Only at the end of the comparison do we use a choice that gives a rational line.
+
+Let $T$ be the current nonempty set of ramified places for $\chi$, in full split fibres generating $\Cl(K)/p\Cl(K)$, and take $J$ as in Section~\ref{sec:helpers}.
+The tests split completely in $K L$ over $\Q$, detect $Q$ and have residue group orders annihilating $O_N$.
+Choose one representative of each free orbit in $J$ and write $J_0$ for the set of representatives.
+Keep the inertia elements at $J_0$ fixed.
+Write $H_a^\circ$ for the corresponding rows of $H_a$.
+At each rational line use the action of $G$ fixing that line, so that
+\begin{equation}
+    \label{eq:extend-origins}
+    H_a(z)_{g j} = H_a^\circ(g^{-1} z)_j
+    \qquad (j \in J_0, \ g \in G).
+\end{equation}
+Indeed, translate the chosen inertia by a lift of $g$ fixing the line.
+Two such lifts differ by an element of $\ker\chi$, on which the restriction of a crossed column is additive.
+Conjugation within this kernel leaves the value on test inertia unchanged.
+
+\begin{proposition}[Variation of the entire map]
+    \label{prop:variation}
+    Assume the current rational character is supported on eligible coordinates.
+    Let $1 \le n < a \le \min(N, 2n + 1)$ and let
+    \[
+        Q^\circ_a \colon V_a \longrightarrow O_a[J_0]
+        \qquad\text{with}\qquad
+        Q^\circ_a \equiv H^\circ_a \pmod{\pi^n}
+    \]
+    be $O_a$-linear.
+    There is a rational character obtained by adding fresh eligible coordinates and an $O_a[G]$-isomorphism $I \colon V_a \to V'_a$ such that
+    \[
+        (H'_a)^\circ I = Q^\circ_a.
+    \]
+    The old conductor coefficients and the full local characters at $T$ and $J$ are unchanged.
+    The enlarged ramification set still generates $\Cl(K)/p\Cl(K)$.
+    The local kernel $Q$ is unchanged as a subspace of $K^\times/K^{\times p}$, with the same test logarithms.
+    New conductor primes can avoid any given finite list, with each new coordinate split at the prescribed rational exclusions.
+    In particular every equivariant target $Q_a \colon V_a \to O_a[J]$ agreeing with $H_a$ modulo $\pi^n$ occurs as $H'_a I$.
+\end{proposition}
+
+The last assertion follows from~\eqref{eq:extend-origins}.
+The main point is to realize a single digit of change with an isomorphism valid all the way to length $a$.
+We first give the selection argument that makes the lower digits agree simultaneously.
+
+\subsection{A common choice of bits}
+\begin{lemma}
+    \label{lem:selector}
+    Let $W'$ be a finite abelian $p$-group and $r \ge 1$.
+    For an $r \times k$ array of bits $x$, let $F(x) \in W'$ be a sum of functions each depending on at most $e$ bits and omitting at least one row.
+    If $k$ is sufficiently large in terms of $r, e, p$ and $|W'|$, some $x$ satisfies
+    \[
+        F(x) = F(0), \qquad P(x) = \sum_{c = 1}^k \prod_{j = 1}^r x_{j, c} = 1 \quad\text{in } f.
+    \]
+\end{lemma}
+
+\begin{proof}
+    Give the bits independent uniform distributions.
+    First we bound the probability of $F(x) = F(0)$ from below, uniformly in $k$.
+    Denote its indicator by $H$.
+    The augmentation ideal of $f[W']$ has $|W'|$th power zero.
+    Indeed a decomposition into cyclic factors of orders $m_i$ identifies the group algebra with the truncated polynomial algebra in the generators minus one, with the $i$th variable killed by its $m_i$th power.
+    The largest possible total degree is $\sum_i (m_i - 1) \le |W'| - 1$.
+
+    Write $[b]$ for a basis element of $f[W']$.
+    For $F = \sum_l F_l$, expand
+    \[
+        [F(x)] = \prod_l \bigl(1 + ([F_l(x)] - 1)\bigr).
+    \]
+    Each surviving product of differences involves at most $e(|W'| - 1)$ bits.
+    Taking the coefficient of $[F(0)]$ gives a multilinear polynomial for $H$ over $f$ of at most this degree.
+    It is nonzero at the origin.
+    Fixing the variables outside a monomial of largest degree leaves that coefficient unchanged, so at least one assignment of the remaining variables gives a nonzero value.
+    Hence
+    \[
+        \mathbb{E} H \ge 2^{-e(|W'| - 1)}.
+    \]
+
+    Now view $H$ as a complex indicator and expand it as the average of $\theta(F(x) - F(0))$ over the complex characters $\theta$ of $W'$.
+    Each such function is a product of $r$ factors of modulus one, the $j$th independent of row $j$.
+    To obtain these factors, assign each summand of $F$ to one of the rows it omits.
+    For a primitive complex $p$th root $\omega$ and $0 \ne t \in f$ we have
+    \begin{align*}
+        \left|\mathbb{E}\,\theta(F(x) - F(0))\omega^{t P(x)}\right|^{2^r}
+        &\le \mathbb{E}\,\omega^{t \sum_c \prod_j (x_{j, c} - x'_{j, c})} \\
+        &= \bigl(1 - 2^{-r}(1 - \operatorname{Re}(\omega^t))\bigr)^k,
+    \end{align*}
+    where $x'$ is an independent copy.
+    In fact, average first in row $1$, keeping the factor independent of that row outside the inner average.
+    Cauchy--Schwarz in the remaining variables removes this factor and bounds the squared modulus by the average of the squared inner modulus.
+    Expanding the square replaces row $1$ by two independent copies and subtracts the resulting exponents.
+    Each remaining factor, now paired with its conjugate, still omits its designated row.
+    Repeat with rows $2, \ldots, r$ to get the inequality.
+    In each column the final product is nonzero with probability $2^{-r}$ and then takes the two signs equally often.
+    Independence across columns gives the equality.
+
+    The right side tends to zero uniformly for $t \ne 0$.
+    Averaging over $\theta$ and using character orthogonality on $f$ gives
+    \[
+        \Pr(F(x) = F(0), \ P(x) = 1)
+        = \frac{1}{p}\mathbb{E} H + o(1) > 0
+    \]
+    for all sufficiently large $k$.
+\end{proof}
+
+\subsection{One space for all the readings}
+Consider a completed finite family of blocks from Proposition~\ref{prop:helpers}.
+Write $x_{b, h}$ for the bit at label $h$ of block $b$ and let $(g x)_{b, h} = x_{b, g^{-1}h}$.
+Denote by $V_a(x)$ the quotient for $\chi_x$.
+In particular, $V_a(0) = V_a$.
+When every bit of each block has the same value within that block, we have a rational character by summing the corresponding signed pairs.
+
+We first choose absolute lifts $s_g$ of $g \in G$ with $s_1 = 1$ that fix the original rational line and the rational line of every block.
+We need their multiplication defects to lie in
+\[
+    N_0 = \ker\chi \cap \bigcap_{b, h}\ker\eta_{b, h} \ \subseteq G_K .
+\]
+This subgroup is normal in $G_{\Q}$ since conjugation permutes the labels within each block.
+To construct the lifts, start with arbitrary lifts $r_g$ with $r_1 = 1$ and define
+\[
+    c_b(\alpha, h) = \eta_{b, 1}(r_{\bar{\alpha} h}^{-1}\alpha r_h),
+    \qquad \alpha \in G_{\Q}, \quad \bar{\alpha} = \alpha|_K.
+\]
+These functions satisfy
+\[
+    c_b(\alpha\beta, h)
+    = c_b(\alpha, \bar{\beta} h) + c_b(\beta, h),
+    \qquad c_b(\tau, h) = \eta_{b, h}(\tau) \quad (\tau \in G_K).
+\]
+The restrictions of the $c_b(\cdot, h)$ to $G_K$ together with $\chi$ are independent by their inertia at disjoint sets of places.
+Thus right multiplication of $r_g$ by a suitable element of $G_K$ gives $s_g$ with all $c_b(s_g, h) = 0$ and $\widehat{\chi}(s_g) = 0$.
+The product rule gives $s_g s_h s_{gh}^{-1} \in N_0$.
+
+For each $b$ the sum $\sum_h c_b(\alpha, h)$ is a rational character.
+It restricts to $\sum_h \eta_{b, h}$, and hence agrees with the signed rational block character on inertia at its two conductor primes, which split completely in $K$.
+For an inertia element $\alpha$ at any other prime, summing along a cycle of $\bar{\alpha}$ of length $l$ gives $\eta_{b, 1}(r_h^{-1}\alpha^l r_h) = 0$ since $\alpha^l$ belongs to inertia over $K$.
+The difference is everywhere unramified, including at infinity by oddness, and is zero since $\Cl(\Q) = 0$.
+Thus the $s_g$ fix all the required lines.
+
+Choose one $t_v$ of defining value one per old ramification orbit, and use the fixed inertia elements at $J_0$.
+Translate each family to its other labels by the $s_h$.
+This choice precedes the normalization of the lifted bases in Proposition~\ref{prop:bounds}.
+At residue level it leaves the old readings unchanged, since additive characters are unchanged by inner conjugation.
+Choose a distinguished place $* \in T$ whose slope row occurs in the fixed minor.
+Such a row occurs because the defining column has zero test component.
+
+Let $P = O_a[G \times T] \oplus O_a[J]$ with permutation action $\Pi$ by left translation on the first index of $G \times T$ and the given action on $J$.
+For every selector define
+\begin{equation}
+    \label{eq:ambient-readings}
+    \begin{aligned}
+        j_x \colon V_a(x) &\longrightarrow P,\\
+        z &\longmapsto
+        \left(\bigl(z(s_g(t_v t_*^{-1})s_g^{-1})\bigr)_{g, v},
+        \bigl(z(\iota_j)\bigr)_{j \in J}\right).
+    \end{aligned}
+\end{equation}
+Every argument lies in $N_0$, so the defining column vanishes there.
+Write $\Phi(x) \colon U \to P$ for the matrix of $j_x$ using the common basis indices of Proposition~\ref{prop:bounds}, with $U = V_a(0)$.
+Write $\Phi_0 = j_0$ and $\alpha$ for the action on $U$ fixing the old line.
+
+\begin{lemma}
+    \label{lem:ambient}
+    There is one $O_a$-linear map $R_0 \colon P \to U$ such that $R_0 \Phi(x) = 1_U$ for every $x$.
+    Moreover
+    \[
+        \Pi_g \im\Phi(x) = \im\Phi(gx).
+    \]
+    At selectors constant within each block, $j_x$ itself is equivariant for the action fixing the selected rational line.
+    The reduction of $\Phi(x)$ modulo $\pi$ is constant.
+    Modulo $\pi^{s + 1}$, for $1 \le s < a$, its block degree is at most $2s$ and its ordinary label degree at most $3s - 1$.
+\end{lemma}
+
+\begin{proof}
+    At $g = 1$ the first readings are $z(t_v) - z(t_*)$ by the crossed law.
+    Subtract the distinguished slope row from each other slope row of the minor.
+    The defining column then has a single entry one in the distinguished row and zero elsewhere.
+    Deleting that row and column leaves a constant invertible minor on the quotient.
+    Inverting it gives $R_0$.
+
+    Pullback by conjugation by $s_g^{-1}$ carries the crossed space for $x$ to that for $g x$, with its local conditions and defining column.
+    On $N_0$ a crossed column is additive, so conjugation by any multiplication defect has no effect there.
+    Consequently the readings~\eqref{eq:ambient-readings} transform by $\Pi_g$.
+    For a rational selector the lifts fix its line, as required for the asserted action.
+
+    To see the degree bounds, write $v = h v_0$ with $v_0$ the orbit representative, and let $\kappa = s_g s_h s_{gh}^{-1}$.
+    Since $\chi_x(\kappa) = 0$ and $\chi_x(t_{gv}) = 1$,
+    \[
+        z(s_g t_v s_g^{-1})
+        = z(\kappa t_{gv}\kappa^{-1}) = z(t_{gv}) - \pi z(\kappa).
+    \]
+    Subtract the formula for $*$.
+    Modulo $\pi^{s + 1}$ the extra terms have block and label degrees at most $2s - 1$ and $3s - 2$ by the column bounds at order $s - 1$.
+    At $s = 1$ this uses the affine residual columns.
+    The old reading bounds of Proposition~\ref{prop:bounds} give the result.
+\end{proof}
+
+\subsection{Prescribing one digit}
+Fix $n$ and $a$ as in Proposition~\ref{prop:variation}.
+We first treat an equivariant $f$-linear map $\ell \colon V_1 \to f[J]$.
+We seek an isomorphism $I$ at length $a$ such that
+\begin{equation}
+    \label{eq:variation-digit}
+    H'_a I \equiv H_a + \pi^n \ell \pmod{\pi^{n + 1}}.
+\end{equation}
+Here and below $\pi^n$ times a residual map means reduction of the input modulo $\pi$, followed by the map and then the identification $f \simeq \pi^n O_{n + 1}$.
+For $\ell = 0$ take the identity.
+
+Retain just the rows of $\ell$ at $J_0$, replacing all others by zero, to obtain $\ell_0$.
+Write $\bar{\alpha}$ for the residual action on $V_1$.
+Freeness of the orbits gives
+\[
+    \ell = \sum_{g \in G} g \ell_0 \bar{\alpha}_g^{-1}.
+\]
+Write $\ell_0 = \sum_i y_i b_i$ with $y_i \in f[J]$ supported at $J_0$ and $b_i \in V_1^*$.
+Take $k$ copies of this list and apply Proposition~\ref{prop:mixed} with index pairs $(c, i)$ and $r = 2n$ rows.
+The copy count will depend only on the old data and the two lengths, as specified below.
+Choose the lifts and matrices of Lemma~\ref{lem:ambient} after constructing the blocks.
+
+We refer to the monomials using every row as \textbf{mixed}.
+Modulo $\pi^{n + 1}$ the mixed part of $\Phi(x)$ is divisible by $\pi^n$, since it uses at least $2n$ blocks.
+After taking this digit and working modulo maps with image in $\im\bar{\Phi}_0$, the mixed part is represented by
+\begin{equation}
+    \label{eq:mixed-ambient}
+    \sum_{c, i, g}\left(\prod_{j = 1}^{r} x_{j, c, i, g}\right)
+    (0, g y_i)\,(b_i \circ \bar{\alpha}_g^{-1}).
+\end{equation}
+Indeed the extra defect terms in Lemma~\ref{lem:ambient} use at most $2n - 1$ blocks and so miss a row.
+Apply the linear map
+\[
+    (\lambda, t) \longmapsto
+    \bigl((\lambda_{g v} - \lambda_{g *})_{g, v}, t\bigr)
+\]
+to the old readings of Proposition~\ref{prop:mixed}.
+It sends $B_0 Z_1$ onto $\im\bar{\Phi}_0$ and kills the defining column.
+This proves~\eqref{eq:mixed-ambient}.
+
+We next separate the copy index from the group label.
+Substitute
+\[
+    x_{j, c, i, g} = q_{j, c} u_{j, g}
+\]
+with two arrays of bits $q$ and $u$.
+We call $u$ a \textbf{mask} and write $\Phi(q, u)$ for the resulting matrix.
+For every mask with a zero row, record the whole matrix modulo $\pi^a$ as a function of $q$.
+Each recorded matrix omits a row and has degree at most $2(a - 1)$ in $q$ by the block bound.
+The number of such masks is at most $2^{r d}$, and each matrix has $d |T| + |J|$ rows and $|J| - d$ columns by Proposition~\ref{prop:ray}.
+These bounds were available before choosing any blocks.
+Thus we may take $k$ large enough for Lemma~\ref{lem:selector}, using as target the product of the additive matrix groups over all these masks.
+
+Fix a single $q$ given by the lemma, so
+\[
+    \Phi(q, u) = \Phi_0 \quad\text{if $u$ has a zero row},
+    \qquad
+    \sum_{c = 1}^{k} \prod_{j = 1}^r q_{j, c} = 1 \quad\text{in } f.
+\]
+From now on write $\Phi(u) = \Phi(q, u)$.
+Every monomial of $\Phi(u) - \Phi_0$ is mixed by uniqueness of the squarefree expansion on each zero row.
+Substitution preserves the set of rows of each surviving monomial.
+Consequently $\Phi(u) \equiv \Phi_0 \pmod{\pi^n}$.
+The degree in $u$ at length $s + 1$ remains at most $3s - 1$ for $s \ge 1$.
+Write $(g u)_{j, h} = u_{j, g^{-1}h}$.
+The identity $\Pi_g \im\Phi(u) = \im\Phi(g u)$ persists because $q$ has no group index.
+
+Lift $(0, \ell_0)$ to any $O_a$-linear map $M_0 \colon U \to P$ with zero first component.
+Define
+\begin{equation}
+    \label{eq:variation-model}
+    Z(u) = \Phi_0 + \pi^n \sum_{g \in G}
+    \left(\prod_{j = 1}^r u_{j, g}\right) \Pi_g M_0 \alpha_g^{-1}.
+\end{equation}
+Then $\Pi_g Z(u) = Z(g u)\alpha_g$ by reindexing.
+In~\eqref{eq:mixed-ambient} the sum over $c$ has become a factor of one.
+Thus, modulo $\pi^{n + 1}$, the difference $Z(u) - \Phi(u)$ takes values in $\pi^n\im\bar{\Phi}_0$.
+Consequently $Z(u)$ lands in $\im\Phi(u)$ at that length.
+Indeed an error $\pi^n \bar{\Phi}_0(v)$ can be absorbed by adding $\pi^n \tilde{v}$ to the input, where $\tilde{v}$ is any lift of $v$, since $\Phi(u) \equiv \Phi_0 \pmod{\pi}$.
+
+\subsection{Comparison at the all-ones mask}
+We need a map into the actual image through length $a$, equivariant at the all-ones mask $\one$.
+Define
+\[
+    Y_0(u) = \Phi(u) R_0 Z(u).
+\]
+As $\Phi(u) R_0$ projects onto $\im\Phi(u)$, we have $Y_0(u) \equiv Z(u) \pmod{\pi^{n + 1}}$.
+There is a common submodule of possible errors,
+\begin{equation}
+    \label{eq:deep-image}
+    \im\Phi(u) \cap \pi^{n + 1} P
+    = \pi^{n + 1} \im\Phi_0 .
+\end{equation}
+Indeed $R_0$ sends the left side into $\pi^{n + 1} U$, and on these inputs $\Phi(u)$ and $\Phi_0$ agree since $\pi^{2n + 1} = 0$ in $O_a$.
+
+For a matrix function let
+\[
+    (g Y)(u) = \Pi_g Y(g^{-1} u)\alpha_g^{-1}.
+\]
+By image transport, $g Y_0$ and $Y_0$ both take values pointwise in $\im\Phi(u)$.
+Both agree with $Z$ through length $n + 1$.
+Hence every coefficient of $gY_0 - Y_0$ takes values in the right side of~\eqref{eq:deep-image}, since the coefficients are alternating sums of values.
+
+On masks with a zero row $Y_0 = \Phi_0$.
+All its nonconstant coefficients therefore have mixed supports.
+Their degrees are strictly less than $3r$.
+In fact, expanding $Y_0$ using $\Phi_0$ as the constant part of both factors, the terms with just one varying factor have degree at most
+\[
+    \max\{3(a - 1) - 1, 2n\} \le 6n - 1 .
+\]
+In $(\Phi - \Phi_0) R_0 (Z - \Phi_0)$ only the order-$n$ digit of $\Phi - \Phi_0$ matters since $a \le 2n + 1$.
+The degree of the product is at most $(3n - 1) + 2n < 6n$.
+
+For every mixed support $S$ of size less than $3r$, at least one row has one or two labels.
+Let $S^\circ$ consist of the group labels in the first such row.
+Write $[u_S]$ for extraction of the squarefree coefficient of support $S$ and form the single map
+\begin{equation}
+    \label{eq:small-average}
+    Y_* = \Phi_0 +
+    \sum_{\substack{S\ \mathrm{mixed}\\ |S| < 3r}}
+    \frac{1}{|S^\circ|} \sum_{g \in S^\circ} [u_S](gY_0).
+\end{equation}
+Only one and two occur as denominators.
+Thus the averaging works even if $p$ divides $|G|$.
+For example, at $n = 1$ and $a = p = 3$ there are two rows, and each mixed support occurring in $Y_0$ has at most five entries.
+We have $(h S)^\circ = h S^\circ$ and
+\[
+    \Pi_h\bigl([u_S](gY_0)\bigr)\alpha_h^{-1}
+    = [u_{h S}]\bigl((h g)Y_0\bigr).
+\]
+Thus $Y_*$ is equivariant.
+Replacing each coefficient by its average changes $Y_0(\one)$ by a map into $\pi^{n + 1}\im\Phi_0$.
+By~\eqref{eq:deep-image}, $Y_*$ maps into $\im\Phi(\one)$ and still agrees with $Z(\one)$ modulo $\pi^{n + 1}$.
+The endomorphism $R_0 Y_*$ of $U$ reduces to the identity and is therefore invertible.
+Since $Y_* = \Phi(\one) R_0 Y_*$, it follows that $Y_*$ is an isomorphism onto this image.
+
+At $\one$ the selected bits are constant across all labels of each block.
+Hence the character is rational, and the intrinsic injection $j_x$ in~\eqref{eq:ambient-readings} intertwines the actual action on $V'_a$ with $\Pi$.
+Here $x$ denotes the selector obtained from $q$ and $\one$.
+The unique $I \colon U \to V'_a$ satisfying $j_x I = Y_*$ is an equivariant isomorphism.
+Taking test components in~\eqref{eq:variation-model} at $\one$ proves~\eqref{eq:variation-digit} for this very $I$.
+Each added block contributes a signed pair of fresh eligible coordinates, with the required local zeros by Proposition~\ref{prop:helpers}.
+Lemma~\ref{lem:residual} preserves $Q$, and the original detecting logarithms are retained.
+
+\begin{proof}[Proof of Proposition~\ref{prop:variation}]
+    Work at length $a$ throughout.
+    The order-$n$ digit of $Q_a^\circ - H_a^\circ$ induces an $f$-linear map $\ell^\circ \colon V_1 \to f[J_0]$.
+    Indeed changing an input by an element of $\pi V_a$ changes its value by a multiple of $\pi^{n + 1}$, and $V_a/\pi V_a = V_1$ by reduction.
+    Extend $\ell^\circ$ to an equivariant $\ell$ by~\eqref{eq:extend-origins}.
+    Applying~\eqref{eq:variation-digit} gives $I$ with $(H'_a)^\circ I \equiv Q^\circ_a \pmod{\pi^{n + 1}}$.
+
+    On the new source take the target $Q^\circ_a I^{-1}$.
+    Repeat at each order $j$ from $n + 1$ through $a - 1$, since $a \le 2j + 1$.
+    At every repetition include all previous conductors among the exclusions.
+    The enlarged ramification set still contains the original class generators, and the same tests split and detect the same $Q$.
+    The lifts used to translate the orbit representatives may be chosen anew for each family by~\eqref{eq:extend-origins}.
+    Composing the successive isomorphisms realizes the desired representative rows exactly and hence every equivariant target.
+\end{proof}
+
+\section{The precision and the last pair of maps}
+\label{sec:iteration}
+From here on $M$ again denotes the fraction field of $O$.
+Return to the hypotheses of Theorem~\ref{thm:line}.
+Write $d = |G|$ and choose the following integers before selecting the tests.
+\begin{equation}
+    \label{eq:precision}
+    b = v_\pi(d), \qquad
+    h = \max_{1 \le j \le d} v_\pi(j), \qquad
+    m = 1 + b + h, \qquad N = 2m + 1.
+\end{equation}
+In particular $h = (p - 1)\lfloor\log_p d\rfloor$.
+The precision is independent of the number of test orbits.
+We explain first where the two losses $b$ and $h$ arise.
+
+\subsection{One determinant for all directions}
+By an $O[G]$-lattice we mean a finite free $O$-module with an $O$-linear action of $G$.
+For a lattice $U$ write $U_M = M \otimes_O U$.
+
+\begin{lemma}[Perturbation at a prescribed depth]
+    \label{lem:perturb}
+    Suppose that $U$ and $R$ are $O[G]$-lattices with $U_M \simeq R_M$ over $M[G]$.
+    For an $O[G]$-linear map $B \colon U \to R$ and any $s \ge 1$ there is an $O[G]$-linear map $B^*$ such that
+    \[
+        B^* \equiv B \pmod{\pi^s}, \qquad
+        \pi^{s + b + h} R \subseteq B^* U .
+    \]
+\end{lemma}
+
+\begin{proof}
+    The conclusion is immediate in rank zero.
+    Fix bases over $O$ and clear denominators of an isomorphism over $M[G]$ to get an integral equivariant map $T_0$ of nonzero determinant.
+    The polynomial $\det(B + t\pi^s T_0)$ has nonzero leading coefficient.
+    Among all equivariant maps congruent to $B$ at the indicated depth and of nonzero determinant, choose $B^*$ minimizing the determinant valuation.
+
+    For any matrix unit $E \colon U \to R$ let
+    \[
+        T = \sum_{g \in G} g_R E g_U^{-1}, \qquad
+        P(t) = \det\bigl(1 + t\pi^s (B^*)^{-1} T\bigr).
+    \]
+    The sum is equivariant and has rank at most $d$.
+    By multilinearity $\deg P \le d$.
+    For every $t \in O$, minimality applied to $B^* + t\pi^s T$ gives $P(t) \in O$, including when the new determinant is zero.
+    Equivariance of $B^*$ and cyclicity of the trace give
+    \[
+        P'(0) = \pi^s d\,\tr\bigl((B^*)^{-1}E\bigr).
+    \]
+    On the other hand the $d$th forward difference of $(P(t) - 1)/t$ vanishes, so
+    \[
+        P'(0) = \sum_{j = 1}^{d} (-1)^{j - 1}\binom{d}{j}\frac{P(j) - 1}{j}
+        \in \pi^{-h}O.
+    \]
+    Varying $E$ reads every entry of the same inverse.
+    Thus $\pi^{s + b + h}(B^*)^{-1}$ is integral.
+\end{proof}
+
+\subsection{The rational representation}
+At any rational step let $E = KL$ with $L \subseteq R(K, D)$ a line.
+We use the presentation of Proposition~\ref{prop:ray} with no extra split places at which a full local zero is imposed, so $R = \varnothing$ in the notation of Section~\ref{sec:ray}.
+Separate the distinguished test orbit and write
+\[
+    \mathcal{D} = O[G] \oplus \mathcal{D}_0, \qquad \mathcal{D}_0 = O[J'] .
+\]
+
+\begin{lemma}
+    \label{lem:rational-type}
+    With the action of $G$ fixing $L$, we have
+    \[
+        Y_M \simeq M[G], \qquad (Z^\vee)_M \simeq (\mathcal{D}_0^\vee)_M
+    \]
+    as $M[G]$-modules.
+\end{lemma}
+
+\begin{proof}
+    Write $\Gamma = G \times \Delta = \Gal(E/\Q)$.
+    The map from $\OO_E^\times/\OO_K^\times$ to the group of witnesses modulo base scalars is injective.
+    Its rational span has dimension $(p - 1)d$ by Dirichlet's theorem.
+    This is the rational dimension of $Y_M$ by Proposition~\ref{prop:ray}, so the relative units already give the entire space after rationalization.
+
+    To see the action, extend to $\C$.
+    By the logarithmic form of the unit theorem \cite[Theorem~5.9]{MilneANT}, the complexified units of $E$ give the sum-zero hyperplane of $\C[\Gamma]$, since the embeddings of $E$ form a free transitive $\Gamma$-set.
+    The base units span the $\Delta$-fixed subspace, by the norm or by dimension.
+    Projecting onto the $\zeta_p$-eigenspace of $\sigma$ therefore gives one copy of $\C[G]$.
+    This projection is precisely scalar extension of $Y_M$ along the chosen embedding $M \hookrightarrow \C$, since $\sigma$ acts as $\zeta_p$.
+
+    The isomorphism descends to $M$.
+    Indeed the intertwining equations have coefficients in $M$, so a basis of their solution space over $M$ remains a basis over $\C$.
+    The determinant on this space is a nonzero polynomial and $M$ is infinite.
+    Finally $C$ in \eqref{eq:ray-sequence} is finite.
+    After extension to $M$ the short exact sequence splits by averaging over $G$.
+    Comparing $\mathcal{D}_M \simeq Y_M \oplus Z_M$ with its decomposition into test orbits, cancel $M[G]$ by semisimplicity and dualize.
+\end{proof}
+
+The lemma makes no assertion that the projection of the given inertia map to the remaining orbits is invertible.
+It permits the application of Lemma~\ref{lem:perturb} to that map even when it is singular.
+
+\subsection{Raising the order of an actual relation}
+Choose $v \in V_K$ above $x$ using \eqref{eq:virtual}.
+Take the initial data of Proposition~\ref{prop:initial} through length $N$ as in \eqref{eq:precision}.
+Fix the tests and the vector $w$ of Section~\ref{sec:initial}, so $\log_J v = (0, \bar{w})$.
+The action on each source is the one associated with its current rational line.
+We keep the test coordinates identified by \eqref{eq:extend-origins}.
+For each length $a$ write
+\[
+    H_a = (F_a, B_a) \colon V_a \longrightarrow O_a[G] \oplus O_a[J'] .
+\]
+Say that the current line satisfies the \textbf{row relation through length $a$} if
+\begin{equation}
+    \label{eq:row}
+    \pi F_a + [w, B_a] = 0 .
+\end{equation}
+This is an equality of maps on all its columns.
+
+\begin{lemma}
+    \label{lem:raise}
+    A sequence of changes allowed by Proposition~\ref{prop:variation} gives a line satisfying \eqref{eq:row} through length $m + 1$.
+\end{lemma}
+
+\begin{proof}
+    At length two prescribe the corrected pair of Proposition~\ref{prop:first}.
+    It agrees with the current pair modulo $\pi$.
+    Apply Proposition~\ref{prop:variation} at $n = 1$, $a = 2$.
+    The new line satisfies the equation through length two by surjectivity of the comparison.
+    This already suffices if $m = 1$.
+
+    Suppose the actual relation holds through length $n + 1$, where $1 \le n < m$.
+    Take $a = \min(2n, m) + 1$ and reduce the columns of length $a$ to length $n + 1$.
+    It follows that the map $R_a = \pi F_a + [w, B_a]$ takes values in $\pi^{n + 1}O_a[G]$.
+    There is an equivariant map $T \colon V_a \to O_a[G]$ with $\pi^{n + 1}T = R_a$.
+    In fact $V_a$ is free over $O_a$ by Proposition~\ref{prop:ray}.
+    On an ordinary basis choose preimages under multiplication by $\pi^{n + 1}$ of the identity coefficients of $R_a$.
+    Extend these choices linearly to a functional $t$ and define $T(u)_g = t(g^{-1}u)$.
+    This argument requires neither division by a nonunit in $O_a$ nor an equivariant basis of $V_a$.
+
+    Prescribe $(F_a - \pi^n T, B_a)$.
+    The pair agrees with inertia modulo $\pi^n$ and satisfies the desired equation at length $a$.
+    Since $a \le 2n + 1$, Proposition~\ref{prop:variation} applies to the entire pair.
+    Its surjective comparison gives the actual relation for the new line at length $a$.
+    The update $n \mapsto \min(2n, m)$ reaches $m$ after $\lceil\log_2 m\rceil$ such applications.
+    Each application may involve several changes of conductor.
+\end{proof}
+
+\subsection{The last prescription}
+At the line of Lemma~\ref{lem:raise} choose the integral presentation of Proposition~\ref{prop:ray}.
+Let $U = Z^\vee$ and write
+\[
+    i^\vee = (F, B) \colon U \longrightarrow O[G] \oplus O[J'] .
+\]
+The current relation means that $\pi F + [w, B]$ has image in $\pi^{m + 1}O[G]$.
+At this stage we need an exact equation over $O$ and a lower bound on the image of the second component.
+
+\begin{proposition}
+    \label{prop:last}
+    There are equivariant maps $F^*, B^*$ on $U$ and a final line $L \subseteq R(K, D)$ such that
+    \begin{equation}
+        \label{eq:exact}
+        \pi F^* = -[w, B^*], \qquad
+        \pi^{N - 1}O[J'] \subseteq B^*U .
+    \end{equation}
+    At this line the pairs of test readings at length $N$ are exactly
+    \[
+        \bigl(F^*(u), B^*(u)\bigr) \bmod \pi^N, \qquad u \in U.
+    \]
+    The identification of $U/\pi^N U$ with the final column space is equivariant.
+    The original local kernel $Q$ and the logarithms of its elements are unchanged.
+\end{proposition}
+
+\begin{proof}
+    Apply Lemmas~\ref{lem:rational-type} and~\ref{lem:perturb} at $s = m + 1$.
+    This gives $B^* \equiv B \pmod{\pi^{m + 1}}$ with the required image, since
+    \[
+        s + b + h = 2m = N - 1 .
+    \]
+    If $J'$ is empty, take $B^* = 0$.
+    Define $F^* = -[w, B^*]/\pi$ on the integral lattice.
+    Indeed $\pi F + [w, B^*]$ has image in $\pi^{m + 1}O[G]$, so division is possible and $F^* \equiv F \pmod{\pi^m}$.
+    After reduction through $N$, the prescribed pair agrees with the actual pair through $m$.
+    Use Proposition~\ref{prop:variation} with $n = m$ and $a = N$.
+    Its one isomorphism realizes the two components together, and it preserves the local kernel and test data.
+\end{proof}
+
+The source $U$ in this argument was chosen before the last change.
+We will pair its prescribed outputs with the witnesses of the final field.
+No integral identification of the two witness lattices is required.
+
+\section{Two coefficients and the simultaneous kernels}
+\label{sec:kernels}
+Use the final line $L$ of Proposition~\ref{prop:last} and write $E = KL$.
+In this section $Y$ denotes the witness lattice for $E/K$.
+It is free of rank $d$ over $O$.
+Choose the equivariant integral test map of Proposition~\ref{prop:ray} for this field and denote its two components by
+\[
+    (a, z) \colon Y \longrightarrow O[G] \oplus O[J'].
+\]
+The first $G$-orbit is still the one singled out in Proposition~\ref{prop:initial}.
+Define the $f$-linear map
+\[
+    W \colon A \longrightarrow f[J'], \qquad c \longmapsto c\bar{w}.
+\]
+In particular, $\log_J(cv) = (0, W(c))$ for $c \in A$.
+
+\subsection{Recovering the prescribed mark}
+For $y \in Y$ use the two coefficients
+\[
+    a(y) \equiv a_0(y) + \pi a_1(y) \pmod{\pi^2}, \qquad a_0(y), a_1(y) \in A .
+\]
+Here the constants in $O_2$ come from the integers.
+We retain $a_1$ as a function of the witness.
+
+\begin{lemma}
+    \label{lem:digits}
+    For every $y \in Y$,
+    \[
+        W(a_0(y)) = 0, \qquad \overline{z(y)} = W(a_1(y)).
+    \]
+    The map $y \mapsto (a_0(y), \overline{z(y)})$ induces an isomorphism
+    \[
+        Y/\pi Y \simeq \ker W \times \im W .
+    \]
+\end{lemma}
+
+\begin{proof}
+    Every pair in Proposition~\ref{prop:last} is the reading of a single column for $E/K$.
+    Hence for every $u \in U$ the principal relation of the same witness gives
+    \[
+        \langle a(y), F^*(u)\rangle + \langle z(y), B^*(u)\rangle
+        \equiv 0 \pmod{\pi^N}.
+    \]
+    Multiply by $\pi$ before substituting \eqref{eq:exact}.
+    The bracket identity \eqref{eq:bracket} gives
+    \[
+        \langle \pi z(y) - a(y)w, B^*(u)\rangle
+        \equiv 0 \pmod{\pi^{N + 1}}.
+    \]
+    In the second argument we can take $\pi^{N - 1}$ times any basis vector.
+    Cancelling this power in $O$ leaves
+    \begin{equation}
+        \label{eq:two}
+        \pi z(y) \equiv a(y) w \pmod{\pi^2}.
+    \end{equation}
+    The lift $w$ has zero coefficient of $\pi$ in $O_2$.
+    Comparing coefficients proves the two assertions.
+
+    The joint reduction is injective by Proposition~\ref{prop:ray}.
+    Its target $\ker W \times \im W$ has dimension $\dim_f A = d$ by rank-nullity, which is also the dimension of its source.
+\end{proof}
+
+We detail the connection with field elements.
+The norm mark map on witnesses modulo base scalars extends to $Y$ since the target has exponent $p$.
+It kills $(\sigma - 1)Y = \pi Y$.
+Every value on $Y$ occurs on an actual witness, since for a denominator $t$ prime to $p$ we can take a power of the numerator with exponent inverse to $t$ modulo $p$.
+These marks belong to $Q$.
+Indeed the valuations of a norm off the ramification set are multiples of $p$ by invariance of the divisor, and the local characters vanish on norms.
+The last assertion of Proposition~\ref{prop:last} identifies this $Q$ with the original one.
+
+Write $\mu(y)$ for the mark of $y$.
+Reducing the weights in \eqref{eq:weighted-log} to one gives
+\begin{equation}
+    \label{eq:mark-reading}
+    \log_J\mu(y) = \bigl(a_0(y), \overline{z(y)}\bigr).
+\end{equation}
+In particular the point $(0, W(1_A))$ in Lemma~\ref{lem:digits} gives the mark $v$ by detection on $Q$.
+Thus $j_{E/K}x = 0$ by Lemma~\ref{lem:marks}.
+We need no control on which preimage of $W(1_A)$ occurs as $a_1(y)$.
+
+\subsection{A fixed coefficient from a lower generator}
+If $\mu(y)$ is virtual, its first reading is zero by Proposition~\ref{prop:initial}.
+Equations \eqref{eq:two} and \eqref{eq:mark-reading}, together with detection, give
+\begin{equation}
+    \label{eq:divide}
+    \mu(y) = a_1(y)v .
+\end{equation}
+The function $a_1$ is equivariant because $a$ is equivariant and $G$ permutes the coordinates.
+Replacing $y$ by $y + \pi y'$ can change $a_1(y)$ by $a_0(y')$.
+This lies in $\ker W$, but the change can matter for fixed vectors.
+
+\begin{proof}[Proof of Theorem~\ref{thm:line}]
+    Fix $\Q \subseteq k \subseteq K$ and write $H = \Gal(K/k)$.
+    By Lemma~\ref{lem:line}, restriction identifies $\Gal(E/kL)$ with $H$.
+    The norm and extension square commutes,
+    \[
+        N_{E/kL} j_{E/K} = j_{kL/k} N_{K/k}.
+    \]
+    Indeed both sides become the sum over $H$ of the extended divisor after extension to $E$, where extension on divisors is injective.
+    Every conjugate of $x$ dies in $E$, so $N_{K/k}(Ax)$ lies in the lower kernel.
+
+    Conversely suppose $I$ represents a class killed in $kL$ and choose $\beta \in (kL)^\times$ with $\divi(\beta) = j_{kL/k} I$.
+    Write $v_0 = [N_{kL/k}\beta]$.
+    Then $v_0 \in V_k$ and $\lambda_k(v_0) = [I]$.
+    As an element of $E$, the same $\beta$ is a witness defining $y \in Y$ fixed by $H$.
+    Its mark is the restriction of $v_0$ since $\Gal(E/K)$ restricts isomorphically to $\Gal(kL/k)$.
+    It is therefore virtual, and \eqref{eq:divide} applies.
+
+    In the regular representation, being fixed by $H$ means being constant on each left $H$-orbit in $G$.
+    Hence
+    \[
+        a_1(y) \in A^H = \left(\sum_{h \in H} h\right) A .
+    \]
+    Write $a_1(y) = (\sum_{h \in H} h)c$.
+    The restrictions of $v_0$ and $N_{K/k}(cv)$ agree.
+    They are equal by Lemma~\ref{lem:marks}, so $[I] = N_{K/k}(cx)$ by \eqref{eq:virtual}.
+    The line and the reading on its witnesses were chosen before $k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:degree}]
+    Norm after extension gives $p^e \mid [B:K]$ for any finite principalizing field $B$.
+    For $e = 0$ use $K$.
+    Otherwise use Theorem~\ref{thm:line} on $p^{e - 1}x$.
+    On adjoining the resulting line the image of $x$ has order dividing $p^{e - 1}$.
+    The enlarged base is again totally real and Galois over $\Q$.
+    Enlarge the exclusions to contain the entire previous conductor support and all ramification of this base.
+    Each newly eligible coordinate remains eligible for the original pair $(K, D)$.
+    Repeating gives at most $e$ lines with disjoint supports, hence degree at most $p^e$.
+    The lower bound forces equality and exactly $e$ lines.
+\end{proof}
+
+\section{Descent to an arbitrary totally real base}
+\label{sec:descent}
+We now allow the base to be nonnormal.
+Passing to its Galois closure and taking norms introduces a factor that can be divisible by $p$.
+We compensate by showing that any primary class can be divided by $p$ after adjoining a line.
+In this section we may use any line in $F_p$.
+
+\begin{lemma}[Division by one line]
+    \label{lem:division}
+    Let $B$ be a number field and $x \in \Cl(B)[p^\infty]$.
+    There is a prime $q \equiv 1 \pmod{p}$ outside any given finite set such that
+    \[
+        j_{BP_q/B}x = p y, \qquad y \in \Cl(BP_q)[p^\infty].
+    \]
+\end{lemma}
+
+\begin{proof}
+    We may exclude $p$ and all primes ramified in $B$.
+    Let $B_1 = B(\mu_p)$ and $t = [B_1:B]$.
+    Since $t$ divides $p - 1$, choose $u \in \Z$ with $tu x = x$.
+    Choose an absolute degree-one prime $\mathfrak{Q}$ of $B_1$ in the ordinary ideal class $j_{B_1/B}(u x)$ by Lemma~\ref{lem:prime} applied to the ordinary Hilbert class field.
+    Its contraction $\mathfrak{q}$ to $B$ represents $x$, since it is also the ideal norm of $\mathfrak{Q}$.
+    If $q$ is the rational prime below it, reduction of $\mu_p$ at $\mathfrak{Q}$ gives $p \mid q - 1$.
+
+    The ramification index over $\mathfrak{q}$ in $BP_q/B$ is $p$.
+    Indeed the absolute index is divisible by $p$ via $P_q$, the base is unramified at $q$, and the relative degree is at most $p$.
+    Thus $\mathfrak{q}\OO_{BP_q}$ is the $p$th power of a prime ideal.
+    Its prime factor represents a class $y$ as claimed, since $p y$ primary implies $y$ primary.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tower}]
+    Fix the Galois closure $K$ of $B$ over $\Q$, which is totally real.
+    Let $E$ run over finite composita of lines, including $\Q$, and use extension of ideals to form the directed limit
+    \[
+        A_B = \varinjlim_E \Cl(BE)[p^\infty] .
+    \]
+    For every class at $BE$, Lemma~\ref{lem:division} applied there gives a preimage under multiplication by $p$ at a later stage.
+    Thus $p A_B = A_B$.
+
+    Now take a representative $z \in \Cl(BE)[p^\infty]$.
+    Its extension to $KE$ dies over $KF$ for some finite compositum of lines $F \supseteq E$, by Theorem~\ref{thm:degree} over the totally real Galois base $KE$.
+    Taking the norm from $KF$ to $BF$ gives
+    \[
+        [KF:BF]\,j_{BF/BE}z = 0.
+    \]
+    Restriction embeds $\Gal(KF/BF)$ in $\Gal(K/B)$.
+    Thus the field $BF$ witnessing the annihilation of this multiple lies in $BF_p$, although $K$ need not.
+    Since $[KF:BF]$ divides $[K:B]$, the one integer $[K:B]$ annihilates $A_B$.
+    Multiplication by this integer is surjective because multiplication by $p$ is surjective and the prime-to-$p$ factor acts invertibly.
+    Thus $A_B = 0$.
+
+    Each primary class of $B$ therefore dies at a finite stage.
+    Take a common stage for a finite generating set of the primary subgroup.
+    The reverse inclusion follows by norm since the relative degree is a power of $p$.
+    Every intermediate number field $B'$ in the theorem is totally real, and $B'F_p = BF_p$.
+    Repeating the argument with base $B'$ gives the stated equality there.
+
+    Finally, represent a $p$-primary Picard class on $\OO_{BF_p}$ by an invertible fractional ideal.
+    After scaling, its finitely many generators lie in $\OO_{BE}$ for a single $E$.
+    The nonzero ideal they generate there is invertible.
+    Its class has some order $p^a u$ with $p \nmid u$.
+    The $u$-multiple of this finite class dies at a later stage by the result just proved.
+    Consequently $u$ kills the original primary class, which is therefore zero.
+\end{proof}
+
+\section*{Formalization and provenance}
+\phantomsection
+\label{sec:credits}
+OpenAI Codex (GPT-6.3 Astra) prepared this research draft for Matthew Toeniskoetter on 28 December 2026.
+The proofs were first recorded on 26 December, and Codex completed the Lean formalization on 28 December.
+The formal statements use ordinary ideal classes, multiplicative notation and intermediate fields in a fixed algebraic closure of $\Q$.
+The following declarations are in the \texttt{CIE} namespace in \texttt{Complete.lean}.
+
+\begin{center}
+    \small
+    \begin{tabular}{@{}ll@{}}
+        \toprule
+        Declaration & Conclusion \\
+        \midrule
+        \texttt{exists\_line\_with\_reading} & One line with its equivariant coefficient reading \\
+        \texttt{sharp} & The simultaneous kernels in Theorem~\ref{thm:line} \\
+        \texttt{minimumDegree} & The minimum in Theorem~\ref{thm:degree} \\
+        \texttt{optimalDegree} & Attainment with disjoint conductor supports \\
+        \texttt{finiteWitness}, \texttt{everyStage} & The finite-stage assertion of Theorem~\ref{thm:tower} \\
+        \texttt{vanishing} & The Picard group assertion of Theorem~\ref{thm:tower} \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\noindent
+The combined theorem is \texttt{CIE.goal}.
+A clean rebuild with Lean 4.34.1 and a transitive axiom audit checked the formalization.
+The only axioms reported for the main theorems were \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+It uses the equivariant $S$-unit results in the \href{https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/lean}{OpenAI mathematics release}.
+
+Several proofs here differ from those in Lean.
+The formalization uses grouped columns in the selection argument, an integral lattice argument for perturbation, successive single-order improvements of the row relation and a finite-stage descent.
+The character calculation, determinant argument, doubling of the order and directed-limit proof in this draft are alternative proofs on paper.
+Separate AI agents reviewed the arguments.
+
+\begin{thebibliography}{9}
+    \small
+    \setlength{\itemsep}{0.25em}
+    \bibitem{Bosca}
+    S.~Bosca,
+    \emph{Principalization of ideals in Abelian extensions of number fields},
+    with an appendix by G.~Gras and J.-F.~Jaulent,
+    \href{https://doi.org/10.1142/S1793042109002213}{Int. J. Number Theory \textbf{5} (2009), 527--539}.
+    \href{https://www.math.u-bordeaux.fr/~jjaulent/Articles/J48.pdf}{Author's copy}.
+
+    \bibitem{Gras}
+    G.~Gras,
+    \emph{Principalisation d'idéaux par extensions absolument abéliennes},
+    \href{https://doi.org/10.1006/jnth.1997.2068}{J. Number Theory \textbf{62} (1997), 403--421}.
+
+    \bibitem{GrasQuestion}
+    G.~Gras,
+    \emph{The Chevalley--Herbrand formula and the real abelian Main Conjecture
+    (New criterion using capitulation of the class group)},
+    \href{https://doi.org/10.1016/j.jnt.2023.01.002}{J. Number Theory \textbf{248} (2023), 78--119}.
+    \href{https://arxiv.org/abs/2207.13911}{arXiv:2207.13911}.
+
+    \bibitem{Kurihara}
+    M.~Kurihara,
+    \emph{On the ideal class groups of the maximal real subfields of number fields with all roots of unity},
+    \href{https://doi.org/10.1007/PL00011159}{J. Eur. Math. Soc. \textbf{1} (1999), 35--49}.
+
+    \bibitem{MilneANT}
+    J.~S.~Milne,
+    \href{https://www.jmilne.org/math/CourseNotes/ANT.pdf}{\emph{Algebraic Number Theory}},
+    version 3.08, 2020.
+
+    \bibitem{MilneCFT}
+    J.~S.~Milne,
+    \href{https://www.jmilne.org/math/CourseNotes/CFT.pdf}{\emph{Class Field Theory}},
+    version 4.03, 2020.
+
+    \bibitem{MilneFT}
+    J.~S.~Milne,
+    \href{https://www.jmilne.org/math/CourseNotes/FT.pdf}{\emph{Fields and Galois Theory}},
+    version 5.10, 2022.
+\end{thebibliography}
+
+\end{document}

@@ -15,6 +15,10 @@ Research drafts collected by Matthew Toeniskoetter. Each monthly index gives aut
 
   In a two-dimensional seminormal stable local domain, one element is divisible by every power of a fixed atom and has every factorization length at least two.
 
+- [An atom whose square has every factorization length](2026-12/atom-square/atom-square.pdf) · [LaTeX](2026-12/atom-square/atom-square.tex) · [Reading guide](2026-12/atom-square/README.md)
+
+  In a one-dimensional completely integrally closed local domain satisfying ACCP, every nonzero multiple of one atom’s square has infinitely many factorizations of each length at least two.
+
 ### Picard groups and Prüfer domains
 
 - [Picard groups of atomic Prüfer domains](2026-12/picard/picard.pdf) · [Lean guide and sources](2026-12/picard/README.md)

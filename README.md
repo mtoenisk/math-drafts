@@ -43,6 +43,12 @@ Research drafts collected by Matthew Toeniskoetter. Each monthly index gives aut
 
 - [Counterexamples to two conjectures of Roitman on polynomial factorization](2026-12/roitman/roitman.pdf) · [Lean guide and sources](2026-12/roitman/README.md)
 
+### Affine algebraic geometry
+
+- [Filtered torsion and action periods of polynomial submersions of the plane](2026-12/submersions/submersions.pdf) · [LaTeX](2026-12/submersions/submersions.tex) · [Reading guide](2026-12/submersions/README.md)
+
+  For a polynomial submersion of the complex plane, the degree of a polynomial representative bounds the torsion it generates. Exact periods on one ordinary fibre recover the least multiplier.
+
 ### Ideal class groups and capitulation
 
 - [Capitulation over totally real fields by rational cyclic extensions](2026-12/capitulation/capitulation.pdf) · [LaTeX](2026-12/capitulation/capitulation.tex) · [Lean guide and sources](2026-12/capitulation/README.md)

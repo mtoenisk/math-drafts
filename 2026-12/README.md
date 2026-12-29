@@ -54,6 +54,14 @@ For any almost Dedekind domain, the divisorial ideal group is free abelian exact
 
 OpenAI Codex obtained the construction on 22 November 2026, the freeness criterion on 23 November and the splitting of the principal ideals on 28 December. OpenAI Codex (GPT-6.3 Astra) wrote this research draft for Matthew Toeniskoetter on 28 December 2026. Separate AI agents reviewed the arguments. No human authorship or human verification is claimed.
 
+### Prescribed factorizations of rational primes in almost Dedekind domains
+
+[PDF](prime-lengths/prime-lengths.pdf) · [LaTeX](prime-lengths/prime-lengths.tex) · [Reading and Lean guide](prime-lengths/README.md) · [Lean examples](prime-lengths/PrimeLengths.lean) · [Shared Lean sources](ha-prime/lean-v1.1.0.tar.gz)
+
+Independently for each rational prime, prescribe a finite or countably infinite nonempty multiset of lengths at least two, or leave that prime irreducible. A single almost Dedekind overring of the integer-valued polynomials realizes all the lists exactly. The paper counts factorizations of all nonzero integers and gives criteria for bounded and finite factorization. Every unital subring satisfies ACCP.
+
+OpenAI Codex obtained the one-prime construction on 22 November 2026. The Lean proofs from that date give distinct requested factorizations for a single infinite list and the two separation examples at $2$. OpenAI Codex (GPT-6.3 Astra) obtained the simultaneous result and wrote this draft for Matthew Toeniskoetter on 28 December 2026. The general theorem and exact multiplicities are proved in the manuscript. Separate AI agents reviewed the arguments. No human authorship or human verification is claimed.
+
 ## Factorization in Krull monoids
 
 ### Recovering the class group from products of two atoms

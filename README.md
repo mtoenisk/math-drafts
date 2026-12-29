@@ -25,6 +25,10 @@ Research drafts collected by Matthew Toeniskoetter. Each monthly index gives aut
 
   Every nonzero nonunit of the example has unbounded local orders, yet every nonzero element has only finitely many divisors.
 
+- [Prescribed factorizations of rational primes in almost Dedekind domains](2026-12/prime-lengths/prime-lengths.pdf) · [LaTeX](2026-12/prime-lengths/prime-lengths.tex) · [Guide and Lean examples](2026-12/prime-lengths/README.md)
+
+  One almost Dedekind domain realizes prescribed multisets of factorization lengths at every rational prime simultaneously. Every subring satisfies ACCP.
+
 ### Factorization in Krull monoids
 
 - [Recovering the class group from products of two atoms](2026-12/pair-maxima/pair-maxima.pdf) · [LaTeX](2026-12/pair-maxima/pair-maxima.tex) · [Guide and computation](2026-12/pair-maxima/README.md)

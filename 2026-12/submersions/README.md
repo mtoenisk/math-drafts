@@ -8,13 +8,13 @@ $$
 J(F,B)=F_x B_y-F_y B_x=a(F)H.
 $$
 
-When does it have a polynomial solution $B$ with a nonzero multiplier $a\in\mathbb C[t]$? How small can the degree of $a$ be?
+When does it have a polynomial solution $B$ with a nonzero multiplier $a\in\mathbb{C}[t]$? How small can the degree of $a$ be?
 
 For $F=x+x^2y$ and $H=1$, multiplying the rational primitive $1/x$ by $F$ gives $B=1+xy$. Could we dispense with the factor $F$? If $J(F,P)=1$ for a polynomial $P$, then $1+xy-FP$ would be a polynomial in $F$. Yet it takes the distinct values $1$ and $0$ on the two components of $F=0$.
 
 ## Results
 
-- [Theorem 1](submersions.pdf#page=2) gives two sharp bounds in the cokernel of $J(F,-)$. The space $T_D$ of torsion classes represented in degree at most $D$ has dimension at most $\sum_{j=1}^{D+1}\min\{j,r-2\}$. Its $\mathbb C[F]$-span has dimension at most $(r-2)(D+1)$.
+- [Theorem 1](submersions.pdf#page=2) gives two sharp bounds in the cokernel of $J(F,-)$. The space $T_D$ of torsion classes represented in degree at most $D$ has dimension at most $\sum_{j=1}^{D+1}\min(j,r-2)$. Its $\mathbb{C}[F]$-span has dimension at most $(r-2)(D+1)$.
 - [Theorem 2](submersions.pdf#page=2) shows that whenever a nonzero multiplier exists, the monic multiplier of least degree has degree at most $(r-2)(D+1)$.
 - [Theorem 3](submersions.pdf#page=3) detects whether a multiplier exists and recovers it using a finite Hankel matrix of periods on one ordinary fibre. For fixed $F$, $H$ and fibre, one general integral cycle suffices. A homology basis removes the need to choose a general cycle. The criterion requires exact periods and gives no numerical zero test.
 

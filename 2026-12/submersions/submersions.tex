@@ -1,0 +1,1267 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\hypersetup{
+    pdftitle={Filtered torsion and action periods of polynomial submersions of the plane},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft in affine algebraic geometry},
+    pdfkeywords={polynomial submersion, relative de Rham cohomology, torsion, Puiseux expansion, Hankel matrix},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Lop}{\mathcal{L}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\dif}{\mathrm{d}}
+\newcommand{\dd}{\mathop{}\!\dif}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setlength{\emergencystretch}{1.8em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Filtered torsion and action periods}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries Filtered torsion and action periods\\of polynomial submersions of the plane}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    Let $F$ be a complex plane polynomial of degree $r > 1$ without critical points.
+    In the cokernel of the Hamiltonian derivation $J(F, -)$, let $T_D$ consist of the torsion classes represented by polynomials of degree at most $D$.
+    We prove that $T_D$ has dimension at most $\sum_{j = 1}^{D + 1}\min\{j, r - 2\}$ and its $\mathbb{C}[F]$-span has dimension at most $(r - 2)(D + 1)$.
+    Both bounds are sharp.
+    For $r \ge 3$, equality for the span at some $D \ge 0$ or for $T_D$ at some $D \ge r - 3$ characterizes the polynomials $Cx^{r - 1}y + g(x)$ in affine coordinates, with $Cg'(0) \ne 0$ and $\deg g \le r - 2$.
+    We recover the annihilator of a torsion class from contacts at infinity.
+    For each fixed polynomial density and ordinary fibre, a finite Hankel matrix of action periods on one general integral cycle detects torsion and recovers the annihilator.
+    \par\smallskip
+    \noindent\emph{Keywords.} Polynomial submersion, relative de Rham cohomology, torsion, Puiseux expansion, Hankel matrix.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:main}{Sharp dimension bounds and their equality cases}
+\guideentry{thm:individual}{The least multiplier for a polynomial density}
+\guideentry{thm:moments}{A finite period test on one ordinary fibre}
+\guideentry{lem:parts}{Principal parts on the components of a fibre}
+\guideentry{lem:example}{An explicit basis for the extremal family}
+\guideentry{sec:contact}{How branches at infinity connect the components of a fibre}
+\guideentry{prop:readings}{Recovering the obstruction from contact orders}
+\guideentry{prop:count}{Bounding the dimension by counting residue differences}
+\guideentry{sec:rigidity}{When maximal dimension forces an affine normal form}
+\guideentry{sec:ordinary}{How one cycle detects the annihilator}
+\guideentry{sec:degrees}{The number of moments needed}
+\guideentry{ex:moments}{Sharpness of the column bound and the choice of cycle}
+\guideentry{sec:credits}{Provenance and references}
+\endgroup
+\clearpage
+
+\section{Introduction}
+
+Let $F \in A = \C[x, y]$ have degree $r > 1$ and no critical points.
+For a polynomial \textbf{density} $H \in A$, we seek a nonzero multiplier $a \in \C[t]$ of least degree for which some $B \in A$ satisfies
+\begin{equation}\label{eq:bracket}
+    \delta B = a(F)H, \qquad \delta = F_x\partial_y - F_y\partial_x .
+\end{equation}
+For $F = x + x^2y$ and $H = 1$, clearing the pole of the rational primitive $1/x$ gives $\delta(1 + xy) = F$.
+If $\delta P = 1$ with $P$ polynomial, then $1 + xy - FP$ would belong to $\ker\delta = \C[F]$ by Section~\ref{sec:torsion}.
+Yet $1 + xy$ takes different constants on the two components of $F = 0$.
+
+Let $R = \C[t]$ act on $M = A/\delta A$ by $t = F$.
+Equation~\eqref{eq:bracket} asks for an annihilator of the class $[H]$ in $M$.
+Let $V_D$ be the space of polynomials of total degree at most $D$, with $V_D = 0$ for $D < 0$.
+We consider two filtrations of $M_{\mathrm{tors}}$,
+\[
+    T_D = \operatorname{im}(V_D \longrightarrow M) \cap M_{\mathrm{tors}},
+    \qquad M_D = R T_D .
+\]
+A class in $T_D$ has a representative of degree at most $D$, whereas $M_D$ also contains all polynomial multiples in $F$ of such classes.
+
+\begin{theorem}\label{thm:main}
+    For every integer $D \ge 0$,
+    \begin{align}
+        \dim_{\C} T_D &\le \dim_{\C} V_D - \dim_{\C} V_{D - r + 2},
+            \label{eq:space}\\
+        \dim_{\C} M_D &\le (r - 2)(D + 1).
+            \label{eq:module}
+    \end{align}
+    Both bounds are sharp, and both spaces vanish for $r = 2$.
+    For $r \ge 3$, equality in \eqref{eq:module} for some $D \ge 0$ holds precisely when, in affine coordinates,
+    \begin{equation}\label{eq:extreme}
+        F = Cx^{r - 1}y + g(x), \qquad Cg'(0) \ne 0, \qquad \deg g \le r - 2.
+    \end{equation}
+    For $r \ge 3$, equality in \eqref{eq:space} for some $D \ge r - 3$ also forces \eqref{eq:extreme}.
+    Every polynomial in \eqref{eq:extreme} attains both bounds for all $D \ge 0$.
+\end{theorem}
+
+The partial derivatives of $F$ generate the unit ideal, so evaluation on $\delta$ identifies $\Omega^1_{A/R}$ with $A$ and the first relative de Rham module (the \emph{Petrov module}) with $M$.
+The form corresponding to $1$ is the \emph{time form}, given on the two coordinate charts of each fibre by
+\[
+    \eta = \frac{\dif y}{F_x} \quad (F_x \ne 0), \qquad
+    \eta = -\frac{\dif x}{F_y} \quad (F_y \ne 0).
+\]
+
+By Lemma~\ref{lem:parts}, $[H]$ is torsion precisely when $H\eta$ has a rational primitive on the geometric generic fibre.
+For such a class, write $a_H$ for the monic generator of $\Ann_R[H]$.
+It is the least denominator in the base variable among all choices of primitive.
+Since $R \cdot [H] \simeq R/(a_H)$, its degree is the dimension of the cyclic submodule generated by $[H]$.
+
+\begin{theorem}\label{thm:individual}
+    If $H$ has degree $D$ and $[H]$ is torsion, then
+    \[
+        \deg a_H \le (r - 2)(D + 1).
+    \]
+    For $r \ge 3$, equality holds if and only if there are affine coordinates in which $F$ has the form \eqref{eq:extreme} and the coefficient of $y^D$ in $H$ is nonzero.
+    In this case $a_H(t) = (t - g(0))^{(r - 2)(D + 1)}$.
+\end{theorem}
+
+For $F$ as in \eqref{eq:extreme}, the top homogeneous part $F_r$ has a unique repeated linear factor $\ell$ up to scaling.
+The coefficient condition is equivalent to $\ell \nmid H_D$, where $H_D$ is the top homogeneous part of $H$.
+
+We give two ways to recover $a_H$.
+At reducible fibres we use contacts of branches at infinity and polynomial antiderivatives to find the differences of principal parts of a primitive.
+The second method uses only periods on a single \emph{ordinary fibre} $U_c = F^{-1}(c)$.
+Here $c$ is ordinary if $F$ is a smooth locally trivial fibration over a neighbourhood of $c$.
+The period test also detects whether a nonzero multiplier exists.
+
+For $G \in A$ and $v \in H_1(U_c, \C)$ define the \textbf{action form} and the \textbf{moments} of $H$ by
+\begin{equation}\label{eq:actions}
+    \lambda[G] = -\left(\int_0^x G(w, y)\dd w\right)\dif y, \qquad
+    m_j(v) = \int_v \lambda[F^j H] \quad (j \ge 0).
+\end{equation}
+The inner integral denotes polynomial antidifferentiation.
+Any polynomial one-form with differential $-G\dd x \wedge \dif y$ gives the same periods as $\lambda[G]$, since every closed polynomial one-form on the plane is exact.
+
+\begin{theorem}\label{thm:moments}
+    Fix a density $H$ of degree $D$ and an ordinary value $c$ of $F$.
+    Write
+    \[
+        d = (r - 1)^2, \qquad h = \max\{0, (r - 1)(r - 2) - 1\}, \qquad
+        \Delta = d - 1 + (r - 2)\binom{r - 1}{2}.
+    \]
+    For each integer $L \ge (r - 2)(D + 1)$ define
+    \[
+        N = d(L + 1) + \left\lfloor
+            \frac{dD + h\binom{d + 1}{2} - \Delta}{r}
+        \right\rfloor, \qquad
+        \mathcal{H}_L(v) = (m_{i + j}(v))_{0 \le i < N,\ 0 \le j \le L}.
+    \]
+    There is a nonempty Zariski open subset of $H_1(U_c, \C)$, meeting integral homology and independent of $L$, such that for every cycle $v$ in this open set and every such $L$,
+    \[
+        \ker \mathcal{H}_L(v) = \{b \in \C[t]_{\le L} : b(F)H \in \delta A\}.
+    \]
+    Here a polynomial is identified with its coefficient vector in increasing order.
+
+    For every such cycle, $\mathcal{H}_L(v)$ has full column rank if $[H]$ is nontorsion.
+    If $[H]$ is torsion, then $\mathcal{H}_L(v)$ has rank $k = \deg a_H$, and $a_H$ is the monic polynomial of least degree in its kernel.
+    For $k > 0$ the leading $k \times k$ block is nonsingular.
+    Stacking the matrices for any homology basis gives the same kernel.
+\end{theorem}
+
+The matrix has $N$ rows and uses $N + L$ moments, from $m_0$ through $m_{N + L - 1}$.
+In the torsion case the first $k$ rows suffice.
+The longer window excludes spurious relations in the nontorsion case.
+The open set may depend on $H$, even with $F$, $D$ and $c$ fixed.
+The criterion uses exact periods and gives no numerical zero test.
+
+\subsection*{Relation to earlier work}
+Multiplication by $\dif x \wedge \dif y$ identifies $M$ with the algebraic Brieskorn module $\Omega^2_A/(\dif F \wedge \dif A)$, since $\dif F \wedge \dif B = \delta B\,\dif x \wedge \dif y$.
+As there are no affine critical points, the middle row of Dimca and Saito's comparison \cite[Theorem~0.5]{DS} identifies this module with the Gauss--Manin system.
+In the discussion following Corollary~0.9 they describe the torsion supported at $c$ as a direct sum of $n_c - 1$ copies of the simple module of distributions supported at $c$, where $n_c$ counts the irreducible components of $F = c$.
+Bonnet and Dimca \cite[Proposition~11(i) and Lemmas~12--13]{BD} describe the filtration by powers of $t - c$.
+For a polynomial with connected generic fibre, each successive layer at a reduced fibre has dimension one less than the number of its connected components, here $n_c - 1$.
+Thus a disconnected fibre gives unbounded torsion orders when the degrees of representatives are unrestricted.
+Bonnet \cite[Proposition~1.2 and Theorem~1.5]{Bonnet} treats generic relative exactness and, under additional hypotheses including connectedness of the fibres in our setting, polynomial primitives.
+Our bounds measure how much of this torsion occurs in a fixed degree of the density and how much it generates over $R$.
+
+The opening example is Broughton's polynomial, up to sign in $y$.
+Bustinduy, Giraldo and Muci\~no-Raymundo discuss the pole of the primitive in \cite[Example~1 and Remark~6]{BGM}.
+For the same $F$, Movasati \cite[p.~194, following Theorem~5.1]{Movasati} attributes to Bonnet the examples $y^j\dif(xy)$ for $j > 0$, corresponding here to densities $Fy^j$.
+Miyanishi and Sugie \cite[Theorem~2.3]{MS} give normal forms in polynomial coordinates for irreducible polynomials with rational general fibre and two places at infinity.
+In our setting one can arrange irreducibility by translating the base.
+Our rigidity statement concerns affine equivalence because a nonlinear coordinate change can alter the degree filtration, as Example~\ref{ex:threshold} illustrates.
+
+The charts in Section~\ref{sec:contact} are Newton--Puiseux types as in Chau \cite[\S2, after (3)]{Chau}, where the specialization count also appears.
+For the relation of critical values of the initial polynomials to atypical fibres of special pencils, see \cite[Theorem~2.11 of the preprint]{ALM}.
+The Laplacian in \eqref{eq:lap} is the matrix of Brian\c{c}on, Maisonobe and Torrelli \cite[Definition~1.4 and Corollary~1.18]{BMT} for the translated and rescaled roots.
+We identify the right-hand side needed to recover a prescribed class by inversion on the zero-sum subspace.
+
+For moments on a fixed Riemann surface see Gavrilov and Pakovich \cite[Theorem~2.1]{GP}.
+In \eqref{eq:actions} we multiply by $F^j$ \emph{before} taking an ambient antiderivative, since $F$ itself is constant on the chosen curve.
+The use of ambient primitives in the Brieskorn module also appears in \cite[Remark~3.7(iii)]{DS}.
+With our sign convention the primitive of $G\,\dif x \wedge \dif y$ is $-\lambda[G]$.
+For complete Abelian integrals as functions of the fibre value, including Broughton's example, compare \cite[Theorem~1 and \S5.2 of the preprint]{MRP}.
+
+Batenkov and Binyamini \cite[Propositions~8, 10 and Lemma~12]{BB} use an inhomogeneous differential equation with rational right-hand side to bound moment vanishing.
+Immediately before Proposition~8 they credit Kisunko with the rationality of this right-hand side for Cauchy integrals when the density is holomorphic at the endpoints.
+Once a moment series is known to be rational, recovery of its reduced denominator by a Hankel matrix is classical \cite[Theorems~3.5--3.6 and Appendix~A]{BY}.
+Our task is to identify that denominator with the annihilator of a geometric class and to exclude false finite relations when the class is nontorsion.
+
+\subsection*{Plan of the proof}
+Section~\ref{sec:torsion} proves \eqref{eq:space} and constructs extremal classes.
+Sections~\ref{sec:contact} and~\ref{sec:readings} recover the component data from branches at infinity and count the coefficients that can survive in $M_D$.
+This proves \eqref{eq:module} and Theorem~\ref{thm:individual}.
+Section~\ref{sec:rigidity} settles rigidity for \eqref{eq:space}.
+In Sections~\ref{sec:ordinary} and~\ref{sec:degrees} we prove Theorem~\ref{thm:moments} using formal Laurent series and a weighted degree estimate for the differential equation.
+
+\section{Classes supported on reducible fibres}\label{sec:torsion}
+
+Write $K = \C(t)$.
+The relative algebraic closure of $K$ in $\C(x, y)$ is finite over $K$ by finite generation.
+The integral closure of $R$ in that field is finite over $R$ and contained in $A$ by normality.
+Its smooth affine curve is dominated by a general affine line in the plane.
+The extension of this map to smooth completions shows that the curve is rational and has exactly one point at infinity.
+Thus its ring is $\C[U]$ and $F = p(U)$.
+A root of $p'$ would give a critical fibre since a nonconstant polynomial on the plane assumes every complex value.
+Hence $K$ is relatively algebraically closed in $\C(x, y)$ and the geometric generic fibre is integral.
+In particular $\ker(\delta|_A) = \C[F]$, since constants of the fibre derivation are algebraic over $K$ and a pole of a function of $F$ at a finite value remains a pole on the plane.
+
+On a nonempty Zariski open set of the base we have a smooth fibration by connected affine curves.
+For instance, resolve the pencil on a projective surface and remove the finitely many bad values of the proper morphism and the boundary strata.
+To obtain local trivializations preserving the boundary, lift vector fields from the base to vector fields tangent to the boundary on the resolved surface.
+The ordinary locus is connected and every ordinary fibre is connected.
+Every fibre, including an exceptional one, is reduced with pairwise disjoint smooth components.
+
+\begin{lemma}\label{lem:parts}
+    A density $H$ represents a torsion class exactly when $H\eta$ has a rational primitive on the complete geometric generic fibre.
+    For such a class take a primitive $P$ with $\delta P = H$ in $A\otimes_R K$.
+    At a finite value $c$ let $u = F - c$ and let $f$ run over the irreducible factors of $u$.
+    Along $f = 0$ the principal part of $P$ has the form
+    \[
+        p_f(u) = \sum_{k \ge 1}\gamma_{f, k}u^{-k}, \qquad \gamma_{f, k} \in \C.
+    \]
+    Modulo a common principal part at each level these lists determine $[H]$ injectively and $R$-linearly, with multiplication followed by deletion of regular terms.
+    The largest pole order of a difference at $c$ is $\ord_c a_H$, with order zero for a zero difference and maximum zero for an empty list.
+\end{lemma}
+
+\begin{proof}
+    A rational primitive cannot have an affine pole, since its differential is regular on the affine curve.
+    It is defined over a finite extension of $K$.
+    Normalized trace gives a primitive over $K$, and clearing a denominator in $R$ gives \eqref{eq:bracket}.
+    Conversely \eqref{eq:bracket} gives the primitive $B/a(F)$ for $a \ne 0$.
+
+    The following is the componentwise division criterion of \cite[Lemma~12]{BD}, iterated in the smooth setting.
+    At the generic point of a component, $\delta$ fixes $u$ and induces a nonzero tangent derivation on its residue field.
+    The leading coefficient of a pole is killed by that derivation, hence is constant.
+    Subtract the corresponding scalar power of $u$ and iterate.
+    Two primitives differ by an element of $K$.
+    Changing $H$ by a polynomial bracket adds a polynomial to its primitive, modulo $K$.
+    If all lists at each level agree, subtract the common principal parts from $P$.
+    The result has no affine prime pole, so belongs to $A$.
+    This proves injectivity.
+    Applying the same test to $a(F)P$ proves the order formula.
+\end{proof}
+
+\subsection*{The dimension of the filtered space}
+Let $\rho_D\colon V_D \to M$ be the quotient map restricted to $V_D$, and let $\sigma_D$ be its composite with localization to $M \otimes_R K$.
+The kernel of localization is precisely $M_{\mathrm{tors}}$, so
+\[
+    \dim_{\C} T_D = \dim_{\C} V_D - \dim_{\C} \ker\rho_D
+                   - \dim_{\C}\operatorname{im}\sigma_D .
+\]
+We bound the two subtracted dimensions separately.
+Let $n = D - r + 2$ and $W = R \cap V_n$.
+Since $\delta$ raises degree by at most $r - 2$, the kernel of $\rho_D$ contains $\delta V_n$, of dimension $\dim_{\C} V_n - \dim_{\C} W$.
+
+If $T_D = 0$ there is nothing to prove.
+Otherwise Lemma~\ref{lem:parts} gives a reducible fibre $F - c = UV$ with both factors nonconstant.
+Write $Q = J(V, U) = V_x U_y - V_y U_x$.
+The identity $\delta U = UQ$ gives
+\[
+    Q\eta = \frac{\dif U}{U}
+\]
+on the generic fibre.
+There $U$ is a nonconstant unit, since $0 < \deg U < r$ and $\ker\delta = \C[F]$.
+At a pole on the completion this logarithmic differential has nonzero residue.
+Thus $[Q]$ is nontorsion.
+Since $\deg Q \le r - 2$, the subspace $QW$ lies in $V_D$ and maps injectively under $\sigma_D$.
+Together the two subtracted dimensions are at least $\dim_{\C} V_n$, proving \eqref{eq:space}.
+
+\subsection*{The extremal family}
+Write $m = r - 1 \ge 2$.
+If $F = Cx^m y + g(x)$ with $\deg g \le m + 1$, the affine change $y \mapsto y + \alpha x + \beta$ absorbs the terms of degrees $m + 1$ and $m$ in $g$.
+This change preserves the coefficient of $y^D$ in any polynomial of degree at most $D$.
+More generally, an affine change of source coordinates preserves the filtration and rescales the bracket by a nonzero constant.
+For the next lemma we work \emph{after} this normalization, so $\deg g \le m - 1$ as in \eqref{eq:extreme}.
+Let $c = g(0)$ and $a = g'(0)$.
+
+\begin{lemma}\label{lem:example}
+    In these normalized coordinates a basis of $T_D$ consists of the classes of
+    \[
+        x^iy^j, \qquad 0 \le i \le m - 2, \quad j \ge 0, \quad i + j \le D.
+    \]
+    Their respective annihilators are generated by $(t - c)^{(m - 1)(j + 1) - i}$.
+    For a torsion representative $H \in V_D$, the largest possible exponent $(m - 1)(D + 1)$ occurs exactly when $[y^D]H \ne 0$.
+\end{lemma}
+
+\begin{proof}
+    On the generic fibre we integrate
+    \[
+        - C^{-j - 1}x^{i - m(j + 1)}(t - g(x))^j\dd x .
+    \]
+    For the indicated indices all exponents of $x$ are at most $i - m - j \le -2$.
+    Integrate termwise, writing $t - g(x) = (t - c) - (g(x) - c)$, then set $t = F$.
+    Only $x = 0$ can carry a pole.
+    Write $w = (m - 1)(j + 1) - i$.
+    Since $g(x) - c = ax + O(x^2)$ and $F - c = ax + O(x^2)$ along that line, the lowest possible exponent of $x$ is $-w$.
+    Its coefficient is
+    \[
+        \frac{a^j}{C^{j + 1}}\sum_{b = 0}^j
+        \frac{(-1)^b\binom{j}{b}}{w + j - b}
+        = \frac{a^j}{C^{j + 1}}\int_0^1 z^{w - 1}(z - 1)^j\dd z \ne 0 .
+    \]
+    The factor $(F - c)/x = Cx^{m - 1}y + (g(x) - c)/x$ is irreducible, since it is primitive and linear in $y$.
+    On its zero set $x$ is a unit.
+    Thus only the component $x = 0$ carries a pole, so Lemma~\ref{lem:parts} gives the asserted annihilator.
+    For fixed $j$ these weights lie between $(m - 1)j + 1$ and $(m - 1)(j + 1)$, and are distinct as $i$ varies.
+    Hence the classes are independent, by comparing the largest pole order.
+    Their number is $\sum_{j = 0}^D\min(m - 1, D - j + 1)$, exactly the bound in \eqref{eq:space}.
+
+    For arbitrary $x^iy^j$ with $i + j \le D$, the same integration, omitting logarithmic terms, gives order at least $-w$ after substitution.
+    In an exact combination the coefficients of $\dif x/x$ sum to zero before integration.
+    The only monomial of weight $(m - 1)(D + 1)$ is $y^D$, proving the last assertion.
+\end{proof}
+
+The torsion hypothesis in Theorem~\ref{thm:individual} is essential for a specified density.
+For $F = x + x^3 + x^2y$ and $H = y$ the generic differential has a nonzero $\dif x/x$ coefficient even though the coefficient of $y$ in $H$ is one.
+
+\subsection*{A generated module that is not cyclic}
+The example $F = x + x^3 y$ has $\dim_{\C} T_0 = 1$ and $\dim_{\C} M_0 = 2$.
+We next show that $M_D$ can have dimension strictly greater than the degree of the least multiplier of any one of its elements.
+
+Let $q = x(x - 1)$ and $F = q + q^2 y$.
+This is a submersion since $F_y = q^2$ and $F_x = q'$ on $q = 0$.
+On the generic fibre, $y = (t - q)/q^2$ and $\eta = -\dif x/q^2$.
+For $H \in V_2$ the residue of $-H\eta$ at $x = 0$ is a polynomial in $t$ of degree at most two.
+In the bases $1, x, x^2, y, xy, y^2$ and $1, t, t^2$, the residue map has matrix
+\[
+    \begin{pmatrix}
+        2 & 1 & 0 & 6 & 3 & 20\\
+        0 & 0 & 0 & 20 & 10 & 140\\
+        0 & 0 & 0 & 0 & 0 & 252
+    \end{pmatrix}.
+\]
+Since exactness requires zero residue, $\dim_{\C} T_2 \le 3$.
+The densities $(x - 1)^2$, $x^2$ and $q'y$ have respective primitives
+\[
+    \frac{1}{x}, \qquad \frac{1}{x - 1}, \qquad
+    \frac{t}{3q^3} - \frac{1}{2q^2}.
+\]
+All three are regular on the component $1 + qy = 0$ of $F = 0$.
+Relative to this component, the first two primitives have simple coefficients $(-1, 0)$ and $(0, 1)$ on the lines $x = 0$ and $x = 1$, respectively.
+The third has coefficient $-1/6$ at $t^{-2}$ on both lines, as is seen by multiplying by $t^2$ and substituting $t = F$.
+These principal parts prove independence and give $t[q' y] = ([(x - 1)^2] - [x^2])/6$, and $t$ kills the first two classes.
+It follows that $\dim_{\C} T_2 = \dim_{\C} M_2 = 3$, while the largest cyclic submodule of $M_2$ has dimension two.
+
+\section{Contact and specialization at infinity}\label{sec:contact}
+
+Choose linear coordinates with $\deg_x F = r$ and write $w = 1/y$.
+All contacts in this section use $\ord w = 1$.
+Since the leading coefficient in $x$ is a nonzero constant, the projection to the $y$-line is finite and all punctures lie over $y = \infty$.
+We use the Newton--Puiseux theorem in characteristic zero.
+Let $x_1, \ldots, x_r$ be the roots of $F(X, w^{-1}) = t$ over the Puiseux field with coefficient field $\overline{K}$.
+They have order at least $-1$, by the equation for $wX$.
+Define
+\[
+    h_i = \ord\partial_t x_i = \ord (1/F_x)_i, \qquad
+    x_i = \phi_i + w^{h_i}(z_i + \cdots).
+\]
+Here $\phi_i$ contains precisely the terms below $h_i$.
+The constants of $\partial_t$ in $\overline{K}$ are $\C$.
+Thus $\phi_i$ has complex coefficients and $z_i$ is transcendental over $\C$.
+A \textbf{chart} $I$ is a class of indices with the same prefix $\phi_I$ and height $h_I$.
+Let $m_I$ denote its size and define
+\[
+    F_I(w, Z) = F(\phi_I + w^{h_I}Z, w^{-1}), \qquad A_I(Z) = [w^0]F_I(w, Z).
+\]
+For a common denominator $b$, the substitutions $w^{1/b} \mapsto \xi w^{1/b}$ with $\xi^b = 1$ permute the charts.
+We refer to them as \textbf{rotations}.
+
+\begin{lemma}\label{lem:charts}
+    Each $F_I$ has no negative powers of $w$, and $A_I$ has degree $m_I$.
+    Roots from distinct charts have contact strictly below both heights.
+    Two distinct roots in the same chart have contact $h_I$.
+    For every $c \in \C$, the roots of $F(X, w^{-1}) = c$ are distributed among the charts with these same counts.
+    In chart $I$, a root $\zeta$ of $A_I - c$ of multiplicity $l$ accounts for exactly $l$ determinations beginning with $\phi_I + w^{h_I}\zeta$, including the possibility $\zeta = 0$.
+\end{lemma}
+
+\begin{proof}
+    If $F_I$ had a negative power of $w$, the coefficient of the lowest power would be a nonzero complex polynomial vanishing at $z_i$.
+    Hence $F_I$ has order zero and $A_I(z_i) = t$.
+    If a root of larger height agreed strictly below the smaller height, its coefficient at that height would be complex and would solve the same equation.
+    This proves separation.
+    Factoring $F_I - t$ now gives degree $m_I$ on reduction, one linear factor from each member and a nonzero scalar from each other root, after removing the respective lowest powers.
+    The roots of $A_I - t$ are simple, proving the contact assertion.
+
+    Factor $F_I - c$ in a common splitting field, removing the lowest power of $w$ from each factor.
+    These powers sum to zero by multiplicativity of the minimum coefficient order.
+    A divergent root in $Z$ contributes a scalar on reduction, and each bounded root contributes a linear factor.
+    Thus reduction gives exactly the multiplicities claimed.
+    The lists are disjoint by separation and exhaust the $r$ roots.
+    Those roots are distinct since the fibre is reduced and all factors have constant nonzero leading coefficient in $X$.
+\end{proof}
+
+Let $K_{ij}$ be the generic contact $\ord(x_i - x_j)$ for $i \ne j$ and $K_{ii} = h_i$.
+We use the letter $\mathsf{K}$ for the resulting matrix.
+It has identical rows within a chart and zero row sums, by the factorization of $F_x$ on each root.
+All $h_i$ are positive.
+Indeed, if there are two or more charts, each row has all entries at most its diagonal and at least one strictly smaller.
+With a single chart the common height would be zero and its prefix invariant under rotation.
+Translation by that prefix, a linear function of $y$, would make $F$ independent of $y$ since no negative powers of $w$ remain.
+A univariate polynomial of degree $r > 1$ cannot be a submersion.
+
+At each level $c$ label the specialized roots $x_i(c)$ by any matching within the charts.
+This notation records a matching of roots, without assuming that the coefficients of a generic series specialize term by term.
+A \textbf{cluster} is the set of those in a given chart with the same reduction $\zeta$.
+Join two distinct components of $F = c$ if a cluster meets both.
+
+\begin{lemma}\label{lem:connected}
+    The component graph is connected.
+    A reducible fibre requires at least two rotation orbits of charts.
+\end{lemma}
+
+\begin{proof}
+    The matrix $\mathsf{K}$ is positive semidefinite.
+    Indeed, for $v \ge -1$ keep the labels with $h_i \ge v$ and partition them by agreement strictly below $v$.
+    If $E$ runs over the classes, integration gives
+    \[
+        \mathsf{K} + \mathbf{1}\mathbf{1}^{\mathsf{t}}
+        = \int_{-1}^{\infty}\sum_E \mathbf{1}_E\mathbf{1}_E^{\mathsf{t}}\dd v .
+    \]
+    Thus $\mathsf{K}$ is positive semidefinite on $\mathbf{1}^{\perp}$, and the zero row sums give the assertion on the whole space.
+
+    Take any proper nonempty product $f$ of components of $F - c$, and let $p$ be its indicator vector on the roots.
+    A generic root and a specialized root in the same chart have contact exactly $h_I$ since the first varying coefficient is transcendental.
+    Thus $\ord f(x_i, w^{-1}) = (\mathsf{K} p)_i$, by factoring $f$ with its constant leading coefficient.
+    This vector cannot vanish.
+    Otherwise $f$ would have no poles on the complete geometric generic curve and would be constant there, impossible since $0 < \deg_x f < r$.
+
+    The resultant in $x$ of $f$ and $(F - c)/f$ is a nonzero constant, by disjointness and constant leading coefficients.
+    Thus the specialized cross contacts sum to zero.
+    The generic sum is $p^{\mathsf{t}}\mathsf{K}(\mathbf{1} - p) = -p^{\mathsf{t}}\mathsf{K} p < 0$.
+    Some contact increases, which by Lemma~\ref{lem:charts} gives an edge across the partition.
+    Finally, if all charts were conjugate, $p$ would have the same average in each.
+    Since $\mathsf{K}$ is constant on chart blocks and has zero row sums, this would give $\mathsf{K} p = 0$.
+\end{proof}
+
+\section{Recovering the obstruction}\label{sec:readings}
+
+For a component $f$ at $c$ let $\gamma_{f, k}$ be the coefficient in Lemma~\ref{lem:parts}.
+For a determination $i$ on $f$ write $\gamma_{i, k} = \gamma_{f, k}$.
+Let $u = F - c$ and define a linear functional on densities by
+\begin{equation}\label{eq:reading}
+    B_{i, k}(H) = [w^1]\int_0^{x_i(c)} u(X, w^{-1})^{k - 1}H(X, w^{-1})\dd X ,
+    \qquad k \ge 1 .
+\end{equation}
+This is the residue of $\lambda[u^{k - 1}H]$ divided by the ramification degree of the local parameter over $w$.
+Indeed, for $w = s^b$ we have $-\dif y = b s^{-b - 1}\dd s$, so the residue is $b B_{i, k}(H)$.
+We call $B_{i, k}(H)$ the \textbf{normalized residue}.
+For $H = \delta B$ the form $\lambda[u^{k - 1}H] - u^{k - 1}B\dd F$ is closed polynomial, so every normalized residue vanishes.
+In particular the normalized residues descend to $M$.
+They satisfy
+\begin{equation}\label{eq:shift}
+    B_{i, k}(FH) = c B_{i, k}(H) + B_{i, k + 1}(H).
+\end{equation}
+
+\newpage
+\begin{proposition}\label{prop:readings}
+    For a torsion class, on each cluster $E$ one has
+    \begin{equation}\label{eq:lap}
+        B_{i, k}(H) - \frac{1}{|E|}\sum_{j \in E}B_{j, k}(H)
+        = \sum_{\substack{j \in E\\j \ne i}}
+        \big(\ord(x_i(c) - x_j(c)) - h_I\big)(\gamma_{i, k} - \gamma_{j, k}).
+    \end{equation}
+    The differences of the normalized residues within clusters determine the class.
+\end{proposition}
+
+\begin{proof}
+    First suppose $\delta P = uH$ for a polynomial $P$, and take $k = 1$.
+    The restriction of $P$ to each component $f = 0$ is a constant $\beta_f$.
+    The polynomial form
+    \[
+        \lambda[H] - \sum_{f \mid u}(P - \beta_f)\frac{\dif f}{f}
+    \]
+    is closed, since $\dif P \wedge \dif u/u = -H\dd x \wedge \dif y$.
+    Here and below the sum runs over the distinct irreducible factors of $u$.
+    On restriction to $f = 0$, the summand indexed by $f$ vanishes since $(P - \beta_f)/f$ is regular and $\dif f$ pulls back to zero.
+    The other logarithmic derivatives give
+    \[
+        B_{i, 1}(H) = \sum_{j \ne i}(\beta_i - \beta_j)\ord(x_i(c) - x_j(c)),
+    \]
+    with $\beta_i$ the constant of the component carrying $i$.
+    Replacing the contacts in this sum by $K_{ij}$ gives $-(\mathsf{K}\beta)_i$, constant on the chart.
+    The remaining terms are internal to the cluster and sum to zero there.
+    This proves \eqref{eq:lap} for a simple pole.
+
+    For the general case lift each coefficient at a level $c$ separately.
+    By the Chinese remainder theorem for the pairwise comaximal component ideals choose $P_m \in A$ with $P_m \equiv \gamma_{f, m}\pmod{f^m}$ for all $f \mid u$.
+    Subtracting $P_m/u^m$ for all levels and orders from the primitive leaves a polynomial.
+    Also $H_m = \delta P_m/u^m$ is polynomial since $\delta$ preserves each $(f)$.
+    The class of $H_m$ is killed by $(t - c)^m$.
+    At a different level $e$ we will need only the vanishing of the differences within clusters.
+
+    At its own level, $k > m$ gives a polynomial bracket and $k = m$ gives the simple-pole formula.
+    For $k < m$ the form
+    \[
+        \frac{\dif P_m}{(m - k)u^{m - k}}
+    \]
+    is polynomial, restricts to zero on each component, and has differential $-u^{k - 1}H_m\dd x \wedge \dif y$.
+    Indeed, after dividing $\dif P_m$ by $u^{m - k}$ its restriction is zero or a multiple of $\dif f$ along $f = 0$.
+    Thus $B_{i, k}(H_m) = 0$ for $k < m$ at this level.
+
+    To justify the assertion about other levels, for any polynomial density the differences in a cluster vanish for sufficiently large $k$.
+    In the integral between two roots substitute the segment $X = x_i(e) + Z(x_j(e) - x_i(e))$.
+    After substitution, $F - e$ has positive minimum coefficient order in $Z$ since the two endpoints agree through the chart height.
+    The orders of the other factors have fixed lower bounds independent of $k$.
+    Thus on differences the action of $t - c$ at $e$ is the nonzero scalar $e - c$ plus a locally nilpotent shift by \eqref{eq:shift}.
+    This is invertible on finitely supported sequences, proving the assertion.
+
+    The weights in \eqref{eq:lap} are strictly positive.
+    For the corresponding Laplacian the Hermitian quadratic form is the sum over unordered pairs of the weights times the squared absolute differences.
+    Its kernel therefore consists precisely of the constant vectors.
+    Solving on the zero-sum subspace recovers all differences in each cluster, and Lemma~\ref{lem:connected} then compares every pair of components at that level.
+    Lemma~\ref{lem:parts} finishes the proof.
+\end{proof}
+
+\subsection*{Why differences are necessary}
+The individual normalized residues in \eqref{eq:reading} can be nonzero even at a level where the primitive is regular.
+Take
+\[
+    F = x + (1 + x^2 y)^2, \qquad H = 2(1 + x^2 y).
+\]
+Here $F_x = 1$ wherever $F_y = 0$, and $\delta(1/x) = H$.
+The only affine pole of $1/x$ lies over $1$.
+To use Section~\ref{sec:contact}, set $Y = y - x$ and $w = 1/Y$, so $F$ has $x$-degree six in $(x, Y)$.
+For $x = w^{1/2}v$ the initial polynomial is $(1 + v^2)^2$.
+At level zero each $\lambda$ with $\lambda^2 = -1$ gives two determinations
+\[
+    v = \lambda + d w^{1/4} + \cdots, \qquad d^2 = \lambda/4,
+\]
+by comparing the coefficients at $w^{1/2}$ in $F = 0$.
+The antiderivative in \eqref{eq:reading} at $k = 1$ is
+$2w^{1/2}(v + v^3/3) + w^2 v^4/2$.
+Its coefficient at $w^1$ is $2\lambda d^2 = -1/2$ for both determinations.
+In fact $(F - 1)H$ is a polynomial bracket since $(F - 1)/x$ is polynomial.
+Hence \eqref{eq:shift} at zero gives the same value $-1/2$ at every $k$.
+Centering in \eqref{eq:lap} removes this common value.
+
+\subsection*{Counting the coefficients}
+We bound $\dim_{\C} M_D$ by counting a finite set of residue differences that separates its elements.
+The number of coefficients needed for a given root depends on its denominator after specialization.
+That denominator can vary even within a single cluster.
+
+\begin{proposition}\label{prop:count}
+    Let $s$ be the number of charts, counting conjugates separately.
+    If $M_D \ne 0$, then
+    \[
+        \dim_{\C} M_D \le (r - s)(D + 1).
+    \]
+    The inequality is strict if some chart has $m_I > 1$ and $h_I \ge 1$.
+\end{proposition}
+
+\begin{proof}
+    \emph{Choosing representatives.}
+    There are only finitely many clusters of size at least two over all finite levels, since they correspond to critical points of the polynomials $A_I$.
+    Fix a common denominator for the expansions involved and let the cyclic group of rotations act on them.
+    The \emph{least denominator} of a Puiseux series is the least positive integer $b$ for which the series belongs to $\C((w^{1/b}))$.
+    This is also its orbit size.
+
+    Choose one cluster $E$ in each orbit of nonsingleton clusters.
+    Suppose $E$ has size $l$, lies over $c$ in chart $I$, and has centre $\psi = \phi_I + w^{h_I}\zeta$.
+    Write $b_E$ for the size of its rotation orbit.
+    The stabilizers of $E$ and $\psi$ coincide.
+    Indeed, every root of $E$ has truncation $\psi$ through order $h_I$.
+    Conversely, fixing $\psi$ fixes the prefix and the reduction at the given height.
+    Thus $b_E$ is the least denominator of $\psi$.
+
+    Within $E$ choose one representative $x_i(c)$ from each orbit under the stabilizer of $\psi$.
+    If this orbit has size $n_i$, the least denominator of $x_i(c)$ is $b_i = b_E n_i$, since fixing the root fixes its truncation.
+    Let $\alpha_i = \ord(x_i(c) - \psi) > h_I$.
+    Choose the base representative $x_*(c)$ to maximize $\alpha_i$.
+    Only the base representative can have infinite deviation order.
+
+    \emph{Truncating the differences.}
+    For $i \ne *$ let $q_i$ be the minimum order of the coefficients in $Z$ of
+    \[
+        F(\psi + w^{\alpha_i} Z, w^{-1}) - c .
+    \]
+    This order is positive since the substitution reduces in the chart to $\zeta$ and $A_I(\zeta) = c$.
+    Both $q_i$ and $\alpha_i$ are positive integer multiples of $1/b_i$, since $\psi$ is a truncation of $x_i(c)$.
+    In the integral giving $B_{i, k}(H) - B_{*, k}(H)$ substitute
+    \[
+        X = x_*(c) + T\bigl(x_i(c) - x_*(c)\bigr).
+    \]
+    The displacement has order at least $\alpha_i$.
+    After subtracting $\psi$ and dividing by $w^{\alpha_i}$, both endpoints have nonnegative order.
+    Thus $F - c$ has coefficient order at least $q_i$ on this segment, and $H \in V_D$ has order at least $-D$.
+    Integration in $T$ cannot decrease these bounds.
+    A nonzero contribution to $[w^1]$ requires
+    \[
+        \alpha_i + (k - 1)q_i \le D + 1 .
+    \]
+    Since $b_i\alpha_i \ge \lfloor b_i h_I\rfloor + 1$ and $b_i q_i \ge 1$, all differences vanish for $k > K_{E, i}$, where
+    \[
+        K_{E, i} = \max\bigl\{0,\, b_i(D + 1) - \lfloor b_i h_I\rfloor\bigr\}.
+    \]
+    This first holds on $T_D$.
+    Equation~\eqref{eq:shift} preserves the vanishing of a tail, so the same cutoff works on $M_D$, even for representatives of degree greater than $D$.
+
+    \emph{Counting coordinates.}
+    We have a linear map
+    \[
+        \begin{aligned}
+            M_D &\longrightarrow
+                \bigoplus_{[E]}\ \bigoplus_{i \ne *} \C^{K_{E, i}},\\
+            [H] &\longmapsto
+                \bigl(B_{i, k}(H) - B_{*, k}(H)\bigr)_{[E],\, i \ne *,\, 1 \le k \le K_{E, i}} .
+        \end{aligned}
+    \]
+    Here $[E]$ runs over the orbits of nonsingleton clusters.
+    A zero cutoff contributes no coordinates.
+    The coefficient $[w^1]$ is rotation invariant, so replacing representatives by their translates gives the same normalized residues.
+    The displayed coordinates determine all within-cluster differences by subtraction and rotation.
+    Proposition~\ref{prop:readings} therefore proves injectivity.
+
+    Since $\sum_i n_i = l$, each cluster orbit contributes at most
+    \[
+        \sum_{i \ne *} K_{E, i}
+        \le b_E(l - n_*)(D + 1)
+        \le b_E(l - 1)(D + 1)
+    \]
+    coordinates.
+    If $h_I \ge 1$ and there is an orbit other than the base orbit, the first inequality is strict.
+    If there is only the base orbit, $n_* = l$ and the second inequality is strict.
+    The factor $b_E$ counts each conjugate cluster once.
+    In each chart the sum of $l - 1$ over clusters equals $\deg(A_I') = m_I - 1$ by counting the roots of the derivative with multiplicity.
+    Since $\sum_I m_I = r$, the bound and its strictness follow.
+\end{proof}
+
+\subsection*{Maximal dimension of the generated module}
+Nonzero torsion requires a reducible fibre by Lemma~\ref{lem:parts}, so $s \ge 2$ by Lemma~\ref{lem:connected}.
+This proves \eqref{eq:module}, including the case $r = 2$.
+Suppose $r \ge 3$ and equality holds.
+There are exactly two charts, each fixed by rotation.
+Their prefixes have integral exponents, and their cross contact $\rho$ is integral by strict separation.
+Writing $m_i, h_i$ for the size and height of chart $i$, the two row sums give $m_i h_i + m_j\rho = 0$ for $i \ne j$.
+Since $h_i > 0$ and $\rho \ge -1$, we obtain $\rho = -1$ and $h_i = m_j/m_i$.
+Any chart of minimum size has height at least one, hence size one by the strict inequality in Proposition~\ref{prop:count}.
+
+The other chart has size $m = r - 1$ and height $1/m$.
+Its integral prefix is affine in $y$.
+Subtract the prefix from $x$.
+Now $F(w^{1/m}Z, w^{-1})$ has no negative powers of $w$.
+Distinct monomials give distinct exponent pairs, so a term $x^iy^j$ requires $i \ge mj$.
+Since $i + j \le m + 1$, only $x^my$ can involve $y$.
+Its coefficient is nonzero by the degree of the initial polynomial.
+Submersivity at $x = 0$ gives $g'(0) \ne 0$.
+An affine adjustment of $y$ gives \eqref{eq:extreme}.
+Lemma~\ref{lem:example} supplies the converse.
+
+Finally, the cyclic submodule of $[H]$ has dimension $\deg a_H$.
+Equality in Theorem~\ref{thm:individual} forces equality in \eqref{eq:module}, and Lemma~\ref{lem:example} gives exactly the asserted density condition and multiplier.
+This proves Theorem~\ref{thm:individual}.
+
+\section{Rigidity for the filtered space}\label{sec:rigidity}
+
+Retain $\deg_x F = r$ and consider the necessity assertion for \eqref{eq:space}.
+Suppose $r \ge 3$, $D \ge r - 3$, and equality holds.
+In particular there is a reducible fibre, so a proper factor gives a nonconstant unit on the affine geometric generic curve.
+Let $\bar{U}$ be its smooth completion, $g$ its genus and $S$ the set of punctures.
+The unit has both a zero and a pole in $S$.
+
+\begin{lemma}\label{lem:direction}
+    We have $g = 0$ and the points of $S$ have pairwise distinct directions in the projective plane.
+\end{lemma}
+
+\begin{proof}
+    A differential $\omega$ on $\bar{U}$ with at most simple poles in $S$ and regular elsewhere has the form $H\eta$ with $\deg H \le r - 2$ over $\overline{K}$.
+    Indeed, represent the regular function $\omega/\eta$ on the affine curve by a polynomial $H$ of $x$-degree less than $r$.
+    Interpolation at the generic roots gives
+    \[
+        H(X, y) = \sum_i (\omega/\dif y)_i\,\frac{F(X, y) - t}{X - x_i}.
+    \]
+    At a pole of $y$ of order $b$, $\dif y$ has order $-b - 1$, so $\omega/\dif y$ has order at least $b$.
+    As $x_i$ grows at most as $y$, the polynomial coefficient of $X^j$ grows at most as $y^{r - 2 - j}$.
+    For holomorphic $\omega$ the order estimate is strict, giving $\deg H \le r - 3$.
+    No nonzero differential with only simple poles can be exact, since every pole of a rational function gives a pole of order at least two in its differential.
+
+    First let $D = r - 3$.
+    Since $V_{D - r + 2} = 0$, equality in \eqref{eq:space} makes the whole of $V_D$ map to zero in the generic quotient.
+    The same is true for all densities of degree at most $D$ over $\overline{K}$, since scalar extension commutes with the cokernel of $\delta$ and the same monomials span.
+    The interpolation result after scalar extension forces $g = 0$.
+    Write $\alpha_P = (x/y)(P)$ and $F_r$ for the top form.
+    In the interpolation identity the part of degree $r - 2$ is
+    \[
+        H_{r - 2}(Z, 1) = -\sum_{P \in S}\res_P(\omega)
+                                    \frac{F_r(Z, 1)}{Z - \alpha_P}.
+    \]
+    In fact, with $y = s^{-b}$ at $P$, each of its $b$ determinations gives constant term $-\res_P(\omega)/b$ in $y\omega/\dif y$.
+    If two directions agreed, a differential with residues $1, - 1$ at these two points and no other poles, available by Riemann--Roch, would give a nonexact class in degree at most $r - 3$.
+
+    Now let $n = D - r + 2 \ge 0$, $s = \lfloor n/r\rfloor$.
+    Equality in the two estimates of Section~\ref{sec:torsion} implies
+    \[
+        V_D \cap \delta A = \delta V_n, \qquad
+        \dim_{\C}\operatorname{im}(V_D \longrightarrow M\otimes_R K) = s + 1.
+    \]
+    The $K$-span of the image of $V_{r - 2}$ has dimension at most one, since two independent classes multiplied by $1, F, \ldots, F^s$ would give $2(s + 1)$ complex independent classes.
+    This rank bound persists over $\overline{K}$.
+    The interpolation formula embeds the space of differentials with at most simple poles in $S$ and no other poles into this span.
+    By Riemann--Roch its dimension is $g + |S| - 1$.
+    Since $|S| \ge 2$, we get $g = 0$ and $|S| = 2$.
+
+    If the two directions coincide, the projective curve has a single point at infinity, so $F_r$ is proportional to $\ell^r$ for a linear form $\ell$.
+    For $r \nmid n + 1$, cancellation of the top bracket gives $\delta(\ell^{n + 1}) \in V_D$, yet $\ell^{n + 1} \notin V_n + \C[F]$ by degree.
+    This contradicts $V_D \cap \delta A = \delta V_n$.
+    For $r \mid n + 1$, use $F - c = UV$ as in Section~\ref{sec:torsion}.
+    The leading forms of both factors are powers of $\ell$ up to scalars, so $\deg J(V, U) \le r - 3$.
+    As $(s + 1)r = n + 1$, even $F^{s + 1}J(V, U)$ belongs to $V_D$.
+    Together with the lower powers this gives $s + 2$ complex independent generic classes, a contradiction.
+\end{proof}
+
+\subsection*{From directions to the affine normal form}
+For a puncture $P$ let $b$ be the pole order of $y$ and choose a local parameter $s$ with $w = s^b$.
+Let $m = \ord_s(1/F_x)$ there.
+There are $b$ determinations at $P$, related by rotation, all with height $m/b$.
+Their internal contacts in $s$-units are at most $m$ by Lemma~\ref{lem:charts}.
+All $r - b$ other contacts have order $-b$ by Lemma~\ref{lem:direction}.
+Factoring $F_x$ gives
+\[
+    - m \le (b - 1)m - b(r - b), \qquad
+    \ord_P\eta = m - b - 1 \ge r - 2b - 1 .
+\]
+The form $\eta$ has no affine zeros or poles.
+Summing and using $\sum b = r$ gives $-2 \ge |S|(r - 1) - 2r$.
+Thus $|S| = 2$ with equality throughout.
+
+Take the larger pole order $b$ and write $a = r - b \le b$ for the other.
+Then $m = a$ and all internal contacts at the first puncture have order $a$ in $s$.
+The prefix is rotation invariant.
+Subtracting it is an affine change of $x$ since only orders $-b$ and $0$ can occur.
+The $b$ distinct coefficients at order $a$ imply $\gcd(a, b) = 1$, so $a < b$.
+As $F(s^a Z, s^{-b})$ has no negative powers, each term $x^iy^j$ satisfies $ai \ge bj$.
+In particular $F(0, y) = c$ is constant.
+Now $x$ is a unit on the generic fibre with divisor $a(P - Q)$ on its completion, where $Q$ is the other puncture.
+The directions are distinct roots of $F_r(Z, 1)$, hence are defined over $\C$.
+Each puncture is the unique one in its direction, so both are $K$-rational.
+By Riemann--Roch over $K$, a genus-zero curve with a rational point $Q$ admits a function with a single simple pole at $Q$.
+Subtract its value at $P$ to obtain a parameter $z$ with divisor $P - Q$.
+Hence $x = A(t)z^a$ for some $A(t) \in K^\times$.
+Compare orders in $\C(x, y)$ along $x = 0$ and another component of $F = c$.
+Such a component exists by reducedness and $r > 1$.
+The orders of $A(F)$ coincide because $F - c$ has order one on both components, while the orders of $x$ differ by one.
+Thus $a = 1$.
+The monomial argument following Proposition~\ref{prop:count} now gives \eqref{eq:extreme}.
+This completes the proof of Theorem~\ref{thm:main}.
+
+\begin{example}\label{ex:threshold}
+    The threshold $r - 3$ cannot be replaced uniformly by $r - 4$.
+    For $F = x + x^2(y + x^2)$ the change $Y = y + x^2$ preserves the constant density and the Jacobian.
+    Thus $\dim T_0 = 1$ by Lemma~\ref{lem:example} for the cubic in $(x, Y)$.
+    This attains \eqref{eq:space} at $r = 4$, $D = 0$, yet the top form $x^4$ excludes \eqref{eq:extreme} in affine coordinates.
+\end{example}
+
+\section{A single ordinary fibre}\label{sec:ordinary}
+
+\subsection*{The torsion case}
+To prove Theorem~\ref{thm:moments}, first suppose that $[H]$ is torsion.
+Write $a = a_H$, $k = \deg a$ and choose $B$ with $\delta B = a(F)H$.
+For every cycle $v$ on $U_c$ the functional
+\[
+    \ell_v(b) = \int_v\lambda[b(F)H]
+\]
+vanishes on $(a)$ since $\lambda[\delta P] - P\dif F$ is closed polynomial.
+Row $i$ of $\mathcal{H}_L(v)$ applied to the coefficient vector of $b$ gives $\ell_v(t^i b)$.
+When $k = 0$ every entry vanishes and the kernel is the entire coefficient space.
+
+For each distinct root $e$ of $a$ let $b_e(t) = a(t)/(t - e)$.
+We claim that $v \mapsto \ell_v(b_e)$ is nonzero, regardless of the multiplicity of $e$.
+Indeed $B$ is constant on each component of $F = e$ since its tangential derivative vanishes there.
+The constants cannot all agree, since subtracting a common constant and dividing by $F - e$ would contradict minimality of $a$.
+In particular $e$ is not ordinary.
+
+The form
+\[
+    \lambda[b_e(F)H] - B\,\frac{\dif F}{F - e}
+\]
+is closed off $F = e$.
+Take two local holomorphic sections through points on components with different constants.
+Lift a small positive circle about $e$ by these sections, choosing the circle in the ordinary base.
+The integrals on the two lifts are $-2\pi i$ times the respective constants.
+Join their basepoints inside a common fibre.
+Following one lift and returning along the other, with the joining paths inserted, gives a loop with null-homotopic projection.
+By the homotopy exact sequence of the ordinary fibration, this loop is homotopic to a fibre loop.
+Transport to $U_c$ preserves the integral of the closed form, whose restriction there is $\lambda[b_e(F)H]$.
+This proves the claim.
+
+Choose $v$ outside the finitely many hyperplanes $\ell_v(b_e) = 0$.
+If $a \nmid b$, there is a root $e$ of $a$ at which $b$ has deficient order.
+Then $\gcd(a, b) \mid b_e$, so B\'ezout's identity gives a polynomial $q$ of degree less than $k$ with $qb \equiv b_e \bmod a$.
+The first $k$ rows detect $b$ since their linear combination with coefficients from $q$ gives $\ell_v(qb) = \ell_v(b_e) \ne 0$.
+This proves the kernel formula and, by restriction to polynomials of degree below $k$, nonsingularity of the leading block.
+Since $k \le L$ by Theorem~\ref{thm:individual}, the kernel has codimension $k$.
+
+\subsection*{The relative module at an ordinary point}
+For the rest of the proof of Theorem~\ref{thm:moments} we assume $[H]$ is nontorsion.
+The aim is to exclude every spurious relation among the columns, for the same cycle and all $L$.
+We use two differential relations among the derivatives of $H$.
+One has controlled degree and determines the number of moments needed.
+The other has leading coefficient nonzero at $c$ and is used only to detect a pole there.
+
+Choose a polynomial vector field $X$ with $XF = 1$ and $\deg X \le (r - 1)(r - 2)$, as provided by Lemma~\ref{lem:degree} below.
+Keep $X$ fixed throughout.
+Write $\Omega = \dif x \wedge \dif y$, $\alpha = \iota_X\Omega$ and
+\[
+    \nabla G = \operatorname{div}(GX).
+\]
+Then $\dif F \wedge \alpha = \Omega$, so $\alpha$ restricts to $\eta$ on every fibre, and $\dif(G\alpha) = (\nabla G)\Omega$.
+Taking the Lie derivative of $\dif F \wedge \dif P = (\delta P)\Omega$ along $X$ gives
+$\nabla(\delta P) = \delta(XP)$.
+Thus $\nabla$ induces a connection on $M$ with
+\[
+    \nabla(b(F)G) = b'(F)G + b(F)\nabla G.
+\]
+By the quotient rule it extends to the local and generic modules.
+
+\begin{lemma}\label{lem:local}
+    At any ordinary $c$, the localization $M_{(t - c)}$ is finite free over $R_{(t - c)}$.
+    Its reduction modulo $t - c$ is $H^1_{\dR}(U_c)$, and its rank is at most $d = (r - 1)^2$.
+\end{lemma}
+
+\begin{proof}
+    Reduction gives the asserted cohomology by evaluation on $\delta$ and the affine de Rham complex.
+    The dimension of this cohomology is $2g + s - 1$ for a curve of genus $g$ with $s$ punctures.
+    The plane genus bound and $s \le r$ give $2g + s - 1 \le d$.
+    The local module is torsion free.
+    Indeed $(F - c)G = \delta B$ makes $B$ constant on the connected fibre, so after subtracting that constant one can divide by $F - c$.
+
+    The dimension of $M\otimes_R K$ equals this same Betti number.
+    Indeed, let $E$ be the countable field generated over $\mathbb{Q}$ by the coefficients of $F$.
+    On $E(t)[x, y]/(F - t)$ take the cokernel of $\delta$ as an $E(t)$-linear map.
+    Scalar extension to $\C(t)$ gives the generic quotient.
+    Instead embed $E(t)$ into $\C$ by sending $t$ to an ordinary value transcendental over $E$.
+    Extension along this embedding gives the fibre quotient there.
+    Dimensions agree by scalar extension, de Rham comparison \cite[Theorem~1]{Grothendieck} and local triviality on the connected ordinary base.
+
+    Lift a basis of the reduction at $c$ to polynomial densities.
+    Clear the denominators of any nontrivial relation over $K$ and divide by the largest common power of $t - c$ in the torsion-free local module.
+    Independence in the reduction excludes such a relation.
+    Thus the lifts are a generic basis.
+    Express any local class in that basis.
+    If a coefficient had a pole, clearing the maximal pole order and reducing would again contradict independence.
+    Hence the lifts form a basis over the local ring.
+\end{proof}
+
+\subsection*{Formal transforms}
+Let $H_i = \nabla^i H$.
+Since $[H]$ is nontorsion, it is nonzero in the finite free module of Lemma~\ref{lem:local}.
+Write $[H] = (t - c)^j U$ there, with $U$ nonzero modulo $t - c$.
+The Leibniz rule gives $[H_j] \equiv j! U \pmod{t - c}$.
+The period pairing therefore allows us to choose $v$ with $\int_v H_j\alpha \ne 0$.
+This excludes only one proper hyperplane, independently of $L$.
+
+For this cycle define
+\[
+    \Phi_G(z) = -\sum_{i \ge 0} z^{-i - 1}\int_v\lambda[F^iG],
+    \qquad h_G = \int_v G\alpha .
+\]
+For every polynomial $p$ we have
+\begin{equation}\label{eq:formal}
+    \Phi_{\delta B} = 0, \qquad
+    \Phi_{p(F)G} - p(z)\Phi_G \in \C[z], \qquad
+    \Phi_{\nabla G} = \Phi_G' + \frac{h_G}{z - c}.
+\end{equation}
+The first identity follows from polynomial exactness as above, and the second by shifting indices.
+For the third, the polynomial form $\lambda[\nabla(F^i G)] + F^i G\alpha$ is closed.
+Writing $\mu_i(G) = \int_v \lambda[F^iG]$, its vanishing period gives
+\[
+    \mu_i(\nabla G) + i\mu_{i - 1}(G) = -c^i h_G ,
+\]
+where the second term is omitted at $i = 0$.
+Summing gives the last identity in \eqref{eq:formal} in the formal Laurent series field $\C((z^{-1}))$.
+
+\subsection*{A relation of least order and a relation regular at the fibre}
+Write $\partial = \dif/\dif z$.
+Let $k$ be the first index for which $[H_0], \ldots, [H_k]$ are dependent over $K$.
+Clearing denominators gives polynomial coefficients such that
+\begin{equation}\label{eq:operator}
+    \Lop = \sum_{i = 0}^k p_i(z)\partial^i, \qquad p_k \ne 0, \qquad
+    \sum_{i = 0}^k p_i(F)H_i \in \delta A, \qquad 1 \le k \le d .
+\end{equation}
+Here we clear the denominator of the primitive in the generic affine ring as well as those of the coefficients.
+Section~\ref{sec:degrees} constructs such a relation with explicit degree bounds.
+The leading coefficient $p_k$ may vanish at $c$.
+
+\begin{lemma}\label{lem:irrational}
+    For every $v$ with $h_{H_j} \ne 0$ as above and every rational function $C(z)$,
+    \[
+        \Lop(\Phi_H - C) \ne 0.
+    \]
+\end{lemma}
+
+\begin{proof}
+    The submodules generated by $[H_0], \ldots, [H_n]$ in $M_{(t - c)}$ form an ascending chain.
+    It stabilizes by Lemma~\ref{lem:local}.
+    Thus for some $n > j$, $[H_n]$ belongs to the local span of the preceding classes.
+    Clearing denominators that are units at $c$ yields a polynomial relation
+    \[
+        \sum_{i = 0}^n a_i(F)H_i \in \delta A, \qquad a_n(c) \ne 0 .
+    \]
+    We need no bound on $n$ or on the degrees of these coefficients.
+
+    Over $\C(z)$ the second operator $\sum a_i(z)\partial^i$ is a left multiple of $\Lop$.
+    Indeed, cancel successive highest derivatives by subtracting left multiples of $\Lop$.
+    The remainder still annihilates $[H]$ in $M \otimes_R K$ under $z \mapsto t$, $\partial \mapsto \nabla$.
+    It has order less than $k$, so it is zero by minimality.
+
+    Suppose $Y = \Phi_H - C$ satisfied $\Lop Y = 0$.
+    Then the second operator would also annihilate $Y$.
+    Define $R_i = \Phi_{H_i} - Y^{(i)}$.
+    By \eqref{eq:formal},
+    \[
+        R_0 = C, \qquad R_{i + 1} = R_i' + \frac{h_{H_i}}{z - c},
+        \qquad \sum_{i = 0}^n a_i(z)R_i \in \C[z].
+    \]
+    In particular all $R_i$ are rational functions.
+    Once a pole occurs at $c$ its order increases strictly at each step.
+    A pole must occur by step $j + 1$ since $h_{H_j} \ne 0$.
+    Thus $a_n R_n$ is the unique term of highest pole order, contradicting polynomiality.
+\end{proof}
+
+\subsection*{Why the two orders can be different}
+For the opening example $F = x + x^2y$, take $c = 1$ and a positive $x$-circle in $U_1$.
+Choose integers $a, q \ge 0$ and let
+\[
+    P(u) = \left(\frac{\dif}{\dif u}\right)^a
+            \bigl[u^a(u - 1)^{a + q}\bigr],
+    \qquad H = xP(F).
+\]
+Then $H\eta = -P(t)\dif x/x$ on the generic fibre, so $[H]$ is nontorsion.
+Integrating first in $y$ gives
+\[
+    \frac{m_i(v)}{2\pi i} = \int_0^1 u^i P(u)\dd u .
+\]
+Indeed the corresponding form is $x^{-1}\int_x^1 u^i P(u)\dd u$ times $\dif x$.
+Integration by parts $a$ times gives $m_i(v) = 0$ for $i < a$ and $m_a(v) \ne 0$.
+
+Take $X = (1 - 2xy)\partial_x + 4y^2\partial_y$.
+Then $XF = 1$ and $\nabla x = \delta(2y) - 1$.
+Since $t[1] = 0$, the class of $\nabla x$ vanishes locally at $1$.
+Thus $[H_i] = P^{(i)}(t)[x]$ there, and $h_{H_i} = -2\pi i P^{(i)}(1)$ first differs from zero at $i = q$.
+The generic relation has order one, but for $0 \le i \le q$ the coefficients $P^{(i)}(t)$ have distinct orders $q - i$ at $1$.
+Consequently a relation with leading coefficient nonzero at $1$ must have order at least $q + 1$.
+This order can grow independently of the number of initial zero moments.
+
+\subsection*{From a kernel vector to a rational approximation}
+Let $A_* = \max_{p_i \ne 0}(\deg p_i - i)$.
+We show that $N \ge A_* + k(L + 1)$ rows suffice in the nontorsion case.
+Suppose that $0 \ne b \in \ker \mathcal{H}_L(v)$ has degree $m \le L$.
+The $N$ rows say precisely that the coefficients of $z^{-1}, \ldots, z^{-N}$ in $b(z)\Phi_H(z)$ vanish.
+If $P$ is its polynomial part, division by $b$ gives
+\[
+    Y = \Phi_H - P/b = O(z^{-N - m - 1}).
+\]
+By \eqref{eq:formal} and \eqref{eq:operator}, $\Lop\Phi_H$ is rational, with a possible finite pole only at $c$, of order at most $k$.
+At a root of $b$ of multiplicity $\nu$, the pole order of $\Lop(P/b)$ is at most $\nu + k$.
+Writing $Z(b)$ for the set of distinct roots, we obtain
+\[
+    \deg(\text{finite pole divisor of }\Lop Y)
+    \le m + k\,|Z(b) \cup \{c\}| \le m + k(L + 1).
+\]
+This counts a common pole at $c$ only once.
+On the other hand,
+\[
+    \ord_\infty \Lop Y \ge N + m + 1 - A_*
+    \ge m + k(L + 1) + 1 .
+\]
+A nonzero rational function cannot have a zero of this order at infinity.
+Thus $\Lop Y = 0$, contradicting Lemma~\ref{lem:irrational}.
+
+\section{An explicit window of moments}\label{sec:degrees}
+
+Use the coordinates of Section~\ref{sec:contact} with $\deg_x F = r$.
+We construct the operator in \eqref{eq:operator} for $H$ itself.
+The size of a candidate multiplier will enter only through the pole count of Section~\ref{sec:ordinary}.
+
+\begin{lemma}\label{lem:degree}
+    There exists a polynomial vector field $X$ with $XF = 1$ and $\deg X \le (r - 1)(r - 2)$.
+    Let $K_0 \ge 0$ be an integer and let $G \in K[x, y]$ have degree at most $K_0$ in $x, y$.
+    If $G\eta$ is exact on the geometric generic curve, it has an affine primitive over $K$ whose representative of $x$-degree less than $r$ has total degree at most $K_0 + r - 1$ in $x, y$.
+\end{lemma}
+
+\begin{proof}
+    Neither partial derivative of $F$ can vanish identically, since a univariate polynomial of degree $r > 1$ has critical points.
+    If a partial derivative is a nonzero constant, take $X$ constant.
+    Otherwise view the two partials as polynomials of degrees $m, n \le r - 1$ in a general last variable $v$, with constant nonzero leading coefficients.
+    This is an auxiliary linear substitution in the two given polynomials.
+    Their Sylvester determinant is a nonzero constant by absence of a common affine zero.
+    Give the columns $v^i F_x$ and $v^j F_y$ weights $m + i$ and $n + j$ for $0 \le i < n$, $0 \le j < m$.
+    Give row $v^q$ weight $q$.
+    The degree of an entry in the other variable is at most its column weight minus its row weight.
+    The sum of the column weights minus the sum of the row weights is $mn$.
+    Solving for $1$ by Cramer's rule replaces a column by a column of weight zero.
+    In particular, the multiplier of $v^i F_x$ has degree at most $mn - m - i$ in the other variable.
+    Restoring the powers of $v$ gives total degrees at most $mn - m$ and $mn - n$ for the two B\'ezout coefficients.
+    Undoing the substitution gives the required field.
+
+    For the second assertion, descend a regular affine primitive $B$ by normalized trace as in Lemma~\ref{lem:parts} and reduce it modulo $F - t$.
+    At the generic roots of Section~\ref{sec:contact} one has
+    \[
+        \frac{\dif}{\dif y}B(x_i, y) = \frac{G(x_i, y)}{F_x(x_i, y)} .
+    \]
+    The right side has $w$-order greater than $-K_0$ since $h_i > 0$.
+    Differentiation in $y$ raises the exponent of a leading negative power of $w$ by one.
+    Hence $B(x_i, y)$ has order greater than $-K_0 - 1$.
+    In the interpolation identity
+    \[
+        B(Z, y) = \sum_i\frac{B(x_i, y)}{F_x(x_i, y)}
+                         \frac{F(Z, y) - t}{Z - x_i},
+    \]
+    the last quotient has $Z^j$ coefficient of order at least $-(r - 1 - j)$.
+    Thus the coefficient of $Z^j$ in $B$ has order strictly greater than $-K_0 - r + j$.
+    Its degree in $y$ is at most $K_0 + r - 1 - j$.
+\end{proof}
+
+\subsection*{Bounding the coefficients of the minimal relation}
+The degree bound on $X$ gives $\deg H_i \le D + ih$ with $h$ as in Theorem~\ref{thm:moments}.
+For $k$ as in \eqref{eq:operator} let
+\[
+    K_0 = D + kh, \qquad B_0 = K_0 + r - 1 .
+\]
+Reduce modulo $F - t$ by division in $x$.
+Form a matrix over $\C[t]$ by taking coefficients in the reduced monomials in $x, y$.
+Its two blocks of columns consist of
+\begin{itemize}
+    \item $\delta G$ for the nonconstant monomials $G$ of degree at most $B_0$ and $x$-degree less than $r$,
+    \item $H_0, \ldots, H_k$.
+\end{itemize}
+The first block is independent over $K$ since a function with zero differential on the generic curve is constant and the reduced representative is unique.
+By Lemma~\ref{lem:degree}, a $K$-linear combination of the density columns represents an exact form precisely when it belongs to the span of the first block.
+Thus all columns through $H_{k - 1}$ are independent, and $H_k$ lies in their span.
+Solve for $H_k$ on an invertible row minor and clear by its determinant.
+The identity holds on every row.
+Substitution of $F$ for $t$ commutes with $\delta$ and gives \eqref{eq:operator} without further clearing.
+
+Give $x, y, t$ weights $1, 1, r$.
+Reduction preserves the weight bound since the leading coefficient in $x$ is constant.
+Let $n$ count the input monomials of the first block and $S$ be the sum of their total degrees.
+Since $B_0 \ge r - 1$,
+\[
+    n = \sum_{i = 0}^{r - 1}(B_0 + 1 - i) - 1
+      = rB_0 - \binom{r - 1}{2}.
+\]
+Use column weights $\deg G + r - 2$ and $D + ih$, respectively, and row weights equal to the degrees of the reduced monomials.
+The degree in $t$ of an entry is at most the difference between its column and row weights divided by $r$.
+
+Every determinant for a nonzero $p_i$ uses all $n$ bracket columns and $k$ of the density columns.
+The density columns have total weight at most $kK_0 - h\binom{k}{2}$.
+There are only $n + 1$ possible rows of weight at most $B_0$, including the constant, and their weights sum to $S$.
+Thus $n + k$ distinct rows have total weight at least $S + (k - 1)(B_0 + 1)$.
+Subtracting the row weights from the column weights gives
+\begin{align*}
+    r\deg p_i
+    &\le (r - 2)n + kK_0 - h\binom{k}{2} - (k - 1)(B_0 + 1)\\
+    &= dK_0 + r(d - k) - h\binom{k}{2} - \Delta\\
+    &= dD + h\left(dk - \binom{k}{2}\right) + r(d - k) - \Delta .
+\end{align*}
+Here $d = r(r - 2) + 1$ and
+$\Delta = (d - k) + (r - 2)\binom{r - 1}{2} + (k - 1)$.
+The three terms in $\Delta$ come from the primitive degree bound, the exact count of the first block, and the degrees of the additional rows.
+
+Since $dk - \binom{k}{2}$ increases for $1 \le k \le d$, we obtain
+\[
+    A_* + k(L + 1)
+    \le d + kL + \left\lfloor
+        \frac{dD + h\bigl(dk - \binom{k}{2}\bigr) - \Delta}{r}
+    \right\rfloor
+    \le N .
+\]
+This proves full column rank in the nontorsion case.
+For the torsion case, $\Delta \le r(d - 1)$ implies $N \ge L + 1$, which suffices for the argument of Section~\ref{sec:ordinary}.
+In both cases the excluded hyperplanes are independent of $L$.
+In an integral basis the lattice is $\Z^s \subseteq \C^s$, which is Zariski dense by the univariate root bound applied successively in each coordinate.
+A polynomial in the kernel of the stacked matrix for a basis lies in the kernel for every cycle by linearity.
+Conversely, multiples of an annihilator are in every kernel.
+This completes the proof of Theorem~\ref{thm:moments}.
+
+\begin{remark}\label{rem:betti}
+    If the first Betti number of $U_c$ is at most $b$, where $1 \le b \le d$, then $k \le b$ in the nontorsion argument.
+    The same calculation gives the sufficient row count
+    \[
+        N_b = d + bL + \left\lfloor
+            \frac{dD + h\bigl(db - \binom{b}{2}\bigr) - \Delta}{r}
+        \right\rfloor .
+    \]
+    Again $N_b \ge L + 1$.
+    For instance, $r = 3$, $D = 0$ and $L = 1$ give ten rows in Theorem~\ref{thm:moments} and five if $b = 1$.
+    We make no claim that either row bound is optimal.
+
+    For fixed $L$, one can also select a cycle by a finite search using exact ranks.
+    For an integral basis $v_1, \ldots, v_s$ with $s > 0$, consider $v(q) = \sum_{i = 1}^s q^{i - 1}v_i$ for integer $q$.
+    Each exceptional hyperplane excludes at most $s - 1$ integers.
+    The proof gives at most $\max\{1, (r - 2)(D + 1)\}$ such hyperplanes.
+    Take $1 + (s - 1)\max\{1, (r - 2)(D + 1)\}$ distinct integers $q$ and select a matrix of maximal rank from the resulting list.
+    At least one choice lies in the required open set.
+    Every kernel contains the space of multipliers of degree at most $L$, so the chosen matrix has exactly this kernel.
+\end{remark}
+
+\begin{example}\label{ex:moments}
+    Let $F = x + x^m y$, $m \ge 2$, and $H = y^D$.
+    Write $k = (m - 1)(D + 1)$.
+    On $U_c$ for $c \ne 0$ a positive circle about $x = 0$ generates homology.
+    In \eqref{eq:actions} we may equivalently integrate first in $y$, obtaining the form
+    \[
+        x^{-m(D + 1)}\left(\int_x^c (u - x)^D u^j\dd u\right)\dif x .
+    \]
+    The upper evaluation contributes no residue.
+    The lower evaluation gives
+    \[
+        m_j(v) =
+        \begin{cases}
+            - 2\pi i\int_0^1 (z - 1)^D z^j\dd z, &j = k - 1, \\
+            0, &j \ne k - 1.
+        \end{cases}
+    \]
+    Thus the leading $k \times k$ block is invertible and antidiagonal.
+    The monic relation of least degree is $t^k$.
+    For every $r = m + 1 \ge 3$ and every $D \ge 0$, obtaining a nonzero right-kernel relation can therefore require $L \ge (r - 2)(D + 1)$.
+    This concerns the number of columns and gives no optimality assertion for $N$.
+
+    A prescribed nonzero cycle can miss a nontorsion class.
+    Let $q = x^2 - 1$ and $F = x^2 + q^2 y$.
+    This is a submersion since $F_x = 2x$ along $q = 0$.
+    For $c \ne 1$ projection to $x$ identifies $U_c$ with the line punctured at $\pm 1$.
+    For $H = 1$ the form $-\dif x/q^2$ has residue $1/4$ at $1$.
+    Yet the action forms
+    \[
+        \frac{c^{j + 1} - x^{2j + 2}}{(j + 1)q^2}\dd x
+    \]
+    have opposite residues at the two punctures.
+    The sum of the positive loops is nonzero in homology and kills every moment.
+
+    In fact, no cycle works for all densities of degree four on this same fibre.
+    Fix a cycle with coefficients $u, w$ on the positive loops about $1, -1$, respectively.
+    Choose $(a, b) \ne (0, 0)$ with $u(a + b) + w(a - b) = 0$, and take
+    \[
+        H = q(ax + b) + q^2 .
+    \]
+    The residues of $-H\eta$ at the punctures are $(a + b)/2$ and $(a - b)/2$, so $[H]$ is nontorsion.
+    An action form for the $j$th moment is $-H\eta$ multiplied by $(c^{j + 1} - x^{2j + 2})/(j + 1)$.
+    Since the poles are at most simple, this multiplies both residues by $(c^{j + 1} - 1)/(j + 1)$.
+    All moments therefore vanish on the fixed cycle.
+\end{example}
+
+\section*{Provenance}
+\phantomsection
+\label{sec:credits}
+OpenAI Codex (\mbox{GPT-6.3 Astra}) prepared this research draft for Matthew Toeniskoetter on 28 December 2026.
+Separate AI agents reviewed the proofs, including the equality cases and the moment bound in Theorem~\ref{thm:moments}.
+No Lean formalization accompanies this draft.
+No human authorship or human verification is claimed.
+
+\begin{thebibliography}{99}
+    \small
+    \setlength{\itemsep}{0.25em}
+
+    \bibitem{ALM}
+    E. Artal Bartolo, I. Luengo and A. Melle-Hern\'andez,
+    \href{https://arxiv.org/abs/1408.0743}{High-school algebra of the theory of dicritical divisors: Atypical fibers for special pencils and polynomials},
+    J. Algebra Appl. \textbf{14} (2015), 1540009.
+
+    \bibitem{BB}
+    D. Batenkov and G. Binyamini,
+    \href{https://doi.org/10.1016/j.jde.2015.07.009}{Uniform upper bounds for the cyclicity of the zero solution of the Abel differential equation},
+    J. Differential Equations \textbf{259} (2015), 5769--5781.
+
+    \bibitem{BY}
+    D. Batenkov and Y. Yomdin,
+    \href{https://doi.org/10.5427/jsing.2014.10a}{Geometry and singularities of the Prony mapping},
+    J. Singul. \textbf{10} (2014), 1--25.
+
+    \bibitem{BD}
+    Ph. Bonnet and A. Dimca,
+    \href{https://doi.org/10.1016/S0007-4497(00)01055-1}{Relative differential forms and complex polynomials},
+    Bull. Sci. Math. \textbf{124} (2000), 557--571.
+
+    \bibitem{Bonnet}
+    Ph. Bonnet,
+    \href{https://doi.org/10.24033/bsmf.2447}{Relative exactness modulo a polynomial map and algebraic $(\C^p, +)$-actions},
+    Bull. Soc. Math. France \textbf{131} (2003), 373--398.
+
+    \bibitem{BMT}
+    J. Brian\c{c}on, Ph. Maisonobe and T. Torrelli,
+    \href{https://doi.org/10.5802/aif.2281}{Matrice magique associ\'ee \`a un germe de courbe plane et division par l'id\'eal jacobien},
+    Ann. Inst. Fourier \textbf{57} (2007), 919--953.
+
+    \bibitem{BGM}
+    A. Bustinduy, L. Giraldo and J. Muci\~no-Raymundo,
+    \href{https://doi.org/10.5427/jsing.2014.9b}{Jacobian mates for non-singular polynomial maps in $\C^n$ with one-dimensional fibers},
+    J. Singul. \textbf{9} (2014), 27--42.
+
+    \bibitem{Chau}
+    N. V. Chau,
+    \href{https://doi.org/10.4064/AP82-1-4}{Two remarks on non-zero constant Jacobian polynomial maps of $\C^2$},
+    Ann. Polon. Math. \textbf{82} (2003), 39--44.
+
+    \bibitem{DS}
+    A. Dimca and M. Saito,
+    \href{https://doi.org/10.1353/ajm.2001.0001}{Algebraic Gauss--Manin systems and Brieskorn modules},
+    Amer. J. Math. \textbf{123} (2001), 163--184.
+
+    \bibitem{GP}
+    L. Gavrilov and F. Pakovich,
+    \href{https://doi.org/10.4171/CMH/314}{Moments on Riemann surfaces and hyperelliptic Abelian integrals},
+    Comment. Math. Helv. \textbf{89} (2014), 125--155.
+
+    \bibitem{Grothendieck}
+    A. Grothendieck,
+    \href{https://www.numdam.org/item/PMIHES_1966__29__95_0/}{On the de Rham cohomology of algebraic varieties},
+    Publ. Math. IH\'ES \textbf{29} (1966), 95--103.
+
+    \bibitem{MS}
+    M. Miyanishi and T. Sugie,
+    \href{https://doi.org/10.18910/4925}{Generically rational polynomials},
+    Osaka J. Math. \textbf{17} (1980), 339--362.
+
+    \bibitem{Movasati}
+    H. Movasati,
+    \href{https://doi.org/10.4171/RMI/385}{Abelian integrals in holomorphic foliations},
+    Rev. Mat. Iberoam. \textbf{20} (2004), 183--204.
+
+    \bibitem{MRP}
+    J. Muci\~no-Raymundo and S. Rebollo-Perdomo,
+    \href{https://arxiv.org/abs/2508.15925}{Abelian integrals for polynomials with trivial global monodromy on $\C^2$},
+    J. Differential Equations \textbf{450} (2026), 113726.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,923 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={Prescribed factorizations of rational primes in almost Dedekind domains},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft in commutative algebra},
+    pdfkeywords={almost Dedekind domain, integer-valued polynomials, sets of lengths, ACCP, SP-domain, Picard group},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\HH}{\mathcal{H}}
+\DeclareMathOperator{\Int}{Int}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\Inv}{Inv}
+\DeclareMathOperator{\Max}{Max}
+\DeclareMathOperator{\Spec}{Spec}
+\newcommand{\Len}{\mathsf{L}}
+\newcommand{\Zf}{\mathsf{Z}}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Frac}{Frac}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Prescribed factorizations of rational primes}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries Prescribed factorizations of rational primes\\in almost Dedekind domains}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    For each rational prime $p$, prescribe a nonempty finite or countably infinite multiset of integers at least two, or require that $p$ remain irreducible.
+    We realize all these prescriptions simultaneously in a countable almost Dedekind overring of $\Int(\Z)$ in $\Q(t)$.
+    The prescribed multiset records all factorizations of $p$ up to order and associates, with their exact multiplicities.
+    In the same ring, the factorizations of $p^r$ correspond bijectively to unordered choices of $r$ factorizations of $p$ with repetition.
+    Every unital subring satisfies the ascending chain condition on principal ideals.
+    Bounded factorization holds exactly when each prime's list is bounded, and finite factorization holds exactly when each list is finite.
+    Both properties pass to all unital subrings of the example.
+    Every nonzero proper ideal is a product of radical ideals.
+    In particular there is a single Dedekind overring in which every nonempty finite multiset of integers at least two occurs at a rational prime.
+    \par\smallskip
+    \noindent\emph{Keywords.} Almost Dedekind domain, integer-valued polynomials, sets of lengths, ACCP, bounded factorization, SP-domain.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:main}{Simultaneous prescriptions and factorizations of integers}
+\guideentry{thm:properties}{Chain conditions, finite factorization and ideal theory}
+\guideentry{sec:coordinates}{Why one factorization uses exactly one coordinate}
+\guideentry{sec:construction}{Choosing the evaluation sets and the irreducible polynomials}
+\guideentry{sec:spectrum}{The almost Dedekind domain and its local rings}
+\guideentry{sec:factors}{All factorizations of a rational prime and its powers}
+\guideentry{ex:five}{A prime with five factorizations and a square with fifteen}
+\guideentry{sec:accp}{Chain conditions in every subring}
+\guideentry{sec:ideals}{Radical factorization and the Picard group}
+\guideentry{sec:support}{Why unbounded lengths require an infinite fiber}
+\guideentry{sec:credits}{Formalization and provenance}
+\endgroup
+\clearpage
+
+\section{Prescribing the factorizations of integers}
+\label{sec:intro}
+Can the integer $2$ have exactly one factorization of each length $2, 3, 4, \ldots$, while $3$ has infinitely many factorizations, all of length two, and $5$ remains irreducible?
+We construct an almost Dedekind domain in which this happens.
+One may prescribe the factorizations of the other rational primes independently, and every subring of the resulting domain satisfies the ascending chain condition on principal ideals.
+
+All rings are commutative with identity, and subrings contain that identity.
+An \emph{atom} is an irreducible element.
+We identify two factorizations into atoms when the factors can be paired off up to associates.
+Write $\Zf_R(a)$ for the resulting set of factorizations of a nonzero element $a$ of a domain $R$, and $\Len_R(a)$ for the set of their lengths.
+The multiset of lengths records the length of each member of $\Zf_R(a)$ separately.
+A unit has just the empty factorization.
+
+Write $\PP$ for the set of positive rational primes and
+\[
+    \Int(\Z) = \{f \in \Q[t] \mid f(\Z) \subseteq \Z\}.
+\]
+For every $p \in \PP$ choose a nonempty finite or countably infinite index set $I_p$ and integers $m_{p, i}$ for $i \in I_p$.
+We allow either of the following prescriptions.
+\begin{enumerate}[label=\textup{(\alph*)}]
+    \item All $m_{p, i}$ are at least two.
+    \item $I_p$ is a singleton and its only prescribed length is one.
+\end{enumerate}
+The second choice means that $p$ is to remain an atom.
+No other list containing one is possible.
+
+\begin{theorem}
+    \label{thm:main}
+    For any such prescriptions there is a countable almost Dedekind domain
+    \[
+        \Int(\Z) \subsetneq R \subsetneq \Q(t),
+        \qquad R \cap \Q = \Z, \qquad R^\times = \{1, -1\},
+    \]
+    with fraction field $\Q(t)$, having the following properties.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item For each $p$ there is a bijection $i \mapsto z_{p, i}$ from $I_p$ to $\Zf_R(p)$, with $|z_{p, i}| = m_{p, i}$.
+        \item For every nonzero integer $N$, the factorizations of $N$ correspond bijectively to the finitely supported arrays of nonnegative integers $(n_{p, i})$ satisfying
+        \begin{equation}
+            \label{eq:array}
+            \sum_{i \in I_p} n_{p, i} = v_p(N) \qquad (p \in \PP).
+        \end{equation}
+        The corresponding factorization consists of $n_{p, i}$ copies of each $z_{p, i}$ and has length $\sum_{p, i} n_{p, i} m_{p, i}$.
+    \end{enumerate}
+\end{theorem}
+
+Here $v_p$ is the additive $p$-adic valuation normalized by $v_p(p) = 1$.
+In particular, every factorization of $p^r$ is obtained uniquely by choosing an unordered multiset of $r$ indices in $I_p$.
+This assertion about powers is a feature of the construction.
+For example, the two factorizations of a prime with list $2, 3$ give exactly three factorizations of its square, of lengths $4, 5, 6$.
+
+Recall that an \emph{almost Dedekind domain} is a domain other than a field whose localizations at all maximal ideals are discrete valuation rings.
+An \emph{SP-domain} is a domain in which each nonzero proper ideal is a finite product of radical ideals.
+An \emph{atomic domain} is one in which each nonzero nonunit factors into atoms.
+For an atomic domain, \emph{bounded factorization} (BFD) means that each set of lengths is bounded, and \emph{finite factorization} (FFD) means that each set of factorizations up to order and associates is finite.
+We abbreviate the ascending chain condition on principal ideals to ACCP.
+
+\clearpage
+\begin{theorem}
+    \label{thm:properties}
+    The ring $R$ constructed in Theorem~\ref{thm:main} has the following properties.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item Every subring of $R$ satisfies ACCP.
+        \item $R$ is a BFD if and only if for each $p$ the lengths $m_{p, i}$ are bounded as $i$ varies.
+        In that case every subring is a BFD.
+        \item $R$ is an FFD if and only if every $I_p$ is finite.
+        This is also equivalent to $R$ being Dedekind.
+        In that case every subring is an FFD.
+        \item $R$ is an SP-domain with free abelian Picard group.
+        It is a principal ideal domain if and only if every $I_p$ is a singleton.
+    \end{enumerate}
+\end{theorem}
+
+The bounds in \textup{(ii)} may vary with $p$.
+For instance, prescribing one factorization of length $p$ at each $p$ gives a principal ideal domain.
+The following consequence allows arbitrarily many factorizations at different primes.
+
+\begin{corollary}
+    \label{cor:universal}
+    There is a single Dedekind overring of $\Int(\Z)$ in $\Q(t)$ in which every nonempty finite multiset of integers at least two occurs as the complete multiset of factorization lengths of some rational prime.
+\end{corollary}
+
+\begin{proof}
+    Assign the countably many nonempty finite multisets bijectively to the rational primes and use Theorems~\ref{thm:main} and~\ref{thm:properties}.
+\end{proof}
+
+\subsection{Relation to earlier work}
+Kainrath \cite[Theorem~1]{Kainrath} realizes arbitrary nonempty finite subsets of $\{2, 3, \ldots\}$ as sets of lengths in Krull monoids with infinite class group and a prime divisor in every class.
+Frisch \cite[Theorem~9]{Frisch} realizes every nonempty finite multiset of lengths at least two by a polynomial in $\Int(\Z)$.
+Frisch, Nakato and Rissner \cite[Theorem~1]{FNR} extend this result to integer-valued polynomials on Dedekind domains with infinitely many maximal ideals, all of finite index.
+Geroldinger and Gotti \cite[Theorem~1.1]{GG} construct a single monoid algebra satisfying ACCP in which every nonempty subset of $\{2, 3, \ldots\}$ is a set of lengths.
+Here the elements are specified in advance and we prescribe multiplicities as well.
+The ring depends on the entire family of prescriptions.
+A countable ring cannot realize all infinite subsets as length sets at once.
+
+Coykendall and Hasenauer \cite[Section~7]{CH} ask whether finite factorization, bounded factorization, ACCP and atomicity are equivalent among almost Dedekind domains.
+Theorem~\ref{thm:properties} separates the first three properties even among SP-overrings of $\Int(\Z)$ in $\Q(t)$.
+Use infinitely many twos at one prime to separate bounded from finite factorization, or the list $2, 3, 4, \ldots$ to separate ACCP from bounded factorization.
+In either example every other prime may be left irreducible.
+For the separation of atomicity from ACCP see Toeniskoetter \cite[Theorem~1.1 and Section~4]{Toen}.
+
+The construction uses compact sets of transcendental $p$-adic arguments and selected polynomial denominators.
+The logarithmic choice of residues comes from the proof of Peruginelli's Theorem~3.1 \cite{Per}.
+Related constructions with selected denominators occur in \cite[Sections~2--4]{Toen}.
+The key to simultaneity is to impose only finitely many conditions at each stage, then correct all remaining orders by rational scalars.
+Each irreducible polynomial we invert is assigned to just one prime.
+On its assigned fiber it records one part of a partition.
+The next section explains how to choose the partitions so that they account for every factorization, including repeated lengths.
+
+\clearpage
+\section{Partitions of a product}
+\label{sec:coordinates}
+Fix one prime for the moment and suppress its subscript.
+Let
+\[
+    X_i = \{1, \ldots, m_i\}, \qquad X = \prod_{i \in I} X_i,
+    \qquad C_{ij} = \{x \in X \mid x_i = j\}.
+\]
+Give each $X_i$ the discrete topology.
+Then $X$ is compact, and each $C_{ij}$ is both open and closed.
+Call $C_{ij}$ a \textbf{slice} and write $e_{ij} = \one_{C_{ij}}$ for its indicator.
+In the group $C(X, \Z)$ of continuous integer-valued functions, consider the subgroup
+\[
+    G = \Z\one + \sum_{i \in I}\sum_{j < m_i}\Z e_{ij}
+\]
+and its additive monoid $G_+$ of nonnegative functions.
+All linear combinations have finite support.
+Although the last slice of each coordinate was omitted from the generators, its indicator is in $G$ because
+\begin{equation}
+    \label{eq:partition}
+    \sum_{j = 1}^{m_i} e_{ij} = \one \qquad (i \in I).
+\end{equation}
+
+\begin{lemma}
+    \label{lem:normal}
+    The displayed generators of $G$ form a basis.
+    Each $h \in G$ has a unique expression
+    \begin{equation}
+        \label{eq:normal}
+        h(x) = c + \sum_{i \in I} a_i(x_i), \qquad
+        \min_{X_i} a_i = 0,
+    \end{equation}
+    with $c \in \Z$ and all but finitely many $a_i$ zero.
+    Moreover $c = \min_X h$, so $h \in G_+$ if and only if $c \ge 0$.
+\end{lemma}
+
+\begin{proof}
+    Evaluate a relation among the generators first at the point with $x_i = m_i$ for all $i$, then at points differing from it in one coordinate.
+    This proves independence.
+    To obtain~\eqref{eq:normal}, subtract the minimum of each coordinate function and add those minima to the constant term.
+    Varying one coordinate at a time determines each $a_i$ up to a constant, which the minimum condition fixes.
+    The coordinates can attain their minima simultaneously since $X$ is a full product.
+\end{proof}
+
+\begin{proposition}
+    \label{prop:partitions}
+    The atoms of $G_+$ are exactly the indicators $e_{ij}$, including the last one in each coordinate.
+    For a nonnegative integer $r$, the decompositions of $r\one$ into atoms are in bijection with the finitely supported families $(n_i)_{i \in I}$ of nonnegative integers satisfying $\sum_i n_i = r$.
+    The decomposition uses $n_i$ copies of each $e_{ij}$ in coordinate $i$.
+\end{proposition}
+
+\begin{proof}
+    By Lemma~\ref{lem:normal}, every element of $G_+$ is a sum of indicators.
+    Indeed, $a_i(x_i)$ is the sum of $a_i(j)$ copies of $e_{ij}$ over $j$, and the nonnegative constant can be expanded using any one partition~\eqref{eq:partition}.
+
+    If the only prescribed length is one, the claim reduces to the additive monoid of nonnegative integers.
+    Otherwise every slice is proper.
+    No distinct slice is contained in $C_{ij}$.
+    Slices in the same coordinate are disjoint, and each slice of a different coordinate meets the complement of $C_{ij}$.
+    Thus a decomposition of $e_{ij}$ into indicators must consist of $e_{ij}$ alone.
+    This proves the assertion about atoms.
+
+    Now suppose
+    \[
+        \sum_{i, j} b_{ij} e_{ij} = r\one, \qquad b_{ij} \in \Z_{\ge 0}.
+    \]
+    Holding the other coordinates fixed and varying $x_i$ shows that $b_{ij}$ is independent of $j$.
+    Write its common value as $n_i$.
+    The equation becomes $\sum_i n_i = r$, and every such choice works by~\eqref{eq:partition}.
+\end{proof}
+
+For $r = 1$, each decomposition is precisely one whole partition.
+For larger $r$, the coordinate counts make the decomposition into whole partitions unique as a multiset, even when several partitions have the same size.
+Our task is to realize this monoid as the part of the ring that controls factorizations of a rational prime.
+
+\section{Simultaneous choice of the evaluation sets and polynomials}
+\label{sec:construction}
+Restore the subscript $p$, writing $X_p$ for the product associated with the list at $p$, $C_{pij}$ for its slices, $e_{pij}$ for their indicators and $G_p$ for the group in Section~\ref{sec:coordinates}.
+Let $K = \Q(t)$.
+Evaluation at a point of $\Z_p$ transcendental over $\Q$ embeds $K$ into $\Q_p$.
+We use the usual extension of $v_p$ to $\Q_p$, with $v_p(0) = +\infty$.
+
+\subsection{Polynomials for clopen sets}
+
+\begin{lemma}
+    \label{lem:digits}
+    If $E \subseteq \Z_p$ is compact and $C$ is clopen in $E$, there is a polynomial $P \in \Int(\Z)$ congruent to $1$ on $C$ and to $0$ on $E \setminus C$ modulo $p\Z_p$.
+    There is also a polynomial $H \in \Q[t]$ congruent to $p$ on $C$ and to $1$ on $E \setminus C$ modulo $p^2\Z_p$.
+\end{lemma}
+
+\begin{proof}
+    Every member of $\Int(\Z)$ maps $\Z_q$ into $\Z_q$ for every prime $q$, by continuity and density.
+    For $j \ge 0$ the integer-valued polynomial $D_j(t) = \binom{t}{p^j}$ gives the $j$th base-$p$ digit modulo $p$, starting at digit zero.
+    For a nonnegative integer $a = \sum_j a_j p^j$, compare the coefficients of $z^{p^j}$ in
+    \[
+        (1 + z)^a \equiv \prod_i (1 + z^{p^i})^{a_i} \pmod{p}.
+    \]
+    All factors with $i < j$ together have degree less than $p^j$.
+    The assertion on $\Z_p$ follows by density of the nonnegative integers.
+
+    On $\Z_p$ the indicator of the residue class of $a$ modulo $p^s$ is therefore represented modulo $p$ by
+    \[
+        \prod_{j = 0}^{s - 1}\left(1 - (D_j(t) - a_j)^{p - 1}\right).
+    \]
+    Since $C$ is compact and relatively open, it is the intersection of $E$ with a finite union of residue classes of one common modulus $p^s$.
+    Adding the polynomials for the distinct classes gives $P$.
+    Finally, $P^p$ is congruent modulo $p^2$ to $1$ on $C$ and to $0$ on its complement in $E$.
+    Hence $H = 1 + (p - 1)P^p$ works, including when $p = 2$.
+\end{proof}
+
+\subsection{Keeping the primes independent}
+A polynomial chosen for one prime could take values of different orders on a later evaluation set.
+We choose the sets and the polynomials in stages to prevent this.
+
+\begin{proposition}
+    \label{prop:choice}
+    For each prime $p$ there is a homeomorphism $x \mapsto \alpha_{p, x}$ of $X_p$ onto a compact subset $E_p \subseteq \Z_p$ consisting of points transcendental over $\Q$.
+    Each $E_p$ lies in the residue class of $s_p = \lfloor\log p\rfloor$ modulo $p$.
+    These choices have the following simultaneous properties.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item For each $f \in K^\times$ the equality $v_p(f(y)) = 0$ holds for all $y \in E_p$ for all but finitely many primes $p$.
+        \item There are pairwise nonassociate irreducibles $F_{pij} \in \Q[t]$, indexed by $p \in \PP$, $i \in I_p$ and $1 \le j < m_{p, i}$, such that
+        \begin{equation}
+            \label{eq:orders}
+            v_q(F_{pij}(\alpha_{q, x})) =
+            \begin{cases}
+                e_{pij}(x) & q = p,\\
+                0 & q \ne p
+            \end{cases}
+            \qquad (x \in X_q).
+        \end{equation}
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    We require $E_q$ to lie in the residue class of $s_q = \lfloor\log q\rfloor$ modulo $q$, following Peruginelli \cite[proof of Theorem~3.1]{Per}.
+    For a fixed nonzero $g \in \Z[t]$, we have
+    \[
+        0 < |g(s_q)| < q
+    \]
+    for all sufficiently large $q$.
+    Indeed, $s_q$ tends to infinity and every fixed power of $\log q$ is $o(q)$.
+    Thus $g$ takes unit values throughout that residue class.
+    Applying this to a numerator and a denominator in $\Z[t]$ proves \textup{(i)} for any choices satisfying the residue condition.
+
+    We may embed $X_q$ into any smaller open ball in that class while avoiding all algebraic points.
+    For finite $X_q$ choose distinct transcendental points there.
+    For an infinite product, enumerate its coordinates and enumerate the algebraic elements of $\Z_q$.
+    Start with a closed ball inside the given open ball.
+    At step $n$, inside each preceding ball choose disjoint closed subballs indexed by the values of the $n$th coordinate.
+    Require the subballs to miss the $n$th algebraic point and to have diameter at most $q^{-n}$.
+    There are arbitrarily many disjoint subballs of sufficiently small radius.
+    The nested balls for each $x$ determine a unique point, and this gives a continuous injection from a compact space into a Hausdorff space.
+
+    Enumerate the primes and, independently, the finite or countable set of triples $(p, i, j)$ in \textup{(ii)}.
+    At step $n$ choose $E_q$ for the $n$th prime $q$.
+    Then treat all as yet untreated triples among the first $n$ whose prime already has an evaluation set.
+    Each step is finite and every triple is treated eventually.
+
+    When choosing $E_q$, first choose a point of the prescribed residue class at which none of the previously constructed polynomials vanishes.
+    On a sufficiently small ball about that point the $q$-adic valuation of each of those finitely many polynomials is constant and finite.
+    Embed $X_q$ inside this ball as above.
+
+    To treat $(p, i, j)$, take the polynomial $H$ of Lemma~\ref{lem:digits} on $E_p$ for the image of $C_{pij}$.
+    Choose $d \ge 1$ greater than $\deg H$ and all previously used degrees.
+    Choose an auxiliary prime $\ell$ for which no evaluation set has yet been chosen.
+    By coefficientwise weak approximation choose a polynomial $F \in \Q[t]$ of degree $d$ satisfying the following conditions, padding the target polynomials with zero coefficients.
+    \begin{itemize}
+        \item At $p$ its coefficients agree with those of $H$ modulo $p^2\Z_p$.
+        \item At each other prime $q$ for which $E_q$ has already been chosen, they agree with those of the constant polynomial $1$ modulo $q\Z_q$.
+        \item At $\ell$ its leading coefficient is $1$ modulo $\ell$, its constant term is $\ell$ modulo $\ell^2$, and its intermediate coefficients are zero modulo $\ell$.
+    \end{itemize}
+    These are finitely many conditions at distinct primes.
+    Clearing common denominators in the targets and scaling the moduli by the same denominator reduces them to the Chinese remainder theorem.
+    Eisenstein's criterion at $\ell$ gives irreducibility.
+    The coefficient conditions give the required evaluations on the sets already chosen, since the arguments are integral.
+
+    After all stages, the order of $F$ is constant on every $E_q$ with $q \ne p$.
+    On earlier sets it is zero, and on later sets it is constant by the choice of the balls.
+    Denote these constants by $c_q$.
+    By \textup{(i)} only finitely many are nonzero.
+    Define
+    \[
+        F_{pij} = F \prod_{q \ne p} q^{-c_q}.
+    \]
+    This scalar adjustment preserves all orders at $p$ and makes all other orders zero.
+    The distinct degrees ensure that the adjusted polynomials are pairwise nonassociate.
+\end{proof}
+
+\section{The ring and its maximal localizations}
+\label{sec:spectrum}
+Take the evaluation sets and polynomials of Proposition~\ref{prop:choice}.
+Define
+\begin{equation}
+    \label{eq:ring}
+    \begin{aligned}
+        B &= \Q[t, F_{pij}^{-1} \mid p \in \PP,\ i \in I_p,\ 1 \le j < m_{p, i}],\\
+        R &= \{f \in B \mid f(E_p) \subseteq \Z_p \text{ for every } p \in \PP\}.
+    \end{aligned}
+\end{equation}
+We use the word \textbf{fiber} for the set of maximal ideals above one rational prime.
+The next proposition identifies this set with $E_p$.
+We give the localization argument explicitly because $R$ may contain rational functions with nonconstant denominators.
+
+Continuity gives $\Int(\Z) \subseteq R$.
+In fact, $(t - s_p)/p \in R$ for $s_p = \lfloor\log p\rfloor$, since it is integral on $E_p$ and its coefficients are integral at every other prime.
+It takes the value $1/p$ at $s_p + 1$, so the inclusion is strict.
+Every $E_p$ is nonempty, hence $R \cap \Q = \Z$.
+Since $\Z[t] \subseteq R \subseteq K$, the domain $R$ is countable with fraction field $K$.
+
+For $f \in K^\times$ the function $y \mapsto v_p(f(y))$ is locally constant on $E_p$, since $f$ has neither zeros nor poles there.
+It has finite range by compactness.
+Together with Proposition~\ref{prop:choice}\textup{(i)}, this gives
+\begin{equation}
+    \label{eq:localize}
+    (\Z \setminus \{0\})^{-1}R = B.
+\end{equation}
+Indeed, any nonzero $f \in B$ becomes integral on every $E_p$ after multiplication by a suitable positive integer.
+
+\begin{proposition}
+    \label{prop:stalks}
+    The domain $R$ is almost Dedekind.
+    Its maximal ideals and the corresponding local rings are as follows.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item For each prime $p$ and $y \in E_p$ there is a maximal ideal
+        \[
+            M_{p, y} = \{f \in R \mid f(y) \in p\Z_p\}, \qquad
+            R_{M_{p, y}} = \{f \in K \mid f(y) \in \Z_p\}.
+        \]
+        These ideals are distinct and exhaust the fiber over $p$.
+        \item For each monic irreducible $h \in \Q[t]$ not inverted in $B$, there is a maximal ideal
+        \[
+            M_h = hB \cap R, \qquad R_{M_h} = \Q[t]_{(h)}.
+        \]
+        These are all the maximal ideals containing no nonzero integer.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    For fixed $p$, evaluation followed by reduction gives an isomorphism
+    \begin{equation}
+        \label{eq:modp}
+        R/pR \cong C(E_p, \F_p).
+    \end{equation}
+    Indeed the kernel is $pR$, since dividing by $p$ preserves membership in $B$ and integrality at every other prime.
+    The indicators of clopen sets lift by Lemma~\ref{lem:digits}, and every continuous function to the discrete field $\F_p$ is a linear combination of these indicators.
+
+    The prime ideals of this function ring are exactly the kernels of point evaluations.
+    If the functions in a proper ideal had no common zero, finitely many of their nonzero sets would cover $E_p$ by compactness.
+    For the corresponding functions $f_1, \ldots, f_s$ one would have $\prod_j(1 - f_j^{p - 1}) = 0$, although the product is one modulo the ideal.
+    Thus the ideal is contained in a point kernel.
+    Every prime is maximal because every element satisfies $z^p = z$ and the quotient by a prime is a domain.
+    Clopen sets separate the points of $E_p$, proving distinctness.
+
+    To identify the local ring at $M_{p, y}$, take a nonzero $f/g \in K$ integral at $y$, with $f, g \in \Q[t]$.
+    Multiply both polynomials by $p^{-v_p(g(y))}$ so that $g(y)$ is a unit and $f(y)$ is integral.
+    Both polynomials are integral on a clopen neighborhood $C$ of $y$ in $E_p$.
+    Take $P \in \Int(\Z)$ congruent to one on $C$ and zero on its complement modulo $p$, as in Lemma~\ref{lem:digits}.
+    The valuations of $f$ and $g$ are bounded below on $E_p$, so multiplication by a common large power of $P$ makes both integral throughout $E_p$.
+    The denominator remains a unit at $y$.
+    Now multiply both by an integer prime to $p$ clearing their coefficient denominators away from $p$.
+    The resulting fraction belongs to $R_{M_{p, y}}$.
+    The reverse inclusion follows by evaluation.
+    This valuation ring is discrete, with normalized order $v_p(f(y))$ on $f \in K^\times$, since the value group lies in $\Z$ and $p$ has order one.
+
+    By~\eqref{eq:localize}, the nonzero primes disjoint from the nonzero integers correspond to the nonzero primes of the localization $B$ of the PID $\Q[t]$.
+    This gives the second list and its local rings.
+    Every nonzero prime of $R$ now has height one, hence is maximal.
+\end{proof}
+
+We call the ideals in \textup{(i)} \textbf{vertical} and those in \textup{(ii)} \textbf{horizontal}.
+For every nonzero rational function, the nonzero orders occur at only finitely many horizontal ideals and over only finitely many rational primes.
+A single fiber can still contain infinitely many ideals at which the order is positive.
+By~\eqref{eq:modp}, $pR$ is radical.
+In particular the factors in any one factorization of $p$ are pairwise comaximal, since no maximal localization gives $p$ order greater than one.
+
+\section{All factorizations of nonzero integers}
+\label{sec:factors}
+Let $U = R \cap B^\times$.
+If $ab \in U$ with $a, b \in R$, then $a, b \in U$, since both factors must be units of $B$.
+In particular all factorizations of nonzero integers take place within $U$.
+
+For $f \in K^\times$ define the function
+\[
+    \nu_p(f)(x) = v_p(f(\alpha_{p, x})) \qquad (x \in X_p).
+\]
+The functions $\nu_p$ convert multiplication into addition.
+The direct sums below consist of families with only finitely many nonzero components.
+
+\begin{lemma}
+    \label{lem:units}
+    The homomorphism
+    \[
+        B^\times \longrightarrow \bigoplus_{p \in \PP} G_p,
+        \qquad f \longmapsto (\nu_p(f))_p
+    \]
+    is surjective with kernel $\{1, -1\}$.
+    Consequently $R^\times = \{1, -1\}$, and it induces an isomorphism of monoids
+    \begin{equation}
+        \label{eq:monoid}
+        U/\{1, -1\} \cong \bigoplus_{p \in \PP} (G_p)_+.
+    \end{equation}
+\end{lemma}
+
+\begin{proof}
+    Unique factorization in $\Q[t]$ gives a unique expression for each $f \in B^\times$ as
+    \[
+        f = c \prod_{p \in \PP}\prod_{i \in I_p}\prod_{j < m_{p, i}} F_{pij}^{b_{pij}},
+        \qquad c \in \Q^\times,\quad b_{pij} \in \Z,
+    \]
+    with only finitely many nonzero exponents.
+    By~\eqref{eq:orders} its $p$-component is
+    \[
+        \nu_p(f) = v_p(c)\one + \sum_{i \in I_p} \sum_{j < m_{p, i}} b_{pij} e_{pij}.
+    \]
+    The constant and the indicated slices form a basis by Lemma~\ref{lem:normal}.
+    Rational constants realize every finitely supported list of integer orders at the primes and are determined by these orders up to sign.
+    This proves the first assertion.
+    For an element of $B^\times$, membership in $R$ is exactly nonnegativity of all these functions, while membership of both the element and its inverse is equivalent to their vanishing.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+    In a direct sum of the monoids in~\eqref{eq:monoid}, an atom is supported at just one prime and is an atom in that component.
+    By Proposition~\ref{prop:partitions} these atoms are the slice indicators.
+    Their representatives in $R$ are
+    \begin{equation}
+        \label{eq:atoms}
+        A_{pij} =
+        \begin{cases}
+            F_{pij} & 1 \le j < m_{p, i},\\[2pt]
+            \displaystyle\frac{p}{\prod_{s < m_{p, i}} F_{pis}} & j = m_{p, i}.
+        \end{cases}
+    \end{equation}
+    Indeed, for the final entry the $p$-component is $\one - \sum_{s < m_{p, i}} e_{pis}$ and all other components vanish.
+    The empty product gives $A_{pi1} = p$ for a prescription of length one.
+    These are atoms in $R$ because any factorization of a member of $U$ stays in $U$.
+    The elements in~\eqref{eq:atoms} are pairwise nonassociate, since their functions differ.
+
+    The image of $p$ is $\one$ in its own component and zero elsewhere.
+    Hence by Proposition~\ref{prop:partitions} its factorizations are exactly
+    \begin{equation}
+        \label{eq:row}
+        z_{p, i}\colon \qquad p = \prod_{j = 1}^{m_{p, i}} A_{pij},
+        \qquad i \in I_p.
+    \end{equation}
+    Likewise, the image of a nonzero integer $N$ has $p$-component $v_p(N)\one$.
+    Applying the proposition separately in those finitely many components that are nonzero gives precisely~\eqref{eq:array}.
+    The sign of $N$ has no effect on the factorization classes.
+    The remaining ring assertions follow from Section~\ref{sec:spectrum} and Lemma~\ref{lem:units}.
+\end{proof}
+
+\begin{example}
+    \label{ex:five}
+    Give a prime $p$ the list $2, 3, 5, 5, 5$.
+    It has five factorizations, three of them of length five.
+    The fifteen factorizations of $p^2$ correspond to the unordered pairs of indices with repetition.
+    \begin{center}
+        \begin{tabular}{lrrrrrr}
+            \toprule
+            Length & 4 & 5 & 6 & 7 & 8 & 10 \\
+            \midrule
+            Number of factorizations & 1 & 1 & 1 & 3 & 3 & 6 \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    In particular, the multiplicity at ten is $\binom{3 + 2 - 1}{2} = 6$.
+    More generally, for finite $I_p$ the number of factorizations of $p^r$ of length $\ell$ is the coefficient of $u^r z^\ell$ in
+    \[
+        \prod_{i \in I_p} \frac{1}{1 - u z^{m_{p, i}}}.
+    \]
+\end{example}
+
+The choices at two different primes also combine without any additional identifications.
+For instance, give $2$ the list in Example~\ref{ex:five} and give $3$ a countably infinite list of twos.
+Then
+\[
+    \Len_R(12) = \{6, 7, 8, 9, 10, 12\}.
+\]
+Each of these lengths occurs countably infinitely often, since each factorization of $4$ can be paired with any factorization of $3$.
+
+\begin{example}
+    \label{ex:partitions}
+    Give $p$ one factorization of each length $2, 3, 4, \ldots$.
+    For $r \ge 1$ and $\ell \ge 2r$, the number of factorizations of $p^r$ of length $\ell$ is the number of partitions of $\ell - 2r$ into at most $r$ positive parts.
+    Indeed, subtract two from each of the $r$ chosen lengths and omit the zeros.
+    To invert the map, pad with zeros to $r$ parts and add two to each.
+    In particular every length at least $2r$ occurs, with finite multiplicity.
+\end{example}
+
+\clearpage
+\section{Chain conditions and factorization in subrings}
+\label{sec:accp}
+Theorem~\ref{thm:main} concerns elements that become units in $B$.
+To treat arbitrary elements of $R$, we separate the factors that remain nonunits in $B$ and control the other factors by a single integer.
+
+\begin{lemma}
+    \label{lem:rank}
+    There is no infinite sequence $u_j = u_{j + 1} w_j$ in $U$ with every $w_j$ a nonunit.
+\end{lemma}
+
+\begin{proof}
+    For $h \in (G_p)_+$ use the expression~\eqref{eq:normal} and define
+    \[
+        c(h) = \min h, \qquad
+        s(h) = \sum_{i \in I_p} \sum_{j = 1}^{m_{p, i}} a_i(j).
+    \]
+    For $h = g + k$ in this monoid we have $c(h) \ge c(g) + c(k)$.
+    If $c(h) = c(g)$, then $c(k) = 0$.
+    At any point attaining the minimum of $h$, the functions $g$ and $k$ must both attain their minima.
+    Hence in each coordinate their normalized summands vanish together there.
+    Their sum is already normalized, giving $s(h) = s(g) + s(k)$ in this case.
+
+    Assign to $u \in U$ the pair
+    \[
+        \left(\sum_p c(\nu_p(u)),\ \sum_p s(\nu_p(u))\right)
+        \in \Z_{\ge 0}^2
+    \]
+    ordered lexicographically.
+    Both sums are finite.
+    Removing a nonunit factor cannot increase the first entry.
+    If that entry stays fixed, equality of minima holds at every prime, so the second entry decreases by the sum of the $s$-values of the removed factor.
+    This sum is positive because all its minima are zero and some component is nonzero.
+    The desired conclusion follows by well-ordering.
+\end{proof}
+
+For nonzero $f \in R$ define
+\begin{equation}
+    \label{eq:dominate}
+    b_p(f) = \max_{x \in X_p} \nu_p(f)(x), \qquad
+    N(f) = \prod_p p^{b_p(f)}.
+\end{equation}
+This is a positive integer by compactness and Proposition~\ref{prop:choice}\textup{(i)}.
+If $u \in U$ divides $f$ in $R$, then $N(f)/u \in U$.
+Indeed, this quotient is a unit of $B$ and all its evaluation orders are nonnegative.
+Thus all the divisors of $f$ that lie in $U$ divide the same integer in $U$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:properties}\textup{(i)}]
+    Suppose there were a chain $f_j = f_{j + 1} w_j$ in $R$ with $f_0 \ne 0$ and all $w_j$ nonunits.
+    The ideals $f_j B$ eventually stabilize since $B$ is a PID.
+    Reindex the tail so that $w_j \in U$ for all $j$.
+    Every partial product $w_0 \cdots w_{j - 1}$ divides the new $f_0$.
+    Therefore the elements
+    \[
+        u_j = \frac{N(f_0)}{w_0 \cdots w_{j - 1}} \in U
+    \]
+    give a chain as excluded by Lemma~\ref{lem:rank}.
+    This proves ACCP in $R$.
+    Every subring contains both units of $R$, so its nonunits remain nonunits of $R$.
+    Thus a strict infinite chain of principal ideals in a subring would give one in $R$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:properties}\textup{(ii)}]
+    If a list is unbounded, the corresponding prime has unbounded lengths.
+    Otherwise write $K_p = \max_{i \in I_p} m_{p, i}$ for each $p$.
+    Let $\Omega_B(f)$ be the number of irreducible factors of $f$ in $B$, counted with multiplicity.
+    We claim that the number of factors in any decomposition of a nonzero $f$ into nonunits of $R$ is at most
+    \[
+        \Omega_B(f) + \sum_p b_p(f) K_p.
+    \]
+    At most $\Omega_B(f)$ factors remain nonunits in $B$.
+    The product of the others is in $U$ and divides $N(f)$.
+    Factor these remaining factors and the complementary divisor of $N(f)$ into atoms, using atomicity from ACCP.
+    Theorem~\ref{thm:main} bounds the resulting length by $\sum_p b_p(f) K_p$.
+    Only finitely many primes enter this bound.
+    It also applies to decompositions in a subring since nonunits stay nonunits, and the subring is atomic by \textup{(i)}.
+\end{proof}
+
+\begin{proof}[Finite factorization in Theorem~\ref{thm:properties}\textup{(iii)}]
+    An infinite index set gives infinitely many distinct factorizations of its prime.
+    Conversely, if all $I_p$ are finite then all $E_p$ are finite.
+    A nonzero $f \in R$ belongs to only finitely many maximal ideals by Proposition~\ref{prop:stalks} and the finite support statement following it.
+    The orders of a divisor at these maximal ideals are bounded by those of $f$, and all other orders vanish.
+    There are only finitely many possible vectors.
+    Two divisors with the same orders generate the same ideal in every maximal localization, hence in $R$, so they are associates.
+    Since $R^\times = \{1, -1\}$, there are only finitely many actual divisors.
+    This remains true in any subring, and \textup{(ii)} bounds the lengths there.
+    Thus every subring is an FFD.
+\end{proof}
+
+\section{Radical ideals and the Picard group}
+\label{sec:ideals}
+For a nonzero fractional ideal $J$ of $R$, denote by $\nu_M(J)$ its order at a maximal ideal $M$, so that
+\[
+    JR_M = (MR_M)^{\nu_M(J)}.
+\]
+We use equality of ideals after localization at all maximal ideals.
+We also use that $R$ is Prüfer, since all its maximal localizations are valuation rings.
+In particular each nonzero finitely generated ideal is invertible.
+
+\subsection{Finite and infinite fibers}
+If all $I_p$ are finite, every nonzero element belongs to only finitely many maximal ideals.
+To see that a nonzero ideal $J$ is finitely generated, choose nonzero $f \in J$.
+For each maximal ideal containing $f$, choose one element of $J$ attaining $\nu_M(J)$.
+Together with $f$ these elements generate $J$ by local comparison.
+Thus $R$ is Noetherian and almost Dedekind, hence Dedekind.
+
+If $I_p$ is infinite then $X_p$ is a countable product of finite sets of size at least two.
+It has cardinality continuum and no isolated points.
+No $M_{p, y}$ in this fiber is finitely generated.
+Otherwise the reductions of finitely many generators, all zero at $y$, would vanish together on a neighborhood containing another point $y'$ of $E_p$.
+This would give $M_{p, y} \subseteq M_{p, y'}$, contrary to Proposition~\ref{prop:stalks}.
+This completes the proof of Theorem~\ref{thm:properties}\textup{(iii)}.
+
+\subsection{Products of radical ideals}
+For a closed subset $C$ of $E_p$, let
+\[
+    J_p(C) = \{f \in R \mid f(y) \in p\Z_p \text{ for all } y \in C\}.
+\]
+It is the intersection of the maximal ideals indexed by $C$ and is radical.
+Its local order is one at these ideals because it contains $p$.
+At $M_{p, y}$ for $y \notin C$ its order is zero.
+Indeed a clopen neighborhood of $y$ disjoint from $C$ has an indicator modulo $p$ by Lemma~\ref{lem:digits}.
+At every maximal ideal outside this fiber $p$ is a unit.
+For clopen $C$ we also have
+\begin{equation}
+    \label{eq:clopen}
+    J_p(C) = (p, 1 - P)R,
+\end{equation}
+where $P$ lifts the indicator of $C$ modulo $p$.
+These ideals are therefore invertible.
+
+\begin{proposition}
+    \label{prop:sp}
+    Every nonzero proper ideal of $R$ is a product of radical ideals.
+\end{proposition}
+
+\begin{proof}
+    Fix a nonzero proper ideal $J$ and choose nonzero $f \in J$.
+    Since $\nu_M(J) \le \nu_M(fR)$, the orders of $J$ are bounded above by a common integer, and they vanish outside finitely many horizontal points and finitely many vertical fibers.
+    For each integer $n \ge 1$ the set
+    \[
+        C_{p, n} = \{y \in E_p \mid \nu_{M_{p, y}}(J) \ge n\}
+    \]
+    is closed.
+    Indeed, it is the intersection, over nonzero $g \in J$, of the clopen sets on which $v_p(g(y)) \ge n$.
+
+    Let $J_n$ be the product of all $J_p(C_{p, n})$ with $C_{p, n}$ nonempty and all horizontal maximal ideals $M$ with $\nu_M(J) \ge n$.
+    This product is finite, and its order at $M$ is one if $\nu_M(J) \ge n$ and zero otherwise.
+    It is therefore radical, as can be checked at each maximal localization.
+    Only finitely many $J_n$ differ from $R$.
+    The product of these ideals has local orders $\nu_M(J)$ everywhere, hence equals $J$.
+\end{proof}
+
+\subsection{The classes of invertible ideals}
+Write $\Pic(R)$ for the group of invertible fractional ideals modulo the principal fractional ideals.
+The coordinate partitions also determine this group.
+
+\begin{proposition}
+    \label{prop:picard}
+    There is an isomorphism
+    \[
+        \Pic(R) \cong \bigoplus_{p \in \PP}\bigl(C(X_p, \Z)/G_p\bigr).
+    \]
+    A basis of the summand at $p$ consists of the classes of
+    \begin{equation}
+        \label{eq:basis}
+        \prod_{i \in S} e_{p i j_i},
+        \qquad S \subseteq I_p \text{ finite}, \quad |S| \ge 2,
+        \quad 1 \le j_i < m_{p, i}.
+    \end{equation}
+\end{proposition}
+
+\begin{proof}
+    Let $\HH$ be the set of monic irreducibles not inverted in $B$.
+    First, every horizontal maximal ideal $M_h$ is invertible.
+    Choose a primitive integral associate $g$ of $h$ and take $N(g)$ from~\eqref{eq:dominate}.
+    Then
+    \[
+        M_h = gR \cdot \bigl((g, N(g))R\bigr)^{-1}.
+    \]
+    Indeed, at every vertical maximal ideal the two-generated ideal has the same order as $g$.
+    At each horizontal ideal the integer $N(g)$ is a unit, and $g$ has order one at $M_h$ and zero at the other horizontal points.
+
+    The map of local orders gives an isomorphism
+    \[
+        \Inv(R) \longrightarrow
+        \bigoplus_{h \in \HH} \Z \ \oplus\
+        \bigoplus_{p \in \PP} C(X_p, \Z),
+    \]
+    where $\Inv(R)$ is the group of invertible fractional ideals.
+    Indeed an invertible ideal is finitely generated, so its orders are pointwise minima of the orders of finitely many nonzero rational functions.
+    This proves continuity on each fiber and finite support in the two direct sums.
+    Local comparison gives injectivity.
+    The ideals $M_h$ give the horizontal generators and~\eqref{eq:clopen} gives all clopen indicators on the vertical fibers.
+    These indicators generate the continuous integer-valued functions by compactness.
+
+    Multiplying by a principal fractional ideal generated by a product of powers of members of $\HH$ makes all horizontal orders zero.
+    A principal fractional ideal has zero horizontal orders exactly when its generator belongs to $B^\times$.
+    By Lemma~\ref{lem:units}, its possible vertical orders thus form $\bigoplus_p G_p$, giving the stated quotient.
+
+    Finally, on each finite set $X_{p, i} = \{1, \ldots, m_{p, i}\}$ a basis of the integer functions consists of the constant one and the indicators of all points except the last.
+    Taking products of these basis functions gives a basis on any finite product, by expanding one coordinate at a time.
+    Every continuous integer-valued function on $X_p$ depends on finitely many coordinates, since a finite cover by basic open sets of constancy suffices.
+    The bases on the finite products are compatible under adjoining coordinates.
+    In their union, the constant and the functions involving exactly one coordinate form the basis of $G_p$.
+    The remaining terms are precisely~\eqref{eq:basis}.
+\end{proof}
+
+For finite $I_p$ the rank of the $p$-summand is
+\[
+    \prod_{i \in I_p} m_{p, i} - 1 - \sum_{i \in I_p}(m_{p, i} - 1).
+\]
+For infinite $I_p$ it is countably infinite.
+In particular $\Pic(R)$ vanishes exactly when each $I_p$ is a singleton.
+In that case $R$ is Dedekind by Theorem~\ref{thm:properties}\textup{(iii)}, hence a PID.
+The converse follows since every PID has trivial Picard group.
+Together with Proposition~\ref{prop:sp} this proves Theorem~\ref{thm:properties}\textup{(iv)}.
+
+\section{A necessary condition for unbounded lengths}
+\label{sec:support}
+The examples with an unbounded list have an infinite fiber over the prime carrying that list.
+There is a general reason for the appearance of an infinite fiber.
+It does not depend on the particular choice of evaluation sets.
+
+\begin{proposition}
+    \label{prop:support}
+    Let $S$ be an almost Dedekind domain satisfying ACCP, and let $b$ be a nonzero nonunit with unbounded factorization lengths.
+    Then $b$ belongs to infinitely many noninvertible maximal ideals.
+    If also $\Z[t] \subseteq S \subseteq \Q(t)$, then for some rational prime $q$ infinitely many maximal ideals of $S$ contain both $b$ and $q$.
+\end{proposition}
+
+\begin{proof}
+    For nonzero $a \in S$ write $V(a) = \{M \in \Max(S) \mid a \in M\}$.
+    We adapt the finite-cover argument of Hasenauer \cite[Theorem~2.8]{Has}.
+    Consider the nonunit divisors $a$ of $b$ with $V(a)$ finite.
+    A finite set of maximal ideals meets every one of these supports.
+    Otherwise, starting with the empty set, we could successively choose such divisors with supports disjoint from the union of all those already chosen.
+    The divisors would be pairwise comaximal.
+    Then each finite product would divide $b$, since the corresponding principal ideals have intersection equal to their product.
+    Dividing $b$ by successive partial products gives an infinite strictly ascending chain of principal ideals.
+
+    If $V(a)$ is infinite, it contains a noninvertible maximal ideal.
+    Indeed, $V(a)$ is compact as the spectrum of $S/aS$, and any invertible $M \in V(a)$ is isolated there.
+    To see this let $s$ be the order of $a$ at $M$.
+    The ideal $aM^{-s}$ is integral, is the unit ideal locally at $M$, and is contained in every other member of $V(a)$.
+    An element of $aM^{-s}$ outside $M$ therefore isolates $M$.
+    An infinite compact space cannot consist entirely of isolated points.
+
+    If only finitely many noninvertible maximal ideals contained $b$, adjoining these to the finite set above would give a finite set $T$ meeting the support of every nonunit divisor of $b$.
+    Writing $v_M$ for the normalized order at $M$, every factorization of $b$ would then have length at most $\sum_{M \in T} v_M(b)$.
+    This proves the first assertion.
+
+    Under the additional inclusions, inverting the nonzero integers gives an overring of $\Q[t]$ in $\Q(t)$, hence a localization of $\Q[t]$.
+    Indeed, if a reduced fraction belongs to that overring, a Bézout identity puts the inverse of its denominator in the overring as well.
+    Thus only finitely many members of $V(b)$ contract to zero in $\Z$.
+
+    Suppose that $V(b) \cap V(q)$ were finite for every rational prime $q$.
+    The ideal $J = (b, q)S$ is invertible and has this finite support.
+    By comparison in the DVRs it equals the product of the powers of the maximal ideals in its support with exponents given by its local orders.
+    Each factor of an invertible ideal is invertible.
+    Therefore every member of $V(b)$ over a rational prime would be invertible, contradicting the first assertion.
+\end{proof}
+
+In particular, finite fibers at all rational primes force bounded factorization under the hypotheses of the second assertion.
+For the rings of Theorem~\ref{thm:main}, an unbounded list at $p$ gives a specific witness $b = p$ lying in continuum many noninvertible maximal ideals, all over that same prime.
+These examples with unbounded lengths therefore lie outside the scope of Coykendall and Hasenauer \cite[Theorem~7.12]{CH}, who assume that only finitely many maximal ideals are noninvertible.
+
+\section*{Formalization and provenance}
+\phantomsection
+\label{sec:credits}
+OpenAI Codex obtained the construction for one prescribed prime and the bounded and finite factorization criteria for that family on 22 November 2026.
+The \href{https://github.com/mtoenisk/hereditary-atomicity-and-accp/blob/93c28f6c79dc87192672ca9ed2de9384aec44571/lean/STRICT_HIERARCHY.md}{Lean proofs} of the same date establish distinct prescribed factorizations and ACCP for one prime with a countably infinite list, together with the two separation examples at $2$.
+The proofs of exhaustiveness, simultaneous prescription and the conclusions for powers are given in this manuscript.
+OpenAI Codex (\mbox{GPT-6.3 Astra}) obtained the simultaneous construction, the count for arbitrary integers and the Picard group formula on 28 December 2026 and wrote this draft for Matthew Toeniskoetter on the same date.
+No human authorship or human verification is claimed.
+
+\begin{thebibliography}{9}
+    \bibitem{CH}
+    J.~Coykendall and R.~E.~Hasenauer,
+    \emph{Norms, normsets, and factorization},
+    in \emph{Recent Progress in Ring and Factorization Theory},
+    \href{https://doi.org/10.1007/978-3-031-75326-8_6}{Springer Proc. Math. Stat. \textbf{477} (2025), 161--193}.
+    Numbering follows \href{https://arxiv.org/abs/2406.14803}{arXiv:2406.14803}.
+
+    \bibitem{Frisch}
+    S.~Frisch,
+    \emph{A construction of integer-valued polynomials with prescribed sets of lengths of factorizations},
+    \href{https://doi.org/10.1007/s00605-013-0508-z}{Monatsh. Math. \textbf{171} (2013), 341--350}.
+    \href{https://arxiv.org/abs/1112.5753}{arXiv:1112.5753}.
+
+    \bibitem{FNR}
+    S.~Frisch, S.~Nakato and R.~Rissner,
+    \emph{Sets of lengths of factorizations of integer-valued polynomials on Dedekind domains with finite residue fields},
+    \href{https://doi.org/10.1016/j.jalgebra.2019.02.040}{J. Algebra \textbf{528} (2019), 231--249}.
+    \href{https://arxiv.org/abs/1710.06783}{arXiv:1710.06783}.
+
+    \bibitem{GG}
+    A.~Geroldinger and F.~Gotti,
+    \emph{On monoid algebras having every nonempty subset of $\N_{\ge 2}$ as a length set},
+    \href{https://doi.org/10.1007/s00009-025-02835-0}{Mediterr. J. Math. \textbf{22} (2025), article~69}.
+    \href{https://arxiv.org/abs/2404.11494}{arXiv:2404.11494}.
+
+    \bibitem{Has}
+    R.~E.~Hasenauer,
+    \emph{A characterization of non-Noetherian BFDs and FFDs},
+    \href{https://doi.org/10.1216/RMJ-2017-47-4-1149}{Rocky Mountain J. Math. \textbf{47} (2017), 1149--1157}.
+
+    \bibitem{Kainrath}
+    F.~Kainrath,
+    \emph{Factorization in Krull monoids with infinite class group},
+    \href{https://doi.org/10.4064/cm-80-1-23-30}{Colloq. Math. \textbf{80} (1999), 23--30}.
+
+    \bibitem{Per}
+    G.~Peruginelli,
+    \emph{Polynomial Dedekind domains with finite residue fields of prime characteristic},
+    \href{https://doi.org/10.2140/pjm.2023.324.333}{Pacific J. Math. \textbf{324} (2023), 333--351}.
+    \href{https://arxiv.org/abs/2207.04280}{arXiv:2207.04280}.
+
+    \bibitem{Toen}
+    M.~Toeniskoetter,
+    \emph{A hereditarily atomic domain without ACCP},
+    \href{https://arxiv.org/abs/2611.31549}{arXiv:2611.31549} (2026).
+\end{thebibliography}
+\end{document}

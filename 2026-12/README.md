@@ -25,6 +25,16 @@ Over every field there is a two-dimensional seminormal stable local domain that 
 
 The example specializes a pullback of Gabelli and Roitman. Its atomicity proof was recorded by 27 August 2026. OpenAI Codex (GPT-6.3 Astra) wrote this research draft for Matthew Toeniskoetter on 28 December 2026 and derived the general pullback criterion and exact factorization counts. Separate AI agents reviewed the arguments. No human authorship or human verification is claimed.
 
+### An atom whose square has every factorization length
+
+[PDF](atom-square/atom-square.pdf) · [LaTeX](atom-square/atom-square.tex) · [Reading guide](atom-square/README.md)
+
+In a countable one-dimensional completely integrally closed local domain $(A,M)$ satisfying ACCP, an atom $c$ satisfies $\bigcap_{j\ge 1}M^j=c^2A$. Every nonzero element of this ideal has countably infinitely many factorizations of each length at least two, up to order and associates. Every nonzero element outside it has bounded factorization lengths.
+
+A second construction realizes the square in the integral closure of a local domain in an infinite abelian Galois extension. Every finite intermediate normalization has bounded factorization. In the union, $c$ remains an atom and $c^2$ has infinitely many factorizations of each length at least two.
+
+OpenAI Codex obtained the square example and the abelian realization on 29 November 2026. OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 28 December 2026, incorporating the stronger multiplicity results and the proof using a single surface chart. Separate AI agents reviewed the arguments. No human authorship or human verification is claimed.
+
 ## Picard groups and Prüfer domains
 
 ### Picard groups of atomic Prüfer domains

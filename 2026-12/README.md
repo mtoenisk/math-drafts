@@ -92,6 +92,16 @@ In every characteristic a countable local domain $D$ has $D[X]$ atomic and $D[X,
 
 OpenAI Codex discovered the counterexamples and completed the Lean proofs of both refutations and the normal case of Conjecture I on 11 December 2026. OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 28 December 2026. The guide distinguishes the formal results from additional paper proofs, including the quantitative bound for prescribed content.
 
+## Affine algebraic geometry
+
+### Filtered torsion and action periods of polynomial submersions of the plane
+
+[PDF](submersions/submersions.pdf) · [LaTeX](submersions/submersions.tex) · [Reading guide](submersions/README.md)
+
+Let $F$ be a complex plane polynomial of degree $r>1$ without critical points and let $H$ have degree $D$. If $J(F,B)=a(F)H$ has a polynomial solution with $a\ne0$, the least possible degree of $a$ is at most $(r-2)(D+1)$. The draft characterizes equality, gives sharp dimension bounds for filtered torsion and recovers the least monic multiplier from a finite Hankel matrix of action periods. For each fixed density and ordinary fibre, one general integral cycle suffices.
+
+OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 28 December 2026. Separate AI agents reviewed the proofs, including the equality cases and the period bound. No human authorship or human verification is claimed.
+
 ## Ideal class groups and capitulation
 
 ### Capitulation over totally real fields by rational cyclic extensions

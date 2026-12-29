@@ -1,0 +1,974 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={An atom whose square has every factorization length},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft in commutative algebra},
+    pdfkeywords={complete integral closure, ACCP, bounded factorization, sets of lengths, local domain, abelian extension},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\kk}{\overline{\Q}}
+\newcommand{\nn}{\mathfrak{n}}
+\newcommand{\bb}{\mathfrak{b}}
+\newcommand{\whR}{\widehat{R}}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\stag}[1]{\href{https://stacks.math.columbia.edu/tag/#1}{\texttt{#1}}}
+\DeclareMathOperator{\Jac}{Jac}
+\DeclareMathOperator{\Nm}{N}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\mm}{\mathfrak{m}}
+\newcommand{\Len}{\mathsf{L}}
+\newcommand{\Zf}{\mathsf{Z}}
+\DeclareMathOperator{\Frac}{Frac}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{An atom whose square has every factorization length}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries An atom whose square has\\every factorization length}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    We construct a countable one-dimensional completely integrally closed local domain $(A, M)$ satisfying the ascending chain condition on principal ideals.
+    It has an atom $c$ such that $\bigcap_{j \ge 1} M^j = c^2A$.
+    Every nonzero multiple of $c^2$ has countably infinitely many factorizations of each length $n \ge 2$, up to order and associates.
+    Every nonzero element outside $c^2A$ has bounded factorization lengths.
+    In a second construction $A$ is the full integral closure of a local bounded factorization domain $B$ in an infinite abelian Galois extension.
+    Every finite intermediate normalization still has bounded factorization, while every nonzero element of $c^2B$ has infinitely many factorizations of each length at least two in $A$.
+    Both constructions use birational and finite free extensions of normal local surfaces to introduce new factorizations while keeping the displayed factors irreducible.
+    \par\smallskip
+    \noindent\emph{Keywords.} Atomic domain, complete integral closure, ACCP, bounded factorization, set of lengths, abelian extension.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:all}{The square and all its nonzero multiples}
+\guideentry{thm:galois}{An abelian extension with bounded factorization at every finite level}
+\guideentry{sec:rank}{Why arbitrarily long factorizations need not give an infinite chain}
+\guideentry{sec:surfaces}{Normal local surfaces and the two extension steps}
+\guideentry{prop:chart}{Forcing divisibility while preserving a finite quotient}
+\guideentry{lem:approx}{Approximation in the normalized charts}
+\guideentry{ex:chart}{How to make $c$ divide a power of $t$ without making it divide $t$}
+\guideentry{prop:roots}{Introducing a factorization of prescribed length}
+\guideentry{ex:cubic}{The first split of the square into three atoms}
+\guideentry{sec:construction}{Choosing the successive surfaces}
+\guideentry{sec:limit}{Complete integral closure, atomicity and exact multiplicities}
+\guideentry{sec:galois}{Keeping the field extensions abelian}
+\guideentry{sec:finite}{A bound from the field norm}
+\guideentry{sec:credits}{Provenance and references}
+\endgroup
+\clearpage
+
+\section{The square of an atom}
+\label{sec:intro}
+An atom $c$ has just one factorization up to associates.
+How complicated can the factorizations of $c^2$ be?
+In the local domain constructed here, $c^2$ has a factorization of every length at least two.
+In fact it has infinitely many of each such length.
+Yet every atom not associated to $c$ has a square with bounded factorization lengths.
+
+All domains are commutative with identity.
+An \emph{atom} is an irreducible element, and a domain is \emph{atomic} if every nonzero nonunit is a finite product of atoms.
+Write $\Zf_n(a)$ for the set of factorizations of $a$ into $n$ atoms, identifying two factorizations if their factors can be paired up to associates.
+The \emph{set of lengths} $\Len(a)$ consists of the $n$ for which $\Zf_n(a)$ is nonempty.
+We allow a unit coefficient and take $\Len(a) = \{0\}$ for a unit.
+A \emph{bounded factorization domain} (BFD) is an atomic domain in which $\Len(a)$ is bounded for every nonzero $a$.
+
+The ascending chain condition on principal ideals (ACCP) excludes infinite strictly ascending chains of principal ideals.
+It implies atomicity, since otherwise one could repeatedly split off a nonunit and retain a factor having no factorization into atoms.
+Recall also that a domain $A$ is \emph{completely integrally closed} if $z \in \Frac(A)$ and $dz^n \in A$ for some fixed nonzero $d \in A$ and every $n \ge 1$ imply $z \in A$.
+
+Throughout the paper $k = \kk$, and $c, t$ are algebraically independent over $k$.
+Write $F = k(c, t)$.
+
+\begin{theorem}
+    \label{thm:all}
+    There is a countable one-dimensional completely integrally closed local domain $(A, M)$ containing $k[c, t]$ with residue field $k$ and fraction field infinite algebraic over $F$.
+    It satisfies ACCP, is not a valuation domain, and $c$ is an atom.
+    Moreover,
+    \begin{equation}
+        \label{eq:core}
+        \bigcap_{j \ge 1} M^j = c^2A.
+    \end{equation}
+    For every nonzero $h \in A$ the following dichotomy holds.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item If $h \notin c^2A$, then $\Len(h)$ is bounded.
+        \item If $h \in c^2A$, then
+        \[
+            \Len(h) = \{2, 3, 4, \ldots\}, \qquad
+            |\Zf_n(h)| = \aleph_0 \quad \text{for every } n \ge 2.
+        \]
+    \end{enumerate}
+\end{theorem}
+
+The principal ideal in~\eqref{eq:core} thus describes both the failure of separation for the powers of $M$ and the failure of bounded factorization.
+It also singles out the associate class of $c$.
+
+\begin{corollary}
+    \label{cor:unique}
+    Up to associates, $c$ is the unique atom of $A$ whose square has unbounded lengths.
+    Every factorization of $c^2$ other than $c \cdot c$ consists of pairwise nonassociate atoms, none associated to $c$.
+\end{corollary}
+
+\begin{proof}
+    For any atom $a$, if $\Len(a^2)$ is unbounded, then $c^2 \mid a^2$ by Theorem~\ref{thm:all}.
+    Since $A$ is integrally closed, we have $a/c \in A$, so $a$ is associated to $c$.
+    For the second assertion, if a factorization of $c^2$ uses two associates of $a$, then $a^2 \mid c^2$, so $c/a \in A$ and $a$ is associated to $c$.
+    Once a factor associated to $c$ occurs, cancellation leaves an atom.
+\end{proof}
+
+\subsection{The abelian realization}
+We can also obtain the square by normalizing a fixed domain in an infinite abelian extension of its fraction field.
+The element $c$ is already present in the base domain.
+
+\begin{theorem}
+    \label{thm:galois}
+    There are a countable one-dimensional completely integrally closed local nonvaluation domain $B$ with fraction field $F$ and an infinite abelian Galois extension $E/F$ with
+    \[
+        \Gal(E/F) \cong \prod_{n \ge 3} (\Z/n\Z)^2
+    \]
+    as profinite groups, having the following properties.
+    Write $A$ for the integral closure of $B$ in $E$.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item For every finite intermediate field $F \subseteq L \subseteq E$, including $L = F$, the integral closure $B_L$ of $B$ in $L$ is a one-dimensional completely integrally closed local nonvaluation BFD.
+        \item The union $A = \bigcup_L B_L$ is a countable one-dimensional completely integrally closed local nonvaluation domain satisfying ACCP.
+        Its maximal ideal $M$ satisfies~\eqref{eq:core}, and $c \in B$ is an atom of $A$.
+        \item In $A$, every nonzero element of $c^2B$ has countably infinitely many factorizations of each length $n \ge 2$.
+        The nonzero elements of $A$ with unbounded lengths are exactly the nonzero multiples of $c^2$ in $A$.
+    \end{enumerate}
+    All these local domains have residue field $k$.
+\end{theorem}
+
+The distinction between $c^2B$ and $c^2A$ in part \textup{(iii)} is intentional.
+In the first construction we can prescribe new factorizations for $c^2f$ as soon as $f$ appears.
+To keep the field extension abelian we use only targets fixed by the current Galois group.
+The factorizations of $c^2$ alone suffice to give unbounded lengths at all nonzero multiples.
+
+\subsection{Relation to other examples}
+Nagata \cite[Theorem~1]{Nagata}, with the correction in \cite{Correction}, constructed a one-dimensional completely integrally closed local domain that is not a valuation ring.
+See also Ribenboim \cite[Section~8]{Rib}.
+The question here is what can happen to the factorization lengths of a single element under these ring-theoretic conditions.
+
+Geroldinger and Gotti \cite[Theorem~1.1]{GG} construct a monoid algebra satisfying ACCP in which every nonempty subset of $\{2, 3, \ldots\}$ occurs as a set of lengths.
+Their algebra fails seminormality \cite[Remark~4.2(1)]{GG}.
+In Theorem~\ref{thm:all} we require complete integral closure and locality in dimension one.
+We specify the element as the square of an atom and determine the exact multiplicity at every length throughout its principal ideal.
+
+\section{Two filtrations and the chain condition}
+\label{sec:rank}
+Let $(A, M)$ be a local domain.
+A factorization into $n$ nonunits puts its product in $M^n$, so an element with unbounded lengths must belong to $\bigcap_{n \ge 1} M^n$.
+Membership in $M^n$ only gives a representation as a sum of products.
+We will construct actual products.
+
+The issue for ACCP is different.
+Arbitrarily long factorizations of $c^2$ allow finite chains of principal ideals of unbounded length starting at $c^2 A$.
+Why can no infinite chain start there?
+The following lemma isolates the two finiteness assertions that we need.
+
+\begin{lemma}
+    \label{lem:rank}
+    Suppose $0 \ne b \in M$ and $Q = bA$ satisfy
+    \begin{equation}
+        \label{eq:separation}
+        \bigcap_{j \ge 1} Q^j = (0),
+        \qquad
+        \bigcap_{j \ge 1} (M^j + Q) = Q.
+    \end{equation}
+    Then $A$ satisfies ACCP, and every nonzero element outside $Q$ has bounded factorization lengths.
+\end{lemma}
+
+\begin{proof}
+    For $0 \ne h \in A$ define
+    \[
+        d(h) = \max\{i \ge 0 \mid h \in Q^i\}, \qquad
+        s(h) = \max\{j \ge 0 \mid h/b^{d(h)} \in M^j\}.
+    \]
+    The first maximum is finite by the first intersection in~\eqref{eq:separation}.
+    By maximality, $h/b^{d(h)}$ is outside $Q$, so the second intersection makes the second maximum finite.
+
+    Suppose $h = h'x$ with $x \in M$.
+    We have $d(h') \le d(h)$.
+    In case of equality, divide by the common power of $b$ to obtain $s(h) \ge s(h') + 1$.
+    Thus proper division strictly decreases $(d(h), s(h))$ in the lexicographic order on $\Z_{\ge 0}^2$.
+    This proves ACCP.
+    When $h \notin Q$, any product of nonunits equal to $h$ has at most $s(h)$ factors.
+\end{proof}
+
+In a completely integrally closed domain the first intersection in~\eqref{eq:separation} is automatic.
+A nonzero $a$ in it would satisfy $a(b^{-1})^j \in A$ for every $j \ge 1$, forcing $b^{-1} \in A$.
+In our application $b = c^2$ and the second intersection expresses separation of $A/c^2A$ in the powers of its maximal ideal.
+The pair for $c^2$ is $(1, 0)$, which exceeds every $(0, j)$.
+This explains how proper division can strictly decrease the pair while the possible lengths of finite chains remain unbounded.
+
+\section{The two extension steps}
+\label{sec:surfaces}
+We construct an increasing sequence of rings, beginning with
+\[
+    R_0 = k[c, t]_{(c, t)}.
+\]
+By a \textbf{surface} we mean a two-dimensional normal local domain $(R, \mm)$ essentially of finite type over $k$ with residue field $k$ via the given inclusion.
+The maps between surfaces will be local inclusions of $k$-algebras.
+In particular a nonunit remains a nonunit.
+Each surface is countable.
+
+The first operation keeps the fraction field fixed and adjoins a fraction $v^e/u$ for prescribed nonzero $u, v \in \mm$.
+Doing this eventually for every pair will force dimension one in the union.
+The second operation enlarges the field and factors a chosen multiple of $c^2$.
+Both operations must preserve information about elements of the current ring.
+
+\begin{center}
+    \begin{tabular}{lll}
+        \toprule
+        Extension $R \subseteq S$ & New relation & Map out of $S$ \\
+        \midrule
+        Birational & $v^e \in uS$ & $S \to R/\mm^q$ \\
+        Finite free & $h = Y^n - X^n$ & $S \to R/(c^2R + \mm^q)$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+The maps in the third column will restrict to the natural quotient maps on $R$.
+We may take $q$ as large as needed at each step.
+In the finite free case a map killing $X$ and $Y$ must kill $h$.
+The use of one fixed ideal $c^2R$ in the target allows us to take any $h \in c^2R$.
+Faithful flatness will separately ensure that a fraction of old elements outside $R$ cannot enter $S$ at this step.
+
+\subsection{Parameters and completions}
+We recall the facts about surfaces used in both steps.
+Rings essentially of finite type over a field or a complete Noetherian local ring are excellent.
+For such a domain, normalization in a finite extension of the fraction field is finite.
+The completion of an excellent normal local domain is normal \cite[Tags \stag{07QW}, \stag{07QU}, \stag{07QV}, \stag{0C23}]{Stacks}.
+The dimension of an essentially finite type local $k$-domain with residue field $k$ equals the transcendence degree of its fraction field over $k$, by the dimension formula at a closed point \cite[Tag \stag{00P0}]{Stacks}.
+
+\begin{lemma}
+    \label{lem:parameters}
+    Let $u \in \mm$ be nonzero.
+    Choose $z \in \mm$ such that $u, z$ is a system of parameters.
+    Then $\whR$ is the finite normalization of $D = k[[u, z]]$ in $\Frac(\whR)$, and the extension of fraction fields is separable.
+    If a finite group of local $k$-automorphisms of $R$ fixes $u$, we can choose $z$ fixed by that group as well.
+\end{lemma}
+
+\begin{proof}
+    The height-one primes containing $u$ are precisely the minimal primes over $uR$.
+    There are finitely many.
+    Choose $z_0 \in \mm$ outside their union and take $z$ to be the product of all translates of $z_0$.
+    The group permutes the indicated primes, so $z$ still avoids them.
+    With the trivial group this gives $z = z_0$.
+
+    The ideal $(u, z)$ is $\mm$-primary.
+    The map from a formal power series ring in two variables to $\whR$ sending the variables to $u, z$ is finite.
+    Indeed, lift a finite $k$-basis modulo $(u, z)$ and successively expand the coefficients of the remainders in powers of $(u, z)$.
+    Completeness gives module generators over the power series ring.
+    The kernel is zero, since a nonzero prime quotient of the power series ring has dimension at most one whereas $\whR$ has dimension two.
+    Normality of $\whR$ now gives the claimed normalization, and separability follows from characteristic zero.
+\end{proof}
+
+The completion is used to find local maps to finite quotients and to verify normality.
+The surfaces in the sequence will always be essentially of finite type over $k$.
+
+\section{Forcing divisibility over a normal surface}
+\label{sec:chart}
+Here is the birational step.
+By a finite quotient of a surface we mean a quotient of finite length, such as $R/\mm^q$.
+Its underlying set may be infinite.
+
+\begin{proposition}
+    \label{prop:chart}
+    Let $(R, \mm)$ be a surface, let $u, v \in \mm$ be nonzero and let $q \ge 1$.
+    There is a local inclusion of surfaces $(R, \mm) \subseteq (S, \nn)$ with the same fraction field such that $v^e/u \in \nn$ for some $e \ge 1$ and there is a local surjection
+    \[
+        S \longrightarrow R/\mm^q
+    \]
+    restricting to the quotient map on $R$.
+    Given a finite group $G$ of local $k$-automorphisms of $R$, we may choose $S$ stable under $G$ and the surjection $G$-equivariant.
+\end{proposition}
+
+The main issue is normalization.
+Adjoining a fraction deep in the maximal ideal can leave a prescribed quotient unchanged on the original generators.
+One must still obtain a map on all the integral elements introduced by normalization.
+We first do this in the fraction field of the completion.
+
+\subsection{A decreasing family of charts}
+Take $G$ trivial if no action is specified.
+Let $U = \prod_{\sigma \in G} \sigma(u)$.
+By Lemma~\ref{lem:parameters} choose a $G$-invariant complementary parameter $z$ for $U$.
+Within this section write
+\[
+    D = k[[U, z]], \quad K = \Frac(D), \quad
+    B = \whR, \quad \bb = \mm B, \quad L = \Frac(B).
+\]
+Thus $B$ is the normalization of $D$ in the finite separable extension $L/K$.
+The action extends to the completion and fixes $D$ pointwise.
+For each integer $\ell \ge 2$ let
+\begin{equation}
+    \label{eq:chart}
+    s_\ell = z^\ell/U,\qquad
+    D_\ell = D[s_\ell]_{(U, z, s_\ell)},\qquad
+    C_\ell = \text{the normalization of }D_\ell\text{ in }L.
+\end{equation}
+
+\begin{lemma}
+    \label{lem:nested}
+    Each $D_\ell$ is normal.
+    For $\ell > i \ge 2$ we have
+    \[
+        D_\ell \subseteq D + z^{\ell - i}D_i,\qquad C_\ell \subseteq C_i.
+    \]
+    Moreover $\bigcap_{\ell \ge 2} D_\ell = D$ and $\bigcap_{\ell \ge 2} C_\ell = B$.
+\end{lemma}
+
+\begin{proof}
+    The ring $D_\ell$ is the localization of $D[W]/(UW - z^\ell)$ at $(U, z, W)$.
+    Indeed, $UW - z^\ell$ is primitive over the UFD $D$ and generates the kernel over $K$.
+    This hypersurface is Cohen--Macaulay.
+    After inverting $U$ it is a localization of $D$.
+    The only height-one prime containing $U$ is $(U, z)$, since any such prime contains $z$ and $(U, z)$ is itself a nonzero prime.
+    At that prime $W$ is a unit, so $z$ generates the localized maximal ideal.
+    Serre's criterion \cite[Tag \stag{031S}]{Stacks} proves normality.
+
+    We have $s_\ell = z^{\ell - i}s_i$.
+    Express a member of $D_\ell$ as a quotient of polynomials in $s_\ell$ over $D$.
+    The denominator has unit constant term.
+    In this expression, replacing $s_\ell$ by zero gives an element of $D$ and changes the quotient by a member of $z^{\ell - i}D_i$.
+    The inclusion of normalizations follows.
+
+    Let $o$ be the order valuation of the regular local ring $D$.
+    It is nonnegative on $D_2$, since $o(s_2) = 1$ and all the denominators used to localize have order zero.
+    For $f$ in every $D_\ell$, the inclusion with $i = 2$ gives $d_\ell \in D$ with $o(f - d_\ell) \ge \ell - 2$.
+    The $d_\ell$ form a Cauchy sequence for the maximal ideal topology of $D$ and have a limit in $D$.
+    This limit must be $f$.
+
+    If $y$ belongs to every $C_\ell$, the coefficients of its minimal polynomial over $K$ belong to every $D_\ell$, by integrality and normality.
+    They therefore lie in $D$, giving $y \in B$.
+    Conversely $B \subseteq C_\ell$ for all $\ell$.
+\end{proof}
+
+\subsection{Approximation after normalization}
+We use the following form of Chevalley's lemma.
+If a descending sequence of ideals in a complete Noetherian local ring has intersection zero, then the ideals eventually lie in every prescribed power of the maximal ideal.
+Indeed, the images of the ideals stabilize in each quotient by a power of the maximal ideal, since that quotient has finite length.
+The maps between the stabilized images are surjective, as one sees by choosing a stage sufficiently late for both images.
+A nonzero stabilized image would therefore lift to a compatible family and, by completeness, to a nonzero element of the ring.
+It belongs to every ideal in the sequence since ideals are closed, a contradiction.
+
+\begin{lemma}
+    \label{lem:approx}
+    For every $q \ge 1$ and all sufficiently large $\ell$ there is a $G$-equivariant surjection
+    \[
+        \rho_\ell \colon C_\ell \longrightarrow B/\bb^q
+    \]
+    whose restriction to $B$ is the natural quotient map.
+\end{lemma}
+
+\begin{proof}
+    Each $C_i$ is finite over $D_i$ by excellence.
+    Every maximal ideal of $C_i$ contracts to the maximal ideal of $D_i$, hence to $(U, z)$ in $D$, and therefore to $\bb$ in $B$ since $B$ is integral over $D$ and local.
+    In particular $\bb C_i \subseteq \Jac(C_i)$.
+    We will use Krull intersection in these rings for finite modules and ideals in the Jacobson radical \cite[Tag \stag{00IQ}]{Stacks}.
+    We do not assume that $C_i$ is local.
+
+    Choose a $K$-basis $\xi_1, \ldots, \xi_r$ of $L$ in $B$, and let $\eta_1, \ldots, \eta_r$ be its trace-dual basis.
+    Choose a nonzero nonunit $a \in D$ such that $a\eta_j \in B$ for all $j$.
+    These choices are possible since inverting the nonzero elements of $D$ in $B$ gives $L$.
+    For every $y \in C_{2i}$ we have
+    \begin{equation}
+        \label{eq:trace}
+        ay = \sum_{j = 1}^r \Tr_{L/K}(a\eta_j y)\xi_j
+        \in B + z^i C_i.
+    \end{equation}
+    In fact, each trace lies in $D_{2i}$ since it is integral over this normal ring and belongs to $K$.
+    Now apply Lemma~\ref{lem:nested} to the coefficients.
+    The same denominator $a$ works for every $i$ and every $y$.
+
+    We remove this denominator in two steps.
+    First, consider the ideals
+    \[
+        H_s = (\bb^s C_2 :_{C_2} a)
+        = \{w \in C_2 \mid aw \in \bb^s C_2\}.
+    \]
+    Their intersection is zero by Krull intersection and $a \ne 0$.
+    Apply Chevalley's lemma to the contractions to $B$ to choose $s$ with
+    \begin{equation}
+        \label{eq:colon}
+        H_s \cap B \subseteq \bb^q.
+    \end{equation}
+
+    Second, define descending ideals of $B$ by
+    \[
+        I_i = B \cap (aC_i + z^i C_i).
+    \]
+    Their intersection is $aB$.
+    Indeed, if $r_0$ belongs to every $I_i$, fix $j \ge 2$.
+    For all $i \ge j$ we have $r_0 \in aC_j + z^i C_j$.
+    Krull intersection in $C_j/aC_j$ gives $r_0 \in aC_j$.
+    Thus $r_0/a$ belongs to every $C_j$, hence to $B$ by Lemma~\ref{lem:nested}.
+    The reverse inclusion is immediate.
+    By Chevalley's lemma in $B/aB$, choose $i \ge \max\{s, 2\}$ with
+    \begin{equation}
+        \label{eq:denominator}
+        I_i \subseteq aB + \bb^s.
+    \end{equation}
+
+    For $y \in C_{2i}$ take $r_0 \in B$ with $ay - r_0 \in z^i C_i$ by~\eqref{eq:trace}.
+    Then $r_0 \in I_i$, so~\eqref{eq:denominator} gives $r \in B$ with $r_0 - ar \in \bb^s$.
+    It follows that $a(y - r) \in \bb^s C_2$.
+    We have proved $C_{2i} \subseteq B + H_s$.
+    For $\ell \ge 2i$ the required map is the composite
+    \[
+        C_\ell \ \subseteq\ B + H_s
+        \longrightarrow (B + H_s)/H_s
+        \cong B/(B \cap H_s)
+        \longrightarrow B/\bb^q,
+    \]
+    where the last arrow uses~\eqref{eq:colon}.
+    It is onto already on $B$.
+    Every ring and ideal in this composite is $G$-stable, since $G$ fixes $D$ and in particular $a$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:chart}]
+    Choose $\ell$ as in Lemma~\ref{lem:approx}.
+    Normalize $R[s_\ell]$ in $\Frac(R)$ and call the resulting ring $T$.
+    It is finite over $R[s_\ell]$ and is contained in $C_\ell$, since $C_\ell$ contains $R[s_\ell]$ and is integrally closed in $L$.
+    Restrict $\rho_\ell$ to $T$ and identify $B/\bb^q$ with $R/\mm^q$.
+    The inverse image of its maximal ideal is a maximal ideal $P$ of $T$ with residue field $k$.
+    Set $S = T_P$.
+    The map to $R/\mm^q$ extends to $S$ and is onto already on $R$.
+    Both $T$ and $P$ are $G$-stable.
+    The ring $S$ is normal and essentially of finite type over $k$ with fraction field $\Frac(R)$, so its dimension is two by the closed point formula in Section~\ref{sec:surfaces}.
+
+    Finally choose $h \ge 1$ with $v^h \in (U, z)R$.
+    Expanding the $\ell$th power of $v^h$ gives $v^{h\ell}/U \in R[s_\ell]$, since only the term divisible by $z^\ell$ without a factor of $U$ needs $s_\ell$.
+    As $u$ divides $U$ in $R$, we obtain $v^{h\ell + 1}/u \in vS \subseteq PS$.
+\end{proof}
+
+\begin{example}
+    \label{ex:chart}
+    In the initial surface $R_0$ take $u = c$ and $v = t$.
+    For $\ell \ge \max\{2, q\}$ use
+    \[
+        S = \bigl(R_0[W]/(cW - t^\ell)\bigr)_{(c, t, W)}.
+    \]
+    Here $W = t^\ell/c$ and the hypersurface is already normal by the argument of Lemma~\ref{lem:nested}.
+    Sending $W$ to zero gives a map to $R_0/(c, t)^q$ because $t^\ell$ vanishes there.
+    Thus $c$ now divides $t^\ell$, yet $c$ still does not divide $t$.
+    Indeed, divisibility of $t$ would survive in $R_0/(c, t)^2$, where the classes of $c$ and $t$ are linearly independent.
+\end{example}
+
+\clearpage
+\section{Introducing a factorization of prescribed length}
+\label{sec:blocks}
+Fix a surface $(R, \mm)$ and nonzero $c \in \mm$.
+Our second extension step produces a factorization of any chosen nonzero multiple of $c^2$.
+The new factors will be distinguished by their images in the cotangent space.
+
+\begin{proposition}
+    \label{prop:roots}
+    Let $0 \ne h \in c^2R$ and let $n, q \ge 2$ be integers.
+    There is a finite free local inclusion of surfaces $(R, \mm) \subseteq (S, \nn)$ of rank $n^2$ with elements $X, Y \in \nn$ satisfying
+    \begin{equation}
+        \label{eq:split}
+        h = Y^n - X^n = \prod_{\zeta^n = 1} (Y - \zeta X).
+    \end{equation}
+    Moreover,
+    \begin{equation}
+        \label{eq:tangent}
+        \nn/\nn^2 \cong (\mm/\mm^2) \oplus k\overline{X} \oplus k\overline{Y}
+    \end{equation}
+    via the natural maps, and there is a local surjection $S \to R/(c^2R + \mm^q)$ restricting to the quotient map on $R$.
+    If a finite group of local $k$-automorphisms of $R$ fixes $h$, the elements $X^n$ and $Y^n$ can be chosen in the fixed subring of $R$.
+\end{proposition}
+
+\begin{proof}
+    Choose a complementary parameter $y$ for $h$ as in Lemma~\ref{lem:parameters}, invariant under the given group when applicable.
+    Write $D = k[[h, y]] \subseteq \whR$.
+    Fix $d \ge \max\{3, q\}$.
+    For $\alpha \in k^\times$ consider
+    \begin{equation}
+        \label{eq:radicands}
+        a = y^d - \alpha h^d, \qquad b = y^d - \alpha h^d + h.
+    \end{equation}
+    We will choose $\alpha$ so that in $\whR$ the two radicands have disjoint height-one supports and order one at each prime in their respective supports.
+
+    \emph{Choosing the scalar.}
+    In the regular local UFD $D$, the element $a$ is a product of distinct linear forms.
+    The element $b$ has linear part $h$, so it is itself a regular parameter of $D$.
+    Neither is divisible by $h$ in $D$, and their difference is $h$, so they are relatively prime there.
+    For two different scalars the corresponding values of $a$ differ by a nonzero scalar multiple of $h^d$.
+    Thus they have no common prime factor.
+    The same argument applies to the two values of $b$.
+
+    The finite extension $D \subseteq \whR$ becomes étale on inverting a single nonzero element $\Delta \in D$.
+    Indeed, choose a primitive element for the separable fraction field extension and scale it into $\whR$.
+    Its monic minimal polynomial has coefficients in $D$ by normality.
+    Invert a nonzero common annihilator of the finite torsion module given by the quotient of $\whR$ by the algebra generated by this element, and also invert the discriminant of the polynomial.
+    The resulting presentation is étale \cite[Tags \stag{00UB}, \stag{00UC}]{Stacks}.
+
+    Each irreducible factor of $\Delta$ excludes at most one scalar for $a$ and at most one for $b$.
+    Since $k$ is infinite, we may avoid all the excluded scalars.
+    Height-one primes of $\whR$ contract to height-one primes of $D$ by integrality and going down over the normal domain $D$.
+    At those containing $a$ or $b$ the extension is étale, so a uniformizer below has order one upstairs.
+    This proves the required assertion about the radicands.
+
+    \emph{The finite extension.}
+    Define
+    \[
+        S = R[X, Y]/(X^n - a, Y^n - b),
+    \]
+    denoting the residue classes of the variables by the same letters.
+    The monomials $X^iY^j$ for $0 \le i, j < n$ form an $R$-basis.
+    Since the closed fiber is $k[X, Y]/(X^n, Y^n)$, the ring $S$ is local with maximal ideal $\nn = (\mm, X, Y)S$ and residue field $k$.
+    Its completion is $\widehat{S} = S \otimes_R \whR$, since $\mm S$ is $\nn$-primary.
+
+    We verify normality of $\widehat{S}$ before asserting that it is a domain.
+    The normal surface $\whR$ is Cohen--Macaulay by Serre's criterion.
+    A system of parameters of $\whR$ is therefore a regular sequence of length two and remains regular in $\widehat{S}$ by freeness.
+    Thus $\widehat{S}$ is Cohen--Macaulay of dimension two.
+    Its generic fiber over $\whR$ is étale since the radicands are nonzero and the characteristic is zero.
+    A height-one prime upstairs lies over a height-one prime downstairs by finiteness and flatness \cite[Tag \stag{00ON}]{Stacks}.
+    Over the corresponding discrete valuation ring there are two possibilities.
+    If both radicands are units, adjoining both roots is étale.
+    Otherwise one has order one and the other is a unit.
+    Adjoin the root of the first one first.
+    The polynomial is Eisenstein, and its quotient is a discrete valuation ring with the new root as uniformizer.
+    Adjoining the remaining root is étale.
+    In either case the height-one localizations are regular.
+    Serre's criterion now gives normality, and the local ring $\widehat{S}$ is a domain.
+
+    By faithful flatness $S$ embeds into $\widehat{S}$.
+    An element $f/g \in \Frac(S)$ integral over $S$ belongs to $\widehat{S}$, so $f \in g\widehat{S} \cap S = gS$.
+    Thus $S$ is a normal surface.
+    Its fraction field has degree $n^2$ over $\Frac(R)$ by freeness.
+
+    \emph{The two quotient calculations.}
+    Although $b$ has linear part $h$ in $D$, we have $h \in \mm^2$ in $R$.
+    Hence both defining equations belong to $(\mm, X, Y)^2$ in $R[X, Y]$.
+    This proves~\eqref{eq:tangent}.
+    The classes of $Y - \zeta X$ span distinct lines in the new two-dimensional summand, and subtracting the equations gives~\eqref{eq:split}.
+    Finally, $a \in \mm^q$ and $b = a + h$ with $h \in c^2R$.
+    Sending $X$ and $Y$ to zero therefore induces the required map onto $R/(c^2R + \mm^q)$.
+    The invariance assertion follows from~\eqref{eq:radicands}.
+\end{proof}
+
+The two subrings in which we examine $b$ have different maximal ideals.
+The linear term in $D$ controls ramification.
+The absence of a linear term in $R$ makes the new factors visible in $\nn/\nn^2$.
+Both facts hold even if $h$ is a large power of $c$.
+
+\begin{example}
+    \label{ex:cubic}
+    Start with $R_0 = k[c, t]_{(c, t)}$ and take $h = c^2$, $y = t$, $q = 2$ and $d = n = 3$.
+    The extension $k[[c^2, t]] \subseteq k[[c, t]]$ is étale after inverting $c^2$, since it adjoins a square root of this parameter.
+    Neither radicand is divisible by the parameter $c^2$ in $k[[c^2, t]]$, so we may take $\alpha = 1$.
+    Adjoin $X, Y$ with
+    \[
+        X^3 = t^3 - c^6, \qquad Y^3 = t^3 - c^6 + c^2.
+    \]
+    For a primitive cube root of unity $\omega$ we now have
+    \[
+        c \cdot c = (Y - X)(Y - \omega X)(Y - \omega^2 X).
+    \]
+    The four elements $c$, $Y - X$, $Y - \omega X$ and $Y - \omega^2 X$ span four distinct lines modulo $\nn^2$ by~\eqref{eq:tangent}.
+    They are therefore pairwise nonassociate atoms.
+    The next section shows how to keep these lines distinct through all later extensions.
+\end{example}
+
+\section{The sequence of surfaces}
+\label{sec:construction}
+We begin with $R_0 = k[c, t]_{(c, t)}$ and construct local inclusions
+\[
+    (R_0, \mm_0) \subseteq (R_1, \mm_1) \subseteq \cdots.
+\]
+At each step we either leave the ring unchanged or apply Proposition~\ref{prop:chart} or~\ref{prop:roots}.
+We first explain how to choose the precision $q$ in those propositions.
+
+\subsection{Preserving nonmembership}
+At a given stage $(R, \mm)$ we maintain a finite list of conditions of two kinds,
+\begin{equation}
+    \label{eq:conditions}
+    \begin{array}{ll}
+        \textup{(P)} & a \notin bR,\quad b \ne 0,\\
+        \textup{(Q)} & h \notin c^2R + \mm^\ell,\quad \ell \ge 1.
+    \end{array}
+\end{equation}
+We retain each condition at all later stages with the same elements and, in \textup{(Q)}, the same $\ell$.
+
+\begin{lemma}
+    \label{lem:preserve}
+    Each of the two extensions $R \subseteq S$ can be made with all the recorded conditions preserved.
+    The induced map $\mm/\mm^2 \to \nn/\nn^2$ is injective, where $\nn$ is the maximal ideal of $S$.
+\end{lemma}
+
+\begin{proof}
+    For each condition \textup{(P)}, Krull intersection in $R/bR$ gives an integer $q$ with $a \notin bR + \mm^q$.
+    Increase $q$ so that it works for all these conditions, is at least two and is at least every recorded $\ell$.
+
+    In a birational step, $a \in bS$ would give $a \in bR + \mm^q$ under the map to $R/\mm^q$.
+    In a finite free step, faithful flatness gives $bS \cap R = bR$.
+
+    In either case we have a local map $S \to R/(c^2R + \mm^q)$ restricting to the quotient on $R$.
+    If $h \in c^2S + \nn^\ell$, its image would give $h \in c^2R + \mm^\ell$ since $q \ge \ell$.
+    This proves preservation of \textup{(Q)}.
+    Composing with the projection to $R/\mm^2$ gives a left inverse on cotangent spaces since $c^2 \in \mm^2$.
+\end{proof}
+
+Initially record $t \notin cR_0$ and $c \notin tR_0$.
+These conditions ensure that neither $c/t$ nor $t/c$ enters the union.
+Also $c \notin \mm_0^2$, so Lemma~\ref{lem:preserve} protects the class of $c$ throughout.
+
+\subsection{The four requirements}
+When a stage is formed, enumerate the following requests for its elements.
+The instructions describe what to do when a request is reached at a stage $(R, \mm)$.
+All membership tests are made in this current ring.
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+    \item \emph{Dimension.}
+    For every pair $u, v$ of nonzero nonunits, apply Proposition~\ref{prop:chart} to adjoin $v^e/u$ for some $e \ge 1$.
+
+    \item \emph{Complete integral closure.}
+    For every triple of nonzero elements $a, b, d$, test whether $a/b \in R$.
+    If so, do nothing.
+    Otherwise choose $r \ge 1$ with
+    \[
+        da^r \notin b^r R
+    \]
+    and record this condition of type \textup{(P)}.
+    Such an $r$ exists because $R$ is Noetherian and normal.
+    Indeed, otherwise $R[a/b]$ would be a submodule of $d^{-1}R$ and hence finite over $R$, making $a/b$ integral over $R$.
+
+    \item \emph{Separation modulo $c^2$.}
+    For every $h$, if $h \notin c^2R$, choose $\ell$ with $h \notin c^2R + \mm^\ell$ by Krull intersection in $R/c^2R$.
+    Record this condition of type \textup{(Q)}.
+
+    \item \emph{Factorizations.}
+    For every nonzero $f$, every $n \ge 2$ and every $j \ge 1$, apply Proposition~\ref{prop:roots} with target $h = c^2f$ and length $n$.
+    The index $j$ ensures that each request for a given target and length is repeated infinitely often.
+\end{enumerate}
+
+All four lists together are countable at each stage.
+Enumerate the requests of each $R_i$ starting at index zero.
+Process the pairs of stage and request indices in order of increasing sum, breaking ties by stage index.
+Allow one step per pair, even when the ring is unchanged.
+By the time a pair with first index $i$ is reached, $R_i$ has been constructed.
+Only finitely many conditions have been recorded at any finite step, so Lemma~\ref{lem:preserve} applies.
+This is an existence argument and requires no algorithm for deciding membership.
+
+For the Galois construction we will restrict the fourth list to $f \in R_i \cap F$.
+The first three lists and the choice of $q$ are unchanged.
+In both constructions $f = 1$ is included.
+
+\section{Passage to the union}
+\label{sec:limit}
+Let
+\[
+    A = \bigcup_{i \ge 0} R_i, \qquad M = \bigcup_{i \ge 0} \mm_i,
+    \qquad E = \bigcup_{i \ge 0} \Frac(R_i).
+\]
+We first give the conclusions that hold for either choice of the fourth list.
+
+\begin{proposition}
+    \label{prop:limit}
+    The ring $A$ is a countable one-dimensional completely integrally closed local nonvaluation domain with maximal ideal $M$, residue field $k$ and fraction field $E$.
+    The extension $E/F$ is infinite algebraic.
+    The element $c$ is an atom of $A$, the ring satisfies ACCP and
+    \[
+        \bigcap_{\ell \ge 1} M^\ell = c^2A.
+    \]
+    Its nonzero elements of unbounded factorization lengths are precisely the nonzero members of $c^2A$.
+\end{proposition}
+
+\begin{proof}
+    Locality and the residue field assertion follow from the local inclusions with common residue field $k$.
+    The union is countable, and the numerator and denominator of any fraction belong to a common stage.
+    The fraction field is unchanged at a birational step and grows by degree $n^2$ at each step of Proposition~\ref{prop:roots}.
+    There are infinitely many such steps.
+    The initial conditions of type \textup{(P)} keep $c/t$ and $t/c$ outside $A$, so $A$ is not a valuation domain.
+
+    For $0 \ne u \in M$ and $0 \ne v \in M$, the pair occurs in some stage and the first requirement gives $v^e \in uA$.
+    Thus $\sqrt{uA} = M$ for every such $u$.
+    It follows that $M$ is the only nonzero prime ideal, and $c \in M$ is nonzero.
+
+    For complete integral closure suppose $a/b \in E^\times \setminus A$ and $0 \ne d \in A$.
+    The triple $a, b, d$ occurs at a common stage.
+    At the time it is processed $a/b$ is still outside the ring.
+    The resulting condition $da^r \notin b^r R$ persists and gives $d(a/b)^r \notin A$.
+    This works for every choice of $d$.
+
+    Write $Q = c^2A$.
+    If $h \notin Q$, then at the time the third request for $h$ is processed we obtain a fixed $\ell$ with $h \notin c^2R + \mm^\ell$.
+    Hence $h \notin Q + M^\ell$.
+    Indeed any expression for membership would involve only finitely many elements, all lying in a common later stage, contrary to Lemma~\ref{lem:preserve}.
+    Thus
+    \[
+        \bigcap_{\ell \ge 1}(Q + M^\ell) = Q.
+    \]
+    The requests for $f = 1$ express $c^2$ as a product of $n$ nonunits for every $n \ge 2$.
+    This proves $Q \subseteq \bigcap_\ell M^\ell$ and therefore equality.
+    Complete integral closure and Lemma~\ref{lem:rank} now give ACCP and bounded lengths outside $Q$.
+
+    Finally, the natural maps $\mm_i/\mm_i^2 \to M/M^2$ are injective.
+    For if a class vanished in the union, an expression for membership in $M^2$ would already hold at some finite stage, contradicting Lemma~\ref{lem:preserve}.
+    Thus $c$ and all factors $Y - \zeta X$ in~\eqref{eq:split} belong to $M \setminus M^2$.
+    Each is an atom since a product of two nonunits belongs to $M^2$.
+    In particular $c^2$ has unbounded atomic factorization lengths.
+    The same is true of $c^2 f$ for each nonzero $f \in A$, by adjoining any one factorization of $f$, which exists by ACCP.
+\end{proof}
+
+\begin{lemma}
+    \label{lem:many}
+    Suppose that $h$ is a target of the fourth requirement infinitely often at a fixed length $n \ge 2$.
+    Then $|\Zf_n(h)| = \aleph_0$.
+    The factorizations introduced at those steps have pairwise disjoint sets of associate classes of atoms.
+\end{lemma}
+
+\begin{proof}
+    Two associates in $M \setminus M^2$ span the same line in the $k$-vector space $M/M^2$, since multiplication by a unit acts there by its residue.
+    At each application of Proposition~\ref{prop:roots}, the factors of~\eqref{eq:split} span distinct lines in the new summand of~\eqref{eq:tangent}.
+    No such line comes from the preceding cotangent space.
+    Injectivity at all later stages preserves these distinctions.
+    Consequently the repetitions give infinitely many inequivalent factorizations.
+    The upper bound follows from countability of $A^n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all}]
+    Use the unrestricted fourth list.
+    For any nonzero $h \in c^2 A$, the element $f = h/c^2$ belongs to a finite stage.
+    For each $n \ge 2$ the requests $(f, n, j)$ from this stage give infinitely many factorizations of $h$ of length $n$ by Lemma~\ref{lem:many}.
+    Length one is impossible since $h = c(cf)$ with both factors nonunits.
+    Proposition~\ref{prop:limit} supplies the remaining assertions.
+\end{proof}
+
+Thus the same conclusion holds for every power $c^m$ with $m \ge 2$.
+The repeated factor in $c^2 = c \cdot c$ plays no role in producing the long factorizations.
+Indeed, the construction supplies new pairs of independent cotangent classes at infinitely many stages, so $\dim_k M/M^2 = \aleph_0$.
+
+\section{The abelian Galois realization}
+\label{sec:galois}
+We now use only the requests with $f \in R_i \cap F$ in the fourth list.
+Write $E_i = \Frac(R_i)$.
+At each stage we require $E_i/F$ to be finite abelian Galois and $R_i$ to be stable under $G_i = \Gal(E_i/F)$.
+
+\begin{proposition}
+    \label{prop:galois}
+    The construction with the restricted list can be carried out with these additional requirements.
+    The resulting field $E = \bigcup_i E_i$ is Galois over $F$, with
+    \[
+        \Gal(E/F) \cong \prod_{n \ge 3} (\Z/n\Z)^2.
+    \]
+    The action of this group preserves $A$.
+\end{proposition}
+
+\begin{proof}
+    Initially $E_0 = F$.
+    At a birational step use Proposition~\ref{prop:chart} with the full group $G_i$.
+    The proof there uses the orbit product of the denominator, so the input pair $u, v$ need not itself be fixed.
+    The field stays unchanged.
+
+    At a finite free step the target $h = c^2f$ is fixed by $G_i$.
+    Apply Proposition~\ref{prop:roots} with invariant complementary parameter.
+    Both radicands $a, b$ belong to $F$.
+    Let $H = F(X, Y)$, where $X^n = a$ and $Y^n = b$.
+    Since $F$ contains all $n$th roots of unity, $H/F$ is Galois and its group embeds in the product of two copies of the group of $n$th roots of unity.
+    The degree calculation in Proposition~\ref{prop:roots} gives
+    \[
+        n^2 = [E_i H : E_i] \le [H : F] \le n^2.
+    \]
+    Thus $H/F$ has the full group $(\Z/n\Z)^2$, and $H$ and $E_i$ are linearly disjoint over $F$.
+    In particular
+    \[
+        \Gal(E_{i + 1}/F) \cong G_i \times (\Z/n\Z)^2
+    \]
+    with restriction given by the first projection.
+    The old group preserves $R_i$ and fixes $X, Y$ in this product description.
+    The new group multiplies $X, Y$ independently by roots of unity in $k$.
+    Both preserve $R_{i + 1} = R_i[X, Y]$.
+
+    Taking the inverse limit gives the product of one group $(\Z/n\Z)^2$ per finite free step.
+    Each $n \ge 2$ occurs countably infinitely often.
+    To see the displayed form of the answer, decompose each cyclic factor by the Chinese remainder theorem.
+    For each prime power $p^e$, both the resulting product and the stated product have countably infinitely many factors of order $p^e$.
+    In the stated product, for instance, there are infinitely many $n \ge 3$ with exact $p$-part $p^e$.
+    Reindexing the factors gives a topological isomorphism.
+    Stability of the union follows from stability at each stage.
+\end{proof}
+
+\begin{proposition}
+    \label{prop:normalization}
+    Let $B = A \cap F$ and for every finite intermediate field $L$ let $B_L = A \cap L$.
+    Then $A$ is the integral closure of $B$ in $E$, and $B_L$ is the integral closure of $B$ in $L$.
+    Each $B_L$ is a one-dimensional completely integrally closed local nonvaluation domain with residue field $k$ and fraction field $L$.
+\end{proposition}
+
+\begin{proof}
+    Every element of $A$ has a finite orbit under $\Gal(E/F)$, entirely contained in $A$.
+    The monic polynomial with this orbit as its set of simple roots has coefficients in $A \cap F$.
+    Hence $A$ is integral over $B$.
+    Conversely any element of $E$ integral over $B$ is integral over $A$, so belongs to $A$ by Proposition~\ref{prop:limit}.
+    Intersecting with $L$ gives the second assertion.
+
+    We have $k[c, t] \subseteq B \subseteq F$, so $\Frac(B) = F$.
+    Given any element of $L$, a nonzero multiple by an element of $B$ is integral over $B$, by clearing the denominators of a monic equation over $F$ after scaling the variable.
+    Thus $\Frac(B_L) = L$.
+
+    An element of $B_L$ outside $M$ has its inverse in $A \cap L$.
+    Hence $B_L$ is local with maximal ideal $M \cap L$ and residue field $k$.
+    The integral extension $B_L \subseteq A$ gives dimension one.
+    Any element of $L$ almost integral over $B_L$ is almost integral over $A$ by the same multiplier and therefore lies in $A \cap L$.
+    Finally the two elements $c/t$ and $t/c$ of $F$ are still absent from $B_L$.
+\end{proof}
+
+\section{Bounded factorization at finite levels}
+\label{sec:finite}
+We finish by giving a bound on the lengths at a finite intermediate field.
+The starting point is a discrete valuation of $F$ dominating $B$.
+We identify it directly using the two fractions excluded at the start of the construction.
+
+\begin{lemma}
+    \label{lem:order}
+    The order valuation $w$ of $k[c, t]_{(c, t)}$ dominates $B$.
+    In particular $w(c) = w(t) = 1$ and every nonzero nonunit of $B$ has value at least one.
+\end{lemma}
+
+\begin{proof}
+    Let $\mathfrak p$ be the maximal ideal of $B$, and write $z = c/t$.
+    Since $B$ is integrally closed and neither $z$ nor $z^{-1}$ is in $B$, the fraction-or-inverse lemma \cite[Theorem~67]{Kap} gives
+    \begin{equation}
+        \label{eq:transcendence}
+        B[z]/\mathfrak p B[z] \cong k[Z],
+    \end{equation}
+    with the class of $z$ corresponding to the indeterminate $Z$.
+
+    For completeness, if this failed, there would be a polynomial relation $\sum_{i = 0}^m a_i z^i = 0$ over $B$ with a unit coefficient.
+    Choose one of least degree, necessarily $m \ge 1$.
+    Multiplication by $a_m^{m - 1}$ gives a monic equation for $a_m z$, so $a_m z \in B$.
+    Neither $a_m$ nor $a_m z$ is a unit, since otherwise $z$ or $z^{-1}$ would lie in $B$.
+    Combining the last two terms gives a relation of smaller degree with coefficient $a_{m - 1} + a_m z$ at $z^{m - 1}$.
+    It still has a unit coefficient, a contradiction.
+
+    The valuation $w$ is the $t$-adic order on $F = k(z)(t)$, since substituting $c = zt$ in a nonzero homogeneous polynomial of degree $d$ gives $t^d$ times a nonzero polynomial in $z$.
+    Given $0 \ne b \in B$, write
+    \[
+        b = t^d \frac{P(z, t)}{Q(z, t)}, \qquad
+        d = w(b), \quad P, Q \in k[Z, T], \quad
+        P(Z, 0)Q(Z, 0) \ne 0.
+    \]
+    If $d < 0$, the equality $t^{-d} b Q(z, t) = P(z, t)$ contradicts~\eqref{eq:transcendence} upon reduction, since $t \in \mathfrak p$.
+    If $d = 0$ and $b \in \mathfrak p$, the same contradiction follows from $b Q(z, t) = P(z, t)$.
+    Thus $w$ is nonnegative on $B$ and positive on its nonzero nonunits.
+\end{proof}
+
+\begin{proposition}
+    \label{prop:norm}
+    For every finite intermediate field $L$ and every nonzero $a \in B_L$, the number of factors in any decomposition of $a$ into nonunits of $B_L$ is at most
+    \[
+        w\bigl(\Nm_{L/F}(a)\bigr).
+    \]
+    In particular $B_L$ is a BFD and the lengths of $c^2$ in $B_L$ are at most $2[L : F]$.
+\end{proposition}
+
+\begin{proof}
+    The coefficients of the characteristic polynomial of $a$ over $F$ are integral over $B$ and lie in $F$, hence belong to $B$.
+    In particular $\Nm_{L/F}(a) \in B$.
+    If the norm were a unit of $B$, the characteristic equation would express $a^{-1}$ as a polynomial in $a$ with coefficients in $B$.
+    Thus a nonunit of $B_L$ has nonunit norm.
+    The assertion follows from multiplicativity of the norm and Lemma~\ref{lem:order}.
+    A decomposition with as many nonunit factors as possible is a factorization into atoms.
+    Finally $\Nm_{L/F}(c^2) = c^{2[L : F]}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:galois}]
+    Use the construction of Proposition~\ref{prop:galois}.
+    Propositions~\ref{prop:normalization} and~\ref{prop:norm} prove part \textup{(i)}.
+    Since every element of $E$ belongs to a finite intermediate field, $A$ is the union of the $B_L$.
+    Proposition~\ref{prop:limit} gives part \textup{(ii)} and the unbounded-length locus in part \textup{(iii)}.
+    For $0 \ne f \in B = A \cap F$, choose $i$ with $f \in R_i$.
+    Then $f \in R_i \cap F$, so all requests $(f, n, j)$ occur even on the restricted fourth list.
+    Lemma~\ref{lem:many} proves the multiplicity assertion.
+\end{proof}
+
+In particular $c$ remains an atom at every finite level.
+Indeed a nonunit in $B_L$ belongs to $M$, so any proper factorization there would persist in $A$.
+Conversely, each displayed factorization of $c^2$ in the union is already defined over a finite intermediate field and its factors are atoms there.
+Thus the bound at the finite levels cannot be made uniform, even for the single element $c^2$.
+
+\section*{Provenance}
+\phantomsection
+\label{sec:credits}
+OpenAI Codex obtained the example with $\Len(c^2) = \{2, 3, 4, \ldots\}$ and the abelian normalization construction on 29 November 2026.
+The single-chart proof of Proposition~\ref{prop:chart}, the strengthening to all nonzero multiples in Theorem~\ref{thm:all} and the finite-level and multiplicity refinements of Theorem~\ref{thm:galois} were obtained on 28 December 2026.
+OpenAI Codex (\mbox{GPT-6.3 Astra}) wrote this research draft for Matthew Toeniskoetter on the latter date.
+No human authorship or human verification is claimed.
+
+\begin{thebibliography}{9}
+    \bibitem{GG}
+    A.~Geroldinger and F.~Gotti,
+    \emph{On monoid algebras having every nonempty subset of $\N_{\ge 2}$ as a length set},
+    \href{https://doi.org/10.1007/s00009-025-02835-0}{Mediterr. J. Math. \textbf{22} (2025), article~69}.
+    Numbering follows \href{https://arxiv.org/abs/2404.11494}{arXiv:2404.11494}.
+
+    \bibitem{Kap}
+    I.~Kaplansky,
+    \emph{Commutative Rings},
+    revised edition, University of Chicago Press, Chicago, 1974.
+
+    \bibitem{Nagata}
+    M.~Nagata,
+    \emph{On Krull's conjecture concerning valuation rings},
+    \href{https://doi.org/10.1017/S0027763000022959}{Nagoya Math. J. \textbf{4} (1952), 29--33}.
+
+    \bibitem{Correction}
+    M.~Nagata,
+    \emph{Corrections to my paper “On Krull's conjecture concerning valuation rings”},
+    \href{https://doi.org/10.1017/S0027763000023436}{Nagoya Math. J. \textbf{9} (1955), 209--212}.
+
+    \bibitem{Rib}
+    P.~Ribenboim,
+    \emph{Sur une note de Nagata relative à un problème de Krull},
+    \href{https://doi.org/10.1007/BF01166564}{Math. Z. \textbf{64} (1956), 159--168}.
+
+    \bibitem{Stacks}
+    The Stacks Project Authors,
+    \emph{The Stacks Project},
+    \href{https://stacks.math.columbia.edu/}{online reference}, cited by tag.
+\end{thebibliography}
+\end{document}

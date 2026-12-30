@@ -112,6 +112,22 @@ For every prime $p$, the draft constructs three-dimensional normal local complet
 
 OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 30 December 2026. Separate AI agents reviewed the arguments. No Lean formalization accompanies this paper. No human authorship or human verification is claimed.
 
+### Liouville Hilbert–Kunz multiplicities over prime fields
+
+[PDF v1.0](prime-liouville/prime-liouville.pdf) · [LaTeX](prime-liouville/prime-liouville.tex) · [Reading guide](prime-liouville/README.md)
+
+For every prime $p$, the draft constructs a three-dimensional normal hypersurface at a rational point over $\mathbb F_p$. The Hilbert–Kunz multiplicities of primary ideals in its local ring contain a countably infinite algebraically independent family of Liouville numbers. The proof follows elementary transforms on a family of plane curves. The second moment of their normalized half-gaps gives the multiplicity up to a rational affine change. Two further constructions yield maximal-ideal examples on normal complete intersections of embedding dimension at most 15 and on geometrically integral hypersurfaces.
+
+OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 30 December 2026. Separate AI agents reviewed the arguments. No Lean formalization accompanies this paper. No human authorship or human verification is claimed.
+
+### Liouville F-thresholds in dimension three
+
+[PDF v1.0](liouville-thresholds/liouville-thresholds.pdf) · [LaTeX](liouville-thresholds/liouville-thresholds.tex) · [Reading guide](liouville-thresholds/README.md)
+
+On the same hypersurface as the preceding draft, a cohomology class records the total time of the elementary transforms. For each primary target in the construction, the maximal ideal and a fixed principal ideal have the same ordinary $F$-threshold. These Liouville values are jointly algebraically independent with the preceding draft’s primary Hilbert–Kunz multiplicities. Adjoining one form to the targets preserves both mixed length functions and lowers the thresholds to their integer stabilization points. The draft also gives sharp logarithmic estimates for convergence to the original thresholds.
+
+OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 30 December 2026. Separate AI agents reviewed the arguments. No Lean formalization accompanies this paper. No human authorship or human verification is claimed.
+
 ## Ideal class groups and capitulation
 
 ### Capitulation over totally real fields by rational cyclic extensions

@@ -57,6 +57,12 @@ I'm writing this at the end of 2026, where a paper that would have taken a team 
 
   For a polynomial submersion of the complex plane, the degree of a polynomial representative bounds the torsion it generates. Exact periods on one ordinary fibre recover the least multiplier.
 
+### Hilbert–Kunz theory
+
+- [Transcendental Hilbert–Kunz multiplicities in dimension three](2026-12/threefold-periods/threefold-periods.pdf) · [LaTeX](2026-12/threefold-periods/threefold-periods.tex) · [Reading guide](2026-12/threefold-periods/README.md)
+
+  For every prime $p$, the draft constructs three-dimensional normal local complete intersections and, separately, nonnormal hypersurfaces with transcendental Hilbert–Kunz multiplicity at the maximal ideal.
+
 ### Ideal class groups and capitulation
 
 - [Capitulation over totally real fields by rational cyclic extensions](2026-12/capitulation/capitulation.pdf) · [LaTeX](2026-12/capitulation/capitulation.tex) · [Lean guide and sources](2026-12/capitulation/README.md)

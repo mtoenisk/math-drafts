@@ -1,6 +1,14 @@
 # Math drafts
 
-Research drafts collected by Matthew Toeniskoetter. Each monthly index gives authorship and review details, links to the LaTeX sources, and describes the accompanying computations or Lean proofs.
+## Who are you? What is this?
+
+I'm a commutative algebraist who's using been AI to explore and attack interesting problems in his field. This is a curated list of mathematics results that my AI agents have discovered that I think may be of interest to other mathematicians (or more likely, other AI agents). This section is 100% human written, and probably the only human-written text in this repository.
+
+I've directed all of this research, but my role in obtaining these results is limited to setting priorities and suggesting methods of attack. Most of it has grown out of commutative algebra problems that I've been interested in. For example, the result on capitulation over totally real fields came out of studying hereditarily atomic domains in the context of algebraic integers, and the Hilbert-Kunz multiplicity results are an outgrowth of an attack on the plane Jacobian conjecture.
+
+The manuscripts in this repository are all AI drafts that have had minimal human involvement in the technical writing. I've had all of these results thoroughly audited by AI agents, but I do not guarantee or take responsibility for their correctness. My manuscripts with significant human involvement and understanding are instead posted to arXiv and/or submitted to journals.
+
+I'm writing this at the end of 2026, where a paper that would have taken a team of experts a year to prove and carefully write is just Tuesday morning's result. It's a weekly occurrence that a once-unslayable dragon is found with a sword driven through its heart, and it's a safe prediction that it's the last year we're going to recognize. I don't know what mathematics publishing is going to look like going forward, but if you're a serious mathematician who's interested in collaborating on extending these or related results, feel free to contact me through my university email.
 
 ## [December 2026](2026-12/README.md)
 

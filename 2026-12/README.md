@@ -102,6 +102,16 @@ Let $F$ be a complex plane polynomial of degree $r>1$ without critical points an
 
 OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 28 December 2026. Separate AI agents reviewed the proofs, including the equality cases and the period bound. No human authorship or human verification is claimed.
 
+## Hilbert–Kunz theory
+
+### Transcendental Hilbert–Kunz multiplicities in dimension three
+
+[PDF v1.0](threefold-periods/threefold-periods.pdf) · [LaTeX](threefold-periods/threefold-periods.tex) · [Reading guide](threefold-periods/README.md)
+
+For every prime $p$, the draft constructs three-dimensional normal local complete intersections and nonnormal hypersurfaces over $\overline{\mathbb F_p(\xi)}$ with transcendental Hilbert–Kunz multiplicity at the maximal ideal. The parameter $\xi$ is transcendental. Jordan blocks and six marked points on a projective line encode the returns of a planar walk. The resulting elliptic periods give linearly independent values across characteristics. In the associated families, every closed parameter gives a strictly larger rational value.
+
+OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 30 December 2026. Separate AI agents reviewed the arguments. No Lean formalization accompanies this paper. No human authorship or human verification is claimed.
+
 ## Ideal class groups and capitulation
 
 ### Capitulation over totally real fields by rational cyclic extensions

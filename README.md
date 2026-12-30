@@ -63,6 +63,14 @@ I'm writing this at the end of 2026, where a paper that would have taken a team 
 
   For every prime $p$, the draft constructs three-dimensional normal local complete intersections and, separately, nonnormal hypersurfaces with transcendental Hilbert–Kunz multiplicity at the maximal ideal.
 
+- [Liouville Hilbert–Kunz multiplicities over prime fields](2026-12/prime-liouville/prime-liouville.pdf) · [LaTeX](2026-12/prime-liouville/prime-liouville.tex) · [Reading guide](2026-12/prime-liouville/README.md)
+
+  For every prime $p$, a single normal three-dimensional hypersurface over $\mathbb F_p$ has primary ideals with algebraically independent Liouville Hilbert–Kunz multiplicities. The draft also gives maximal-ideal examples on normal complete intersections and on geometrically integral hypersurfaces.
+
+- [Liouville F-thresholds in dimension three](2026-12/liouville-thresholds/liouville-thresholds.pdf) · [LaTeX](2026-12/liouville-thresholds/liouville-thresholds.tex) · [Reading guide](2026-12/liouville-thresholds/README.md)
+
+  On the same hypersurface, the maximal ideal and one fixed principal ideal give the same Liouville $F$-thresholds as the primary target varies. These thresholds and the preceding paper’s primary multiplicities are jointly algebraically independent.
+
 ### Ideal class groups and capitulation
 
 - [Capitulation over totally real fields by rational cyclic extensions](2026-12/capitulation/capitulation.pdf) · [LaTeX](2026-12/capitulation/capitulation.tex) · [Lean guide and sources](2026-12/capitulation/README.md)

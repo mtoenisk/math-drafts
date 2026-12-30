@@ -1,0 +1,2020 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={Liouville Hilbert-Kunz multiplicities over prime fields},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft in commutative algebra},
+    pdfkeywords={Hilbert-Kunz multiplicity, Frobenius, Liouville numbers, algebraic independence, complete intersections},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\mm}{\mathfrak{m}}
+\newcommand{\hk}{e_{\mathrm{HK}}}
+\DeclareMathOperator{\len}{length}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\Spec}{Spec}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Liouville Hilbert--Kunz multiplicities over prime fields}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries Liouville Hilbert--Kunz multiplicities\\over prime fields}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 30 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    For every prime $p$ we construct a normal hypersurface of dimension three over $\F_p$ and fix a rational point.
+    The Hilbert--Kunz multiplicities of primary ideals in its local ring contain a countably infinite algebraically independent family of Liouville numbers.
+    We obtain such families for maximal ideals on normal local complete intersections of embedding dimension at most $15$, and separately on geometrically integral hypersurfaces.
+    A section count on thickenings of a curve expresses the multiplicity in terms of elementary transforms of a rank-two bundle.
+    We prescribe the transforms by moving one of eight marked branches of a cyclic cover.
+    We compute the total time of the transforms and prove joint algebraic independence of this time and all positive integral moments of the normalized half-gaps.
+    The second moment gives the multiplicity up to a rational affine change.
+    We also prove algebraic independence of length series, exclude Mahler equations and obtain Liouville limits of rational multiplicities of isolated hypersurface singularities.
+    \par\smallskip
+    \noindent\emph{Keywords.} Hilbert--Kunz multiplicity, Frobenius, Liouville numbers, algebraic independence, elementary transforms, complete intersections.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:main}{Three families over the prime field}
+\guideentry{thm:joint}{Joint independence of the time and the moments}
+\guideentry{thm:length}{Frobenius colengths from vertical elementary transforms}
+\guideentry{lem:overweight}{The destabilizing line on a cyclic cover}
+\guideentry{lem:switch}{The number of transforms in a change of chart}
+\guideentry{lem:independent}{Independent projective actions over one finite field}
+\guideentry{subsec:moving}{The contribution of the moving branch}
+\guideentry{thm:word}{Two valuation branches from a single periodic word}
+\guideentry{thm:sparse}{Exact transform times and joint independence of all moments}
+\guideentry{thm:fixed}{Primary ideals on one fixed normal hypersurface}
+\guideentry{thm:normal}{Normal complete intersections with bounded embedding dimension}
+\guideentry{thm:image}{Geometrically integral hypersurfaces}
+\guideentry{thm:series}{Algebraic independence and Mahler equations}
+\guideentry{thm:limits}{Liouville limits of rational multiplicities at isolated points}
+\guideentry{sec:credits}{Provenance and references}
+\endgroup
+\clearpage
+
+\section{Three families in dimension three}
+\label{sec:intro}
+
+Fix a prime $p$.
+How much arithmetic variation can the Hilbert--Kunz multiplicities of primary ideals exhibit on a single singularity over $\F_p$?
+We construct a normal hypersurface of dimension three on which one can find arbitrarily long tuples of algebraically independent values, with simultaneous rational approximations of every order.
+The singularity has a rational closed point.
+All the variation comes from the ideals.
+
+For a Noetherian local ring $(R, \mm)$ of characteristic $p$ and an $\mm$-primary ideal $I$, write $q = p^e$ and $I^{[q]} = (x^q : x \in I)$.
+The \emph{Hilbert--Kunz multiplicity} is
+\[
+    \hk(I, R) = \lim_{e \to \infty} \frac{\len_R(R/I^{[q]})}{q^{\dim R}},
+    \qquad \hk(R) = \hk(\mm, R).
+\]
+Monsky proved existence of the limit \cite{MonskyHK}.
+For the main examples we will obtain the limit directly with an error estimate.
+A \emph{Liouville number} is a real irrational number $\xi$ for which, for each positive integer $h$, there are rationals $a/b$ of arbitrarily large denominator with $0 < |\xi - a/b| < b^{-h}$.
+Such a number is transcendental.
+Indeed a nonzero integral polynomial of degree $r$ vanishing at $\xi$ would have absolute value at least $b^{-r}$ at all sufficiently close distinct rational approximants, and at most a constant times $|\xi - a/b|$.
+
+\begin{theorem}
+    \label{thm:main}
+    For each prime $p$ the following statements hold for three-dimensional local domains essentially of finite type over $\F_p$ with residue field $\F_p$.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item There is one normal hypersurface $R_0$ and a sequence of primary ideals $I_m$ in $R_0$ for which the numbers $\hk(I_m, R_0)$ are algebraically independent Liouville numbers.
+        \item There is a sequence of normal local complete intersections $N_m$ for which the numbers $\hk(N_m)$ are algebraically independent Liouville numbers.
+        The embedding dimensions can be taken to be $15, 11, 9$ at $p = 2, 3, 5$, respectively, and $7$ for $p \ge 7$.
+        \item There is a sequence of local rings $A'_m$ at rational points of geometrically integral affine hypersurfaces in four variables for which the numbers $\hk(A'_m)$ are algebraically independent Liouville numbers.
+    \end{enumerate}
+    For each fixed example the Frobenius colength differs from its leading cubic by $O(q)$ in \textup{(i)} and \textup{(ii)}, and by $O(q^2)$ in \textup{(iii)}.
+\end{theorem}
+
+The normal rings in (i) and (ii) may be taken on geometrically integral normal affine threefolds.
+The hypersurfaces in (iii) can be chosen nonnormal with an explicit field index in the finite comparison of Theorem~\ref{thm:image}.
+Corresponding values in the three families are related by invertible rational affine changes.
+Independence is asserted separately in each family, and every irrational element of its generated field over $\Q$ is Liouville (Proposition~\ref{prop:field}).
+
+\subsection*{The role of the ground field}
+
+For a two-dimensional finitely generated positively graded domain over an algebraically closed field of characteristic $p$, Brenner \cite[Corollary~3.7]{BrennerRat} proves rationality for homogeneous ideals primary to the vertex.
+For linear systems on curves see also Trivedi \cite[Theorem~4.12 and Corollary~4.15]{Trivedi}.
+Caminata \cite[Theorem~B]{Caminata} gives explicit quadratic irrationalities in dimension three over $\F_2$ and $\F_5$.
+Das, Landsittel and Ph\d{a}m \cite[Theorem~A]{DLP} construct transcendental multiplicities of homogeneous primary ideals over uncountable algebraically closed fields of odd characteristic.
+Truong \cite[Theorem~F]{Truong} obtains a seven-dimensional hypersurface over $\F_2$ with transcendental multiplicity.
+Over each prime field, requirebuzz \cite[Theorem~1]{RB4} obtains logarithmic values in dimension four for maximal ideals, with separate Gorenstein and hypersurface constructions.
+
+The three-dimensional constructions in \cite[Theorems~1.1 and 1.3]{Periods} use a transcendental parameter and have rational values at closed parameters in the indicated families.
+Here the parameter $t$ belongs to the maximal ideal.
+We use a relative cone whose degree-zero ring is $\F_p[t]_{(t)}$.
+Counting all the layers modulo $t^{Pq}$ retains the orders of collisions that would disappear on setting $t = 0$.
+Our construction treats local rings at rational points.
+It gives no assertion here about the irrelevant maximal ideal of a normal standard graded threefold over a finite field.
+
+\subsection*{How a Liouville number enters the colength}
+
+The geometric calculation starts with three sections on a family of curves.
+Their syzygy bundle has rank two.
+Whenever its special restriction is unstable, we take an elementary transform along the special fiber.
+Whenever it is semistable, we pull back by Frobenius.
+A transform after $f$ pullbacks uses $p^{-f}$ of the available parameter thickness in normalized units.
+If the upper line has degree $u$ above the mean, the resulting contribution to the multiplicity is proportional to $p^{-3f}u^2$.
+Theorem~\ref{thm:length} accounts for the entire colength.
+
+To prescribe the transforms we mark eight branch points of a cyclic cover and enlarge a trivial bundle in eight directions.
+One list of pairs, repeated periodically, controls the action of Frobenius on the directions.
+Seven branch points are constant.
+Moving the eighth from $1$ to $1 + t$ inserts a nonzero remainder in a repeated subtraction of valuations.
+This remainder prevents termination for our starting pairs.
+For a suitable power $Q$ of $p$, the distances between successive exceptional steps are
+\[
+    \lambda_0, \ \lambda_0, \ \lambda_1, \ \lambda_1, \ \ldots,
+    \qquad \lambda_{j + 1} = 4 Q^{\lambda_j} - 3 .
+\]
+The long intervals between them can be summed exactly.
+Only the exceptional indices occur in the correction to a rational term.
+
+The same calculation gives a family of invariants before we pass from the bundles to ideals.
+For an initial bundle indexed by $m$, write $u_{f, j}$ for the excess of the upper line at the $j$th transform after $f$ Frobenius steps, and $d$ for the degree of the cover.
+Give the normalized excess $p^{-f}u_{f, j}/d$ mass $p^{-f}$ for each transform.
+The moments of this discrete measure are
+\[
+    T_{m, r} = \sum_{f, j} p^{-f}\left(\frac{p^{-f}u_{f, j}}{d}\right)^r
+    \quad (r \ge 0).
+\]
+
+\begin{theorem}
+    \label{thm:joint}
+    For each prime $p$, the pole bundles of Section~\ref{subsec:pole-times} can all be taken on one relative curve over the same finite extension of $\F_p$ with local parameter $t$.
+    Their total times $B_m = T_{m, 0}$ and all the moments $T_{m, r}$ of positive integral order are jointly algebraically independent over $\Q$ and are Liouville numbers.
+    In this assertion one may replace the second moment at each $m$ by the corresponding multiplicity in any one of the three constructions of Theorem~\ref{thm:main}.
+\end{theorem}
+
+If $n_j$ are the exceptional indices, $u_0, w_0$ the starting valuations and $e_*$ the position of the moving operation, Theorem~\ref{thm:sparse} gives
+\[
+    B_m = 10u_0 + w_0 + 4p^{-e_*}\sum_{j \ge 0}Q^{-n_j}.
+\]
+One truncation sequence works for every finite tuple of moments.
+At a fixed starting pair, the error in each order dominates the error in the next.
+Across starting pairs the exceptional steps themselves separate the errors.
+This proves independence by a first-order expansion of a putative polynomial relation.
+
+Sections~\ref{sec:geometry}--\ref{sec:word} construct the periodic list.
+Sections~\ref{sec:descent} and~\ref{sec:maximal} use the second moment to obtain the three sequences of multiplicities.
+The last two sections treat the series and limits at isolated singularities.
+
+\section{Counting sections on a thickened curve}
+\label{sec:length}
+
+A vertical elementary transform changes a bundle along the special fiber of a family of curves.
+After $e - f$ further Frobenius pullbacks this change occupies $p^{e - f}$ layers of the thickening.
+Each of the two line bundles involved also has its degree multiplied by $p^{e - f}$.
+We will see how these two effects give a cubic weight in a length formula.
+
+Let $k$ be a perfect field of characteristic $p$, let $V = k[[t]]$, and let $C$ be a smooth projective family of geometrically connected curves of genus $g \ge 2$ over $V$.
+Write $C_b$ for the reduction modulo $t^b$, $i \colon Y = C_1 \hookrightarrow C$ for the special fiber and $F$ for absolute Frobenius.
+Fix a relatively ample line bundle $L$ of degree $D$ and write $(n)$ for twist by $L^n$.
+In the section ring
+\[
+    R = \bigoplus_{n \ge 0} H^0(C, L^n)
+\]
+choose three sections $s_i \in R_{d_i}$ of positive degrees with no common zero on $Y$.
+They have no common zero on $C$ by properness.
+Define
+\[
+    E = \ker\left(\bigoplus_{i = 1}^3 L^{-d_i}
+        \xrightarrow{(s_1, s_2, s_3)} \OO_C\right),
+    \qquad M = \frac{1}{2}\sum_{i = 1}^3 d_i .
+\]
+For a positive integer $a$, let $J = (t^a, s_1, s_2, s_3)$ and $\mm = (t, R_+)$.
+
+\subsection{The transforms}
+The \emph{slope} $\mu$ is degree divided by rank.
+We test semistability over the algebraic closure of $k$.
+For a rank-two bundle $G$ on $C$ with unstable special restriction there is a unique saturated line $U \subseteq G|_Y$ of degree greater than $\mu(G|_Y)$.
+Indeed, two different such lines would give a nonzero determinant map in negative degree.
+Uniqueness gives descent to $k$ since $k$ is perfect.
+Write $W = G|_Y/U$ and call $u = \deg U - \mu(G|_Y)$ the \textbf{half-gap}.
+The \textbf{vertical transform} is the kernel $G'$ in
+\begin{equation}
+    \label{eq:vertical}
+    0 \longrightarrow G' \longrightarrow G \longrightarrow i_*W \longrightarrow 0,
+    \qquad
+    0 \longrightarrow W \longrightarrow G'|_Y \longrightarrow U \longrightarrow 0 .
+\end{equation}
+In a local frame lifting one adapted to $U$, the inclusion is $\operatorname{diag}(1, t)$.
+This gives local freeness and the second sequence, using $t$ to identify the conormal line with $\OO_Y$.
+Thus the slope is unchanged and the next half-gap, if any, cannot increase.
+
+Start at \textbf{level} $f = 0$ with $G = E$ and remaining amount $a$.
+As long as the remaining amount is positive, apply the following rule.
+\begin{itemize}
+    \item If $G|_Y$ is semistable, replace $G$ by $F^*G$ and increase $f$ by one.
+    \item Otherwise perform the vertical transform, keeping $f$ fixed.
+    Record its half-gap $u_{f, j}$, where $j$ numbers the transforms at this level, and subtract its \textbf{cost} $p^{-f}$ from the remaining amount.
+\end{itemize}
+At level $f$ the remaining amount is a multiple of $p^{-f}$ and the slope is $-DMp^f$.
+The rule also makes sense for an arbitrary initial rank-two bundle and without a bound on the total cost.
+Twisting by a line bundle preserves the half-gaps and the decisions in the rule, since the transform commutes with twisting and Frobenius pulls back the twist.
+
+\begin{theorem}
+    \label{thm:length}
+    The local ring $R_{\mm}$ has dimension three and $J$ is $\mm$-primary.
+    For the recorded transforms the series below converges and
+    \begin{equation}
+        \label{eq:length}
+        \hk(J, R_{\mm}) =
+        \frac{aD}{2}\left(2M^2 - \sum_{i = 1}^3 d_i^2\right)
+        + \frac{1}{D}\sum_{f, j} p^{-3f} u_{f, j}^2 .
+    \end{equation}
+    For $q = p^e$ the colength of $J^{[q]}R_{\mm}$ is $q^3 \hk(J, R_{\mm}) + O_{g, D}(aq)$.
+    In particular the first term in \eqref{eq:length} is $3ac^2d/4$ when $d_i = c$ for all $i$ and $D = d$.
+\end{theorem}
+
+The degree-zero piece of $R$ is $V$ by properness and geometric connectedness.
+Serre vanishing for $E(n)$ gives $R_n = \sum_i s_i R_{n - d_i}$ in high degrees, proving finite generation and primarity.
+The nonzerodivisor $t$ cuts out a graded ring agreeing in high degrees with the section ring of $Y$, by Serre vanishing for $L^n$.
+Their sufficiently high Veronese subrings agree, so the special cone has dimension two at its vertex.
+This proves the dimension assertion.
+
+\subsection{The cost in sections of one transform}
+We use $h^i$ for dimension over $k$ on a finite thickening.
+Let $I = [0, 2g - 2]$ and $P(z) = (z + 1 - g)_+$, where $x_+ = \max(x, 0)$.
+For a bundle $\mathcal{A}$ on $C_b$ whose special restriction is semistable of rank $s$ and slope $z$,
+\begin{equation}
+    \label{eq:layer}
+    h^0(\mathcal{A}) = bs P(z) + O_g(bs) \mathbf{1}_I(z) .
+\end{equation}
+In the filtration by powers of $t$ all $b$ layers are the special restriction.
+If $z < 0$ they have no sections, and if $z > 2g - 2$ they have no first cohomology by duality.
+Use Riemann--Roch in the latter case.
+For $z \in I$, twisting down by $2g - 1$ copies of a geometric point kills sections on the special curve.
+Thus $h^0$ on each layer is at most $(2g - 1)s$, and $h^1$ is also $O_g(s)$ by Riemann--Roch.
+
+Fix $q = p^e$ and follow the rule through level $e$, stopping earlier if the amount is exhausted.
+View each bundle at level $f \le e$ by pullback under $F^{e - f}$.
+In this description a Frobenius step leaves the bundle unchanged.
+Consider a transform of half-gap $u = u_{f, j}$ and write
+\[
+    r = p^{e - f}, \qquad H = ((F^{e - f})^* G)(n),
+    \qquad H' = ((F^{e - f})^* G')(n).
+\]
+If $N$ is $q$ times the amount just before the transform then $N \ge r$.
+The transform reduces the thickness from $N$ to $N - r$.
+Write $z = D(n - Mq)$ and $z_{\pm} = z \pm ru$.
+
+\begin{lemma}
+    \label{lem:onestep}
+    With thickness zero interpreted as the zero sheaf,
+    \[
+        h^0(H/t^N H) - h^0(H'/t^{N - r} H')
+        = r\big(P(z_+) + P(z_-)\big) + \epsilon_n,
+        \qquad \sum_{n \in \Z} |\epsilon_n| = O_g(r).
+    \]
+\end{lemma}
+
+\begin{proof}
+    Let $U_r, W_r$ be the pullbacks of $U, W$ via the map $C_r \to Y$ induced by $F^{e - f}$, twisted by $L^n$.
+    Their layers have degrees $z_+, z_-$ respectively.
+    The inclusion of $H'$ in $H$ now has local matrix $\operatorname{diag}(1, t^r)$.
+    With $B = H'/t^N H$ we obtain
+    \[
+        \begin{aligned}
+            0 &\longrightarrow B \longrightarrow H/t^N H
+                \longrightarrow W_r \longrightarrow 0, \\
+            0 &\longrightarrow U_r \longrightarrow B
+                \longrightarrow H'/t^{N - r}H' \longrightarrow 0 .
+        \end{aligned}
+    \]
+    In the second sequence multiplication by $t^{N - r}$ identifies the kernel with $H'/t^r H = U_r$.
+
+    The first boundary map out of $H^0(W_r)$ vanishes unless $z_- \in I$.
+    Below $I$ its source vanishes.
+    Above $I$ both line factors of $H'|_Y$ have degree greater than $2g - 2$, so the second sequence gives $H^1(B) = 0$.
+    The second boundary map into $H^1(U_r)$ vanishes unless $z_+ \in I$.
+    Above $I$ its target vanishes and below $I$ both factors of $H'|_Y$ have negative degree.
+    On the exceptional intervals the ranks are $O_g(r)$ by the estimates for $W_r$ and $U_r$, respectively.
+    Each interval contains at most $2g - 1$ integer twists since $D \ge 1$.
+    Taking sections and applying \eqref{eq:layer} proves the lemma.
+\end{proof}
+
+\subsection{Summation over the graded pieces}
+
+\begin{proof}[Proof of the length formula in Theorem~\ref{thm:length}]
+    Since $R/J^{[q]}$ is supported at $\mm$ with residue field $k$, its local length is its $k$-dimension.
+    Count the cokernel of the row $(s_i^q)$ modulo $t^{aq}$ in every degree $n \in \Z$.
+    Negative degrees contribute zero.
+    For any integer $l$, with $R_l = 0$ for $l < 0$, the map
+    \[
+        R_l/t^{aq} R_l \longrightarrow H^0(C_{aq}, L^l)
+    \]
+    is injective and is an isomorphism if $Dl \notin I$.
+    For $Dl < 0$ the target vanishes.
+    For $Dl > 2g - 2$, duality on $Y$ and Nakayama's lemma applied to multiplication by $t$ give $H^1(C, L^l) = 0$.
+    In the remaining twists the target has dimension $O_g(aq)$ by \eqref{eq:layer}.
+    We may thus replace both source and target of the row by sections on $C_{aq}$ at total absolute error $O_g(aq)$ summed over $n$.
+    Indeed the difference in cokernel dimensions is bounded by the sum of the changes of dimensions, supported on boundedly many twists for each summand.
+
+    The sheaf row is locally split surjective, with kernel $((F^e)^*E)(n)$ restricted to $C_{aq}$.
+    We count target sections minus source sections plus kernel sections.
+    For the kernel, telescope Lemma~\ref{lem:onestep} through level $e$.
+    The final thickness $b$ satisfies
+    \[
+        b + \sum_{f \le e, j} p^{e - f} = aq .
+    \]
+    Either $b = 0$ or the final special restriction is semistable of slope $z$ after twisting.
+    Its contribution in either case is $2b P(z)$ with total absolute error $O_g(b)$.
+    Using \eqref{eq:layer} also for the target and source, we obtain the degree-$n$ answer
+    \[
+        D \sum_{(x, w)} w \left(n - x - \frac{g - 1}{D}\right)_+
+    \]
+    with total absolute error $O_g(aq)$.
+    For the pairs $(x, w)$ use the list below, including both signs for each transform through level $e$.
+    \[
+        (0, aq), \qquad (qd_i, -aq) \ \ (1 \le i \le 3), \qquad
+        (qM, 2b), \qquad \left(qM \pm \frac{ru}{D}, r\right).
+    \]
+
+    The two moment cancellations $\sum w = \sum wx = 0$ follow from the thickness identity and $\sum_i d_i = 2M$.
+    Also $\sum |w| = 6aq$.
+    Summing over \emph{all} integer twists avoids any condition on the signs of the breakpoints.
+    For real $y$ and an integer $T \ge y$, writing $\{y\}$ for the fractional part, we have
+    \[
+        \sum_{n \in \Z, \, n \le T} (n - y)_+
+        = \frac{1}{2}\big((T - y)^2 + (T - y) + \{y\}(1 - \{y\})\big).
+    \]
+    Take $T$ past all the breakpoints and the support of the quotient.
+    The terms constant and linear in $x$ cancel, including those from the common shift $(g - 1)/D$.
+    The fractional parts cost $O_D(aq)$, giving
+    \begin{equation}
+        \label{eq:lengthsum}
+        \begin{aligned}
+            \len_{R_{\mm}}(R_{\mm}/J^{[q]} R_{\mm})
+            &= \frac{D}{2}\sum wx^2 + O_{g, D}(aq)\\
+            &= \frac{aq^3 D}{2}\left(2M^2 - \sum_i d_i^2\right)
+                + \frac{1}{D}\sum_{f \le e, j} p^{3(e - f)} u_{f, j}^2
+                + O_{g, D}(aq).
+        \end{aligned}
+    \end{equation}
+
+    To bound the tail, at each reached level $f > 0$ the first special bundle is the Frobenius pullback of a semistable bundle $A$ of slope $\mu$.
+    Over the algebraic closure choose a line bundle $T_0$ of degree $\lfloor \mu \rfloor + 2g$.
+    The semistable bundle $A^\vee \otimes T_0$ has slope greater than $2g - 1$, so its first cohomology still vanishes after subtracting any point.
+    It is globally generated, giving an embedding of $A$ as a subbundle of a sum of copies of $T_0$.
+    After Frobenius pullback this bounds the first half-gap by $p(\deg T_0 - \mu) \le 2gp$, hence all half-gaps at this level by the same number.
+    Since the total cost is at most $a$,
+    \[
+        \frac{q^3}{D}\sum_{f > e, j} p^{-3f} u_{f, j}^2
+        \le \frac{q^3}{D}(2gp)^2 p^{-2(e + 1)}a = \frac{4g^2 aq}{D}.
+    \]
+    This proves convergence and allows us to include all levels in \eqref{eq:lengthsum}, proving both claims.
+\end{proof}
+
+\begin{example}[Sharpness of the linear error]
+    \label{ex:linear}
+    Work in odd characteristic on a constant family of curves of genus $g \ge 2$ over an algebraically closed field.
+    Choose a line bundle $H$ of degree $h > 2g + 2$ and two sections $u, v$ generating it.
+    Such a pair exists by global generation and avoidance of the finitely many zeros of the first section.
+    Take $L = H^2$ and $(s_1, s_2, s_3) = (u^2, uv, v^2)$, all of degree one in $R$.
+    The two adjacent relations with entries $v,-u$ identify the kernel with $(H^{-3})^{\oplus 2}$, so there are no vertical transforms.
+    In this case the exact colength is
+    \[
+        \frac{3}{4}aD q^3 + aq\left(\frac{D}{4} - g - 1\right), \qquad D = 2h.
+    \]
+    Indeed, write $l(j) = h^0(H^j)$ on the fixed curve.
+    Divide the colength by $aq$ and sum $l(2n) - 3l(2n - 2q) + 2l(2n - 3q)$ over $n$.
+    The part $hj_+$ of $l(j)$ contributes $3Dq^2/4 + D/4$ by the summation formula, since $3q/2$ is half-integral.
+    Positive arguments have total signed count $1$ and zero arguments have signed count $-2$.
+    The remaining contribution is therefore $(1 - g) - 2$ by Riemann--Roch.
+    The coefficient of $aq$ is positive.
+\end{example}
+
+\section{Flags on a cyclic cover}
+\label{sec:geometry}
+
+There are two projective lines in the construction.
+The branch points lie on the first, and the directions in a bundle of rank two lie on the second.
+We will move one branch point while keeping its initial direction fixed.
+
+\subsection{The bundles and their destabilizing lines}
+Work over $V = k[[t]]$ for a finite field $k$ of characteristic $p$.
+Write $v(t) = 1$ and $v(0) = +\infty$.
+Consider a cover $\pi \colon C \to \PP^1_V$ given by $W^d = B(X, Y)$ with $d$ prime to $p$ and $B$ a binary form of degree $d$ with simple zeros on both geometric fibers.
+Mark some of the simple branches by sections $z_i$ with distinct reductions and write $D_i$ for their ramification sections, so $\pi^*[z_i] = dD_i$.
+We use \textbf{source} for $z_i$ and \textbf{target} for a flag $w_i \in \PP^1(V)$ in the trivial bundle.
+A finite coordinate $w$ denotes the direction of $(w, 1)$.
+
+Choose integers $0 \le k_i < d$ and write $\alpha_i = k_i/d$ and $\alpha = \sum_i \alpha_i$.
+We always require $\alpha < 2$.
+The \textbf{pole bundle} $G$ contains $\OO_C^2$ and agrees with it off the $D_i$.
+If $e_1, e_2$ is a basis over $V$ with $e_1$ in the chosen direction at $i$, and $\zeta$ cuts out $D_i$, the generators there are
+\[
+    \zeta^{-k_i} e_1, \qquad e_2 .
+\]
+This prescription is independent of the adapted basis and local equation.
+In particular $\det G = \OO_C(\sum_i k_i D_i)$.
+Extra branches carry no poles.
+We may discard a common line twist, since tensoring by a line bundle preserves the half-gap and commutes with each vertical transform.
+Frobenius pulls back the twist as well.
+
+\begin{lemma}
+    \label{lem:overweight}
+    Partition the labels into classes by equality of their targets on the special fiber.
+    The special bundle is unstable precisely when some class $J$ has weight $\sum_{i \in J} \alpha_i > \alpha/2$.
+    Its destabilizing line is then the saturation of that constant direction and the half-gap is
+    \begin{equation}
+        \label{eq:gap}
+        d\left(\sum_{i \in J} \alpha_i - \frac{\alpha}{2}\right).
+    \end{equation}
+\end{lemma}
+
+\begin{proof}
+    Work over an algebraic closure of the residue field.
+    A destabilizing saturated line is unique, hence invariant under the cyclic deck group.
+    Away from the branches its direction is a rational map to the second projective line.
+    The group acts trivially on the two basis vectors, so the ratio of coordinates belongs to the fixed function field.
+    The direction therefore comes from a morphism of degree $b \ge 0$ on the base projective line.
+
+    Before adding the poles its saturated line has degree $-db$, by pullback of the tautological line.
+    At a mark where its value agrees with the target, the transverse coefficient of a primitive vector vanishes to order at least $d$ by total ramification.
+    This allows division by $\zeta^{k_i}$ in the enlarged bundle and increases the degree by precisely $k_i$.
+    At a disagreement the transverse coefficient is a unit and the gain is zero.
+    For $b \ge 1$ the resulting degree is at most $d(\alpha - 1) < d\alpha/2$.
+    Constant directions give exactly the test and formula stated.
+\end{proof}
+
+\subsection{Horizontal and vertical changes}
+A periodic list of digits specifies the integers $k_i$.
+At each position either all digits vanish, or a pair of labels carries the same digit $h \in \{1, \ldots, p - 1\}$ and the others carry zero.
+Require at least one blank position in the period.
+At any phase, read the digits starting at that phase as a purely periodic expansion of $\alpha_i$ after the radix point in base $p$.
+If the period has length $H$, take $d$ divisible by $p^H - 1$ and prime to $p$.
+Then $k_i = d\alpha_i$ is integral, $\alpha < 2$, and advancing the list gives
+\begin{equation}
+    \label{eq:rotate}
+    p k_i = h_i d + k_i',
+\end{equation}
+where $h_i$ is the present digit.
+
+For a given residue class of targets, examine the future pairs starting with the current position.
+The first pair for which the class contains both labels or neither determines the sign of the excess in~\eqref{eq:gap}.
+The sign is positive for both and negative for neither.
+Indeed the signed digits of this excess divided by $d$ are $h, 0, -h$ according to whether the class contains two, one or zero labels.
+The recurring blank makes the comparison strict at the first nonzero signed digit.
+A class that always contains just one label has zero excess.
+
+\begin{lemma}
+    \label{lem:updates}
+    The following rules describe the bundles obtained in the length calculation up to line twist.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item Suppose the special bundle is semistable.
+        For a nonblank digit suppose that the two selected targets and a third target have distinct reductions.
+        Normalize their three sources and their three targets separately to $\infty, 0, 1$ in that order.
+        After a Frobenius step the three normalized targets stay fixed and all others change by
+        \begin{equation}
+            \label{eq:pair}
+            w_i \longmapsto w_i^p/z_i^h .
+        \end{equation}
+        The weights advance by~\eqref{eq:rotate}.
+        At a blank digit only the $p$th power on targets and the advance of weights are needed.
+        \item If the special bundle is unstable, choose integral projective coordinates in which the destabilizing class reduces to zero.
+        A vertical transform acts by $w_i \mapsto w_i/t$ on all targets, fixing infinity.
+        The weights stay at the same phase.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    Absolute Frobenius multiplies pole orders by $p$ and raises flag coordinates to the $p$th power.
+    At each selected point the part $h d$ of the new pole comes from an order-$h$ pole downstairs.
+    The two directions form a basis, and the downstairs bundle after these two changes is
+    \[
+        \OO(h[\infty])e_1 \oplus \OO(h[0])e_2 .
+    \]
+    With $z$ the normalized source coordinate, a frame after a common twist is $e_1, z^{-h}e_2$.
+    The residual poles at the two selected points are still in the coordinate directions.
+    At a passive mark choose a primitive representative $[u_i:v_i]$ over $V$ for $w_i$.
+    In this frame the pulled vector has coordinates $(u_i^p, z^h v_i^p)$.
+    This calculation includes the point at infinity and coordinates with poles in $t$.
+    We may replace $z$ by $z_i$ there, since $z - z_i$ vanishes to order $d$ along $D_i$ and $k_i' < d$.
+    This also applies to a nonconstant section $z_i$.
+    At the reference label the normalized source and target are both $1$.
+
+    For the second assertion write $e$ for the direction zero and $f$ for infinity.
+    Away from the marks the new frame is $e, tf$.
+    At a mark in the class the generators $\zeta^{-k_i}(e + t b f), f$ become $\zeta^{-k_i}(e + b(tf)), tf$.
+    At any other mark the generators $e, \zeta^{-k_i}(f + b e)$ become $e, \zeta^{-k_i}(tf + t b e)$.
+    These are precisely the kernels of the maps to the special quotient line.
+    Reading directions in the new frame gives the asserted division.
+\end{proof}
+
+\subsection{Changing three reference labels}
+A \textbf{chart} consists of three labels with distinct target reductions, called its anchors.
+They can be ordered afresh for each use of~\eqref{eq:pair}.
+A \textbf{segment} on a pair means the base-$p$ digits of an exponent $b$ written in a prescribed width $s$, allowing leading zeros.
+If the chart is maintained for these digits, the composite in the indicated normalization is
+\begin{equation}
+    \label{eq:segment}
+    w_i \longmapsto w_i^{p^s}/z_i^b.
+\end{equation}
+Here the coordinates are normalized using the same three labels throughout the segment.
+Take $k = \F_{p^s}$.
+We call the segment of exponent $p^s - 1$ \textbf{neutral}.
+In a chart with constant sources it acts on the targets at constant sources by the $p^s$th power, and it fixes every reduction, including the reduction at a moving source.
+An ordered list of three neutral segments, one on each pair of a chart, will be called a \textbf{triangle}.
+
+For two flags define their \textbf{depth} to be the valuation of the determinant of primitive lifts.
+It is invariant under integral projective changes of frame.
+In particular the depth of $0$ and a finite target $w$ reducing to zero is $v(w)$.
+
+\begin{lemma}[Change of chart]
+    \label{lem:switch}
+    To replace $(a, b, c)$ by $(b, c, h)$, end the old chart and begin the new one with the following triangles, with the change at the bar.
+    \begin{equation}
+        \label{eq:guard}
+        (b, c), \ (a, c), \ (a, b)
+        \quad\big|\quad
+        (b, c), \ (c, h), \ (h, b).
+    \end{equation}
+    The four sources are constant.
+    At the bar, computed first in the old frame, suppose $h$ avoids the reduction of $b$ and has finite depth $r$ against $c$.
+    Exactly $r$ vertical transforms occur there.
+    The new chart then has distinct reductions.
+    One may use arbitrary segments on the pairs of each chart between its initial and final triangles.
+    There are no other vertical transforms in such a string of changes.
+\end{lemma}
+
+\begin{proof}
+    Compute the proposed targets first using the horizontal rules and the indicated changes of chart.
+    We check at each digit that this is what the slope test prescribes.
+    While all three pairs of the current chart still occur before the next change, a residue class contains at most one anchor.
+    It must miss a pair before it can contain both members of any pair.
+    This proves semistability, including at any intervening blanks.
+    The anchor reductions remain distinct by~\eqref{eq:pair}.
+
+    During $(a, c)$ in the final triangle a class containing $c$ misses $(a, b)$ and one containing $a$ misses the subsequent $(b, c)$.
+    During $(a, b)$ a class containing $a$ misses $(b, c)$.
+    One containing $b$ misses $(c, h)$ after meeting $(b, c)$ just once.
+    Here we use the hypothesis on the fourth label $h$.
+    Avoidance of $b$ at the bar implies avoidance throughout $(a, b)$ because equality with a selected endpoint on reduction is preserved in both directions by~\eqref{eq:pair}.
+    All classes missing the present pair are already underweight.
+
+    At the bar, as long as $h$ coincides with $c$ on reduction, their class meets $(b, c)$ once and $(c, h)$ twice.
+    It is overweight.
+    Normalize $b$ to infinity and $c$ to zero.
+    Each transform divides by $t$ and reduces the remaining depth by one.
+    After exactly $r$ transforms the new triangle gives the three-pair semistability test again.
+    This includes $r = 0$ and proves the assertion by induction.
+\end{proof}
+
+For the first change of a periodic list we can start directly at the bar with the specified targets.
+No part of the preceding triangle is then required to construct the initial bundle.
+All later joins, including the join at the end of a period, use the full rule.
+
+\begin{example}
+    Three distinct anchor reductions alone do not imply semistability.
+    Take the periodic list $(a, b), (b, c), (c, h), (b, h)$ followed by a blank, with digit one at each pair.
+    Suppose $a, b, c$ have distinct target reductions but $h$ reduces to the same point as $b$.
+    The class of $b, h$ meets each of the first three pairs once and the fourth twice.
+    It therefore destabilizes already at the first digit.
+\end{example}
+
+\section{Independent operations on eight marked points}
+\label{sec:operations}
+
+We next show how to prescribe different changes at different marks using only one sequence of pairs.
+Seven sources are constant.
+One operation detects the first-order motion of the eighth.
+All other operations need only the reduction of its target.
+
+\subsection{The field of definition}
+Use labels $\infty, 0$ at the sources of the same names, five more labels with nonzero constant sources, and a label $R$ with source $T = T_0 + t$.
+For computations on reductions write $z_R = T_0$.
+We call a label \textbf{static} when its source is constant.
+Its target can vary.
+
+\begin{lemma}
+    \label{lem:field}
+    One can choose six distinct nonzero residues in $k = \F_{p^s}$, with $s$ as in Table~\ref{tab:field}, so that for each of the five nonzero finite static sources $z_a$ the five ratios $z_a/z_i$ for the other nonzero finite residues have degree $s$ and lie in distinct Frobenius orbits.
+    We take $T_0 = 1$ throughout.
+\end{lemma}
+
+\begin{table}[ht]
+    \centering
+    \caption{Exponents of a generator of $k^\times$ for the five static sources other than $0, \infty$.}
+    \label{tab:field}
+    \begin{tabular}{@{}lclc@{}}
+        \toprule
+        Prime $p$ & $s$ & Exponents & $5 + 2s$ \\
+        \midrule
+        $2$ & 5 & $1, 3, 13, 19, 29$ & 15 \\
+        $3$ & 3 & $1, 2, 5, 8, 17$ & 11 \\
+        $5$ & 2 & $1, 2, 3, 5, 10$ & 9 \\
+        $p \ge 7$ & 1 & $1, 2, 3, 4, 5$ & 7 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{proof}
+    For $p \ge 7$ take any five distinct elements of $\F_p^\times \setminus \{1\}$.
+    For the other primes let $E$ consist of the indicated exponents together with $0$ for $T_0$.
+    For each $a \in E \setminus \{0\}$ form the set
+    \[
+        \big\{(a - b)p^j \bmod (p^s - 1) :
+                  b \in E \setminus \{a\}, \ 0 \le j < s\big\}.
+    \]
+    Direct substitution gives cardinality $25, 15, 10$ at every anchor for $p = 2, 3, 5$, respectively.
+    For example at two with $a = 1$ the differences are $1, 29, 19, 13, 3$ modulo $31$.
+    Successive doubling gives five orbits of size five with minima $1, 15, 7, 11, 3$.
+    In each row the cardinality $5s$ gives both assertions.
+\end{proof}
+
+\subsection{Removing the elapsed Frobenius}
+A block will consist of segments of width $s$.
+For calculations inside a block, after $j$ digits take the unique $p^j$th root of the current coordinates in the perfect closure of $k((t))$.
+This returns the coordinates to the scale of the start of the block.
+In these coordinates a segment ending at $j$ multiplies a normalized target by $z_i^{-b/p^j}$, by~\eqref{eq:segment}.
+Since $s \mid j$, this factor is $z_i^{-b}$ for constant sources and has that same reduction at a source with residue $z_i$.
+All assertions about constant factors refer to charts with static anchors.
+A neutral segment in such a chart therefore fixes the static coordinates exactly and the moving coordinate on reduction.
+
+The actual depth at a change of chart is $p^j$ times the depth in these coordinates.
+In particular, if the current anchors are $\infty, 0, a$ with targets $\infty, 0, 1$ and a label with finite nonzero target $A$ of valuation $r \ge 0$ replaces $a$, the new normalized coordinate of a point $w$ is $w/A$.
+Indeed the $p^j r$ divisions by $t$ in the actual chart remove precisely the valuation of the pivot.
+A final unit rescaling takes it to $1$.
+The same calculation in reciprocal coordinates allows an approach to infinity.
+No extension of the field of definition of the bundle is involved.
+
+\begin{lemma}
+    \label{lem:independent}
+    Fix the chart $\infty, 0, a$ with $a$ static and different from $\infty, 0$.
+    On the five other labels the available actions include an independent copy of $\mathrm{PSL}_2(k)$ at each label.
+    This is an exact action on the four static coordinates after removal of Frobenius and an action on the reduction at $R$.
+    These actions require no vertical transforms.
+\end{lemma}
+
+\begin{proof}
+    Use exponent one in the charts with coordinates $w$ and $1 - w$, respectively.
+    In terms of the original source residues the resulting two simultaneous actions are
+    \[
+        D_i(w) = r_i w, \qquad E_i(w) = s_i w + 1 - s_i, \qquad
+        r_i = \frac{z_a}{z_i}, \qquad s_i = \frac{r_i}{r_i - 1}.
+    \]
+    Their inverses on the indicated data use exponent $p^s - 2$.
+    The commutator $D_i E_i D_i^{-1} E_i^{-1}$ translates by $(r_i - 1)(1 - s_i) = -1$.
+    Conjugating by powers of $D$ and composing therefore gives translations by
+    $(P(r_i))_i$ for every polynomial $P \in \F_p[X]$.
+    By Lemma~\ref{lem:field} the five minimal polynomials are distinct, and each $\F_p[r_i]$ is $k$.
+    The Chinese remainder theorem gives every tuple in $k^5$.
+
+    Interchanging the first two anchors gives the same argument in the reciprocal coordinate with ratios $r_i^{-1}$.
+    These have the same degree and separation properties.
+    We now have the upper and lower elementary unipotent matrices individually at every label.
+    They generate $\mathrm{SL}_2(k)$ by row reduction, proving the claim on projective actions.
+    All the segments have used pairs from a single chart, so Lemma~\ref{lem:switch} applies with a terminal triangle.
+\end{proof}
+
+In particular we can change the residue of $R$ while fixing all static coordinates.
+We can make two possible input residues simultaneously avoid any four prescribed points.
+Indeed the action is doubly transitive.
+Translations and signed inversion give transitivity, and the stabilizer of infinity contains all translations.
+There are $|k| + 1 \ge 8$ points, so we can prescribe two distinct allowed images if the inputs differ and a common allowed image if they agree.
+
+\subsection{Two operations using a change of chart}
+Take distinct static labels outside the anchors.
+The following instructions concern their coordinates, with Frobenius removed.
+Each change of chart includes both triangles of~\eqref{eq:guard}.
+
+\begin{enumerate}[label=\textup{(\roman*)}]
+    \item \emph{Addition.}
+    To add a finite integral coordinate $B$ to another such coordinate $w$, translate the first by a constant $b$ making $B + b$ a unit.
+    We can do so for two possible reductions at once.
+    Replace the third anchor by this shifted label, translate the receiving coordinate by $1$, and return to the previous chart.
+    The result on the receiving label is $w + B + b$.
+    Subtract $b$ there and on the shifted label.
+    All changes have depth zero.
+    \item \emph{Multiplication by a square.}
+    Let $A$ be nonzero with $v(A) = r \ge 0$.
+    Apply the signed inversion $w \mapsto -1/w$ to the receiving label, replace the third anchor by the label carrying $A$, apply signed inversion again to the receiving label and return.
+    The intermediate coordinates are $-1/w, -1/(Aw), Aw$ and finally $A^2w$.
+    This identity of projectivities includes $w = 0$.
+    For entry order the old anchors as $(a, \infty, 0)$.
+    The incoming target $A$ avoids infinity.
+    For return, writing $b$ for the label carrying $A$, order the anchors as $(b, 0, \infty)$.
+    The old anchor $a$ now has coordinate $1/A$ and avoids zero.
+    Lemma~\ref{lem:switch} gives depth $r$ on each change, measured on the scale of the block.
+\end{enumerate}
+
+The two inversions belong to $\mathrm{PSL}_2(k)$ in every characteristic.
+The intermediate target of a passive label may coincide with an anchor, since the slope tests use only the designated anchors and the next incoming label.
+
+\subsection{Detecting the moving source}
+\label{subsec:moving}
+The following operation supplies a small positive summand in just one branch of the valuation recurrence.
+Use the pair $(0, R)$ with reference label $a$, for one segment of exponent $p^s - 1$ ending at position $e_*$.
+Immediately before and after it insert triangles on the fixed chart, ending and starting, respectively, with $(\infty, a)$.
+The source of $R$ is $T_0 + t$.
+Here $s \mid e_*$, and $R$ also denotes the target at the start of the segment after removal of Frobenius.
+Suppose its reduction avoids $0, 1, \infty$.
+We first compute the horizontal action, then check the slope test.
+
+Write $\epsilon = t^{1/p^{e_*}}$.
+In the coordinate $1 - R/w$ taking $0, R, 1$ to $\infty, 0, 1 - R$, the multipliers at the remaining static labels are
+\begin{align}
+    d_i &=
+    \left(\frac{(z_i - T)z_a}{z_i(z_a - T)}\right)^{(1 - p^s)/p^{e_*}}
+      = 1 + \rho_i\epsilon + O(\epsilon^2), \label{eq:motion}\\
+    \rho_i &= \frac{1}{z_a - T_0} - \frac{1}{z_i - T_0}. \notag
+\end{align}
+Use the limiting expression at $z_i = \infty$.
+Indeed the normalized source is $(1 - T/z_i)/(1 - T/z_a)$.
+Dividing the target coordinate by $1 - R$ normalizes the reference label, and that factor cancels in applying~\eqref{eq:segment}.
+The $p^{e_*}$th root fixes the constants and takes $t$ to $\epsilon$.
+The $p^s$th power of the resulting unit has no linear term, proving~\eqref{eq:motion}.
+
+The images of the old labels $0, \infty, a$ in this coordinate are $\infty, d_\infty, 1 - R$.
+The projectivity sending these back to $0, \infty, 1$ is $y \mapsto (1 - R - d_\infty)/(y - d_\infty)$.
+Thus
+\begin{equation}
+    \label{eq:restore}
+    w_i' = \frac{(R + d_\infty - 1)w_i}{R d_i + (d_\infty - d_i)w_i},
+    \qquad R' = \frac{R + d_\infty - 1}{d_\infty}.
+\end{equation}
+The projectivity on each passive static target is integral, reduces to the identity and fixes zero.
+In particular it preserves every positive valuation and every exact zero.
+
+To check semistability, consider the last pair $(\infty, a)$ before the moving segment.
+Its two labels avoid both $0$ and $R$ on reduction, even looking backwards through that pair by~\eqref{eq:pair}.
+Thus a class containing either misses the moving pair.
+During the penultimate pair, the common label with the last pair avoids the moving pair by the same backwards test through both pairs.
+The other label misses the last pair.
+Within the moving segment any coincidence with one of its two endpoints persists to its end.
+There the four labels $0, R, \infty, a$ are distinct on reduction by~\eqref{eq:restore}, so such a class misses the next pair $(\infty, a)$.
+The three-pair test covers every other position.
+This proves that no vertical transforms intervene.
+
+Choose a passive static label $Z$ and $\gamma \in k \setminus \{0, 1\}$.
+For $w = w_Z$ integral, subtraction in~\eqref{eq:restore} gives
+\[
+    w_Z' - w = w\,
+    \frac{(1 - w)(d_\infty - 1) + (w - R)(d_Z - 1)}
+         {R d_Z + (d_\infty - d_Z)w}.
+\]
+Thus if $v(w_Z - \gamma) > p^{-e_*}$,
+\begin{equation}
+    \label{eq:linear}
+    \overline{(w_Z' - \gamma)/\epsilon}
+    = \frac{\gamma}{\overline{R}}\bigl((1 - \gamma)\rho_\infty
+        + (\gamma - \overline{R})\rho_Z\bigr).
+\end{equation}
+Here the bar denotes reduction in the valuation ring.
+The numerator in the subtraction already has a factor of $\epsilon$ in each term, so only the residue of $R$ enters the coefficient.
+As $\rho_Z \ne 0$, excluding at most one additional residue of $R$ gives
+\[
+    v(w_Z' - \gamma) = p^{-e_*}.
+\]
+The first-order test therefore works also at $p = 2$.
+
+\section{One periodic word for two valuation branches}
+\label{sec:word}
+
+The digit list must be fixed before the bundle is formed, since it specifies the pole orders.
+In particular we cannot choose a new list each time two targets approach each other.
+We arrange for the smaller of two valuations to be the depth of the first change of chart in every block.
+Three subsequent multiplications by squares distinguish the two possible orderings without a test in the list itself.
+
+\subsection{The required recurrence}
+
+Use the field and sources of Lemma~\ref{lem:field}.
+Assign the roles $(a, X, Y, S, Z)$ to the five nonzero finite static labels.
+Within this section $X, Y$ designate labels, independently of the names of the plane coordinates.
+At the beginning of a block the chart $\infty, 0, a$ has its usual targets and the others satisfy
+\begin{equation}
+    \label{eq:state}
+    (w_X, w_Y, w_S) = (x, y, x + y), \qquad
+    v(x) = u > 0, \quad v(y) = w > 0, \quad
+    w_Z, w_R \in V^\times .
+\end{equation}
+We require $x, y \in tV \setminus \{0\}$ and distinct positive integers $u, w$.
+Initially one can take both units equal to $1$.
+From block to block the roles change by
+\begin{equation}
+    \label{eq:roles}
+    (a, X, Y, S, Z)_{\rm new}
+    = (S, a, X, Y, Z)_{\rm old}.
+\end{equation}
+Four blocks return the labels to their original roles.
+
+\begin{theorem}
+    \label{thm:word}
+    There exist a block length $L$ and an integer $0 < e_* < L$, both divisible by $s$, and a periodic digit list of length $4L$ on the eight labels with the following properties.
+    We may take $L$ arbitrarily large.
+    Set
+    \[
+        Q = p^L, \qquad d_0 = 2p^{L - e_*}, \qquad
+        d =
+        \begin{cases}
+            p^{4L} - 1 & (p = 2), \\
+            2(p^{4L} - 1) & (p \ne 2).
+        \end{cases}
+    \]
+    On any cover as in Section~\ref{sec:geometry} of this degree with the prescribed simple branches, take the pole orders given by the digit list and initial flags~\eqref{eq:state}.
+    Apply the rule of Section~\ref{sec:length} to the pole bundle without a cost cutoff.
+
+    At the beginning of block $n$, before the vertical transforms at level $nL$, write $u_n, w_n$ for the two valuations and define
+    $a_n = \min(u_n, w_n)$ and $D_n = (u_n - w_n)_+$.
+    Each block entered with distinct finite valuations gives the next coordinates in the roles~\eqref{eq:roles} and
+    \begin{equation}
+        \label{eq:recurrence}
+        u_{n + 1} = Q a_n, \qquad
+        w_{n + 1} =
+        \begin{cases}
+            Q(w_n - u_n) & (u_n < w_n), \\
+            4Q(u_n - w_n) + d_0 & (u_n > w_n).
+        \end{cases}
+    \end{equation}
+    The cost of this block is $Q^{-n}(a_n + 6D_n + 2p^{-e_*}\mathbf{1}_{D_n > 0})$.
+    For every integer $r \ge 1$ its contribution to the $r$th moment is
+    \begin{equation}
+        \label{eq:weighted}
+        \sum_{nL \le f < (n + 1)L}\ \sum_j p^{-f}
+        \left(\frac{p^{-f}u_{f, j}}{d}\right)^r
+        = Q^{-(r + 1)n}\big(\eta_n^r a_n + R_{r, n}\big).
+    \end{equation}
+    The numbers $\eta_n$ are rational, have period dividing four and satisfy $\eta_n \ge p^{-3s}$.
+    For each $r$ the $R_{r, n}$ have a common denominator and
+    \[
+        0 \le R_{r, n} \le 8p^{-rB_0}D_n,
+        \qquad 8p^{-rB_0} < \min_n \eta_n^r,
+    \]
+    where $B_0$ is the delay in~\eqref{eq:delay}.
+\end{theorem}
+
+The factor of two at odd primes makes all $k_i$ even for a later determinant calculation.
+It leaves $\alpha_i$ and the two coordinate rules unchanged.
+We prove the theorem over the rest of this section.
+
+\subsection{The first change and a normalization}
+
+Use the coordinates of Section~\ref{sec:operations} with Frobenius removed since the beginning of the block.
+Write $\mu = \min(u, w)$ and $\delta = |u - w|$.
+Change the third anchor from $a$ to $S$, using $(a, \infty, 0)$ as the old ordering in Lemma~\ref{lem:switch}.
+The old final triangle occurs at the end of the preceding block.
+The new triangle is
+\[
+    (\infty, 0), \ (0, S), \ (S, \infty).
+\]
+The change takes exactly $v(x + y) = \mu$ vertical transforms.
+Before each of them the class at zero consists of $0, X, Y, S$, since $x, y, x + y$ have all retained positive valuation and all old units avoid zero.
+In a given phase the half-gap is therefore the same $d\eta$ for each of the $\mu$ transforms.
+In~\eqref{eq:gap} the first segment contributes zero to $\eta$, the second contributes $p^{-s} - p^{-2s}$ and the remaining digits subtract at most $p^{-2s}$.
+Consequently
+\begin{equation}
+    \label{eq:eta}
+    1 \ge \eta \ge p^{-s} - 2p^{-2s} \ge p^{-3s},
+\end{equation}
+using $p^s \ge 7$.
+The same lower bound holds for the normalized half-gap at any positive change of chart in~\eqref{eq:guard}.
+At every step of the run the class of the colliding labels contains just one endpoint of the first pair and both endpoints of the second.
+
+After the triangle insert $B_0$ blanks, a multiple of $s$ with
+\begin{equation}
+    \label{eq:delay}
+    8p^{-B_0} < p^{-3s}.
+\end{equation}
+For example $B_0 = 5s$ suffices.
+The new chart divides the old targets by $x + y$.
+Its triangle and the blanks leave the static coordinates unchanged after removal of Frobenius.
+In particular the labels $X, Y$ now carry
+\begin{equation}
+    \label{eq:normalize}
+    A = \frac{x}{x + y}, \qquad A' = \frac{y}{x + y}, \qquad A + A' = 1.
+\end{equation}
+The old unit targets at $a, Z, R$ reduce to infinity in this chart.
+Apply signed inversion independently at the old $a$ and at $Z$, then add $1$ at $Z$.
+The two new coordinates are
+\[
+    x' = -(x + y), \qquad 1 - \frac{x + y}{w_Z},
+\]
+where $w_Z$ in the denominator is the original unit.
+Thus $v(x') = \mu$ and $Z$ now reduces to one.
+Using the addition rule and a translation, replace $A'$ by $A' + A - 1 = 0$ at $Y$.
+
+\subsection{Three square multiplications}
+
+In what follows a label in an assignment denotes its current target.
+The symbol $A$ always refers to the current target at $X$.
+Apply the following instructions in the indicated order.
+
+\begin{enumerate}[label=\textup{\arabic*.}]
+    \item Replace $Z$ by $A^2 Z$, then replace $A$ by $(A - 1) Z^2$ using this new $Z$.
+    For $u < w$ the original $A$ reduces to $1$ and $v(A - 1) = \delta$.
+    The new $Z$ still reduces to $1$ and the new $A$ has valuation $\delta$.
+    For $u > w$ the original $A$ has valuation $\delta$ and $A - 1$ is a unit.
+    The new valuations of $Z, A$ are then $2\delta, 4\delta$.
+
+    \item Choose $\gamma \in k \setminus \{0, 1\}$ and translate $Z$ by $\gamma$.
+    Perform the moving operation of Section~\ref{subsec:moving} with third anchor $S$ and the exclusions of~\eqref{eq:linear}.
+    Then subtract $\gamma$ at $Z$.
+    For $u < w$ the translated target still reduces to $1 + \gamma$ after the operation, so $Z$ returns to a unit of residue one.
+    For $u > w$ the translated target differs from $\gamma$ by an element of valuation $2\delta > p^{-e_*}$.
+    Thus~\eqref{eq:linear} gives $v(Z) = p^{-e_*}$ after subtraction.
+    In both cases~\eqref{eq:restore} preserves the positive valuations of $x'$ and $A$ and the exact zero at $Y$.
+    Continue to write $x'$ for the target at $a$.
+
+    \item Replace $A$ by $A Z^2$.
+    Its valuation is now $\delta$ if $u < w$ and $4\delta + 2p^{-e_*}$ if $u > w$.
+
+    \item Translate $Z$ by a constant outside $\{0,-1\}$ to make it a unit.
+    Add $x'$ and $A$ successively to the zero at $Y$.
+    Make $R$ a unit as described below.
+    Finish with the old final triangle for the next change of third anchor.
+\end{enumerate}
+
+The chart now has third anchor $S$, and the old labels $a, X, Y$ carry $x', A, x'+A$.
+Upon raising these coordinates to the $Q$th power, addition is preserved.
+This gives the coordinates in~\eqref{eq:state} for the new roles and the valuations~\eqref{eq:recurrence}.
+We can start another block provided the new valuations are distinct.
+Even a tie at the output permits finishing the old triangle, since the incoming sum still avoids infinity.
+We only need finite depth to continue across the next bar.
+Section~\ref{sec:sparse} excludes every tie for our chosen inputs.
+
+\subsection{Why the word is fixed}
+
+We justify the choices used in these instructions simultaneously for all inputs~\eqref{eq:state}.
+After~\eqref{eq:normalize} the reductions of the static targets are determined by whether $u < w$ or $u > w$.
+In particular $A, A'$ reduce in some order to $0, 1$.
+The moving target enters the chart at infinity on reduction, independently of its old unit value.
+Within a chart the action on that residue is a known projectivity over $k$.
+In a change using a unit pivot of known residue, division or multiplication on reduction is again determined.
+
+There are two changes to consider for a pivot of possibly positive valuation.
+Just before entry, use Lemma~\ref{lem:independent} to make the moving target a unit for both possible inputs.
+Division by a small pivot then gives reduction infinity.
+Just before return, make the moving target finite on reduction for both possible inputs.
+Multiplication back by a small pivot gives reduction zero.
+The inserted triangles preserve the reductions.
+Thus at each stage we have at most two possible moving residues.
+Each necessary adjustment fixes all static targets at the end of its segments.
+In particular we can avoid $0, 1, \infty$ and the additional root in~\eqref{eq:linear} with a single choice before the moving operation, and we can leave $R$ a unit in the last instruction.
+The translations used for addition also have at most two residues to avoid.
+
+All operations occupy finitely many segments of width $s$.
+Append or insert the prescribed triangles at each change, and use separate full triangles on either side of the moving operation.
+Insert multiples of $s$ blank digits before its preceding triangle to obtain the same ending position $e_*$ for the moving segment in all four blocks.
+Likewise insert at least $4s$ blanks, in multiples of $s$, immediately before the final triangle for a common block length $L$.
+We allow any additional multiples of $s$ here, so the last auxiliary change of positive depth is at least $4s$ digits before the next block.
+The choices made above use only divisibility by $s$ and $0 < p^{-e_*} < 1$, so they are independent of this padding.
+Every label occurs in a pair.
+In particular $Z$ serves as the third anchor during two of the square multiplications, and $R$ belongs to the moving pair.
+We can now read off the integers $k_i$ from the resulting list of length $4L$.
+This constructs one bundle at the initial phase for each initial set of flags.
+
+\subsection{Time and moments of the half-gaps}
+
+For clarity the table records every change that can have positive depth.
+The entries are in the coordinates with Frobenius removed.
+The first row is charged once and each other row once on entry and once on return.
+
+\begin{center}
+    \begin{tabular}{@{}lcc@{}}
+        \toprule
+        Change of third anchor & $u < w$ & $u > w$ \\
+        \midrule
+        $a$ to $S$ at the beginning & $u$ & $w$ \\
+        $S$ to $X$ and back to multiply $Z$ by $A^2$ & 0 & $\delta$ \\
+        $S$ to $Z$ and back to multiply $A - 1$ by $Z^2$ & 0 & $2\delta$ \\
+        $S$ to $Z$ and back after moving the source & 0 & $p^{-e_*}$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:word}]
+    At position $j$ of block $n$, a depth $\theta$ in the table gives $p^j\theta$ transforms at level $nL + j$.
+    This is integral even for $\theta = p^{-e_*}$ since that pivot is used after the moving operation.
+    These transforms cost $Q^{-n}\theta$.
+    On the branch $u > w$ the last three rows contribute total depth $6\delta + 2p^{-e_*} \le 8\delta$.
+    On the other branch they cost zero.
+
+    The first row gives $a_n$ transforms of the same half-gap $d\eta_n$ at level $nL$, with $\eta_n$ from~\eqref{eq:eta}.
+    This fraction depends only on the phase modulo four.
+    For a later change, the bound $u_{f, i} \le d$ from~\eqref{eq:gap} gives a contribution to $R_{r, n}$ of at most
+    \[
+        p^j\theta \cdot p^{-(r + 1)j} = \theta p^{-rj}.
+    \]
+    All these positions have $j \ge B_0$.
+    Summing and using~\eqref{eq:delay} gives $R_{r, n} \le 8p^{-rB_0}D_n$ and $8p^{-rB_0} < p^{-3rs}$.
+    Finally each half-gap is a half-integer and $j < L$, so $(2d)^rQ^{r + 1}$ is a common denominator.
+\end{proof}
+
+\section{The exact time and simultaneous approximation}
+\label{sec:sparse}
+
+The block length fixes a scale $Q$, but the distances between the exceptional steps $u_n > w_n$ depend on the starting valuations.
+We will use the same truncation times for every starting pair in the family.
+At one starting pair we distinguish the different moments by the sizes of their first omitted terms.
+
+\begin{theorem}
+    \label{thm:sparse}
+    Fix a positive power $Q$ of $p$ and a positive integer $d_0$.
+    Let $m$ range over the positive multiples of $Q$ that are not powers of $p$.
+    Start~\eqref{eq:recurrence} at $(u_0, w_0) = (m b_0, b_0)$ with $b_0 = m d_0/Q$.
+    Write $a_n = \min(u_n, w_n)$ and $D_n = u_n - a_n$.
+    Write $n_j$ in increasing order for the indices with $D_n > 0$ and let $\beta = d_0/Q$.
+    No tie occurs, and
+    \begin{align*}
+        B_m &:= \sum_{n \ge 0} Q^{-n}
+            \big(a_n + 6D_n + \beta\mathbf{1}_{D_n > 0}\big)\\
+            &= 10u_0 + w_0 + 2\beta\sum_{j \ge 0} Q^{-n_j}.
+    \end{align*}
+    For each $m$ and each integer $r \ge 1$, choose positive periodic rationals $A_{r, n}$ and nonnegative rationals $R_{r, n}$ with a common denominator such that
+    \[
+        R_{r, n} \le \kappa_r D_n, \qquad 0 \le \kappa_r < \min_n A_{r, n}.
+    \]
+    These choices may depend on $m$.
+    Define
+    \[
+        T_{m, 0} = B_m, \qquad
+        T_{m, r} = \sum_{n \ge 0} Q^{-(r + 1)n}(A_{r, n}a_n + R_{r, n})
+        \quad (r \ge 1).
+    \]
+    The entire family of $T_{m, r}$ for these multipliers and all $r \ge 0$ is algebraically independent over $\Q$.
+    Each number is Liouville.
+    Every finite tuple admits simultaneous rational approximants of common denominator $b \to \infty$ with all errors $o(b^{-h})$ for every fixed $h > 0$.
+\end{theorem}
+
+\subsection{Distances between exceptional steps}
+
+Fix $m$ and begin at $n_0 = 0$ with $M_0 = m$.
+Suppose that $(u_{n_j}, w_{n_j}) = (M_j b_j, b_j)$ with $M_j \ge 2$ an integer and $b_j$ a positive multiple of $d_0$.
+Define $\ell_j = 4(M_j - 1) + 1$.
+For $1 \le i \le \ell_j$ the valuations are
+\begin{equation}
+    \label{eq:stretch}
+    (u_{n_j + i}, w_{n_j + i})
+    = \bigl(Q^i b_j, \, Q^i(\ell_j - i)b_j + Q^{i - 1}d_0\bigr).
+\end{equation}
+Indeed, the exceptional step gives $i = 1$.
+For $1 \le i < \ell_j$ the second entry exceeds the first, so the subtraction rule gives the next pair.
+At $i = \ell_j$ the first exceeds the second since $Qb_j > d_0$.
+We can therefore continue with
+\[
+    n_{j + 1} = n_j + \ell_j, \qquad
+    M_{j + 1} = Qb_j/d_0, \qquad
+    b_{j + 1} = Q^{\ell_j - 1}d_0 .
+\]
+This proves that the exceptional indices are exactly the $n_j$ and no tie occurs.
+The initial choice of $b_0$ gives $M_1 = m$.
+In particular,
+\begin{equation}
+    \label{eq:orbit}
+    M_{2j} = M_{2j + 1} = \Phi^j(m), \qquad \Phi(x) = Q^{4x - 3},
+\end{equation}
+where $\Phi^j$ denotes iteration, since $M_{j + 2} = Q^{\ell_j}$.
+
+\subsection{The total time}
+Define $c_j = Q^{-n_j} b_j$ and $c_{-1} = u_0$.
+The discounted minimum $Q^{-n}a_n$ equals $c_j$ for $n_j \le n < n_{j + 1}$ by~\eqref{eq:stretch}.
+In particular
+\[
+    c_0 = w_0, \qquad c_{j + 1} = \beta Q^{-n_j}, \qquad
+    Q^{-n_j}D_{n_j} = (M_j - 1)c_j = c_{j - 1} - c_j .
+\]
+For the last equality use $u_{n + 1} = Q a_n$ at the preceding step if $j > 0$.
+The sequence $c_j$ tends to zero.
+Summing the last identity gives $\sum_n Q^{-n} D_n = u_0$.
+Since $\ell_j = 4(M_j - 1) + 1$, we get
+\[
+    \sum_{n \ge 0} Q^{-n}a_n
+    = \sum_{j \ge 0}\ell_j c_j
+    = 4u_0 + w_0 + \beta\sum_{j \ge 0} Q^{-n_j}.
+\]
+Together these evaluations give the formula for $B_m$.
+In the geometric case $\beta = 2p^{-e_*}$, so
+\[
+    0 < B_m - 10u_0 - w_0 \le \frac{4p^{-e_*}}{1 - Q^{-1}} < 1
+\]
+because $p^{e_*} \ge p^s \ge 7$.
+Thus the least integral parameter thickness allowing the entire history in Theorem~\ref{thm:length} is exactly $10u_0 + w_0 + 1$.
+Indeed below the total time a finite prefix already exceeds the available amount.
+
+\subsection{The sparse corrections}
+For $r \ge 1$ let $P_{r, n} = \sum_{i \ge 0} Q^{-ri} A_{r, n + i}$.
+These are periodic rationals by summation of geometric series.
+Since $Q^{-n}a_n = u_0 - \sum_{k = 0}^n Q^{-k}D_k$, we have
+\begin{equation}
+    \label{eq:sparse}
+    T_{m, r} = u_0 P_{r, 0} - \sum_{j \ge 0} Q^{-(r + 1)n_j}
+        \big(P_{r, n_j}D_{n_j} - R_{r, n_j}\big).
+\end{equation}
+Indeed summing first over $n \ge k$ gives the factor $Q^{-rk}P_{r, k}$ on $Q^{-k}D_k$.
+The double sum has nonnegative terms and is bounded by $u_0 P_{r, 0}$.
+Both $D_k$ and $R_{r, k}$ vanish outside the exceptional indices.
+
+Truncate the formula for $B_m$ and~\eqref{eq:sparse} at $n_j \le N$.
+Write $\Delta_{m, r}$ for the approximant minus the limit, and $T$ for the first exceptional index strictly after $N$ for this $m$.
+The time error is negative, with
+\[
+    2\beta Q^{-T} \le |\Delta_{m, 0}| \le \frac{2\beta Q^{-T}}{1 - Q^{-1}}.
+\]
+The other errors are positive.
+Indeed the factor in parentheses in~\eqref{eq:sparse} lies between positive constant multiples of $D_{n_j}$, by $P_{r, n} \ge \min_i A_{r, i} > \kappa_r$.
+For suitable positive $c, C$, depending on $m, r$, we obtain
+\begin{equation}
+    \label{eq:tail}
+    c Q^{-(r + 1)T} \le \Delta_{m, r}
+    \le C Q^{-rT}\sum_{n \ge T} Q^{-n}D_n
+    = o(Q^{-rT}) \qquad (r \ge 1).
+\end{equation}
+Here the first omitted deficit is a positive integer and the tail on the right tends to zero by the time calculation.
+It follows that $\Delta_{m, r + 1} = o(|\Delta_{m, r}|)$, including at $r = 0$.
+
+\subsection{A common truncation}
+
+One sequence of times works for the entire family.
+Take $N = N_j = \Phi^j(2)$, with $\Phi$ from~\eqref{eq:orbit}.
+For fixed integers $2 \le x < y$ we have $\Phi^j(x) = o(\Phi^j(y))$.
+Indeed the positive integer differences of their iterates strictly increase and
+\[
+    \frac{\Phi^{j + 1}(y)}{\Phi^{j + 1}(x)}
+    = Q^{4(\Phi^j(y) - \Phi^j(x))}.
+\]
+Every allowed $m$ exceeds two and lies strictly between $N_h$ and $N_{h + 1}$ for some $h$, since all the $N_h$ with $h \ge 1$ are powers of $p$.
+For $j \ge h$ let $x_{m, j} = \Phi^{j - h}(m)$.
+Iterating the two strict inequalities gives
+\[
+    N_j = o(x_{m, j}), \qquad x_{m, j} = o(N_{j + 1}).
+\]
+
+The pair of stretches belonging to $x_{m, j}$ starts at time
+\[
+    2\sum_{i = 0}^{j - h - 1} \big(4\Phi^i(m) - 3\big)
+    = O(x_{m, j - 1}) = o(N_j),
+\]
+since the successive iterates at least double.
+Its midpoint, one stretch of length $4x_{m, j} - 3$ later, is therefore the first exceptional index $T_m$ strictly after $N_j$ for all large $j$.
+In particular $T_m \sim 4x_{m, j}$ and $T_m/N_j \to \infty$.
+
+Distinct multipliers have disjoint forward orbits, by injectivity of $\Phi$ and the exclusion of powers of $p$.
+Thus for a fixed finite set of multipliers the $x_{m, j}$ are eventually distinct in a fixed order.
+The ratio of each to its successor tends to zero by the same calculation.
+The same separation holds for the $T_m$.
+
+For a nonempty finite set of distinct pairs $(m, r)$ let $R$ be the largest order present.
+The common denominator of the truncated expressions divides
+\[
+    D_N = C_0 Q^{(R + 1)N}
+\]
+with $C_0$ a fixed positive integer, by periodicity and the denominator hypotheses.
+All errors are $o(D_N^{-h})$ for every $h > 0$.
+Among the multipliers present, take the one with earliest $T_m$ and then the smallest order present at that multiplier.
+By~\eqref{eq:tail} and the time estimate the ratio of every other error to this one tends to zero.
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:sparse}]
+    If there is a polynomial relation, choose a nonzero integral one $P$ of least total degree.
+    Take just the coordinates occurring in $P$, listing the one with dominant error first.
+    Write $\alpha$ for this tuple and $\Delta$ for the vector of signed errors.
+    With $h = \deg P$ we have
+    \[
+        D_N^h P(\alpha + \Delta) \in \Z, \qquad
+        P(\alpha + \Delta) = O(\|\Delta\|) = o(D_N^{-h}).
+    \]
+    Hence $P(\alpha + \Delta) = 0$ for all large $j$.
+    Subtract $P(\alpha)$ and divide by $\Delta_1$.
+    The first-order Taylor formula gives $\partial_1 P(\alpha) = 0$ in the limit.
+    This is impossible since $\partial_1 P$ is nonzero and of smaller degree.
+
+    Every coordinate is therefore irrational.
+    The reduced denominators of its approximants tend to infinity and are bounded above by $D_N$.
+    The simultaneous estimates give the Liouville assertion.
+\end{proof}
+
+\subsection{Application to the pole bundles}
+\label{subsec:pole-times}
+For the initial conditions in Theorem~\ref{thm:sparse} choose $x = t^{u_0}$ and $y = t^{w_0}$ in~\eqref{eq:state} and take $w_Z = w_R = 1$.
+On any curve in Theorem~\ref{thm:word}, write $G_m$ for the initial pole bundle.
+Run the rule without a cutoff.
+Every block in the induction is now justified by the absence of ties.
+Theorem~\ref{thm:word} identifies the actual cost with $B_m$ and the moments with $T_{m, r}$ by taking $A_{r, n} = \eta_n^r$ in Theorem~\ref{thm:sparse}.
+In particular
+\[
+    B_m = \sum_{f, j}p^{-f}, \qquad
+    S_m := T_{m, 2} = \frac{1}{d^2}\sum_{f, j}p^{-3f}u_{f, j}^2 .
+\]
+These assertions are invariant under a line twist of $G_m$.
+Neither the time nor the normalized moments require a generating triple of sections.
+
+\section{Primary ideals on one hypersurface over the prime field}
+\label{sec:descent}
+
+The eight marked sections will determine the same curve for all initial multipliers $m$.
+The flags can vary with $m$ because they enter the ideal through a syzygy bundle.
+We first work over the small field of Lemma~\ref{lem:field} and then encode the restriction of scalars by a single ideal.
+
+\subsection{A common plane curve}
+Fix the word of Theorem~\ref{thm:word}, with field $k = \F_{p^s}$, and write
+\[
+    V_0 = \F_p[t]_{(t)}, \qquad V = k[t]_{(t)}, \qquad
+    d =
+    \begin{cases}
+        p^{4L} - 1 & \text{if } p = 2, \\
+        2(p^{4L} - 1) & \text{if } p \ne 2.
+    \end{cases}
+\]
+Use the corresponding pole orders $k_i$, including the factor of two at odd primes.
+Take the orbits of the eight sources under Frobenius on the coefficients, fixing $t$, and form their union.
+Count each section only once even if two static sources are conjugate.
+The moving source $1 + t$ is already defined over $\F_p$ and its reduction differs from every static conjugate.
+We allow any fixed finite collection of additional constant branch orbits disjoint from these on reduction and from one another.
+They will have pole order zero.
+For instance we may reserve at least two more geometric branches by taking a closed point of sufficiently large degree, whether or not it splits over $k$.
+
+If there are now $r$ geometric sections, take $L$ sufficiently large at the padding step of Section~\ref{sec:word} that $d > 2r$.
+Complete the list with the orbit of a generator of $\F_{p^{d - r}}$ over $\F_p$.
+Its degree exceeds that of every point already used, which ensures disjointness also on reduction.
+
+Let $B(X, Y)$ be the product of the $d$ linear equations, taking $Y$ at infinity and $X - zY$ at a finite source $z$.
+It has coefficients in $\F_p[t]$.
+The projection
+\[
+    \pi \colon C \longrightarrow \PP^1_{V_0},
+    \qquad C \colon W^d = B(X, Y), \qquad
+    [X : Y : W] \longmapsto [X : Y]
+\]
+is finite flat of degree $d$ by the monic equation in either chart.
+Both geometric fibers are smooth by the simple zeros and $p \nmid d$.
+They are integral by Eisenstein at a simple branch point.
+Thus $C$ is a smooth relative plane curve of genus $(d - 1)(d - 2)/2$.
+The geometric cyclic action and the tests of semistability require no roots of unity in $k$.
+Only the eight designated sections are assigned poles over $V$.
+
+Write $H$ for the class of $\pi^*\OO(1)$, of degree $d$ on each fiber.
+Since $\pi_*\OO_C = \bigoplus_{j = 0}^{d - 1}\OO(-j)$ with the summands corresponding to powers of $W$, the section ring of $H$ and its local ring at the closed vertex are
+\[
+    \mathcal{R}_0 = V_0[X, Y, W]/(W^d - B(X, Y)),
+    \qquad R_0 = (\mathcal{R}_0)_{(t, X, Y, W)} .
+\]
+Let $R = R_0 \otimes_{\F_p} k$.
+Both local rings are free of rank $d$ over the respective polynomial rings in $t, X, Y$ localized at the origin.
+Indeed there is only one prime above the origin, since the closed fiber of the monic equation there is $W^d = 0$.
+They are domains by generic integrality and freeness.
+On inverting $X$ or $Y$ we obtain a localization of a smooth chart with one Laurent variable.
+The remaining axis $X = Y = W = 0$ has codimension two.
+The hypersurface rings therefore satisfy Serre's normality criterion \cite{Stacks}.
+The same argument applies over every finite extension of the constants.
+
+\subsection{Three sections with a common degree}
+Take the pole bundles $G_m$ of Section~\ref{subsec:pole-times} on $C_V = C \times_{V_0} V$.
+Here the initial flags in~\eqref{eq:state} are defined over $V$, with
+\[
+    b_0 = m d_0/Q, \qquad x = t^{m b_0}, \qquad y = t^{b_0}, \qquad w_Z = w_R = 1.
+\]
+The bundles therefore have a common special restriction.
+Their determinants are $\OO(\sum_i k_i D_i)$, where $D_i$ are the eight ramification sections on $C_V$.
+We have $d D_i \sim H$ by total ramification.
+Choose integers $r_i$ with $2r_i \equiv k_i \pmod{d}$.
+This is possible since $d$ is odd at two, and all $k_i$ are even at odd primes.
+For an integer $n$ define
+\[
+    N = \sum_i r_i D_i + nH, \qquad U_m = G_m^\vee(N), \qquad
+    c = 2n + \sum_i \frac{2r_i - k_i}{d}.
+\]
+Then $\det U_m \simeq \OO(cH)$.
+
+\begin{lemma}
+    \label{lem:triple}
+    For every sufficiently large $n$, the following holds simultaneously for all $m$.
+    There are three sections $s_{1, m}, s_{2, m}, s_{3, m}$ of $\OO(cH)$ with $s_{1, m} = X^c$ and an exact sequence
+    \[
+        0 \longrightarrow G_m(-N - cH)
+        \longrightarrow \OO(-cH)^3
+        \xrightarrow{(s_{1, m}, s_{2, m}, s_{3, m})} \OO
+        \longrightarrow 0
+    \]
+    on $C_V$.
+\end{lemma}
+
+\begin{proof}
+    We construct three generators of $U_m$ for which two have prescribed determinant $X^c$.
+    First we exhibit a nowhere vanishing section of a fixed smaller twist.
+    Write $E$ for the common special restriction of $G_m^\vee(\sum_i r_i D_i)$.
+    On the special curve choose a nonzero section $u$ of $E(iH)$ for some large $i$.
+    Its zero set is finite.
+    In $E(jH)$ for large $j$, choose $v$ nonzero at those zeros and above $Y = 0$, and independent of $u$ at one more point.
+    Here and below we can prescribe values at a fixed finite set of closed points in sufficiently high twists by Serre vanishing for the ideal of the reduced union.
+    At each point we use its own residue field.
+
+    Let $Z$ be the union of the zeros of $u \wedge v$ and the points above $Y = 0$.
+    For large $\ell > i, j$ choose a scalar section $g$ of $\OO((\ell - j)H)$ nonzero above $Y = 0$ and at the zeros of $u$, and zero on the rest of $Z$.
+    Then $Y^{\ell - i}u + gv$ never vanishes.
+    On $Z$ exactly one term is nonzero at each point, and off $Z$ the vectors are independent with first coefficient nonzero.
+    Take $\ell$ large enough also for $H^1(E(\ell H)) = 0$.
+    Multiplication by $t$ and Nakayama's lemma give vanishing of the relative first cohomology of the corresponding twist, so our section lifts.
+    Each lift $a_m$ is nowhere vanishing by properness.
+
+    Write $n = \ell + j_0$.
+    Wedge with $a_m$ gives an exact sequence
+    \[
+        0 \longrightarrow \OO(j_0 H) \xrightarrow{a_m} U_m
+        \xrightarrow{a_m\wedge -} \OO((c - j_0)H) \longrightarrow 0.
+    \]
+    For large $j_0$ lift $X^{c - j_0}$ to a section $v_m$ using $H^1(\OO(j_0 H)) = 0$.
+    At the unique reduced point over $X = 0$ in the special fiber, $v_m$ lies in the direction of $a_m$.
+    Add a scalar multiple of $Y^{j_0} a_m$ to make $v_m$ nonzero there.
+    The determinant of $X^{j_0} a_m, v_m$ is $X^c$, so these generate off $X = 0$.
+    Choose a third section independent of $v_m$ at the indicated special point by evaluation in high twists and lifting.
+    Properness gives generation everywhere.
+    All lower bounds on the twists used only the common special bundle and the fixed curve.
+
+    The kernel of $\OO^3 \to U_m$ is $\OO(-cH)$ by determinants.
+    Dualize and twist by $-cH$, ordering the signed minors to give $X^c$ first.
+\end{proof}
+
+Fix one such $n$ with $c > 1$, common to all $m$.
+For a fixed $m$ abbreviate $s_{i, m}$ to $s_i$.
+By Section~\ref{subsec:pole-times} the time $B_m$ and the normalized second moment $S_m$ are finite.
+Take an integer $P \ge 10u_0 + w_0 + 1$.
+We will specialize to powers of $p$ for the transfers.
+Define
+\[
+    J_m = (t^P, s_1, s_2, s_3)R,
+    \qquad \alpha_m = \frac{3Pc^2d}{4} + d S_m .
+\]
+Then
+\begin{equation}
+    \label{eq:section-length}
+    \len_R(R/J_m^{[q]}) = q^3 \alpha_m + O_d(Pq).
+\end{equation}
+The sections have no common zero on the special fiber, so the quotient by the powered sections and $t^{Pq}$ is supported at the closed vertex.
+Localizing there leaves it unchanged.
+Base change to $k[[t]]$ commutes with sections in each degree by flatness and preserves this quotient since $t^{Pq}$ annihilates it.
+A line twist shifts all slopes by the same amount, commutes with taking the kernel in a vertical transform and pulls back to a line twist under Frobenius.
+Thus the syzygy in Lemma~\ref{lem:triple} has exactly the half-gaps of $G_m$.
+Apply Theorem~\ref{thm:length} with polarization $H$ of degree $d$ and three degrees $c$.
+The rational contribution is $3Pc^2d/4$ and the remaining contribution is $d^2 S_m/d$, giving~\eqref{eq:section-length}.
+
+\subsection{Encoding restriction of scalars by one ideal}
+The section $X^c$ gives one pure power immediately.
+For the other take $b = 2c + d - 2$.
+The Koszul complex of the three sections gives a surjection from $\OO(-2cH)^3$ onto their syzygy bundle with kernel $\OO(-3cH)$.
+After twisting by $bH$ on the special fiber, the middle term has vanishing first cohomology since $d(b - 2c) > 2g - 2$.
+Hence the twisted syzygy has vanishing first cohomology there, and also over $V$ by Nakayama's lemma.
+Thus all forms of degree $b$, in particular $Y^b$, lie in the ideal of the three sections alone.
+
+From now on choose $P$ to be a power of $p$ above $B_m$, large enough that
+\begin{equation}
+    \label{eq:large-P}
+    d\lfloor P/d \rfloor \ge 2bs .
+\end{equation}
+For example take the least power strictly above $\max\{10u_0 + w_0, 2bs + d\}$.
+For fixed data this choice gives $P = O(m^2)$.
+
+Fix an $\F_p$-basis of $k$ and let $A_m \subseteq R_0^s$ be the coordinate submodule of $J_m \subseteq R$.
+Write
+\[
+    w = \big(X^{c(s - 1 - j)}Y^{bj}\big)_{0 \le j \le s - 1}
+    \qquad\text{and}\qquad
+    I_m = w A_m + (t^P) \subseteq R_0 ,
+\]
+where $w$ is a row.
+For $s = 1$ it consists of the single entry $1$.
+
+\begin{theorem}
+    \label{thm:fixed}
+    The ideals $I_m$ are primary to the maximal ideal of the fixed normal hypersurface $R_0$.
+    For every $q = p^e$ we have
+    \begin{equation}
+        \label{eq:compression}
+        \len_{R_0}(R_0/I_m^{[q]})
+        = s \len_R(R/J_m^{[q]}) + d \binom{s}{2} bc P q^3 .
+    \end{equation}
+    Thus the Hilbert--Kunz multiplicities are $s\alpha_m + d\binom{s}{2}bcP$, with error $O_{d, s}(Pq)$ in the colength after subtracting the leading cubic.
+    They are algebraically independent Liouville numbers.
+\end{theorem}
+
+\begin{proof}
+    For a submodule use the superscript $[q]$ for the span of the coordinatewise $q$th powers.
+    The $q$th powers of our constant basis again form a basis.
+    In that new basis $A_m^{[q]}$ represents $J_m^{[q]}$.
+    Indeed the $R_0$-span of $q$th powers of elements of $J_m$ is already closed under multiplication by $k$, since $k$ is perfect.
+    Hence $R_0^s/A_m^{[q]} \simeq R/J_m^{[q]}$ over $R_0$, of length $s$ times its length over $R$.
+
+    Write $U = X^{cq}$, $V_1 = Y^{bq}$ and $L_q = (U, V_1)^{s - 1}$.
+    The row $w^{[q]}$ has image $L_q$, with relations generated by $V_1 e_j - U e_{j + 1}$ on adjacent basis vectors.
+    Indeed in any relation reduce the coefficient of $U^{s - 1}$ modulo $V_1$.
+    It vanishes there by regularity of $U$ modulo $V_1$, which follows from the free basis of the monic hypersurface.
+    Subtract the corresponding adjacent relation and cancel $V_1$ to continue by induction.
+    These relations lie in $A_m^{[q]}$ because $A_m$ contains $(X^c, Y^b, t^P)R_0^s$.
+    Thus
+    \[
+        L_q/(wA_m)^{[q]} \simeq R_0^s/A_m^{[q]} .
+    \]
+    Moreover $R_0/L_q$ is free over $V_0$, by the monomial basis in $X, Y$ and the powers $1, W, \ldots, W^{d - 1}$.
+    Consequently $L_q \cap (t^{Pq}) = t^{Pq} L_q \subseteq (wA_m)^{[q]}$.
+    The image of $L_q$ in $R_0/I_m^{[q]}$ is therefore the module just computed.
+
+    The quotient by this image is $R_0/(L_q, t^{Pq})$.
+    Each surviving monomial $X^i Y^j$ satisfies
+    \[
+        \lfloor i/(cq) \rfloor + \lfloor j/(bq) \rfloor \le s - 2 .
+    \]
+    There are $\binom{s}{2}$ choices of the two quotients, each giving $bcq^2$ monomials, and each admits $d$ powers of $W$ and $Pq$ powers of $t$.
+    This includes the empty count at $s = 1$.
+    We obtain finiteness at $q = 1$ and the identity~\eqref{eq:compression} at every $q$.
+
+    Now apply~\eqref{eq:section-length} and Theorem~\ref{thm:sparse}.
+    Each value is an invertible rational affine change of the corresponding $S_m$.
+    Such changes preserve algebraic independence by substitution and preserve the Liouville property since denominators of rational approximants increase by at most a fixed factor for each value.
+\end{proof}
+
+If one needs a row of constant degree, replace $X^c$ in the row by $X^b$.
+The proof gives~\eqref{eq:compression} with $b^2$ in place of $bc$.
+Using the unequal exponents instead will save $s - 1$ equations in the next step.
+
+\section{Two transfers to maximal ideals}
+\label{sec:maximal}
+
+We use the primary ideals at two different stages.
+The ideals $I_m$ on $R_0$ give normal complete intersections by adjoining roots of separate monic equations.
+The four generators of $J_m$ over $k$ give hypersurfaces by passing to a subalgebra.
+
+\subsection{Normal complete intersections}
+For related transfers by perturbed monic equations see \cite[Lemma~2]{RB4}, \cite[\S 10, proof of Theorem~2]{Barez} and \cite[Theorem~6.1]{Periods}.
+Here the base has a singular axis.
+We choose the perturbations explicitly to obtain regularity in codimension one.
+
+Write $\mm = (t, X, Y, W)R_0$.
+Since $A_m$ contains $(X^c, Y^b)R_0^s$, its image $w A_m$ contains $(X^c, Y^b)^s \supseteq (X^b, Y^b)^s$.
+Condition~\eqref{eq:large-P} gives $X^P, Y^P, W^P \in w A_m$.
+Indeed reducing $W^P$ gives a power of $W$ times $B^{\lfloor P/d \rfloor}$, and every monomial in $X, Y$ of degree at least $2bs$ lies in $(X^b, Y^b)^s$.
+
+For each of the three sections, multiply it by each of the $s$ basis elements of $k$, take coordinates, and apply $w$.
+Let $U_m'$ be the ideal generated by these $3s$ elements.
+The columns for $t^P$ contribute only multiples of $t^P$, so $I_m = U_m' + (t^P)$.
+The columns for $s_1 = X^c$ have images $w_j X^c$.
+For $1 \le j < s$ we have
+\[
+    w_j X^c = w_{j - 1} Y^b \in \mm U_m'.
+\]
+Indeed express $Y^b = \sum_i a_i s_i$ with $a_i$ homogeneous of degree $b - c > 0$.
+Multiply by the $(j - 1)$st field basis element, with indices starting at zero, and take coordinates.
+The multiplication matrices of the $a_i$ have entries in $(X, Y, W)$, which gives the inclusion after applying $w$.
+By Nakayama's lemma we may discard these $s - 1$ columns.
+Write $f_1, \ldots, f_{2s + 1}$ for the remaining elements.
+Each belongs to $(X, Y, W)^c$ and is a polynomial in $X, Y, W$ over $V_0$.
+We have proved
+\begin{equation}
+    \label{eq:power-plus}
+    I_m = \mm^{[P]} + (f_1, \ldots, f_{2s + 1}).
+\end{equation}
+
+Choose distinct positive integers $h_i$ with $B(t^{h_i}, 1) \ne 0$, avoiding only finitely many roots over $\F_p(t)$.
+Define
+\[
+    x_i = X - t^{h_i}Y, \qquad
+    N_m = R_0[y_1, \ldots, y_{2s + 1}]
+    \big/ \big(y_i^P + x_i^P y_i - f_i - t^{P + 1}\big)_{1 \le i \le 2s + 1}.
+\]
+
+\begin{theorem}
+    \label{thm:normal}
+    The rings $N_m$ are three-dimensional normal local complete intersections at rational points over $\F_p$.
+    They have embedding dimension $5 + 2s \le 15$, equal to seven for $p \ge 7$.
+    They satisfy
+    \[
+        \hk(N_m) = P^{2s - 2}\hk(I_m, R_0),
+    \]
+    with error $O_m(q)$ in the Frobenius colength after subtracting the leading cubic.
+\end{theorem}
+
+\begin{proof}
+    Each monic equation uses a new variable, giving a regular sequence and a free $R_0$-module of rank $P^{2s + 1}$.
+    The closed fiber is defined by the powers $y_i^P$ and has a unique point with residue $\F_p$.
+    Hence $N_m$ is local with maximal ideal $\mathfrak{n} = (\mm, y_1, \ldots, y_{2s + 1})$.
+    All equations, including the original hypersurface equation, have order at least two at this point.
+    This gives the embedding dimension, with $s$ as in Lemma~\ref{lem:field}.
+
+    We check regularity in codimension one.
+    The finite flat maps from the local polynomial ring in $t, X, Y$ to $R_0$ and from $R_0$ to $N_m$ preserve heights by going down and incomparability.
+    Over primes of $R_0$ of height at most one where every $x_i$ is nonzero in the residue field, the fiber is \'{e}tale by the derivatives $x_i^P$.
+    If a height-one prime contains $x_i$, its contraction to the polynomial ring is precisely $(x_i)$, so no other $x_j$ vanishes.
+    The residue field of this prime of $R_0$ is $K(Y)$, where
+    \[
+        K = \F_p(t)(W/Y), \qquad (W/Y)^d = B(t^{h_i}, 1) \ne 0.
+    \]
+    In particular $K$ is finite separable over $\F_p(t)$ and $Y$ is transcendental over $K$.
+
+    On this divisor $X = t^{h_i}Y$ and $W = (W/Y)Y$.
+    Thus $f_i$ specializes to an element of $Y^c K[Y]$, even when the row has unequal degrees.
+    If $f_i + t^{P + 1}$ were a $p$th power in $K(Y)$, its root would be integral at $Y = 0$ and reduction would make $t^{P + 1}$ a $p$th power in $K$.
+    This is impossible since $p \nmid P + 1$ and $K$ is separable over $\F_p(t)$.
+    Thus the equation $y_i^P = f_i + t^{P + 1}$ defines a purely inseparable field of degree $P$.
+    Indeed a smaller degree would give a $p$th root of its right side in the base field.
+    All the other equations are \'{e}tale over this field.
+    Every local fiber in these codimensions is therefore a field.
+    Its local ring upstairs has maximal ideal generated by that of the regular local base and has the same dimension, so is regular.
+    Being a complete intersection, $N_m$ satisfies Serre's condition $S_2$.
+    It is normal and, being local, a domain.
+
+    Modulo $\mm^{[P]} N_m$ the equations read $y_i^P = f_i$.
+    By~\eqref{eq:power-plus}, $\mathfrak{n}^{[P]} = I_m N_m$.
+    Freeness and equality of residue fields give
+    \[
+        \len_{N_m}(N_m/\mathfrak{n}^{[Pq]})
+        = P^{2s + 1}\len_{R_0}(R_0/I_m^{[q]}).
+    \]
+    As $Pq$ runs through all sufficiently large Frobenius powers this proves the formula and the error estimate.
+    More precisely the error at $Pq$ is $O_{d, s}(P^{2s + 1}Pq)$ by~\eqref{eq:compression} and~\eqref{eq:section-length}.
+\end{proof}
+
+The rings $N_m$ are essentially of finite type.
+They remain normal after finite extensions of constants by \'{e}taleness and remain local because the closed point is rational.
+Thus their function fields remain domains upon tensoring with $\overline{\F}_p$, by localization and directed union.
+Shrinking to a normal integral affine neighborhood of the point gives a geometrically integral threefold, since its coordinate ring still embeds in the function field after extending scalars.
+Normality is geometric over the perfect ground field.
+The same argument applies to $R_0$.
+For both kinds of normal local rings, excellence gives normal completions, and completion preserves the finite colengths.
+
+\subsection{Hypersurfaces by passage to an image}
+We return to the four generators of $J_m$.
+Compare Caminata \cite[Remark~6.5]{Caminata} for a finite subring generated by four forms.
+The coefficients in $k$ create a residue field issue if we simply take the local algebra generated by these elements.
+We realize $k$ at a closed point of the affine line over $\F_p$ and lift just the coefficients needed to compute the colengths.
+
+Choose a monic irreducible polynomial $h(Z) \in \F_p[Z]$ of degree $s$ and identify its residue field with $k$.
+Use the substitution $t = h(Z)$ and define
+\[
+    V' = \F_p[Z]_{(h)}, \qquad
+    \mathcal{R}' = \mathcal{R}_0 \otimes_{V_0} V', \qquad
+    R' = (\mathcal{R}')_{(h, X, Y, W)} .
+\]
+The completion of $V'$ is $k[[t]]$ as an $\F_p[[t]]$-algebra.
+Indeed $t$ is a uniformizer, and Hensel's lemma lifts the simple root $Z \bmod h$ of $h$ to give a coefficient field.
+Use the induced isomorphism
+\[
+    \F_p[Z]/(h^P) \simeq k[t]/(t^P)
+\]
+to lift the coefficients of $s_1, s_2, s_3$ modulo $t^P$ to polynomials in $Z$ over $\F_p$.
+Denote the resulting degree-$c$ forms in $\mathcal{R}'$ by $s'_1, s'_2, s'_3$.
+Define
+\[
+    \mathcal{A}_m = \F_p[t^P, s'_1, s'_2, s'_3] \subseteq \mathcal{R}',
+    \qquad A'_m = (\mathcal{A}_m)_{(t^P, s'_1, s'_2, s'_3)} .
+\]
+The displayed point is rational since all four generators vanish at the closed vertex of $\mathcal{R}'$.
+
+\begin{theorem}
+    \label{thm:image}
+    The algebra $\mathcal{A}_m$ defines a geometrically integral affine hypersurface of dimension three over $\F_p$.
+    The extension $A'_m \subseteq R'$ is finite.
+    Writing $\delta_m = [\Frac R' : \Frac A'_m]$, we have
+    \[
+        \hk(A'_m) = \frac{s}{\delta_m}\alpha_m ,
+    \]
+    with error $O_m(q^2)$ in the Frobenius colength after subtracting the leading cubic.
+    One can choose the lifts so that $\delta_m = c$.
+    With this choice the Hilbert--Samuel multiplicity at the indicated point is $sPcd$.
+\end{theorem}
+
+\begin{proof}
+    Over $\overline{\F}_p(Z)$ the branch factors remain distinct since $h(Z)$ is transcendental over $\overline{\F}_p$.
+    Eisenstein at a simple branch again gives integrality.
+    By the monic basis in $W$ this proves geometric integrality of $\mathcal{R}'$, hence also of its subalgebra $\mathcal{A}_m$ by flat extension of constants.
+
+    The forms $s'_i$ generate $\OO(cH)$ on the closed fiber, hence everywhere over $V'$ by properness.
+    Relative Serre vanishing applied to their kernel expresses every sufficiently high graded piece as the sum of their multiples.
+    Thus $\mathcal{R}'$ is finite over $V'[s'_1, s'_2, s'_3]$.
+    In turn $V'$ is finite free of rank $sP$ over $\F_p[t^P]_{(t^P)}$ by the monic equation $h(Z)^P - u = 0$ in $Z$, with $u = t^P$, and the unique prime over $u = 0$.
+    This proves finiteness over $\mathcal{A}_m$ after localizing the parameter base at $(t^P)$.
+    Above the indicated origin there is just the closed vertex, since $h$ and all positive-degree elements are nilpotent in the fiber.
+    Localizing at the origin therefore gives the finite extension $A'_m \subseteq R'$ with residue degree $s$.
+    The algebra $\mathcal{A}_m$ has dimension three by equality of transcendence degrees.
+    Its presentation on four generators has height-one prime kernel, principal in the polynomial ring.
+
+    Let $\mathfrak{a}$ be the maximal ideal of $A'_m$.
+    After completing the parameter base the lifted sections agree with $s_i$ modulo $t^P$, hence their $q$th powers agree modulo $t^{Pq}$.
+    As both quotients are killed by $t^{Pq}$, this gives
+    \[
+        \len_{R'}(R'/\mathfrak{a}^{[q]}R') = \len_R(R/J_m^{[q]}).
+    \]
+    To compare with the colength in $A'_m$, take injections in both directions between $R'$ and $(A'_m)^{\delta_m}$ by clearing denominators of an isomorphism at the generic point and its inverse.
+    Their fixed torsion cokernels have dimension at most two.
+    Since $\mathfrak{a}^{4(q - 1) + 1} \subseteq \mathfrak{a}^{[q]}$, the Hilbert--Samuel bound gives
+    $\len_{A'_m}(T/\mathfrak{a}^{[q]}T) = O_m(q^2)$ for each such cokernel $T$.
+    Right exactness modulo $\mathfrak{a}^{[q]}$ in the two comparisons yields
+    \[
+        \delta_m \len_{A'_m}(A'_m/\mathfrak{a}^{[q]})
+        = s \len_R(R/J_m^{[q]}) + O_m(q^2).
+    \]
+    Here the factor $s$ converts $R'$-length to $A'_m$-length.
+    Equation~\eqref{eq:section-length} gives the claimed Hilbert--Kunz estimate.
+
+    \emph{Controlling the field index.}
+    Let $u = t^P = h(Z)^P$, $M_0 = \F_p(u)$ and $D_0 = \F_p(Z)$.
+    The latter extension has degree $sP$.
+    Work over the generic point of the parameter line.
+    Write $B_1$ for the plane ring over $D_0$, $B_1^{(c)}$ for its $c$th Veronese ring, and $A_1$ for the $M_0$-algebra on the three lifted forms in degree one.
+    The Veronese ring is finite over $A_1$.
+    If $l$ is the degree of the irreducible homogeneous relation of the three forms over $M_0$, comparison of the linear terms of their Hilbert functions gives
+    \[
+        [\Frac B_1^{(c)} : \Frac A_1]\, l = sPcd .
+    \]
+    Indeed the two leading coefficients over $M_0$ are $sPcd$ and $l$.
+    A maximal independent subset of homogeneous module generators gives a free submodule up to shifts with torsion quotient of dimension at most one.
+    Also $[\Frac B_1 : \Frac B_1^{(c)}] = c$, since over the field of degree-zero fractions this is the extension from $Y^c$ to the indeterminate $Y$.
+
+    To attain $l = sPcd$ it suffices to make evaluation of ternary forms of degree $sPcd - 1$ injective.
+    We first exhibit a triple with this property over the generic point, disregarding the prescribed residues.
+    Take
+    \[
+        Y^c, \qquad XY^{c - 1}, \qquad X^c + (W + ZY)Y^{c - 1}.
+    \]
+    These have no common projective zero, so the same finiteness and Hilbert function comparison apply.
+    Their ratios give $x = X/Y$ and $z = x^c + w + Z$, with $w = W/Y$.
+    Write $b_T(x)$ for $B(x, 1)$ with parameter $t = h(T)$.
+    Over $M_0(x, z)$ the two polynomials
+    \[
+        h(T)^P - u, \qquad (z - x^c - T)^d - b_T(x)
+    \]
+    have monic greatest common divisor $T - Z$.
+    In fact every common root $a$ satisfies $h(a) = h(Z)$, so $(w + Z - a)^d = w^d$.
+    Since $a$ is algebraic over $D_0$ and $w$ is transcendental over it, this forces $a = Z$.
+    The second polynomial has simple root $Z$.
+    Its derivative there is $-dw^{d - 1}$ plus an element of $D_0(x)$, which cannot vanish since $w$ has degree $d > 1$ over $D_0(x)$ by Eisenstein and $p \nmid d$.
+    This argument includes the inseparability of $h(T)^P - u$.
+    Thus the field of the ratios contains $Z$ and $w$, and adjoining the first form $Y^c$ gives the entire Veronese field.
+    The test triple has the required property.
+
+    Join any allowed triple to the test triple by linear interpolation with variable $v$, taking the test triple at $v = 1$.
+    Use monomials in the source and a fixed $M_0$-basis of the target graded piece.
+    The evaluation matrix has entries in $M_0[v]$, and a full column minor is nonzero at $1$.
+    It stays nonzero for all but finitely many $v = u^j$, $j \ge 1$.
+    These choices preserve the original coefficients modulo $t^P$.
+    This gives $\delta_m = c$.
+    Finally the relation over $M_0$ clears to a primitive polynomial over $\F_p[u]$ generating the height-one kernel by Gauss' lemma.
+    It is homogeneous of degree $sPcd$ in the last three variables and has a coefficient nonzero at $u = 0$.
+    Its order at the origin, hence the Hilbert--Samuel multiplicity, is exactly $sPcd$.
+
+    For these lifts $A'_m$ is nonnormal.
+    Indeed $\Frac A_1 = \Frac B_1^{(c)}$ gives $t \in \Frac A'_m$, and $t$ is integral over $A'_m$.
+    If it belonged to $A'_m$, setting $X = Y = W = 0$ in $R'$ would put $t$ in $\F_p[t^P]_{(t^P)}$.
+    This is impossible since $P > 1$.
+\end{proof}
+
+\begin{proof}[Conclusion of Theorems~\ref{thm:main} and~\ref{thm:joint}]
+    Section~\ref{subsec:pole-times} gives joint independence and the Liouville property on the common curve of Section~\ref{sec:descent}.
+    Theorem~\ref{thm:fixed} gives part~(i) of Theorem~\ref{thm:main}.
+    Theorems~\ref{thm:normal} and~\ref{thm:image} give parts~(ii) and~(iii).
+    In every case the multiplicity is an invertible rational affine change of $S_m = T_{m, 2}$.
+    This proves the replacement assertion as well.
+\end{proof}
+
+\section{Fields of multiplicities and Hilbert--Kunz series}
+\label{sec:series}
+
+Fix a prime and choose one of the three families in Theorem~\ref{thm:main}.
+Enumerate the starting multipliers as $m_i$, $i \ge 1$.
+For this section write $\alpha_i$ for the multiplicity in the chosen family and $a_{i, n}$ for the corresponding colength at $q = p^n$.
+Let $b_{i, n}$ be the number of vertical transforms at level $n$ in the full history for $m_i$.
+Define the length series and a scaled series counting the transforms by
+\[
+    H_i(z) = \sum_{n \ge 0} a_{i, n} z^n, \qquad
+    U_i(z) = \sum_{n \ge 0} b_{i, n}p^{2n} z^n .
+\]
+The scaling puts the total time and the normalized length at the same evaluation point $\rho = p^{-3}$.
+Indeed $U_i(\rho) = B_{m_i}$, so $U_i$ converges absolutely on $|z| \le \rho$.
+
+\begin{proposition}
+    \label{prop:field}
+    Every irrational element of the field generated by the $T_{m, r}$ of Section~\ref{subsec:pole-times} over $\Q$ is Liouville.
+    This field contains all three families of multiplicities and their associated transform times.
+    On the fixed hypersurface $R_0$ of Theorem~\ref{thm:fixed}, the field generated over $\Q$ by the Hilbert--Kunz multiplicities of \emph{all} primary ideals of finite colength has transcendence degree $\aleph_0$.
+\end{proposition}
+
+\begin{proof}
+    Each multiplicity is a rational affine function of $T_{m, 2}$ by Sections~\ref{sec:descent} and~\ref{sec:maximal}.
+    Take any finite tuple $\vec{\alpha}$ of distinct moments, including the possibility of order zero.
+    By Theorem~\ref{thm:sparse} it has rational approximants $\mathbf{a}_N/D_N$ with $D_N \to \infty$ and errors $o(D_N^{-h})$ for every fixed $h > 0$.
+    Consider a nonconstant rational function $U/V$ in the coordinates, with integral polynomials of degree at most $b$.
+    Algebraic independence gives $V(\vec{\alpha}) \ne 0$ and makes $(U/V)(\vec{\alpha})$ transcendental.
+    Bounded derivatives near the tuple give the same estimates $o(D_N^{-h})$ after substitution.
+    Its reduced denominator is at most
+    \[
+        D_N^b \left|V\left(\frac{\mathbf{a}_N}{D_N}\right)\right| = O(D_N^b).
+    \]
+    These denominators tend to infinity since the limit is irrational.
+    This proves the Liouville assertion.
+
+    The primary ideals in Theorem~\ref{thm:fixed} give the lower bound on transcendence degree.
+    The ring $R_0$ is countable and Noetherian, so it has only countably many ideals.
+\end{proof}
+
+One can also select infinitely many members for each prime so that the resulting collection is algebraically independent over $\overline{\Q}$.
+List the primes with infinite repetition.
+At each step the field generated over $\overline{\Q}$ by the preceding choices has finite transcendence degree, so only finitely many members of the next family can be algebraic over it.
+This gives no independence assertion for prescribed choices across primes.
+
+\begin{theorem}
+    \label{thm:series}
+    For any choice of one integer $r_i \ge 0$ per member, all the functions $H_i^{(r_i)}(z)$ and $U_i(z)$ together are algebraically independent over $\C(z)$.
+    None satisfies a Mahler equation in any integer base $k \ge 2$.
+\end{theorem}
+
+\begin{proof}
+    The colength estimates give $a_{i, n} = \alpha_i p^{3n} + O_i(p^{2n})$.
+    Thus $H_i(z) - \alpha_i/(1 - p^3 z)$ is holomorphic for $|z| < p^{-2}$.
+    The series
+    \[
+        G_i(z) = (1 - p^3 z)^{r_i + 1} H_i^{(r_i)}(z)
+    \]
+    have integer coefficients, converge past $\rho$ and satisfy $G_i(\rho) = r_i! p^{3r_i} \alpha_i$.
+    These values and the $B_{m_i}$ are jointly algebraically independent by Theorem~\ref{thm:sparse} and the nonzero rational slopes of the affine changes in Sections~\ref{sec:descent} and~\ref{sec:maximal}.
+
+    A polynomial relation among the asserted functions would give one over $\C[z]$ among the $G_i$ and $U_i$ after clearing denominators.
+    Expand the finitely many complex constants in a basis of their $\Q$-span.
+    Since the series have rational coefficients, each basis component gives a relation and at least one is nontrivial.
+    Divide its coefficients by the highest common power of $z - \rho$.
+    Letting $z$ tend to $\rho$ from below then contradicts independence of the values.
+
+    A \emph{Mahler equation} in base $k$ for a function $H$ is an identity
+    \[
+        \sum_{j = 0}^{d} b_j(z) H(z^{k^j}) = 0,
+        \qquad b_j \in \C[z], \quad d \ge 1, \quad b_0 b_d \ne 0.
+    \]
+    Allowing the first nonzero term to occur at a later index makes no difference.
+    Indeed, if $b_0 = 0$, separate powers of $z$ modulo $k$ and cancel the common substitution $z \mapsto z^k$ in any nonzero component.
+    Repeat until the first coefficient is nonzero.
+    An equation for $H_i^{(r_i)}$ gives one for $G_i$ by clearing rational factors.
+    Suppose now that a series $V$ among the $G_i$ and $U_i$ satisfies such an equation.
+    The same basis argument, keeping a component with nonzero initial coefficient and clearing integer denominators, gives an equation over $\Z[z]$.
+    At least two terms survive since $V \ne 0$.
+
+    The equation would imply convergence past $\rho$ even for $U_i$.
+    Indeed the formula
+    \[
+        V(z) = -\frac{1}{b_0(z)} \sum_{j = 1}^d b_j(z) V(z^{k^j})
+    \]
+    continues $V$ meromorphically to $|z| < \rho^{1/k}$.
+    Absolute convergence on the closed disk of radius $\rho$ rules out a pole anywhere on its boundary.
+    Bell, Bugeaud and Coons \cite[Theorem~1.1]{BBC} now exclude a Liouville value at $1/p^3$, contradicting Proposition~\ref{prop:field}.
+\end{proof}
+
+For the hypersurfaces in Theorem~\ref{thm:image}, write the completion as $A/(f)$ with $A = \F_p[\![x_1, \ldots, x_4]\!]$.
+On the set $\{p^{-n} : n \ge 0\}$ consider the function
+\[
+    \phi_{f, p}(1/q) = q^{-4}\dim_{\F_p} A/(x_1^q, \ldots, x_4^q, f),
+    \qquad q = p^n.
+\]
+In the terminology of Caminata and Zerman \cite[Definition~3.1 and Notation~4.1]{CZ}, this function is a \emph{weak $p$-fractal} if the functions $t \mapsto \phi_{f, p}(t/p^j)$ for $j \ge 0$ span a finite-dimensional $\Q$-vector space.
+
+\begin{corollary}
+    \label{cor:fractals}
+    All the dilates $t \mapsto \phi_{f, p}(t/p^j)$, over the hypersurfaces in the family and all $j \ge 0$, are linearly independent over $\Q$.
+    In particular none of the functions $\phi_{f, p}$ is a weak $p$-fractal.
+\end{corollary}
+
+\begin{proof}
+    Completion preserves the colengths.
+    A finite dependence evaluated at $p^{-n}$ and multiplied by $p^{4n}$ would give $\sum_{i, j} c_{i, j} a_{i, n + j} = 0$ for all $n \ge 0$, with the factors $p^{-4j}$ absorbed into the constants.
+    Multiply by $z^n$ and sum over $n$.
+    The initial terms give
+    \[
+        \sum_i \left(\sum_j c_{i, j} z^{-j}\right) H_i(z) \in \Q(z).
+    \]
+    This contradicts Theorem~\ref{thm:series} unless every coefficient vanishes.
+    For the single-function criterion see \cite[Corollary~4.3]{CZ}.
+\end{proof}
+
+\section{Liouville limits at isolated hypersurface singularities}
+\label{sec:limits}
+
+\c{C}elikba\c{s}, Dao, Huneke and Zhang ask about limit points of Hilbert--Kunz multiplicities in fixed dimension and characteristic \cite[p.~151, after Question~0.2]{CDHZ}.
+We use Truong's realization of normalized Frobenius colengths by radical extensions in characteristic two \cite[proof of Corollary~8.5]{Truong}.
+A perturbation preserves the length calculation and makes the singularity isolated over any prime field.
+
+\begin{proposition}
+    \label{prop:radical}
+    Let $A = \F_p[x_1, \ldots, x_n]_{(x_1, \ldots, x_n)}$ with maximal ideal $\mm$ and $n \ge 2$.
+    Fix a nonzero polynomial $f \in \mm^2$, let $B = A/(f)$ and write
+    \[
+        h_B(Q) = \len_A(A/(\mm^{[Q]}, f)), \qquad Q = p^r, \quad r \ge 1.
+    \]
+    There is a polynomial $g_Q \equiv f \pmod{\mm^{[Q]}}$ such that
+    \[
+        C_Q = A[z]/(z^Q - g_Q)
+    \]
+    is a geometrically integral normal local ring of dimension $n$ with an isolated singularity at its rational closed point, and
+    \[
+        \hk(C_Q) = \frac{h_B(Q)}{Q^{n - 1}}.
+    \]
+    These values increase weakly to $\hk(B)$ and any equality of consecutive terms forces constancy from then on.
+    The Hilbert--Samuel multiplicity of $C_Q$ is $\min\{Q, \ord_{\mm}(f)\}$.
+\end{proposition}
+
+\begin{proof}
+    Choose an integer $b \ge 1$ with $bQ > \deg f$ and define
+    \[
+        g_Q = f + \sum_{i = 1}^n x_i^{bQ + 1},
+        \qquad
+        \frac{\partial g_Q}{\partial x_i} = \frac{\partial f}{\partial x_i} + x_i^{bQ}.
+    \]
+    The perturbation belongs to $\mm^{[Q]}$.
+    Modulo the partial derivatives, replacing a factor $x_i^{bQ}$ by $-\partial f/\partial x_i$ strictly lowers total degree.
+    The quotient of the polynomial ring by these derivatives is therefore spanned by the finitely many monomials with every exponent below $bQ$.
+    All partials vanish at the origin, so in $A$ they generate an $\mm$-primary ideal.
+
+    The monic equation makes $C_Q$ free of rank $Q$ over $A$, with unique maximal ideal $\mathfrak{n} = (\mm, z)$ and residue field $\F_p$.
+    The Jacobian criterion gives regularity off $\mathfrak{n}$.
+    The equation has order $\min\{Q, \ord_{\mm}(f)\} \ge 2$ at the point, including in the case of equality since $z$ is a new variable.
+    This order equals the Hilbert--Samuel multiplicity since the associated graded ring is cut out by the initial form.
+    Serre's criterion now gives normality, since a hypersurface is Cohen--Macaulay.
+    After any finite extension of constants the ring stays local because the original residue field is $\F_p$.
+    The same Jacobian calculation and normality criterion give a normal local ring again, hence a domain.
+    Passing to the union gives geometric integrality.
+
+    For $P = p^j$ we have $z^{QP} = g_Q^P$ in $C_Q$ and $g_Q^P \equiv f^P \pmod{\mm^{[QP]}}$.
+    Freeness and the equality of residue fields give
+    \[
+        \len_{C_Q}(C_Q/\mathfrak{n}^{[QP]})
+        = Q \len_A(A/(\mm^{[QP]}, f^P))
+        = Q P^n h_B(Q).
+    \]
+    The last equality uses the free basis of $A$ over its $P$th powers given by monomials of individual degrees below $P$.
+    Divide by $(QP)^n$ to obtain the formula.
+    Finally, filtering by powers of $f$ gives
+    \[
+        p^n h_B(Q) = \len_A(A/(\mm^{[pQ]}, f^p)) \le p \, h_B(pQ),
+    \]
+    since each successive quotient is an image of $A/(\mm^{[pQ]}, f)$.
+    This proves monotonicity, and convergence follows from the definition of $\hk(B)$.
+
+    To analyze equality, write $S = A/\mm^{[pQ]}$.
+    The map $S/fS \to f^iS/f^{i + 1}S$ has kernel the image of $(0:_S f^i)$ for $0 \le i < p$.
+    The annihilators are nested.
+    Hence equality holds if and only if $(0:_S f^{p - 1}) \subseteq fS$.
+    Flat base change along the $P$th Frobenius of $A$ preserves the kernel of multiplication by $f^{p - 1}$.
+    Thus equality implies, in $S' = A/\mm^{[PpQ]}$,
+    \[
+        (0:_{S'} f^{p - 1}) \subseteq (0:_{S'} f^{P(p - 1)}) \subseteq f^P S' \subseteq f S'.
+    \]
+    This gives equality at every subsequent step.
+\end{proof}
+
+\begin{theorem}
+    \label{thm:limits}
+    Fix a prime $p$ and an integer $n \ge 4$.
+    Consider the set of rational Hilbert--Kunz multiplicities of $n$-dimensional geometrically integral normal local hypersurfaces over $\F_p$ with an isolated singularity at a rational point.
+    Its limit points include a countably infinite algebraically independent family of Liouville numbers.
+    Each member of this family is approached by a strictly increasing sequence with constant Hilbert--Samuel multiplicity along that sequence.
+\end{theorem}
+
+\begin{proof}
+    Take the local hypersurfaces of Theorem~\ref{thm:image}, write $f$ for each defining polynomial and adjoin $n - 4$ polynomial variables, localizing at the origin.
+    This multiplies the Frobenius colength by $Q^{n - 4}$ and preserves the Hilbert--Kunz multiplicity.
+    Each $f$ has order at least two since a regular point would have Hilbert--Kunz multiplicity one.
+    For each resulting ring $B$, Proposition~\ref{prop:radical} gives a nondecreasing sequence of rational values with irrational limit $\hk(B)$.
+    More precisely, for all $Q > \deg f$ we can use $g_Q = f + \sum_i x_i^{Q + 1}$.
+    The error term in Theorem~\ref{thm:image} gives
+    \[
+        0 < \hk(B) - \hk(C_Q) = O_B(1/Q).
+    \]
+    Strict positivity follows from monotonicity and irrationality of the limit.
+    Proposition~\ref{prop:radical} makes every step strict, since eventual constancy would make the limit rational.
+    Once $Q \ge \ord_{\mm}(f)$ the Hilbert--Samuel multiplicity is constant.
+\end{proof}
+
+\subsection*{Further questions}
+
+The two passages to maximal ideals preserve different properties.
+In Theorem~\ref{thm:normal} the separate monic equations allow us to test regularity in codimension one.
+In Theorem~\ref{thm:image} the four generators give one equation, but the finite extension used to compare lengths gives no such regularity test for the image.
+Can a three-dimensional normal hypersurface at a rational point over $\F_p$ have Liouville Hilbert--Kunz multiplicity at its maximal ideal?
+Can such a point be an isolated singularity?
+The construction of Proposition~\ref{prop:radical} achieves isolatedness at the cost of raising the dimension, and each individual multiplicity it produces is rational.
+
+There is also a question about a fixed ring.
+For the ring $R_0$ in Theorem~\ref{thm:fixed}, let $K$ be the field generated by the multiplicities of all its primary ideals of finite colength.
+By Proposition~\ref{prop:field}, $K$ has transcendence degree $\aleph_0$.
+Its subfield $\Q(\hk(I_m, R_0) : m)$ is purely transcendental, and every irrational element of that subfield is Liouville.
+Does $K$ itself contain an algebraic irrational number?
+
+\clearpage
+\section*{Provenance}
+\phantomsection
+\label{sec:credits}
+OpenAI Codex developed the constructions in this paper for Matthew Toeniskoetter.
+OpenAI Codex (\mbox{GPT-6.3 Astra}) wrote this research draft on 30 December 2026.
+Separate AI agents reviewed the revised manuscript, including the chart changes, the common truncations, the field index and both transfers to maximal ideals.
+No Lean formalization accompanies this paper.
+No human authorship or human verification is claimed.
+
+\begin{thebibliography}{99}
+    \small
+    \raggedright
+    \setlength{\itemsep}{0.25em}
+
+    \bibitem{Barez}
+    S.~Barez,
+    \href{https://hexagonmath.org/2612.08706v1}{Undecidability of equality of Hilbert--Kunz multiplicities},
+    Hexagon 2612.08706v1 (2026).
+
+    \bibitem{BBC}
+    J.~P.~Bell, Y.~Bugeaud and M.~Coons,
+    \href{https://doi.org/10.1112/plms/pdv016}{Diophantine approximation of Mahler numbers},
+    Proc. Lond. Math. Soc. (3) \textbf{110} (2015), 1157--1206.
+
+    \bibitem{BrennerRat}
+    H.~Brenner,
+    \href{https://doi.org/10.1007/s00208-005-0703-x}{The rationality of the Hilbert--Kunz multiplicity in graded dimension two},
+    Math. Ann. \textbf{334} (2006), 91--110.
+
+    \bibitem{Caminata}
+    A.~Caminata,
+    \href{https://arxiv.org/abs/2612.22099}{Irrational Hilbert--Kunz multiplicities from abelian surfaces},
+    arXiv:2612.22099 (2026).
+
+    \bibitem{CZ}
+    A.~Caminata and F.~Zerman,
+    \href{https://arxiv.org/abs/2510.19355}{Hilbert--Kunz series, $F$-signature series, and weak $p$-fractals},
+    arXiv:2510.19355 (2025).
+
+    \bibitem{CDHZ}
+    O.~\c{C}elikba\c{s}, H.~Dao, C.~Huneke and Y.~Zhang,
+    \href{https://doi.org/10.1215/00277630-1543805}{Bounds on the Hilbert--Kunz multiplicity},
+    Nagoya Math. J. \textbf{205} (2012), 149--165.
+
+    \bibitem{DLP}
+    S.~Das, S.~Landsittel and V.~A.~Ph\d{a}m,
+    \href{https://arxiv.org/abs/2607.28205}{Transcendental Hilbert--Kunz multiplicities},
+    arXiv:2607.28205 (2026).
+
+    \bibitem{MonskyHK}
+    P.~Monsky,
+    \href{https://doi.org/10.1007/BF01457082}{The Hilbert--Kunz function},
+    Math. Ann. \textbf{263} (1983), 43--49.
+
+    \bibitem{Periods}
+    OpenAI Codex,
+    \href{https://github.com/mtoenisk/math-drafts/tree/34c5cf7592710e5d2d6355e76172bd6243264ad8/2026-12/threefold-periods}{Transcendental Hilbert--Kunz multiplicities in dimension three},
+    research draft prepared for Matthew Toeniskoetter, v1.0 (2026).
+
+    \bibitem{RB4}
+    requirebuzz,
+    \href{https://hexagonmath.org/2612.11628v1}{Transcendental Hilbert--Kunz multiplicities in dimension four over every prime field},
+    Hexagon 2612.11628v1 (2026).
+
+    \bibitem{Stacks}
+    The Stacks Project Authors,
+    \href{https://stacks.math.columbia.edu/tag/031S}{The Stacks Project, tag 031S, Serre's criterion for normality}.
+
+    \bibitem{Trivedi}
+    V.~Trivedi,
+    \href{https://doi.org/10.1016/j.jalgebra.2004.10.016}{Semistability and Hilbert--Kunz multiplicities for curves},
+    J. Algebra \textbf{284} (2005), 627--644.
+
+    \bibitem{Truong}
+    H.~L.~Truong,
+    \href{https://arxiv.org/abs/2611.30790}{Monsky's nodal cubic and the arithmetic of Frobenius invariants},
+    arXiv:2611.30790 (2026).
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1960 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={Transcendental Hilbert-Kunz multiplicities in dimension three},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft in commutative algebra},
+    pdfkeywords={Hilbert-Kunz multiplicity, Frobenius, Jordan blocks, elliptic periods, complete intersections},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\kk}{\overline{\Q}}
+\newcommand{\mm}{\mathfrak{m}}
+\newcommand{\hk}{e_{\mathrm{HK}}}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+\DeclareMathOperator{\len}{length}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Lie}{Lie}
+\DeclareMathOperator{\coker}{coker}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Hilbert--Kunz multiplicities in dimension three}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries Transcendental Hilbert--Kunz multiplicities\\in dimension three}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 30 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    For every prime $p$ we construct three-dimensional normal local complete intersections whose maximal ideals have transcendental Hilbert--Kunz multiplicity.
+    We also give three-dimensional hypersurface examples, which are nonnormal.
+    The constructions work over the algebraic closure of a rational function field in one variable over $\F_p$.
+    We compute a full Frobenius colength by pairing the Jordan blocks of a binary form with the splitting degrees of a bundle on the projective line modified at six points.
+    Two recurring branches in the block lengths encode a walk with alternating horizontal and vertical steps.
+    The returns contribute a complete elliptic integral divided by $\pi$, with a strictly positive rational coefficient.
+    The examples give linearly independent values across characteristics.
+    We construct flat families with transcendental geometric generic value in which every closed value is rational and strictly larger.
+    \par\smallskip
+    \noindent\emph{Keywords.} Hilbert--Kunz multiplicity, Frobenius, Jordan blocks, splitting gap, elliptic periods, complete intersections.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:main}{Transcendence for maximal ideals in dimension three}
+\guideentry{thm:independence}{Independence across primes and lengths}
+\guideentry{thm:variation}{Rational values at all closed parameters}
+\guideentry{sec:pairing}{From a four-variable quotient to six points on a line}
+\guideentry{thm:blocks}{Two recurring branches of Jordan block lengths}
+\guideentry{prop:core}{Prescribing four actions with one word}
+\guideentry{lem:collision}{How a return changes the splitting gap}
+\guideentry{thm:value}{The complete multiplicity formula}
+\guideentry{thm:normal}{An explicit normal complete intersection}
+\guideentry{thm:closed}{Rational series and the size of a specialization jump}
+\guideentry{thm:hypersurface}{Maximal ideals on a family of hypersurfaces}
+\guideentry{app:periods}{Independence of the elliptic periods}
+\guideentry{app:length}{A common progression of lengths for all primes}
+\guideentry{sec:credits}{Provenance and references}
+\endgroup
+\clearpage
+
+\section{Transcendence at a three-dimensional point}
+\label{sec:intro}
+
+The numbers in this paper come from the power series
+\begin{equation}
+    \label{eq:return}
+    R(z) = \sum_{j \ge 0}\binom{2j}{j}^{\!2} z^{2j},
+    \qquad |z| < 1/4 .
+\end{equation}
+To see why the square occurs, take a walk on the integer lattice, choosing either sign at each step and alternating the two axes.
+A return requires an even number of steps on each axis, so its length is $4j$.
+The positive steps can be chosen in $\binom{2j}{j}$ ways on each axis.
+We encode each step in a modification of a rank-two bundle on the projective line.
+The first coincidence in a prescribed sequence of pairs detects whether the walk has returned.
+For a word of length $r$ the gap between the two normalized splitting degrees scales by $p^{-Lr}$, and the word has weight $p^{-Lr}$, for a fixed integer $L$.
+The colength involves the square of the gap, giving the factor $p^{-3Lr}$.
+This gives $R(p^{-6L})$.
+
+For a Noetherian local ring $(A, \mm)$ of dimension $d$ and characteristic $p > 0$, let $I$ be an $\mm$-primary ideal.
+Write $q = p^e$ and $I^{[q]} = (a^q : a \in I)$.
+Following Monsky \cite{MonskyHK}, we write the \emph{Hilbert--Kunz multiplicity} as
+\[
+    \hk(I, A) = \lim_{e \to \infty} \frac{\len_A(A/I^{[q]})}{q^d},
+    \qquad \hk(A) = \hk(\mm, A).
+\]
+Our length formulas give the relevant limits directly.
+For a positively graded algebra over a field with degree-zero part that field, we take multiplicities at the homogeneous maximal ideal, the \emph{vertex}.
+For ideals primary to the vertex the lengths are vector space dimensions.
+
+\begin{theorem}
+    \label{thm:main}
+    Let $p$ be a prime and let $k = \overline{\F_p(\xi)}$ with $\xi$ transcendental.
+    Each of the following classes contains three-dimensional local domains essentially of finite type over $k$, with residue field $k$, having transcendental Hilbert--Kunz multiplicity at the maximal ideal.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item Normal local complete intersections.
+        \item Local rings at the vertices of positively graded hypersurface domains.
+    \end{enumerate}
+    In each case we obtain values
+    \begin{equation}
+        \label{eq:shape}
+        a_{p, L} + b_{p, L} R(p^{-6L}),
+        \qquad a_{p, L}, b_{p, L} \in \Q, \qquad b_{p, L} > 0 ,
+    \end{equation}
+    with computable coefficients, for every sufficiently large $L$ in the progression
+    $L \equiv 1281 \pmod{1708}$.
+    The hypersurfaces in \textup{(ii)} are nonnormal.
+\end{theorem}
+
+These two transfers preserve the dimension for different reasons.
+For (i) we build a normal finite cover, then use four monic equations of degrees that are powers of $p$.
+For (ii) we take the subalgebra generated by four forms.
+The subalgebra has one defining equation, and its field index can be calculated even in characteristics two and three.
+We first compute the Hilbert--Kunz multiplicity of the ideal generated by the four forms on the original hypersurface.
+
+\begin{theorem}
+    \label{thm:independence}
+    For any set of distinct admissible pairs $(p, L)$, choose one of the two values in Theorem~\ref{thm:main} for each pair.
+    These values are linearly independent over $\kk$ modulo
+    \[
+        \pi^{-1}\operatorname{span}_{\kk}
+        \big(\{1\} \cup \{z \in \C : \exp(z) \in \kk^\times \}\big).
+    \]
+\end{theorem}
+
+In particular one obtains infinitely many independent values at each prime.
+The integer $L$ controls the length of the word used to construct the exponents.
+The exponents in the equations and the ground fields vary with $p$.
+
+\begin{theorem}
+    \label{thm:variation}
+    For every prime $p$, each of the two classes in Theorem~\ref{thm:main} occurs in a flat family over the affine line over a finite field $k_0$ of characteristic $p$.
+    Each family has a section.
+    In every geometric fiber the local ring at the section belongs to the indicated class.
+    The maximal-ideal multiplicity $e_\eta$ at the geometric generic point is transcendental.
+    At every closed parameter $v$ the value $e_v$ is rational, and for constants $C > 0$ and $0 < \rho < 1$ independent of $v$,
+    \[
+        0 < e_v - e_\eta \le C \rho^{[\kappa(v):k_0]} .
+    \]
+    In case \textup{(i)} the Hilbert--Kunz series at each closed parameter is rational as well.
+\end{theorem}
+
+Here the series at a local ring $(R, \mm)$ means
+$\sum_{e \ge 0}\len_R(R/\mm^{[p^e]}) z^e$.
+Theorem~\ref{thm:variation} implies that the multiplicity function has infinite image and is not constructible.
+The examples also give a pencil of primary ideals with the same phenomenon on a fixed normal complete intersection.
+
+\subsection*{The dimension and the arithmetic}
+In graded dimension two, Brenner \cite[Corollary~3.7]{BrennerRat} proved rationality for homogeneous primary ideals in finitely generated graded domains over algebraically closed fields.
+See also Trivedi \cite[Theorem~4.12 and Corollary~4.15]{Trivedi} for curves.
+In dimension one rationality follows by passing to the finite normalization and using orders in discrete valuation rings.
+Thus dimension three is minimal for transcendence in this graded setting.
+Brenner \cite[Theorem~7.5]{BrennerIrr} obtained irrational multiplicities of finite-length modules on three-dimensional quartic hypersurfaces.
+Caminata \cite[Theorem~B and Remark~6.5]{Caminata} gave explicit quadratic irrationalities in dimension three and a construction using a finite hypersurface subring.
+
+Monsky \cite[Theorem~2.2]{Monsky} related $R(2^{-8})$ to Hilbert--Kunz multiplicities conditionally on his nodal cubic conjecture.
+His transcendence result for $R(z)$ at rational $0 < z < 1/4$ is unconditional \cite[Corollary~2.6]{Monsky}.
+Truong \cite[Theorems~A and F]{Truong} proved the conjectured recursion and gave an explicit seven-dimensional hypersurface over $\F_2$ with transcendental Hilbert--Kunz multiplicity.
+
+Das, Landsittel and Ph\d{a}m \cite[p.~19, after Lemma~4.3, and Theorem~5.11]{DLP} use a fourfold over an Enriques surface to obtain a homogeneous primary ideal with transcendental multiplicity in dimension five over uncountable algebraically closed fields of odd characteristic.
+The prime-field examples of requirebuzz include a five-dimensional standard graded construction \cite[Theorem~1]{RB5} and four-dimensional local examples with logarithmic values \cite[Theorem~1]{RB4}.
+For related transfers by perturbed monic equations see \cite[Lemma~2]{RB4} and \cite[\S 10, proof of Theorem~2]{Barez}.
+Our examples use a transcendental parameter.
+The specialization formulas of Monsky for plane quartics, recorded in \cite[Theorems~5.8--5.9]{Trivedi}, already exhibit jumps decaying exponentially with field degree.
+Here closed values and the generic value also differ in their algebraicity.
+
+\subsection*{How the walk enters the colength}
+The starting ring has one equation $P(U, V)^2 = F(X, Y)$.
+In a quotient by four powers we can decompose the second pair of variables into Jordan strings for multiplication by $F$.
+A string of length $m$ asks us to impose $P^{2m}$ on the first pair of variables.
+This gives two separate tasks.
+We must determine how frequently each length occurs and how much it contributes.
+
+The length distribution in Section~\ref{sec:blocks} is indexed by all finite words on two letters.
+At the end of each word we have an interval with a continuous part and two endpoint masses.
+On the other side of the equation, the six linear factors of $P$ give six points of $\PP^1$ with marked lines in a rank-two bundle.
+We choose the exponents of these factors so that the digits of the six orders implement the walk.
+The empty word has its own stopping rule.
+For a nonempty word we test two pairs in order.
+The first pair coincides precisely on a return, and otherwise the second pair coincides.
+The earlier coincidence gives a strictly larger contribution to the squared gap.
+
+The block distribution and the return calculation meet in Theorem~\ref{thm:value}.
+Their compatibility is important.
+A transcendental contribution from selected degrees alone would leave open cancellation by the other degrees.
+Here the sum over finite words exhausts the limiting colength.
+Sections~\ref{sec:normal}--\ref{sec:hypersurface} pass to maximal ideals and treat specialization.
+Appendix~\ref{app:periods} proves Theorem~\ref{thm:independence}, and Appendix~\ref{app:length} makes the choice of length uniform in the prime.
+
+\section{Pairing two binary forms}
+\label{sec:pairing}
+
+\subsection{The ring and the pencil}
+
+Fix a prime $p$.
+We will choose the points and their multiplicities in Sections~\ref{sec:moves} and~\ref{sec:returns}.
+We first give the calculation that specifies what these choices must accomplish.
+Let
+\[
+    m = 20, \qquad n = 61, \qquad \ell = 7, \qquad
+    M = mn\ell = 8540, \qquad k_0 = \F_{p^M}.
+\]
+Let $k$ be an algebraically closed extension of $k_0$.
+For a generic parameter we take $k = \overline{k_0(\xi)}$, with $\xi$ an indeterminate.
+Choose a positive integer $L$ with $n\ell \mid L$ and $L \equiv 1 \pmod{4}$.
+These two conditions give the progression in Theorem~\ref{thm:main}.
+Define
+\begin{equation}
+    \label{eq:parameters}
+    \begin{aligned}
+        D &= p^2, & K &= 2D, & b &= p^L, \\
+        \alpha &= b - 1, & \beta &= K\alpha - 2b + D, & E &= K/b.
+    \end{aligned}
+\end{equation}
+We require $b > K$ and will take $L$ sufficiently large.
+The parameters in~\eqref{eq:parameters} remain fixed while $q = p^e$ and $Q = bq$ tend to infinity.
+
+Write $S = k[U, V]$.
+On $\PP^1_k$ in the coordinate $U/V$ take six distinct \emph{sources} $z_i$ and six \emph{targets} $w_i$ in the order
+\begin{equation}
+    \label{eq:six}
+    (z_i) = (\infty, 0, 1, A_4, A_5, A_6), \qquad
+    (w_i) = (\infty, 0, 1, \theta, c_5, c_6).
+\end{equation}
+Here the $A_i$ lie in $k_0$, $c_5, c_6 \in k_0 \setminus \{0, 1\}$, and $\theta \in k$ varies.
+The target $w$ specifies the line spanned by $(w, 1)$, with $(1, 0)$ used at infinity.
+Let $\ell_1 = V$ and $\ell_i = U - z_i V$ for $2 \le i \le 6$.
+For positive integers $\lambda_i$ assume
+\begin{equation}
+    \label{eq:small}
+    \Lambda = \sum_{i = 1}^{6}\lambda_i, \qquad
+    K\Lambda < b, \qquad 2 \mid \Lambda, \qquad p \nmid \lambda_1 .
+\end{equation}
+Write
+\[
+    P = \prod_{i = 1}^{6}\ell_i^{\lambda_i}, \qquad
+    F = Y^\alpha(X^\alpha + Y^\alpha), \qquad
+    A = S[X, Y]/(P^2 - F).
+\]
+Give $U, V$ weight $\alpha$ and $X, Y$ weight $\Lambda$.
+
+The following choice of sextics serves both maximal-ideal constructions.
+Let $g_\theta$ be monic of degree six with
+\[
+    g_\theta(z_i) = -w_i \quad (2 \le i \le 6),
+    \qquad g_\theta'(0) = \mu ,
+\]
+where $\mu \in k_0^\times$ is independent of $\theta$.
+There is a unique such polynomial, since the difference of two solutions would have degree at most five and at least six zeros counted with multiplicity.
+Changing $\mu$ by one adds $H(T)/H'(0)$, where $H(T) = \prod_{i = 2}^{6}(T - z_i)$.
+Since $H'(1) \ne 0$, we can and do choose $\mu$ so that $g_0'(1) \ne 0$.
+The coefficients depend affinely on $\theta$.
+Set
+\[
+    G_\theta = V^6g_\theta(U/V), \qquad u = \theta^b, \qquad
+    J_u = (V^{6b}, G_\theta^b, X^b, Y^\beta)A .
+\]
+The forms $V^6, G_\theta$ are coprime.
+At $z_i$ the value row has kernel the target line of slope $w_i$.
+The extra derivative conditions enter only in Section~\ref{sec:hypersurface}.
+Since $b$ is a power of $p$, only one generator of $J_u$ varies, affinely in $u$.
+
+\subsection{Counting strings}
+
+\begin{lemma}
+    \label{lem:pair}
+    Let $T_1, T_2$ be nilpotent operators on finite-dimensional $k$-spaces $M_1, M_2$.
+    Write $H_i(j) = \dim_k M_i/T_i^j M_i$ for $j \ge 0$ and $\partial H_i(j) = H_i(j) - H_i(j - 1)$ for $j \ge 1$.
+    If $\mathcal{L}(T_2)$ is the multiset of Jordan block lengths, then
+    \[
+        \dim_k\coker(T_1 \otimes 1 - 1 \otimes T_2)
+        =\sum_{s \in \mathcal{L}(T_2)} H_1(s)
+        =\sum_{j \ge 1}\partial H_1(j)\partial H_2(j).
+    \]
+\end{lemma}
+
+\begin{proof}
+    On a block $k[t]/(t^s)$ in the second factor, the relation identifies $t$ with $T_1$.
+    The quotient is $M_1/T_1^sM_1$.
+    A pair of blocks of lengths $a, s$ thus contributes $\min(a, s)$.
+    Counting the integers $1 \le j \le \min(a, s)$ instead gives the last equality, since $\partial H_i(j)$ counts blocks of length at least $j$.
+\end{proof}
+
+\subsection{Orders along lines}
+
+We describe the first factor of this pairing using vector bundles on $\PP^1$.
+Recall why a rank-two bundle on the projective line splits over the ground field.
+There is a line subbundle of maximal degree $u'$, since clearing poles of a rational vector gives a line after saturation, and embedding in a sum of positive twists bounds the degrees above.
+If the quotient has degree $v'$, twist by $-u'-1$.
+Every section of the twisted quotient lifts since $H^1(\OO(-1)) = 0$.
+Maximality forces $v'\le u'$, and then $H^1(\OO(u'-v')) = 0$ splits the extension.
+Call the difference $u'-v'$ the \textbf{gap} and the bundle \textbf{balanced} if it is zero.
+For positive gap there is a unique upper line of degree $u'$.
+
+At each of $s$ distinct rational points mark a line in the fiber.
+A \textbf{digit step} with digits $0 \le a_i < p$ first pulls the bundle back by absolute Frobenius.
+In a local basis $e_i, f_i$ with $e_i$ lifting the marked line and local parameter $t_i$, use the generators
+\[
+    e_i^{[p]}, \qquad t_i^{a_i} f_i^{[p]}
+\]
+of the new bundle at this point, retaining the line of the first generator in the new fiber.
+The brackets denote the pulled-back vectors, hence entrywise powers in a fixed frame.
+There is no modification away from the points.
+
+\begin{lemma}
+    \label{lem:gap}
+    A digit step is independent of the lifts and respects isomorphism up to a common line twist.
+    Starting with a trivial bundle and constant adapted bases, read the orders $0 \le h_i < Q$ in base $p$ from the most significant digit, using $\log_p Q$ digits at each point.
+    The result has the same description with generators $e_i^{[Q]}, t_i^{h_i}f_i^{[Q]}$.
+
+    More generally, pull back a marked split bundle by a power of Frobenius of degree $T$ on the line and impose orders $0 \le r_i < T$.
+    Fix a summand of largest degree, let $I$ be the set of points where it agrees with the marking, and let $g$ be the original gap.
+    If
+    \[
+        T g + \sum_{i \in I}r_i - \sum_{i \notin I}r_i > 0 ,
+    \]
+    this number is the new gap and the upper line matches the new markings exactly on $I$.
+\end{lemma}
+
+\begin{proof}
+    In a change of adapted basis the lower left entry vanishes at the point.
+    Its order after pullback and division is at least $p - a_i > 0$.
+    The determinant stays a unit, and twisting shifts both degrees equally.
+    Iteration in the original bases updates an order $h$ by $h \mapsto ph + a_i$.
+
+    Intersect the pulled-back summand with the modified bundle.
+    At a match its transverse coefficient has order at least $T$, so the line survives and is still marked.
+    At a mismatch that coefficient is a unit before modification.
+    The intersection costs $r_i$ in degree and has a nonzero transverse component in the new fiber.
+    It is saturated since its quotient embeds in the former quotient line.
+    The total degree falls by $\sum_i r_i$.
+    The difference between the intersection degree and the quotient degree is therefore the displayed expression.
+    When positive it gives the splitting gap by the same extension argument as above.
+\end{proof}
+
+\begin{lemma}
+    \label{lem:length}
+    For three nonzero homogeneous binary forms of degrees $d_i$ with no common projective zero, let $g$ be the gap of the kernel of their row $\bigoplus_i\OO(-d_i) \to \OO$.
+    The colength $H$ of their ideal satisfies
+    \[
+        4H = 2\sum_{i < j}d_i d_j - \sum_i d_i^2 + g^2 .
+    \]
+\end{lemma}
+
+\begin{proof}
+    Write the kernel as $\OO(-v_1) \oplus \OO(-v_2)$.
+    Its determinant gives $v_1 + v_2 = \sum_i d_i$.
+    Taking sections in every twist gives exactly the graded syzygies, so the Hilbert series of the quotient is
+    \[
+        \frac{1 - \sum_i z^{d_i} + z^{v_1} + z^{v_2}}{(1 - z)^2}.
+    \]
+    Its value at one is half the second derivative of the numerator there.
+    Substitute $(v_1 - v_2)^2 = g^2$ to obtain the formula, also when one form is constant.
+\end{proof}
+
+\subsection{The response to a block}
+
+Start with the marks~\eqref{eq:six} on $\OO^2$ and let $\Delta_\theta(j/Q)$ be the gap after reading the six orders $\lambda_i j$, divided by $Q$, for integers $0 \le j \le EQ$.
+These orders are less than $Q$ by~\eqref{eq:small}.
+Appending zero digits amounts to Frobenius pullback, which scales the two degrees and the denominator equally.
+Increasing one order by one places the new bundle between the old one and its twist down by a point.
+Its larger splitting degree falls by zero or one, while its total degree falls by one.
+Thus the gap changes by one in absolute value.
+The common refinements of the grids give a unique $\Lambda$-Lipschitz extension $\Delta_\theta$ to $[0, E]$.
+
+\begin{proposition}
+    \label{prop:pairing}
+    The ring $A$ is a three-dimensional domain and $J_u$ is primary to the vertex.
+    Let $\mathcal{L}_q(F)$ count the Jordan block lengths of $F$ on $k[X, Y]/(X^{bq}, Y^{\beta q})$ with multiplicity.
+    Then
+    \begin{equation}
+        \label{eq:finite}
+        q^{-3}\dim_k A/J_u^{[q]}
+        = \frac{b^3}{Q}\sum_{s \in \mathcal{L}_q(F)}\Phi_\theta(2s/Q),
+        \qquad
+        \Phi_\theta(t) = 6\Lambda t - \frac{\Lambda^2t^2}{4}
+                    +\frac{\Delta_\theta(t)^2}{4}.
+    \end{equation}
+\end{proposition}
+
+\begin{proof}
+    The defining polynomial is coprime to $Y$.
+    Inverting $Y$ and writing $r = X/Y$, $v = 1/Y$ gives the equation
+    $P^2 v^{2\alpha} - (r^\alpha + 1) = 0$ with $v$ invertible.
+    As a polynomial in $v$ it is primitive over $S[r]$ and Eisenstein at $r - \zeta$ for any root $\zeta$ of $r^\alpha + 1$, since $p \nmid \alpha$.
+    This proves the domain assertion.
+    The dimension is three, and primariness follows from coprimality of the sextics.
+
+    Write $C_Q = S/(V^{6Q}, G_\theta^Q)$.
+    For $0 \le j \le EQ$ project the syzygy bundle of $(V^{6Q}, G_\theta^Q, P^j)$ to its first two entries.
+    The third entry exists uniquely when the combination of the first two forms vanishes along the divisor of $P^j$.
+    At $z_i$ use the $Q$th power of a local frame for the sextics.
+    The row then agrees with its value modulo the $Q$th power of the parameter.
+    Thus vanishing to order $\lambda_i j < Q$ imposes precisely that order in the direction transverse to the powered line.
+    The projected bundle is our modification twisted by $-6Q$, of gap $Q\Delta_\theta(j/Q)$.
+    By Lemma~\ref{lem:length},
+    \[
+        \dim_k C_Q/P^jC_Q = Q^2\Phi_\theta(j/Q).
+    \]
+
+    Since $Dq$ is a power of $p$, $\alpha D \ge b$ and $2\alpha D \ge \beta$, the operator $F^{Dq}$ vanishes on the indicated box.
+    Hence each $s$ satisfies $2s/Q \le E$.
+    Apply Lemma~\ref{lem:pair} to $P^2$ on $C_Q$ and $F$ on the box.
+    The cokernel is precisely $A/J_u^{[q]}$ and a block of length $s$ contributes the formula with $j = 2s$.
+    Now $Q^2/q^3 = b^3/Q$.
+\end{proof}
+
+\section{The distribution of Jordan blocks}
+\label{sec:blocks}
+
+We compute the limiting sum over the blocks of $F$ in Proposition~\ref{prop:pairing}.
+The calculation has two recurring branches.
+At each step a whole interval of block lengths also occurs, with extra multiplicity at both ends.
+
+Write
+\[
+    h = \frac{1}{b}, \qquad
+    a = \frac{1}{\alpha}, \qquad
+    d = \frac{2b - D}{b\alpha}, \qquad
+    I = [d - h, h].
+\]
+Thus $h < a < d < 2h$.
+For $i \in \{1, 3\}$ define
+\[
+    c_i = \frac{i - D/b}{2}, \qquad
+    \phi_i(x) = \frac{c_i + x}{b}, \qquad
+    t(x) = E - 2x.
+\]
+The maps $\phi_i$ preserve $[0, 2h]$, and $t$ maps it into $[0, E]$.
+For a word $w = i_1 \cdots i_r$ write $\phi_w = \phi_{i_1} \circ \cdots \circ \phi_{i_r}$, with the identity for the empty word.
+For $f$ continuous on $I$ define
+\[
+    \mathcal{B}(f) = 2\int_I f(x)\,dx + (d - a)\bigl(f(d - h) + f(h)\bigr).
+\]
+For $f$ continuous on $[0, 2h]$ define
+\[
+    \mathcal{S}(f) = \sum_{w \in \{1, 3\}^*} b^{-|w|}\mathcal{B}(f \circ \phi_w).
+\]
+The series converges absolutely since the total weight at length $r$ is $(2/b)^r$.
+
+\begin{theorem}
+    \label{thm:blocks}
+    Let $\mathcal{L}_q(F)$ be the multiset of Jordan block lengths of multiplication by $F$ on $k[X, Y]/(X^Q, Y^{\beta q})$.
+    For every continuous $g$ on $[0, E]$ we have
+    \[
+        \lim_{e \to \infty} \frac{1}{Q}
+        \sum_{j \in \mathcal{L}_q(F)} g(2j/Q)
+        = \alpha^2 \mathcal{S}(g \circ t).
+    \]
+    The intervals $\phi_w(I)$ are pairwise disjoint.
+    In $\mathcal{S}$ each carries density $2$ in its interior and mass $(d - a)b^{-|w|}$ at each endpoint.
+    Together they carry all the mass.
+
+    We have $\mathcal{S}(f) \in \Q$ for every $f \in \Q[x]$.
+    In particular $\mathcal{S}(1) = 2a$ and $\mathcal{S}(x) = ad$.
+    For $z(x) = x - d/2$ and $\rho = h - d/2$ we have
+    \[
+        \mathcal{S}(z^2) = \frac{\mathcal{B}(z^2) + a/b^3}{1 - 2/b^3},
+        \qquad
+        \mathcal{B}(z^2) = \frac{4\rho^3}{3} + 2(d - a)\rho^2.
+    \]
+\end{theorem}
+
+\begin{proof}
+    \emph{A finite calculation.}
+    Write $\mathcal{L}(N, R)$ for the multiset of block lengths of multiplication by $T = y(x + y)$ on
+    \[
+        V_{N, R} = k[x, y]/(x^N, y^R).
+    \]
+    The ring $k[x, y]/(x^N)$ is free of rank $2N$ over $k[T]$ by the monic relation $y^2 + xy = T$.
+    Multiplication by $y^R$ on this free module has cokernel $V_{N, R}$, killed by $T^R$.
+    Thus its Smith factors are powers of $T$, and their positive exponents give precisely $\mathcal{L}(N, R)$.
+    When $R > N$ all $2N$ exponents are positive since $y^R = (-x)^{R - 1}y = 0$ modulo $T$.
+    Each is less than $R$ since $T^{R - 1} = x^{R - 1}y^{R - 1} = 0$ in $V_{N, R}$.
+
+    Suppose $N = H + r$ and $R = H + s$, where $H$ is a power of $p$ and $0 < r < s < H$.
+    Write
+    \[
+        B_{N, R}(j) = \dim_k V_{N, R}/T^j V_{N, R}
+        = \sum_{\nu \in \mathcal{L}(N, R)} \min(j, \nu).
+    \]
+    For $0 \le j \le R$, counting the $Nj$ monomials of $y$-degree below $j$ and cancelling $y^j$ in the rest gives
+    \[
+        B_{N, R}(j) = Nj + \dim_k k[x, y]/(x^N, y^{R - j}, (x + y)^j).
+    \]
+    For $1 \le j \le H$ we have $x^H = -y^H$ modulo $(x + y)^j$.
+    If $j \le s$, the ideal of the two remaining powers in this quotient is $x^H(x^r, y^{s - j})$.
+    The quotient by $(x + y)^j$ is free of rank $j$ over $k[x]$, so the factor $x^H$ adds $Hj$ to the colength.
+    If $s \le j \le H$, the relation $y^{R - j} = 0$ already forces $x^H = 0$, leaving colength $j(R - j)$ by freeness over $k[y]$.
+    Applying the same cancellation formula to $V_{r, s}$ gives
+    \[
+        B_{N, R}(j) =
+        \begin{cases}
+            2Hj + B_{r, s}(j) & 0 \le j \le s, \\
+            j(N + R - j) & s \le j \le H.
+        \end{cases}
+    \]
+    In $V_{N, R}$ we have $T^H = x^H y^H$ since $R < 2H$.
+    Multiplication by this monomial identifies $V_{r, s}$ with the image of $T^H$, so
+    \[
+        B_{N, R}(H + j) = B_{N, R}(H) + B_{r, s}(j)
+        \qquad (j \ge 0).
+    \]
+
+    The forward difference at $j$ counts the blocks of length greater than $j$.
+    Since the $2r$ lengths in $\mathcal{L}(r, s)$ are all below $s$, the counts at $s - 1, s, H - 1, H$ are respectively
+    \[
+        2H, \qquad 2H + r - s - 1, \qquad r + s + 1, \qquad 2r.
+    \]
+    Taking successive drops, we obtain $s - r + 1$ blocks of each length $s$ and $H$, and two of each intermediate length.
+    Below $s$ the lengths are exactly $\mathcal{L}(r, s)$.
+    Above $H$ they are another copy of $\mathcal{L}(r, s)$ translated by $H$.
+
+    \emph{Descent with bounded errors.}
+    Take any integral sides $N = aQ + O(1)$ and $R = dQ + O(1)$.
+    Set
+    \[
+        H = Q/b, \qquad C = \frac{b - D}{2}\frac{H}{b}, \qquad
+        r = N - H, \qquad s = R - H, \qquad v = s - 2C.
+    \]
+    The identities $(b - 1)a = 1$ and $(b - 1)d = 2 - D/b$ give
+    \[
+        r - aH = N - aQ, \qquad v - dH = R - dQ.
+    \]
+    Thus the two errors persist unchanged under the passage to $(r, v)$ at scale $H$.
+    Fix the number of steps and take $e$ sufficiently large.
+    At each step $H/b$ is still a power of $p$ and we have $0 < r < v < s < H$, with $r < pH/b$.
+    Indeed $r/H$, $v/H$ and $s/H$ tend to $a$, $d$ and $bd - 1$, respectively, and $a < d < bd - 1 < 1$ with $a < ph$.
+    Also $2p$ divides $b - D$, including when $p = 2$ since then $4$ divides $b - 4$.
+    Hence $C$ is a multiple of the power $pH/b$ of $p$, so $T^C = y^{2C}$ modulo $x^r$.
+    Multiplication by $y^s$ on $k[x, y]/(x^r)$ is therefore $T^C$ times multiplication by $y^v$.
+    As $v > r$, all Smith exponents for the latter are positive, and $\mathcal{L}(r, s)$ is $\mathcal{L}(r, v)$ translated by $C$.
+
+    For $f$ continuous on $[0, 2h]$ define
+    \[
+        \mathcal{S}_{Q, N, R}(f) = \frac{1}{Q}\sum_{\nu \in \mathcal{L}(N, R)} f(\nu/Q).
+    \]
+    All the arguments lie in the indicated interval for large $e$ since $R < 2hQ$.
+    The two translations from $\mathcal{L}(r, v)$ are $C = Hc_1$ and $H + C = Hc_3$.
+    Thus the finite calculation gives
+    \[
+        \begin{aligned}
+            \mathcal{S}_{Q, N, R}(f)
+            &= \frac{2}{Q}\sum_{s < j < H} f(j/Q)
+            + \frac{s - r + 1}{Q}\bigl(f(s/Q) + f(h)\bigr) \\
+            &\quad + \frac{1}{b}\sum_{i \in \{1, 3\}}
+            \mathcal{S}_{H, r, v}(f \circ \phi_i).
+        \end{aligned}
+    \]
+    The first line tends to $\mathcal{B}(f)$ by Riemann summation since $s/Q \to d - h$ and $(s - r + 1)/Q \to d - a$.
+    After $j$ steps the unexpanded terms have absolute sum at most
+    \[
+        (2a + o(1))(2/b)^j \lVert f \rVert_\infty
+    \]
+    for fixed $j$, by the block count at scale $Q/b^j$.
+    Letting $e \to \infty$ for the finitely many expanded terms and then $j \to \infty$ proves
+    $\mathcal{S}_{Q, N, R}(f) \to \mathcal{S}(f)$.
+
+    \emph{Intervals and moments.}
+    Since $D \ge 4$ and $b > 2D$,
+    \[
+        \phi_1([0, 2h]) \subseteq (0, h/2], \qquad
+        I \subseteq (h/2, h], \qquad
+        \phi_3([0, 2h]) \subseteq (h, 3h/2].
+    \]
+    Removing the longest common prefix therefore separates any two words, even when one ends at that prefix.
+    In the summand for $w$, the derivative of $\phi_w$ cancels the weight $b^{-|w|}$ in the density, while each endpoint retains that weight.
+    The tail bound shows that these contributions exhaust the limit.
+
+    Counting the $2N$ blocks and summing their lengths to $NR$ gives $\mathcal{S}(1) = 2a$ and $\mathcal{S}(x) = ad$.
+    Grouping nonempty words by their first letter gives
+    \[
+        \mathcal{S}(f) = \mathcal{B}(f)
+        + \frac{1}{b}\sum_{i \in \{1, 3\}} \mathcal{S}(f \circ \phi_i).
+    \]
+    For $f(x) = x^j$, the coefficient of $\mathcal{S}(x^j)$ on the right is $2/b^{j + 1} < 1$.
+    The endpoints, weights and affine maps are rational, so induction gives rationality of every moment.
+    The interval $I$ has center $d/2$ and radius $\rho$, giving the asserted $\mathcal{B}(z^2)$ by integration.
+    Since $z \circ \phi_i = (z + (i - 2)/2)/b$, the recursion gives
+    \[
+        \mathcal{S}(z^2) = \mathcal{B}(z^2) + b^{-3}\bigl(2\mathcal{S}(z^2) + a\bigr).
+    \]
+
+    \emph{Reflection.}
+    Group the monomials in $k[X, Y]/(X^Q, Y^{\beta q})$ by both exponents modulo $\alpha$.
+    After factoring out the residue monomial, each of the $\alpha^2$ summands is a copy of $V_{N, R^\#}$ with $x = X^\alpha$, $y = Y^\alpha$, and $F$ acts as $T$.
+    Its sides are floors or ceilings of $Q/\alpha$ and $\beta q/\alpha$, respectively.
+    Hence
+    \[
+        N = aQ + O(1), \qquad R = 2Dq - R^\# = dQ + O(1).
+    \]
+    We have $N \le Dq$ and $R^\# \le 2Dq$ for every $q$.
+    Thus $T^{Dq} = y^{2Dq}$ modulo $x^N$ and vanishes on $V_{N, R^\#}$, so $2j/Q \in [0, E]$ for every block of $F$.
+
+    The matrices for multiplication by $y^R$ and $y^{R^\#}$ on $k[x, y]/(x^N)$ over $k[T]$ multiply to $T^{Dq}$ times the identity.
+    Use Smith bases for the first map, interchanging source and target bases for the second.
+    Each diagonal entry $T^\nu$ of the first matrix then corresponds to $T^{Dq - \nu}$ on the second diagonal.
+    Both $R$ and $R^\#$ exceed $N$ for large $e$, so the block lengths correspond with multiplicity.
+    The reflected argument $2(Dq - \nu)/Q$ equals $t(\nu/Q)$.
+    Applying the limit for $\mathcal{S}_{Q, N, R}$ to $g \circ t$ and summing the $\alpha^2$ contributions proves the theorem.
+\end{proof}
+
+For later use we record how the maps encode the first and subsequent digits.
+Write $y(x) = D/b - 2x$ on $[0, 2h]$ and $\varepsilon(x) = 2 - 2bx$ on $I$.
+Direct substitution gives
+\[
+    \begin{aligned}
+        b\,t(\phi_i(x)) &= K - i + y(x), &
+        b\,y(\phi_i(x)) &= D - i + y(x) && (x \in [0, 2h]), \\
+        b\,t(x) &= K - 2 + \varepsilon(x), &
+        b\,y(x) &= D - 2 + \varepsilon(x) && (x \in I).
+    \end{aligned}
+\]
+We have $(D - 4)/b \le y(x) \le D/b$ throughout $[0, 2h]$, and $0 \le \varepsilon(x) \le 2(D - 2)/\alpha < E$ on $I$.
+Thus all tails lie in $[0, E]$, including those at the two endpoints.
+
+\section{Four readings of one word}
+\label{sec:moves}
+
+We now construct the part of a digit block that moves the fifth target.
+The same digits will be multiplied by each of four integers.
+We first separate these four actions by translations over finite fields.
+Two inversions then convert the translations into multiplication by a rational function of the fourth target.
+
+\subsection{Segments}
+
+Recall that $m = 20$, $n = 61$, $\ell = 7$, $M = mn\ell$ and $k_0 = \F_{p^M}$.
+For now we only require that the six sources be distinct and defined over $k_0$.
+Write $\sigma$ for the $p$-power automorphism of $k$, extended to rational functions by acting on coefficients.
+For a balanced bundle we remove the common twist and view the marked lines as targets in $\PP^1$ up to a common projectivity.
+In \textbf{chart $ij\nu$} we normalize the sources and targets separately so that those with labels $i, j, \nu$ are $\infty, 0, 1$ in that order.
+This requires the three targets to be distinct.
+At position $e$ we \textbf{remove Frobenius} by applying $\sigma^{-e}$ to the targets.
+We may do this before or after normalization, since the coordinate of a point relative to an ordered triple is rational over $\F_p$ in all four points.
+The sources stay fixed.
+
+Write $W = p^M - 1$.
+A \textbf{segment} $[ij, h]$, with $0 \le h \le W$, consists of the base-$p$ digits of the integer $h$ on marks $i, j$, padded on the left to width $2M$, and zeros on the other marks.
+We concatenate segments to form a word and read from the most significant end.
+A \textbf{reading} $c$, where $1 \le c \le K$, multiplies the integer on each mark by $c$.
+Since $KW < p^{2M}$, this replaces $h$ by $ch$ within each segment without a carry across any boundary.
+In particular this convention allows an initial string of $M$ zeros on all marks.
+
+\begin{lemma}
+    \label{lem:segment}
+    Suppose that at entry to $[ij, h]$ in reading $c$ the bundle is balanced and chart $ij\nu$ is defined.
+    Both properties persist at every digit.
+    If the segment ends at position $e$, a target $w$ at normalized source $v$ off the three anchors changes, with Frobenius removed at both ends, by
+    \[
+        w \longmapsto \sigma^{-e}(v^{-ch})w.
+    \]
+    In particular the multiplier is $v^{-ch}$ if $M \mid e$, and is one for $h = W$ at every end position.
+\end{lemma}
+
+\begin{proof}
+    Let $s$ denote the normalized source coordinate.
+    For one common digit $a$, Lemma~\ref{lem:gap} gives, up to the common twist, the bundle on the left in the isomorphism
+    \[
+        \OO(-a[0]) \oplus \OO(-a[\infty])
+        \xrightarrow{\ (u_1, u_2) \mapsto (u_1, s^a u_2)\ }
+        \OO(-a[0])^{\oplus 2}.
+    \]
+    Indeed $\operatorname{div}(s) = [0] - [\infty]$.
+    The three marked lines remain at $\infty, 0, 1$, and a raw slope $w$ at $v$ becomes $v^{-a} w^p$.
+    Over the whole segment the raw slope thus becomes $v^{-ch} w^{p^{2M}}$.
+    Applying $\sigma^{-e}$ gives the formula, since the entry position was $e - 2M$.
+    Finally $v \in k_0^*$.
+\end{proof}
+
+In what follows we start the word at a position divisible by $M$ and use targets with Frobenius removed.
+The position may be counted afresh from the start of a block if we use the raw targets there as input.
+All segment ends in the word are then multiples of $M$.
+In a fixed chart we can realize any integer power of a segment action by reducing the corresponding multiple of $h$ modulo $W$.
+
+\subsection{Choosing the sources}
+
+Write $\mathcal{D} = \{K - 1, K - 3, D - 1, D - 3\}$ for the four readings.
+For $j \in \{m, n, \ell\}$ define
+\[
+    R_j = \frac{p^j - 1}{p - 1},
+    \qquad h_j = p^{M/j} - 1.
+\]
+We use the six sources $\infty, 0, 1, A_4, A_5, A_6$.
+
+\begin{lemma}
+    \label{lem:sources}
+    We can choose $A_4, A_5, A_6$ generating the multiplicative groups of the fields of orders $p^m, p^n, p^\ell$, respectively, such that for every $c \in \mathcal{D}$,
+    \[
+        (1 - A_4)^c \notin \F_p,
+        \qquad
+        (1 - A_5/A_4)^c, \ (1 - A_4/A_5)^c \notin \F_{p^m}.
+    \]
+    The elements
+    \[
+        r_m = A_4^{-h_m}, \qquad r_n = A_5^{-h_n}, \qquad r_\ell = A_6^{-h_\ell}
+    \]
+    have orders $R_m, R_n, R_\ell$, respectively, with $R_n > R_\ell > K^2$.
+    For $j = m, n$ the four elements $r_j^c$, $c \in \mathcal{D}$, have degree $j$ over $\F_p$ and pairwise distinct minimal polynomials.
+    The same holds for their reciprocals.
+\end{lemma}
+
+\begin{proof}
+    A multiplicative generator has the full field degree, so the three generators are distinct and avoid $0, 1$.
+    For $A_4$ the condition excludes at most $4Kp$ candidates, since each equation $(1 - A_4)^c = t$ with $t \in \F_p$ has at most $c$ roots.
+    After choosing $A_4$, the two fractional linear functions of $A_5$ likewise exclude at most $8Kp^m$ candidates.
+    For any positive integer $v$ the prime-power formula gives $\varphi(v)^2 \ge v/2$, since only the factor $2$ to the first power incurs a loss.
+    Thus there are more than $p^{j/2}/2$ generators in degree $j = m, n$.
+    These bounds exceed $8p^3$ and $16p^{22}$, respectively, even at $p = 2$.
+    We may take any generator for $A_6$.
+
+    Coprimality of $j$ and $M/j$ gives $\gcd(p^j - 1, h_j) = p - 1$, proving the order assertions since $R_n > R_\ell > p^6 \ge K^2$.
+    For $j = m, n$ we have
+    \[
+        R_j > p^{j - 1} > Kp^{j/2}.
+    \]
+    Thus $r_j^c$ has order at least $R_j/K > p^{j/2}$ and cannot lie in a proper subfield.
+    Conjugacy in two readings would give $cp^a \equiv c' \pmod{R_j}$ with $0 \le a \le j/2$, after interchanging the readings if necessary.
+    Both sides are below $R_j$, hence $cp^a = c'$.
+    At two all readings are odd, and at odd primes $K - 1 < 3(D - 3)$.
+    Thus $c = c'$ in either case.
+    The reciprocal assertion follows since inversion commutes with Frobenius.
+\end{proof}
+
+\subsection{The common word}
+
+Fix the generators in Lemma~\ref{lem:sources}.
+Choose $\eta \in \F_{p^4} \setminus \F_{p^2}$ and define
+\[
+    f(T) = \left(\frac{T + \eta}{T + \eta^{p^2}}\right)^2,
+    \qquad g = f^\sigma.
+\]
+We have $f^{\sigma^2} = f^{-1}$.
+The four conjugates of $\eta$ are distinct, so $f$ and $g$ have disjoint sets of zeros and poles.
+In particular $f^i g^j$ is constant for integers $i, j$ only if $i = j = 0$, also in characteristic two.
+
+\begin{proposition}
+    \label{prop:core}
+    There is one word, called the \textbf{core}, using only pairs among the first four marks and containing each such pair with positive value.
+    Suppose that in reading $c \in \mathcal{D}$ we enter at a multiple of $M$ with a balanced bundle and targets in chart $123$ of the form
+    \[
+        \infty, \ 0, \ 1, \ x, \ y, \ z,
+        \qquad x \in k \setminus k_0, \quad y, z \in \PP^1(k).
+    \]
+    The inputs may vary with the reading.
+    Throughout the core the bundle stays balanced and the first four targets stay distinct.
+    With Frobenius removed at both ends the last three targets become
+    \[
+        (x, f(x)^{a_c} y, z), \qquad
+        a_{K - i} = a_{D - i} = 2 - i \quad (i = 1, 3).
+    \]
+\end{proposition}
+
+\begin{proof}
+    We use the following three choices of coordinate $w$ for a target that we wish to move, with corresponding source coordinate $v$.
+    In each row a segment on the first two anchors, with the indicated value, acts on $w$ by multiplication by $r^c$.
+    \[
+        \begin{array}{c|c|c|c|c}
+            \text{chart} & w & v & \text{value} & r \\ \hline
+            123 & x & A_4 & h_m & r_m \\
+            124 & y/x & A_5/A_4 & h_n & r_n \\
+            214 & x/y & A_4/A_5 & h_n & r_n^{-1}
+        \end{array}
+    \]
+    Indeed in chart $124$ the coordinates of targets $3, 5, 6$ are $1/x, y/x, z/x$, and chart $214$ takes their reciprocals.
+    Also $A_4^{h_n} = 1$.
+    In the first row both other sources off the anchors lie in $\F_{p^{n\ell}}$.
+    In the last two rows both lie in $\F_{p^{m\ell}}$.
+    Thus both other targets are fixed at the end of the segment in each row, by Lemma~\ref{lem:segment}.
+
+    We may also use $1 - w$ and $1 - v$ by interchanging the last two anchors in the row.
+    The two other sources still belong to the same subfield.
+    All these segments and their powers preserve the distinctness required at each digit.
+    Indeed the free target among the first four has coordinate $x$ or $1/x$ up to an anchor permutation.
+    Each digit acts on it by Frobenius and a nonzero constant factor, and changes of chart act on this coordinate by projectivities over $\F_p$.
+    It therefore stays outside $\PP^1(k_0)$.
+
+    In each row write $j = m$ or $n$ according to the segment value, and let $s = (1 - v)^{-h_j}$.
+    We have obtained the simultaneous maps
+    \[
+        U_c(w) = r^c w, \qquad V_c(w) = 1 + s^c(w - 1).
+    \]
+    Both multipliers differ from one.
+    For $r^c$ this follows from its degree.
+    For $s^c$ equality to one would place $(1 - v)^c$ in $\F_{p^{M/j}}$.
+    In the first row its intersection with $\F_{p^m}$ is $\F_p$, and in the last two rows its intersection with $\F_{p^{mn}}$ is $\F_{p^m}$.
+    Both possibilities are excluded by Lemma~\ref{lem:sources}.
+
+    Composing right to left, $U_c V_c U_c^{-1} V_c^{-1}$ translates by $u_c = (r^c - 1)(1 - s^c) \ne 0$.
+    Conjugating by powers of $U_c$ and $V_c$ and adding translations realizes the tuples of increments
+    \[
+        \bigl(u_c H(r^c, s^c)\bigr)_{c \in \mathcal{D}},
+        \qquad H \in \F_p[T_1, T_2].
+    \]
+    Indeed conjugation multiplies the increment by the slope, and repetition supplies coefficients in $\F_p$.
+    By the Chinese remainder theorem and Lemma~\ref{lem:sources}, evaluation at the $r^c$ of polynomials in $T_1$ alone gives all tuples in $\prod_{c \in \mathcal{D}} \F_{p^j}$.
+    Taking such polynomials as coefficients of powers of $T_2$ now gives all tuples in $\prod_{c \in \mathcal{D}} \F_{p^j}[s^c]$.
+    Each factor is a finite field containing $u_c$, so multiplication by the tuple of $u_c$ preserves the product.
+    Thus we can translate $x$ independently by any elements of $\F_{p^m}$, and can translate either $y/x$ or $x/y$ simultaneously by any prescribed constants in $\F_{p^n}$.
+
+    In chart $124$ translate $w = y/x$ by $-1$, then translate its reciprocal by $1$, then translate $w$ by $-1$ again.
+    The composite is $w \mapsto -1/w$ as a projectivity, including at $0$ and $\infty$.
+    Returning to chart $123$ gives the simultaneous signed inversion
+    \[
+        J(x, y, z) = (x, -x^2/y, z).
+    \]
+    For $a_c = 1$ take $(v_c, w_c) = (\eta, \eta^{p^2})$, and for $a_c = -1$ reverse this pair.
+    These elements belong to $\F_{p^m}$ since $4 \mid m$.
+    In chronological order translate $x$ by
+    \[
+        w_c, \qquad v_c - w_c, \qquad -v_c,
+    \]
+    applying the same $J$ between consecutive translations.
+    This restores $x$, fixes $z$, and multiplies $y$ by $(x + v_c)^2/(x + w_c)^2 = f(x)^{a_c}$.
+    Finally append $[ij, W]$ for each of the six pairs $1 \le i < j \le 4$.
+    Each time we can choose a third anchor among the first four.
+    The remaining target of the four is again a cross-ratio of the same four points, so the same argument applies during each segment.
+    By Lemma~\ref{lem:segment} each segment acts trivially at its end.
+\end{proof}
+
+The construction uses three translations of the fourth target and six translations in the last two rows of the table.
+We bound the number of segments uniformly in $p$ in Appendix~\ref{app:length}.
+
+\section{Detecting returns and computing the multiplicity}
+\label{sec:returns}
+
+We now specify the six exponents in $P$.
+The digit formulas at the end of Section~\ref{sec:blocks} give four possible instructions to move and two instructions to stop.
+A move must leave the bundle balanced for the next instruction.
+A stop must produce a gap whose size records whether the walk has returned.
+The key is to arrange that, after the first equal pair, the entire remaining calculation uses one known line subbundle.
+
+\subsection{The six integers}
+
+Keep the sources of Lemma~\ref{lem:sources}.
+Define the two stop digits and the last two target slopes by
+\[
+    \tau_0 = K - 2, \qquad \tau_1 = D - 2, \qquad
+    \rho_j = A_j^{-(p^m - 1)}, \qquad
+    c_j = \rho_j^{-\tau_0\tau_1}\quad (j = 5, 6).
+\]
+The orders of $\rho_5, \rho_6$ are $R_n, R_\ell$ by coprimality of the corresponding field degrees with $m$.
+Both orders exceed $K^2$.
+In particular $c_j \ne 0, 1$, and $b$-power fixes $\rho_j$ since $n\ell \mid L$.
+
+Recall $W = p^M - 1$ and the segments $[ij, h]$ of width $2M$.
+For $j = 0, 1$ let
+\[
+    a_j = \tau_{1 - j}(p^m - 1), \qquad a'_j = W - a_j.
+\]
+These values lie strictly between zero and $W$.
+Begin the block with $M$ zero digits at each mark and concatenate the following seven segments, in row order.
+\begin{equation}
+    \label{eq:tests}
+    \begin{array}{c|llll}
+        \text{stage }0 & [12, a_0] & [36, W] & [12, a'_0] & \\
+        \text{stage }1 & [12, a_1] & [35, W] & [36, W] & [12, a'_1]
+    \end{array}
+\end{equation}
+Append the core of Proposition~\ref{prop:core}, then enough zeros to end the length-$L$ block with one further segment $[12, W]$.
+This is possible for all sufficiently large admissible $L$.
+Write $\lambda_i$ for the integer at mark $i$ with this base-$p$ expansion, most significant digit first.
+
+Every mark occurs, $\lambda_1 \equiv - 1 \pmod p$, and $\Lambda$ is even since each segment contributes equally on a pair.
+The initial zeros give $\lambda_i < bp^{-M}$, so $\Lambda E < 6Kp^{-M} < 1$.
+This verifies~\eqref{eq:small}.
+In every reading $1 \le c \le K$, the segment values satisfy $cW < p^{2M}$ and the block values satisfy $c\lambda_i < b$.
+Thus multiplication by any one of these digits preserves all the segment boundaries.
+
+\subsection{The walk}
+
+For a word $w = i_1\cdots i_r$ in $1, 3$, let $M_w$ have base-$b$ digits $K - i_1$ and then $D - i_j$ for $2 \le j \le r$.
+For the empty word let $M_w = 0$.
+For $x \in I$, Section~\ref{sec:blocks} gives
+\begin{equation}
+    \label{eq:digits}
+    t(\phi_w(x)) = b^{-r}\left(M_w + \frac{\tau_j + \varepsilon(x)}{b}\right),
+    \qquad j =
+    \begin{cases}
+        0 & r = 0, \\
+        1 & r > 0 .
+    \end{cases}
+\end{equation}
+Here $0 \le \varepsilon(x) < E$.
+Multiplication by any mask $\lambda_i$ concatenates the prescribed readings of the forward digits and then the stop digit.
+Indeed $\lambda_i\varepsilon(x) < 1$, so the last perturbation cannot change the integer part of $\lambda_i(\tau_j + \varepsilon(x))$.
+
+Start at $(0, 0)$.
+On the letter $1$ take the steps
+\[
+    (1, 0), \quad (0, -1), \quad (-1, 0), \quad (0, 1)
+\]
+periodically in the position of the letter.
+Take the opposite step on $3$.
+At length four the returns are $1111, 1313, 3131, 3333$.
+The word $1133$ ends at $(2, -2)$.
+At $p = 2$ the words $1111$ and $1133$ give the base-$b$ prefixes $7333$ and $7311$, respectively, followed in both cases by the stop digit $2$.
+
+We distinguish three outcomes, denoted by $0$ for the empty word, $R$ for a nonempty return and $N$ for a nonreturn.
+Define $\kappa_\delta$ and the set $J_\delta$ of matching marks by
+\[
+    \begin{array}{c|ccc}
+        \delta&0&R&N\\ \hline
+        \kappa_\delta&5M&11M&13M\\
+        J_\delta&\{3, 5, 6\}&\{3, 5, 6\}&\{3, 6\}
+    \end{array}
+\]
+These positions count digits through the \emph{end} of the first segment selecting equal targets in the stop block.
+For $\kappa = \kappa_\delta$ and $j$ as in~\eqref{eq:digits}, define
+\begin{equation}
+    \label{eq:gamma}
+    \begin{aligned}
+        u_{\delta, i}(x)
+        & = \left\{\frac{p^\kappa\lambda_i\tau_j}{b}\right\}
+          +\frac{p^\kappa\lambda_i\varepsilon(x)}{b}, \\
+        \gamma_\delta(x)
+        &= p^{-\kappa}\left(2\tau_j W
+          +\sum_{i \in J_\delta}u_{\delta, i}(x)
+          -\sum_{i \notin J_\delta}u_{\delta, i}(x)\right).
+    \end{aligned}
+\end{equation}
+Braces denote fractional part.
+
+\begin{lemma}
+    \label{lem:collision}
+    At $\theta = \xi$ the bundle after each forward prefix is balanced.
+    For every $w$ of length $r$ and outcome $\delta$,
+    \[
+        \Delta_\xi(t(\phi_w(x))) = b^{-r}\gamma_\delta(x)
+        \qquad (x \in I).
+    \]
+    The three functions in~\eqref{eq:gamma} are affine with rational coefficients.
+    Throughout the closed interval $I$ we have $\gamma_0 > 0$ and $\gamma_R > \gamma_N > 0$.
+\end{lemma}
+
+\begin{proof}
+    \emph{Forward blocks.}
+    We claim that after $a'$ moves with displacement $(v_1, v_2)$ the bundle is balanced and the targets in chart $123$ are
+    \[
+        (\infty, 0, 1, \xi, c_5 H, c_6)^{[b^{a'}]},
+        \qquad H = f(\xi)^{v_1}g(\xi)^{v_2}.
+    \]
+    This holds at the start.
+    In a reading $c$, after all earlier stages of the block have passed, the offset $[12, a_j]$ in stage $j$ fixes the fourth coordinate up to Frobenius since $A_4^{p^m - 1} = 1$.
+    Removing Frobenius from the start of the entire word gives the last two targets
+    \[
+        \rho_5^{\tau_{1 - j}(c - \tau_j)}H, \qquad
+        \rho_6^{\tau_{1 - j}(c - \tau_j)}.
+    \]
+    Indeed the segment ends at a multiple of $M$ within the block, and $b$-power fixes both $\rho_i$.
+    If $c \ne \tau_j$, both entries are finite and different from one.
+    The nonzero exponent of each constant has absolute value below $K^2$, and $H$ is either one or transcendental over $k_0$.
+    Each test with value $W$ therefore uses a distinct triple with mark 1 as third anchor.
+    By Lemma~\ref{lem:segment} it preserves balance and acts trivially after removal of Frobenius.
+    The last segment of the stage reverses the offset.
+
+    Both stages pass for each $c \in \mathcal{D}$.
+    The core starts at position $15M$ within the block, measured in elapsed digits.
+    By Proposition~\ref{prop:core}, removing Frobenius within the block gives the multiplier $f(\xi^{b^{a'}})^{2 - i}$ at the fifth target for letter $i$.
+    Removing also the preceding $b^{a'}$ power gives
+    $(f^{\sigma^{-a'L}}(\xi))^{2 - i}$.
+    Since $L \equiv 1 \pmod4$ and $f^{\sigma^2} = f^{-1}$, the functions before taking this sign cycle through $f, g^{-1}, f^{-1}, g$.
+    The final neutral segment works in every phase.
+    This proves the claim by induction.
+
+    \emph{Stopping.}
+    For the empty word, reading $\tau_0$ aligns targets 3, 5 and 6 at the first test $36$.
+    For a nonempty word the stop digit $\tau_1$ passes stage zero.
+    In stage one the sixth target becomes one and the fifth becomes $H$, with Frobenius removed.
+    On a return $H = 1$ and $35$ selects equal lines.
+    Otherwise $35$ acts trivially and $36$ selects equal lines.
+    The fourth coordinate at each of these coincidences is transcendental over $k_0$.
+    Thus the marks agreeing with the common direction are exactly $J_\delta$.
+    The selected segment is number 2, 5 or 6 after the initial $M$ zeros, proving the values of $\kappa$.
+
+    Use a basis of the balanced bundle with the common direction first, after removing a twist.
+    Throughout the segment both modified points keep this direction.
+    The degree loss at either point updates by $j \mapsto pj + a$ at a digit $a$.
+    By the end the second summand has lost $\tau_j W$ at each of the two points, and the first has lost nothing.
+    All other flags have just been pulled back.
+    The gap is $2\tau_j W$ and the matches are still $J_\delta$.
+
+    \emph{The remaining orders.}
+    Even without padding the tail of $\lambda_i$ after a segment boundary, measured as a fraction of one unit there, is at most
+    $W\sum_{j'\ge 1}p^{-2Mj'} = 1/(p^M + 1)$.
+    Thus on the entire closed interval $I$ we have
+    \[
+        0 \le u_{\delta, i}(x)
+        < \frac{K}{p^M + 1} + \frac{K p^{12M}}{b} < \frac{1}{12}.
+    \]
+    Here $\lambda_i/b < p^{-M}$, $\kappa \le 13M$, and $L \ge 17M$.
+    The last inequality follows already from $M = 8540$ and $K = 2p^2$.
+
+    First take $t(\phi_w(x)) = j'/Q$ on a Frobenius grid.
+    By refining it we can assume $T = Q/(b^r p^\kappa)$ is an integer.
+    Equation~\eqref{eq:digits} gives
+    \[
+        \lambda_i j'
+        =T\left(p^\kappa\lambda_i M_w +
+              \left\lfloor p^\kappa\lambda_i\tau_j/b\right\rfloor\right)
+             +T u_{\delta, i}(x).
+    \]
+    In particular no further digit changes the prefix, and the residual orders are integers in $[0, T)$.
+    Apply Lemma~\ref{lem:gap} to the upper summand at the end of the equal segment.
+    Its degree difference after the remaining modifications is $T p^\kappa\gamma_\delta(x)$, since the matches are $J_\delta$.
+    This is positive because
+    \[
+        \left|p^\kappa\gamma_\delta(x) - 2\tau_j W\right| < 1/2.
+    \]
+    For $R, N$ the leading terms $2\tau_1 W$ are identical and the powers of $p$ differ by a factor of $p^{2M}$, so $\gamma_R > \gamma_N$.
+    Dividing by $Q$ gives the result on the grid.
+    Since $x \mapsto t(\phi_w(x))$ has nonzero slope $-2b^{-r}$, the preimages of the grids are dense in $I$.
+    Continuity gives the formula everywhere, including both endpoints.
+\end{proof}
+
+\subsection{Evaluation}
+
+Write $e_A(u) = \hk(J_u, A)$ at the vertex.
+Let $\rho = h - d/2$ be as in Theorem~\ref{thm:blocks}, and set
+\begin{equation}
+    \label{eq:constants}
+    \begin{aligned}
+        V_0 &= \frac{4\rho^3}{3} + 2(d - a)\rho^2, \\
+        M_2 &= 2a(E - d)^2 + 4\frac{V_0 + a/b^3}{1 - 2/b^3}, \\
+        C_\delta &= \big(4\rho + 2(d - a)\big)\gamma_\delta(d/2)^2
+                  +V_0(\gamma_\delta')^2
+        \qquad (\delta = 0, R, N).
+    \end{aligned}
+\end{equation}
+
+\begin{theorem}
+    \label{thm:value}
+    The fixed primary ideal $J_{\xi^b}$ in the three-dimensional hypersurface $A$ has transcendental Hilbert--Kunz multiplicity
+    \begin{equation}
+        \label{eq:value}
+        \begin{aligned}
+            e_A(\xi^b)
+            &= 12\Lambda b^2\beta
+            +\frac{b^3\alpha^2}{4}\left(-\Lambda^2M_2 + C_0 + \frac{2C_N}{b^3 - 2}\right)\\
+            &\quad +\frac{b^3\alpha^2}{4}(C_R - C_N)\big(R(b^{-6}) - 1\big).
+        \end{aligned}
+    \end{equation}
+    All constants in~\eqref{eq:constants} are rational and $C_R > C_N > 0$.
+\end{theorem}
+
+\begin{proof}
+    By Proposition~\ref{prop:pairing} and Theorem~\ref{thm:blocks} we have for every $\theta$
+    \[
+        e_A(\theta^b) = b^3\alpha^2\mathcal{S}(\Phi_\theta\circ t).
+    \]
+    The first moment $\mathcal{S}(t) = 2a(E - d)$ gives the term $12\Lambda b^2\beta$, since $E - d = \beta/(b\alpha)$.
+    The centered second moment gives $\mathcal{S}(t^2) = M_2$.
+    By symmetry about $d/2$ and affinity, $\mathcal{B}(\gamma_\delta^2) = C_\delta$.
+    This includes the two endpoint terms in $\mathcal{B}$.
+    The inequalities follow from Lemma~\ref{lem:collision}.
+
+    At $\theta = \xi$, each word of length $r$ contributes $b^{-3r} C_\delta$ to $\mathcal{S}((\Delta_\xi\circ t)^2)$ by Lemma~\ref{lem:collision}.
+    The weight supplies one power of $b^{-r}$ and the square of the gap supplies two.
+    Count the empty word separately.
+    For each $r > 0$ count all $2^r$ words with $C_N$, then replace $C_N$ by $C_R$ for returns.
+    Both $\lceil r/2\rceil$ and $\lfloor r/2\rfloor$ must be even at a return.
+    At $r = 4j$ each axis needs exactly $j$ positive steps among $2j$, independently.
+    Thus
+    \[
+        \begin{aligned}
+            \mathcal{S}((\Delta_\xi\circ t)^2)
+            &= C_0 + C_N\sum_{r \ge 1}(2/b^3)^r
+            +(C_R - C_N)\sum_{j \ge 1}\binom{2j}{j}^{\!2}b^{-12j}\\
+            &= C_0 + \frac{2C_N}{b^3 - 2} + (C_R - C_N)\big(R(b^{-6}) - 1\big).
+        \end{aligned}
+    \]
+    This is the whole sum by Theorem~\ref{thm:blocks}.
+    Substitution proves~\eqref{eq:value}.
+    Since $0 < b^{-6} < 1/4$ is rational, \cite[Corollary~2.6]{Monsky} gives transcendence.
+    Appendix~\ref{app:periods} supplies an independent proof together with the linear independence assertion.
+\end{proof}
+
+\section{A normal complete intersection and its maximal ideal}
+\label{sec:normal}
+
+We first pass to a fixed normal threefold, multiplying $e_A(u)$ by the degree of the cover.
+We then realize the resulting values at the maximal ideals of a pointed family.
+The second cover has degree $h^3$ to compensate for replacing $q$ by $hq$ in dimension three.
+
+In this section we use new meanings for $d$ and $h$.
+Write $c = \gcd(2, p)$, $d = 2/c$ and $h = cb^3$.
+Define
+\[
+    S' = S[U_1, \ldots, U_6]/(U_i^\alpha - \ell_i)_{i = 1}^6,
+    \qquad T = \prod_{i = 1}^6 U_i^{\lambda_i},
+\]
+\[
+    B = S'[x, y, Z]/(yZ - T^d, \ x^\alpha - Z^\alpha + y^\alpha).
+\]
+We map $A$ to $B$ by $X = x^c$, $Y = y^c$.
+Indeed, $c$ is a power of $p$, so
+\[
+    y^{c\alpha}(x^{c\alpha} + y^{c\alpha})
+    = (yZ)^{c\alpha} = T^{2\alpha} = P^2.
+\]
+Let $\mm$ denote the vertex of $B$ and write $e_B(u) = \hk(J_u B_{\mm}, B_{\mm})$.
+
+Choose distinct $\delta_1, \ldots, \delta_4 \in k_0$ and write
+\[
+    (a_1, a_2, a_3, a_4) = (b, b, cb, 1),
+    \qquad (g_1, g_2, g_3, g_4) = (V^6, G_\theta, x, y^{c\beta}).
+\]
+Over the $k_0$-model of $B$ with parameter $\theta$, adjoin $W_1, \ldots, W_4$ with equations
+\begin{equation}
+    \label{eq:four-monics}
+    W_i^{h/a_i} + (U - \delta_i V)^h W_i = g_i + V^{h + 1}
+    \qquad (1 \le i \le 4).
+\end{equation}
+The origins give a section over the affine $\theta$-line.
+For a geometric parameter $\theta$ with algebraically closed field $k$, let $(R_\theta, \mathfrak{n})$ be the local ring of the fiber at this section and write $u = \theta^b$.
+
+\begin{theorem}
+    \label{thm:normal}
+    The ring $B$ is a three-dimensional normal complete intersection domain, finite of rank $c\alpha^6$ over $A$, with only the vertex over the vertex.
+    The pointed family \eqref{eq:four-monics} is flat over the affine line over $k_0$.
+    In every geometric fiber, $R_\theta$ is a normal local complete intersection domain of dimension three, free of rank $h^3$ over $B_{\mm}$.
+    For every $q = p^e$ we have
+    \[
+        \mathfrak{n}^{[h]} = J_u R_\theta,
+        \qquad
+        \len_{R_\theta}(R_\theta/\mathfrak{n}^{[hq]})
+        = h^3 \dim_k(B/J_u^{[q]} B).
+    \]
+    In particular,
+    \[
+        \hk(\mathfrak{n}, R_\theta) = e_B(u) = c\alpha^6 e_A(u).
+    \]
+\end{theorem}
+
+\begin{proof}
+    \emph{The first cover.}
+    The six monic equations make $S'$ a complete intersection surface free of rank $\alpha^6$ over $S$.
+    The next relation $yZ - T^d$ is a nonzerodivisor by its leading term in $y, Z$, and the last equation is monic in $x$.
+    Thus $B$ is a complete intersection of pure dimension three.
+    We check regularity in codimension one by the Jacobian criterion.
+    Since complete intersections satisfy $(S_2)$, this will give normality by Serre's criterion \cite[Lemma~10.157.4]{Stacks}.
+
+    Over $U = V = 0$ all roots vanish, leaving $yZ = 0$ and the monic in $x$, a locus of dimension one.
+    Away from it, at most one $U_i$ vanishes because the $\ell_i$ are pairwise nonproportional.
+    Each nonvanishing root gives a Jacobian pivot since $p \nmid \alpha$, and any remaining row has nonzero differential in $U, V$.
+    Thus the root surface is smooth there.
+    We may also discard $y = Z = 0$, which forces $x = T = 0$ and is finite over the plane curve $P = 0$.
+
+    If $x \ne 0$, the last two rows now have pivots in one of $y, Z$ and in $x$.
+    If $x = 0$, then $Z^\alpha = y^\alpha \ne 0$.
+    The determinant of these rows in $y, Z$ is $-2\alpha y^\alpha$, which suffices for odd $p$.
+    In characteristic two we have $d = 1$, so the rows are independent wherever $\mathrm{d}T$ is nonzero on the root surface.
+    Off the six lines the root map is étale and
+    \[
+        \mathrm{d}P = \alpha T^{\alpha - 1}\,\mathrm{d}T.
+    \]
+    In coordinates with first coordinate $\ell_1$, the first partial derivative of $P$ has order exactly $\lambda_1 - 1$ along $\ell_1 = 0$ since $p \nmid \lambda_1$.
+    The zeros of $\mathrm{d}T$ lie over the union of the six lines with the zero set of this derivative, so they form a set of dimension at most one.
+    The locus $x = 0$ is finite over that surface by $y^{2\alpha} = T^{d\alpha}$ and $Z^\alpha = y^\alpha$.
+    This completes the regularity check.
+
+    Give $U, V$ weight $\alpha$, the $U_i$ weight one and $x, y, Z$ weight $\Lambda/c$, an integer since $\Lambda$ is even.
+    This positive grading has degree-zero part $k$.
+    For any idempotent $e$, one of $e, 1 - e$ has zero constant term and must vanish by comparison of lowest degrees with its square.
+    As the irreducible components of a normal Noetherian scheme are disjoint, $B$ is a domain.
+
+    All the added variables are integral over $A$ and vanish over its vertex, using $Z^\alpha = x^\alpha + y^\alpha$ for $Z$.
+    Since $A$ is a domain by Proposition~\ref{prop:pairing} and both rings have dimension three, this finite map is injective.
+    Over $S[Y^{\pm 1}]$ the ring $A[Y^{-1}]$ is free of rank $\alpha$ by the equation in $X$.
+    In $B[y^{-1}]$ we eliminate $Z = T^d/y$.
+    The six root equations, $y^c = Y$ and the monic in $x$ give rank $c\alpha^7$ over the same Laurent ring.
+    The ratio gives the stated rank.
+
+    \emph{The pointed family.}
+    Each $h/a_i$ is a nontrivial power of $p$.
+    The four monics give a free extension of rank $h^4/\prod_i a_i = h^3$, hence flatness over $k_0[\theta]$.
+    In any geometric fiber the algebra over $B_{\mm}$ is a complete intersection, and its reduction modulo $\mm$ is
+    \[
+        k[W_1, \ldots, W_4]/(W_i^{h/a_i})_{i = 1}^4.
+    \]
+    Thus it is already local, equal to $R_\theta$, with maximal ideal $\mathfrak{n} = (\mm, W_1, \ldots, W_4)$ and residue field $k$.
+
+    To prove normality, consider a prime $\mathfrak{p}$ of $B$ of height at most one contained in $\mm$.
+    The derivatives of the four monics in their respective variables are $(U - \delta_i V)^h$.
+    At most one vanishes modulo $\mathfrak{p}$, since the locus $U = V = 0$ has dimension one.
+    If $U - \delta_i V \in \mathfrak{p}$ then $V \notin \mathfrak{p}$ and $\mathfrak{p}$ is minimal over this nonzero homogeneous form.
+    Hence $\mathfrak{p}$ is homogeneous.
+    Indeed, its homogeneous elements generate a prime ideal, as is seen by testing products of homogeneous elements, and this ideal still contains the form.
+
+    The Euler derivation on $B/\mathfrak{p}$ multiplies each homogeneous element by its degree and extends to $\Frac(B/\mathfrak{p})$.
+    The degrees of the $g_i$ are $6\alpha, 6\alpha, \Lambda/c, \beta\Lambda$, all less than $\alpha(h + 1)$ since
+    \[
+        \beta\Lambda < K\alpha\Lambda < b\alpha.
+    \]
+    The derivation therefore sends $g_i + V^{h + 1}$ to an element with nonzero term $\alpha(h + 1)V^{h + 1}$ of highest degree, since $p \nmid \alpha(h + 1)$.
+    In particular $g_i + V^{h + 1}$ is not a $p$th power in this field.
+
+    In the fiber over $\mathfrak{p}$, adjoin the root with vanishing derivative first if there is one.
+    It gives a field, since $W^{p^s} - a$ is irreducible over a field of characteristic $p$ whenever $a$ is not a $p$th power.
+    Indeed, for a root $\omega$, a proper monic factor of positive degree would be $(W^{p^r} - \omega^{p^r})^v$ with $r < s$ and $p \nmid v$.
+    Its second highest term would give $\omega^{p^r}$ in the field, a contradiction.
+    All remaining monics are separable, so the fiber is a product of fields.
+
+    Heights agree under our finite free extension by going down and incomparability.
+    At any prime of $R_\theta$ of height at most one the localized fiber is therefore a field, so the maximal ideal of the localization is generated by that of the regular base localization.
+    This proves regularity there.
+    Serre's criterion now gives normality, and locality gives a domain.
+
+    \emph{Frobenius powers and lengths.}
+    The coprime sextics $V^6, G_\theta$ form a regular sequence with quotient Hilbert series $(1 + t + \cdots + t^5)^2$.
+    Thus every $\ell_i^{11}$ belongs to their ideal, and
+    \[
+        U_i^{11b\alpha} = \ell_i^{11b} \in J_u B,
+        \qquad
+        Z^{cb\alpha} = x^{cb\alpha} + y^{cb\alpha} \in J_u B,
+    \]
+    where $cb$ is a power of $p$ and $\beta < K\alpha < b\alpha$.
+    Since $b \ge 16$, we have $h \ge \max(11b\alpha, cb\alpha)$.
+    The $U_i$ together with $x, y, Z$ generate $\mm$, so $\mm^{[h]} \subseteq J_u B$.
+    Raising \eqref{eq:four-monics} to the power $a_i$ gives
+    \[
+        W_i^h \equiv g_i^{a_i} \pmod{\mm^{[h]}R_\theta}.
+    \]
+    As the $g_i^{a_i}$ generate $J_u B$, we obtain $\mathfrak{n}^{[h]} = J_u R_\theta$.
+    Applying the $q$th Frobenius power and using freeness gives the asserted length formula, since $B/J_u^{[q]}B$ is supported at the vertex and the residue fields agree.
+
+    Finally let $r = c\alpha^6$.
+    At the vertices, a choice of generic basis and clearing denominators give injections $A^r \to B$ and $B \to A^r$ with torsion cokernels of dimension at most two.
+    Modulo $J_u^{[q]}$ either cokernel has length $O(q^2)$ by Hilbert--Samuel growth.
+    Indeed $J_u$ contains a power of the vertex ideal, and $J_u^{4(q - 1) + 1} \subseteq J_u^{[q]}$ by the four generators.
+    Right exactness in both directions gives
+    \[
+        \dim_k(B/J_u^{[q]}B)
+        = r \dim_k(A/J_u^{[q]}) + O(q^2).
+    \]
+    Dividing the length formula by $(hq)^3$ and passing to the limit proves both multiplicity identities.
+\end{proof}
+
+For a closed parameter the same transfer applies to Hilbert--Kunz series.
+Writing $h = p^s$, we have
+\[
+    \sum_{e \ge 0} \len_{R_\theta}(R_\theta/\mathfrak{n}^{[p^e]}) z^e
+    = H_\theta(z) + h^3 z^s \sum_{e \ge 0} \dim_k(B/J_u^{[p^e]}B) z^e,
+\]
+where $H_\theta$ records the first $s$ terms.
+Thus rationality for $B$ implies rationality at the maximal ideal of the fiber.
+
+\section{Arithmetic of the closed fibers}
+\label{sec:arithmetic}
+
+At an algebraic parameter we can compute both sides of the Jordan pairing over a finite field.
+This gives a rational generating function for the lengths.
+The degree of the parameter then controls how long the walk agrees with the generic walk.
+
+\begin{theorem}
+    \label{thm:closed}
+    Let $u = \theta^b$ be algebraic over $\F_p$ and write $d_u = [k_0(u) : k_0]$.
+    Set $r_u = d_u$ if $d_u \ge 2$ and $r_u = 0$ otherwise.
+    For $R = A, B$ the series
+    \[
+        \sum_{e \ge 0} \dim_k(R/J_u^{[p^e]}R)\,z^e
+    \]
+    belongs to $\Q(z)$, as does the maximal-ideal Hilbert--Kunz series at the section of Theorem~\ref{thm:normal} over $\theta$.
+    All three multiplicities are rational, and
+    \[
+        0 < e_A(u) - e_A(\xi^b)
+        \le 2D^2 b\alpha\Lambda^2 \left(\frac{2}{b^3}\right)^{r_u}.
+    \]
+    The corresponding differences for $B$ and for the section are $c\alpha^6$ times this difference.
+    Each of the three multiplicity functions has infinite image and is nonconstructible.
+\end{theorem}
+
+\begin{proof}
+    \emph{Two binary colengths.}
+    We use the notation of Section~\ref{sec:normal}.
+    Write $C_Q = S/(V^{6Q}, G_\theta^Q)$.
+    For each row of the following table the quotient by $J_u^{[q]}$ is the cokernel of $R_1 \otimes 1 - 1 \otimes R_2$ on $M_1 \otimes_k M_2$, with the indicated multiplication operators.
+    \[
+        \begin{array}{c|cc|cc}
+            & M_1 & R_1 & M_2 & R_2 \\ \hline
+            A & C_Q & P^2 & k[X, Y]/(X^Q, Y^{\beta q}) & F \\
+            B & C_Q \otimes_S S' & T^{2/c}
+              & k[x, y, Z]/(x^{cQ}, y^{c\beta q}, Z^\alpha - x^\alpha - y^\alpha)
+              & yZ
+        \end{array}
+    \]
+    Take $(n_0, \epsilon) = (1, 1)$ for $A$ and $(n_0, \epsilon) = (\alpha, c)$ for $B$.
+    In the second row $(yZ)^{\alpha c} = F$ under $X = x^c$, $Y = y^c$.
+    Thus $R_2^{n_0\epsilon Dq} = 0$ in either row since $F^{Dq} = 0$ in the first box.
+    Write $L_i(j) = \dim_k(M_i/R_i^j M_i)$ and $\partial L_i(j) = L_i(j) - L_i(j - 1)$.
+    By Lemma~\ref{lem:pair} the required dimension is
+    \begin{equation}
+        \label{eq:closed-pair}
+        \sum_{j = 1}^{n_0\epsilon Dq} \partial L_1(j)\,\partial L_2(j).
+    \end{equation}
+
+    We evaluate both functions for $0 \le j \le n_0\epsilon Dq$.
+    For $L_1(j)$ we sum
+    \[
+        \dim_k\left(C_Q\Big/\Big(\prod_{i = 1}^{6}\ell_i^{h_i}\Big)C_Q\right),
+        \qquad
+        h_i = \left\lfloor\frac{v_i + 2j\lambda_i/\epsilon}{n_0}\right\rfloor
+    \]
+    over $0 \le v_i < n_0$.
+    Indeed, in the second row the free basis of root monomials has its residues permuted by multiplication by $T^{2j/c}$, with the displayed multiplier on each component.
+    In both rows $h_i \le 2Dq\lambda_i < Q$.
+    As in Proposition~\ref{prop:pairing}, the gap for the triple of degrees $(6Q, 6Q, \sum_i h_i)$ is the gap of the six marked lines with orders $h_i$ after $e + L$ digits.
+    Only the bound $h_i < Q$ is needed to replace the powered row locally by its value.
+
+    For the first row write $x = X$, $y = Y$.
+    Let
+    \[
+        N_x = \epsilon Q, \qquad N_y = \epsilon\beta q, \qquad
+        H = \alpha j/n_0, \qquad k_a = \left\lfloor\frac{a + j}{n_0}\right\rfloor .
+    \]
+    For $L_2(j)$ we sum the colength of $y^H(x^\alpha + y^\alpha)^{k_a}$ in the $(N_x, N_y)$ box over $0 \le a < n_0$.
+    In the second row this follows by reducing $Z^{a + j}$ in the free basis of powers of $Z$.
+    We have $H \le N_y$ since $\beta - \alpha D = (D - 2)b$.
+    Counting the monomials of $y$-degree below $H$, cancelling $y^H$ and grouping the remaining exponents modulo $\alpha$ gives
+    \[
+        L_2(j) = n_0 N_x H +
+        \sum_{a = 0}^{n_0 - 1}\ \sum_{0 \le v, w < \alpha}
+        \dim_k\frac{k[s, t]}{(s^{m_v}, t^{\nu_w}, (s + t)^{k_a})},
+    \]
+    where $s = x^\alpha$, $t = y^\alpha$ and
+    \[
+        m_v = \left\lceil\frac{N_x - v}{\alpha}\right\rceil, \qquad
+        \nu_w = \left\lceil\frac{N_y - H - w}{\alpha}\right\rceil .
+    \]
+    The three exponents are in $[0, Q)$ since $\epsilon D < b$, $\epsilon b/\alpha \le b - 1$ and
+    \[
+        \frac{\epsilon\beta}{\alpha}
+           = 2\epsilon D - \frac{\epsilon(2b - D)}{\alpha} < b - 1
+    \]
+    by $2\epsilon D \le b$.
+    Mapping a syzygy $(a_1, a_2, a_3)$ to $(s^{m_v}a_1, t^{\nu_w}a_2)$ identifies the syzygy bundle with the modification of $\OO^2$ imposing the respective orders on the rows $(1, 0), (0, 1), (1, 1)$ at the zeros of $s, t, s + t$.
+    The third entry is recovered by dividing the negative sum by $(s + t)^{k_a}$.
+    Thus the same digit rule computes this gap on three marks.
+
+    \emph{Summing the digits.}
+    We work over a finite field containing $k_0$ and $\theta$, since extending scalars preserves all the dimensions.
+    For either set of $s_0$ marks we start with its marked $\OO^2$ and keep a finite state and one integer register for the gap $g$.
+    When $g < s_0$, the state is the marked bundle up to common twist.
+    There are finitely many possibilities since the underlying bundle splits and each marked fiber has finitely many rational lines.
+    By Lemma~\ref{lem:gap} the state determines the next marked bundle up to twist given the digits.
+    When $g \ge s_0$, we retain only the set $I_0$ of marked lines agreeing with the upper summand.
+    The same lemma preserves this set and gives, for digits $a_i$,
+    \[
+        g' = pg + \sum_{i \in I_0}a_i - \sum_{i \notin I_0}a_i
+            \ge ps_0 - s_0(p - 1) = s_0 .
+    \]
+    In both cases the register update is affine for each state and letter.
+
+    Expand the product in \eqref{eq:closed-pair} using the preceding sums.
+    For each choice of residues encode $j$ and the required orders $h_i, m_v, \nu_w, k_a$ by their bounded quotients upon division by $Q$ and their remaining $e + L$ base-$p$ digits, read simultaneously from the most significant end.
+    Only $j$ can have nonzero quotient.
+    The range of $j$ and all floors and ceilings, including those at $j - 1$, are expressed by inequalities
+    \[
+        A_0 Q + \sum_i A_i n_i \le C
+    \]
+    in these encoded integers $n_i$, with fixed integral coefficients after clearing denominators.
+    Each test has finitely many states.
+    Start at $A_0 + \sum_i A_i\lfloor n_i/Q\rfloor$ and update $v$ to $pv + \sum_i A_i a_i$ on digits $a_i$.
+    Once $|v| > |C| + \sum_i |A_i|$, its sign decides the test permanently, since the increment has absolute value at most $(p - 1)\sum_i |A_i|$.
+    Otherwise retain the exact value and compare with $C$ at the end.
+    Thus for each admissible $j$ there is exactly one accepted encoding for the orders in that summand.
+
+    The scale $Q$ and the integers $n_i$ also have affine updates, starting at one and at the respective quotients.
+    By Lemma~\ref{lem:length} each colength is quadratic in the degrees and gap, including when an exponent is zero.
+    Hence each summand is a polynomial of degree at most four in all the registers.
+    For every combined state keep a vector of the sums of all monomials through degree four over paths reaching that state, including the constant monomial.
+    Substitution by affine updates acts linearly on these vectors.
+    Summing the matrices over simultaneous digit choices and applying the final polynomials in the accepting states gives a finite sum of expressions $v M_0^{e + L} w$ with rational entries independent of $e$.
+    This proves rationality of the series by the matrix geometric sum.
+    The transfer at the end of Section~\ref{sec:normal} now gives rationality at the section.
+
+    For any of these series $G(z)$ the multiplicity equals
+    \[
+        \lim_{z \uparrow 1}(1 - z)G(z/p^3).
+    \]
+    Indeed, the normalized lengths converge, and the contribution of any fixed initial segment tends to zero while the error from the tail is bounded by the supremum of its errors.
+    The finite limit of this rational function is rational by cancellation at one.
+
+    \emph{The jump and its size.}
+    The length for $A$ can only increase under specialization.
+    Indeed the coprime forms $V^{6Q}, G_\theta^Q$ have quotient of top degree $12Q - 2$ by the complete intersection Hilbert series.
+    We can therefore impose these two forms and $P^2 - F$ in the fixed space
+    \[
+        k[U, V, X, Y]/\big((U, V)^{12Q - 1}, X^Q, Y^{\beta q}\big).
+    \]
+    The matrix of their multiples has entries in $k_0[u]$ since $G_\theta$ is affine in $\theta$ and $Q = bq$.
+    Its rank cannot increase from the generic point.
+    Passing to the limit gives $e_A(u) \ge e_A(\xi^b)$, with strict inequality by rationality and Theorem~\ref{thm:value}.
+
+    By Proposition~\ref{prop:pairing} and Theorem~\ref{thm:blocks},
+    \[
+        e_A(u) - e_A(\xi^b)
+           = \frac{b^3\alpha^2}{4}\,
+              \mathcal{S}\big((\Delta_\theta^2 - \Delta_\xi^2) \circ t\big).
+    \]
+    We show that the terms of word length less than $r_u$ vanish.
+    Suppose first that $d_u \ge 2$.
+    Then $[k_0(\theta) : k_0] = d_u$ since Frobenius preserves $k_0$.
+    The construction in Section~\ref{sec:moves} still applies to the fourth coordinate.
+    Indeed the free coordinate among the first four transforms by projectivities over $k_0$ and Frobenius, so it stays outside $\PP^1(k_0)$ and all the required anchors remain distinct.
+
+    After $r < d_u$ successful forward blocks let $(i, j)$ be the displacement.
+    In the proof of Lemma~\ref{lem:collision}, after undoing Frobenius the tests on the sixth target involve only constants.
+    The comparisons of the fifth target with one take the form
+    \[
+        f(\theta)^i g(\theta)^j = \rho_5^a
+    \]
+    for integers $a$.
+    For $(i, j) = (0, 0)$ the result is independent of $\theta$.
+    Otherwise we use that $\rho_5^a$ is a square in $k_0$ by the even exponent $p^m - 1$ for odd $p$ and perfection for $p = 2$.
+    Taking square roots and clearing denominators would give a polynomial over $k_0$ of degree at most $|i| + |j| \le r$ vanishing at $\theta$.
+    For each possible sign this polynomial is nonzero since the ratios whose squares are $f, g$ have four distinct zeros and poles, all in $k_0$.
+    Thus equality is impossible at $\theta$, just as at $\xi$.
+
+    Inductively every forward block through depth $d_u$ succeeds, and every terminal reading after fewer blocks has the same first equal pair as at $\xi$.
+    At the end of that segment both the gap and the incidences agree, since the fourth coordinate still lies outside $k_0$ and the comparisons above determine the other matches.
+    The remaining orders are independent of the parameter, so Lemma~\ref{lem:gap} and the proof of Lemma~\ref{lem:collision} give identical gaps on those entire closed terminal intervals.
+
+    For a word $w$ of length $r_u$, the prefix $M_w = \lfloor b^{r_u}t(\phi_w(x))\rfloor$ is independent of $x \in I$ by the digit formulas in Section~\ref{sec:returns}.
+    The forward blocks give balanced bundles at $M_w/b^{r_u}$ for both parameters, since multiplication by the masks concatenates the readings without carry.
+    This also holds for $d_u = 1$, where the prefix is empty and both gaps vanish at zero.
+    For $w$ and every extension of $w$, the tail lies in $[0, E]$, so the arguments are within $E/b^{r_u}$ of that point.
+    Thus each gap is at most $\Lambda E/b^{r_u}$ by the Lipschitz bound.
+    The total weight of the remaining terms in $\mathcal{S}$ is $(2/b)^{r_u}\mathcal{S}(1) = (2/b)^{r_u}2/\alpha$.
+    Consequently the difference is at most
+    \[
+        \frac{b^3\alpha^2}{4}
+        \left(\frac{2}{b}\right)^{r_u}\frac{2}{\alpha}
+        \left(\frac{\Lambda E}{b^{r_u}}\right)^2
+        = 2D^2 b\alpha\Lambda^2 \left(\frac{2}{b^3}\right)^{r_u}.
+    \]
+    Theorem~\ref{thm:normal} gives the same comparison up to its fixed factor for the other two multiplicities.
+    As the closed degrees are unbounded, strictly larger values approach the generic value in each family.
+    Thus each image is infinite, whereas a constructible function is constant on each part of a finite constructible partition.
+\end{proof}
+
+\section{A family of weighted hypersurfaces}
+\label{sec:hypersurface}
+We now take the four generators of $J_u$ as coordinates, following the subring construction of \cite[Remark~6.5]{Caminata} and the rank comparison of \cite[Theorem~1(2), \S 3, equation~(2)]{RB4}.
+The derivative conditions on our sextic will ensure that the rank stays constant when target slopes coincide.
+
+\begin{theorem}
+    \label{thm:hypersurface}
+    For $u = \theta^b$ define
+    \[
+        C_u = k[V^{6b}, G_\theta^b, X^b, Y^\beta] \subseteq A,
+        \qquad \mathfrak{n}_u = (C_u)_ + .
+    \]
+    These rings are the geometric fibers of a flat family of weighted hypersurfaces over the affine $u$-line over $k_0$, with the vertices as a section.
+    They are three-dimensional domains, nonnormal at the vertex.
+    The rank of $A$ over $C_u$ is
+    \[
+        r = b^2 D \gcd(6, 2\Lambda) \gcd(\beta/D, \alpha).
+    \]
+    The weights and the equation degree are respectively
+    \[
+        (6\alpha b, 6\alpha b, \Lambda b, \Lambda\beta),
+        \qquad \delta = \frac{72\alpha\Lambda b^3\beta}{r}.
+    \]
+    The maximal-ideal Hilbert--Kunz multiplicity at the vertex is
+    \[
+        e_C(u) = \hk((C_u)_{\mathfrak{n}_u}) = \frac{e_A(u)}{r}.
+    \]
+    In particular $e_C(\xi^b)$ is transcendental and every closed value is rational.
+    For $d = [k_0(u) : k_0] < \infty$, let $r_d = d$ if $d \ge 2$ and $r_1 = 0$.
+    Then
+    \[
+        0 < e_C(u) - e_C(\xi^b)
+        \le \frac{2D^2 b\alpha\Lambda^2}{r}
+        \left(\frac{2}{b^3}\right)^{r_d}.
+    \]
+    Nonnormality at the vertex and the same multiplicity formulas hold over the residue fields of the section, including $k_0(u)$ at the generic point.
+\end{theorem}
+
+\begin{proof}
+    Fix a geometric parameter and write $C = C_u$, $\mathfrak{n} = \mathfrak{n}_u$.
+    By Proposition~\ref{prop:pairing}, $A$ is a three-dimensional domain and $\mathfrak{n}A = J_u$ is primary to its vertex.
+    Homogeneous lifts of a $k$-basis of $A/J_u$ generate $A$ over $C$ by induction on weight, since all four generators have positive weight.
+    Thus $C$ has dimension three.
+    Its presentation in the four indicated coordinates has a homogeneous prime kernel of height one, generated by a single weighted homogeneous polynomial.
+
+    \emph{The fraction field.}
+    Write
+    \[
+        s = (U/V)^b, \quad t = V^b, \quad h = Y^D, \quad
+        v = b/D, \quad j = \beta/D = (2D - 2)v - 1, \quad W = X^b.
+    \]
+    Define $\rho(T)$ and $H(T)$ by raising the coefficients of $g_\theta(T)$ and $P(T, 1)$, respectively, to the $b$th power.
+    Then $G_\theta^b = t^6\rho(s)$ and $P^b = t^\Lambda H(s)$.
+    Thus $\mathcal{K} = \Frac(C)$ satisfies
+    \[
+        \mathcal{K} = k(t^6, \rho(s), h^j, W),
+        \qquad
+        W^\alpha = t^{2\Lambda} H(s)^2 h^{-\alpha v} - h^{\alpha v}.
+    \]
+    Write $g = \gcd(6, 2\Lambda)$ and $l = \gcd(j, \alpha)$.
+    We claim that
+    \[
+        \mathcal{K} = k(s, t^g, h^l, W).
+    \]
+
+    To recover $s$, consider any $\mathcal{K}$-embedding of $k(s, t, h, W)$ into an algebraic closure.
+    It sends $(s, t, h)$ to $(s', \zeta t, \eta h)$ with $\rho(s') = \rho(s)$ and $\zeta^6 = \eta^j = 1$.
+    In particular $\zeta, \eta \in k$ and $s'$ is algebraic over $k(s)$.
+    Since $U, V, Y$ are algebraically independent, $t, h$ remain algebraically independent over $k(s, s')$.
+    Comparing the constant term and the coefficient of $t^{2\Lambda}$ in the two expressions for $W^\alpha$ gives
+    \[
+        \eta^{\alpha v} = 1,
+        \qquad H(s')^2 = \zeta^{-2\Lambda} H(s)^2.
+    \]
+
+    There is a root $a$ of $H$ with $\rho'(a) \ne 0$ such that no other root of $H$ has value $\rho(a)$.
+    Indeed the roots are the $b$th powers of the five finite marks.
+    For $\theta \ne 0$ take $a = 0$, and for $\theta = 0$ take $a = 1$.
+    The required uniqueness follows from $c_5, c_6 \notin \{0, 1\}$.
+    The two derivative conditions follow from $g_\theta'(0) \ne 0$ and $g_0'(1) \ne 0$, respectively, since coefficient Frobenius commutes with differentiation.
+    Since $\rho$ is monic, $k[s, s']$ is integral over $k[s]$.
+    Reduce modulo a maximal ideal above $(s - a)$.
+    The two relations for $H$ and $\rho$ force $s'$ to reduce to $a$.
+    If $s' \ne s$, the polynomial $(\rho(T) - \rho(s))/(T - s)$ vanishes at $T = s'$, giving $\rho'(a) = 0$ after reduction.
+    This proves $s' = s$.
+
+    The elements $s$ and $h$ are separable over $\mathcal{K}$ since $\rho'(s) \ne 0$ and $p \nmid j$.
+    Thus $s$ and $h^{\alpha v}$, fixed by every embedding, belong to $\mathcal{K}$.
+    The equation for $W^\alpha$ recovers $t^{2\Lambda}$.
+    Bézout's identity now gives $t^g$ and $h^l$, since $\gcd(j, v) = 1$.
+    This proves the claim, the reverse inclusion following directly from the generators.
+
+    \emph{The degree.}
+    Let $N = k(U, V, Y)$ and $N_0 = k(s, t^g, h^l)$.
+    The equation of $A$ has degree $\alpha$ in $X$ and remains irreducible over $N$ by the domain assertion and localization.
+    As $X^\alpha \in N$ and $\gcd(b, \alpha) = 1$, we have $N(X) = N(W)$.
+    Hence $W$ has degree $\alpha$ over $N$ and also over $N_0$, since $W^\alpha \in N_0$.
+    It follows that
+    \[
+        [\Frac(A) : \mathcal{K}] = [N : N_0] = b \cdot bg \cdot Dl = r.
+    \]
+    Indeed $N_0 = k((U/V)^b, V^{bg}, Y^{Dl})$ in the independent variables $U/V, V, Y$.
+    The monomials with exponents below those powers form a basis by grouping polynomial terms by their exponent residues and clearing denominators.
+    This counts the inseparable degree as well, including in characteristics two and three.
+
+    \emph{Nonnormality.}
+    The element $t^6s = U^bV^{5b}$ belongs to $\mathcal{K}$ and is integral over $C$ by finiteness.
+    If it belonged to $C_{\mathfrak{n}}$, clearing a denominator with nonzero constant term and comparing components of weight $6\alpha b$ would give $t^6s \in C$.
+    Set $X = Y = 0$ and evaluate on the marked lines $P = 0$.
+    In this weight only a linear combination of $V^{6b}$ and $G_\theta^b$ survives.
+    At $(U, V) = (1, 0)$ and $(0, 1)$ the two coefficients must vanish, whereas $U^bV^{5b}$ is one at $(1, 1)$.
+    This proves nonnormality at the vertex.
+
+    \emph{Comparison of lengths.}
+    Clearing denominators in a fraction-field isomorphism gives injections $C^r \to A$ and $A \to C^r$ with torsion cokernels of dimension at most two.
+    Modulo $\mathfrak{n}^{[q]}$ each cokernel has length $O(q^2)$ by the Hilbert--Samuel bound, since $\mathfrak{n}^{4(q - 1) + 1} \subseteq \mathfrak{n}^{[q]}$.
+    Right exactness applied to the two maps gives
+    \[
+        \dim_k A/J_u^{[q]} = r \dim_k C/\mathfrak{n}^{[q]} + O(q^2).
+    \]
+    Both quotients are supported at their respective vertices with residue field $k$.
+    Dividing by $q^3$ and passing to the limit gives the asserted multiplicity.
+
+    \emph{Equation and family.}
+    Choose a fraction-field basis from homogeneous module generators of $A$ over $C$.
+    It spans a graded free submodule whose quotient has dimension at most two.
+    The Hilbert series of the quotient is $O((1 - z)^{-2})$ as $z$ tends to one from below.
+    Indeed a nonzero homogeneous annihilator $f \in C$ exists by finite generation and torsion, so the quotient is an image of a finite sum of shifts of $C/(f)$.
+    The Hilbert series of $C/(f)$ is $(1 - z^{\deg f})\operatorname{Hilb}_C(z)$.
+    If the equation of $C$ has weight $\delta$, the two hypersurface Hilbert series give
+    \[
+        r = \lim_{z \to 1} \frac{\operatorname{Hilb}_A(z)}{\operatorname{Hilb}_C(z)}
+        = \frac{2\alpha\Lambda}{\alpha^2\Lambda^2}
+          \frac{(6\alpha b)^2(\Lambda b)(\Lambda\beta)}{\delta}.
+    \]
+    This gives the stated $\delta$, independent of the parameter.
+
+    In the constant $k_0[u]$-family of $A$ take the subalgebra generated over $k_0[u]$ by the same four forms.
+    They are defined there since $g_\theta$ is affine in $\theta$ and $u = \theta^b$.
+    This subalgebra is torsion-free over the principal ideal domain $k_0[u]$, hence flat.
+    Clear denominators in the generic equation over $k_0(u)$ and remove the content in $k_0[u]$.
+    By Gauss's lemma the resulting primitive polynomial generates the presentation kernel over $k_0[u]$, since the subalgebra injects into its generic fiber.
+    The generic equation has weight $\delta$ since field extension preserves the kernel.
+    Primitivity ensures a nonzero specialization at every closed parameter.
+    The specialized polynomial belongs to the geometric fiber kernel and has the same weight as its generator, hence generates it.
+    This identifies all fibers and gives the section by setting the four coordinates to zero.
+
+    The witness $U^bV^{5b}$ also proves nonnormality before extending the residue field.
+    Indeed finiteness follows by the same graded argument, and the map $C \to A/C$ given by multiplication by the witness modulo $C$ has nonzero kernel already over the residue field, since kernels commute with field extension.
+    Thus the witness is a fraction there, and membership in the vertex ring would persist after extension.
+    Extension of the residue field preserves the dimensions of the Frobenius quotients.
+    The assertions about the values now follow from Theorems~\ref{thm:value} and~\ref{thm:closed} by division by the constant rank $r$.
+\end{proof}
+
+\subsection*{Conclusion of the main theorems}
+
+Theorems~\ref{thm:value} and~\ref{thm:normal} give Theorem~\ref{thm:main}\textup{(i)} with factor $c\alpha^6$ relative to~\eqref{eq:value}.
+Theorem~\ref{thm:hypersurface} gives part \textup{(ii)} with factor $1/r$.
+Both factors are positive and rational.
+The closed values at the sections are unchanged by extending the residue fields, since the finite quotients commute with field extension and have the indicated section as their support.
+Theorems~\ref{thm:closed} and~\ref{thm:hypersurface} therefore give Theorem~\ref{thm:variation}, with $\rho = 2/b^3$ and the constant enlarged by a factor of $1/\rho$ to cover degree one.
+The base change $u = \theta^b$ preserves the degree of a closed parameter since finite fields are perfect.
+Theorem~\ref{thm:periods} below gives Theorem~\ref{thm:independence}.
+
+\appendix
+
+\section{Independence of the elliptic periods}
+\label{app:periods}
+
+We work over $\kk \subseteq \C$.
+Recall the series $R$ and define the $\kk$-vector space $W$ by
+\[
+    R(z) = \sum_{j \ge 0} \binom{2j}{j}^{2} z^{2j},
+    \qquad
+    W = \operatorname{span}_{\kk}
+    \bigl(\{1\} \cup \{w \in \C \mid \exp(w) \in \kk^{\times}\}\bigr).
+\]
+
+\begin{theorem}
+    \label{thm:periods}
+    The numbers $R(1/n)$ for integers $n \ge 64$ are linearly independent over $\kk$ modulo $\pi^{-1}W$.
+    In particular, for distinct pairs $(p, L)$ of a prime and a positive integer, the numbers
+    \[
+        A_{p, L} + B_{p, L} R(p^{-6L}),
+        \qquad A_{p, L} \in \kk, \quad B_{p, L} \in \kk^{\times},
+    \]
+    are linearly independent modulo the same space and each is transcendental.
+\end{theorem}
+
+We will attach to each index $n$ two isogenous elliptic curves with full rational two-torsion.
+The following bound will separate the pairs.
+
+\begin{lemma}
+    \label{lem:threevertices}
+    In a single isogeny class over $\kk$ without complex multiplication, at most three distinct $j$-invariants admit a model over $\Q$ with full rational two-torsion.
+\end{lemma}
+
+\begin{proof}
+    Suppose the class contains an elliptic curve $E$ over $\Q$.
+    We use duality and the degree and torsion formulas in \cite[III, Theorems~6.1--6.2 and Corollary~6.4]{Silverman}.
+    For any two curves $B, C$ in the class, composition with fixed isogenies $E \to B$ and $C \to E$ embeds $\Hom_{\kk}(B, C)$ as an additive subgroup of $\End_{\kk}(E) = \Z$.
+    Indeed, every nonzero homomorphism between elliptic curves is an isogeny.
+    Thus $\Hom_{\kk}(B, C)$ is infinite cyclic, and two maps of the same positive degree differ at most by sign since $\deg([a] \circ f) = a^{2} \deg(f)$.
+    In particular, $\End_{\kk}(B) = \Z$ since the identity has degree one.
+
+    Take as vertices all $j$-invariants in the class admitting a model $B$ over $\Q$.
+    Galois acts by signs on $\Hom_{\kk}(E, B)$, so any isogeny $E \to B$ has Galois-stable kernel.
+    The quotient by this kernel is defined and isogenous to $E$ over $\Q$ and has invariant $j(B)$ by \cite[III, Proposition~4.12 and Remark~4.13.2]{Silverman}.
+    Only the invariant is needed here, since the quotient and the chosen model $B$ can be twists.
+    Kenku's bound of eight $\Q$-isomorphism classes in a $\Q$-isogeny class \cite[Theorem~2]{Kenku} therefore gives at most eight vertices.
+
+    Join two vertices if there is a degree-two isogeny over $\kk$ between them.
+    Duality makes this relation symmetric.
+    There are no loops since the degree of an endomorphism is a square.
+    A model with full rational two-torsion gives three neighbors by taking the three quotients of degree two over $\Q$.
+    If two quotient curves had the same invariant, identifying them over $\kk$ would give two maps agreeing up to sign and hence having the same kernel.
+
+    The graph is a forest.
+    Indeed, suppose we follow a simple cycle, choosing one curve for each vertex and a degree-two isogeny for each step.
+    Each step maps the two-torsion of its source onto the kernel of its dual, a group of order two.
+    The next step has a different kernel since otherwise its target would be the preceding vertex.
+    Inductively the initial two-torsion still has image of order two after the last step.
+    Yet the composite is an endomorphism of even degree, hence multiplication by an even integer, a contradiction.
+
+    In a tree with $v \ge 2$ vertices, of which $d$ have degree at least three, the degree sum gives $v + 2d \le 2(v - 1)$.
+    Summing over the nontrivial components gives at most three vertices of degree at least three in the whole forest.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:periods}]
+    For $n \ge 64$ let $r = 4/n$, $t_n = r^{2}$ and
+    \[
+        E_n \colon y^{2} = x(x - 1)(x - t_n),
+        \qquad
+        j(u) = 256 \frac{(1 - u + u^{2})^{3}}{u^{2}(1 - u)^{2}}.
+    \]
+    The Legendre formula gives $j(E_n) = j(t_n)$ by \cite[III, Proposition~1.7(b)]{Silverman}.
+    If an odd prime $\ell$ divides $n$, then $v_{\ell}(j(t_n)) = -4v_{\ell}(n)$.
+    If $n$ is a power of two, then $v_{2}(j(t_n)) = 16 - 4v_{2}(n) < 0$.
+    Thus $E_n$ has no complex multiplication by the integrality theorem \cite[II, Theorem~6.1]{Advanced}.
+
+    By \cite[III, Example~4.5]{Silverman}, the quotient of $E_n$ by the subgroup generated by $(0, 0)$ has equation
+    \[
+        Y^{2} = X \bigl(X + (1 + r)^{2}\bigr) \bigl(X + (1 - r)^{2}\bigr).
+    \]
+    Both curves have full rational two-torsion.
+    The change of variable $u = 1 + X/(1 + r)^{2}$ carries the three roots to $1, 0, s_n$, where
+    \[
+        s_n = \frac{4r}{(1 + r)^{2}} = \frac{16n}{(n + 4)^{2}}.
+    \]
+    Hence the quotient has invariant $j(s_n)$.
+    Both $t_n$ and $s_n$ decrease strictly with $n$ and lie in $(0, 1/2)$, where $j(u)$ decreases strictly as $u(1 - u)$ increases.
+    An equality $s_n = t_m$ would give $m = (n + 4)/\sqrt{n}$, so $\sqrt{n}$ would be an integer dividing $4$, impossible for $n \ge 64$.
+    Thus two distinct indices give four distinct invariants.
+    By Lemma~\ref{lem:threevertices} the curves $E_n$ are pairwise nonisogenous over $\kk$.
+
+    Use the invariant differential $dx/y$, twice the usual Weierstrass differential, to identify $\Lie(E_n)$ with $\kk$.
+    The substitution $(x, y) = (t_n u, t_n v)$ gives $v^{2} = u(1 - u)(1 - t_n u)$.
+    Traversing the real oval over $[0, 1]$ along the positive branch and back along the negative branch gives the period
+    \[
+        \Omega_n = 2 \int_{0}^{1} \frac{du}{\sqrt{u(1 - u)(1 - t_n u)}}
+        = 2\pi R(1/n) > 0.
+    \]
+    Indeed, expand $(1 - t_n u)^{-1/2}$ uniformly on $[0, 1]$ and use
+    \[
+        \int_{0}^{1} \frac{u^{j}\,du}{\sqrt{u(1 - u)}}
+        = 2 \int_{0}^{\pi/2} \sin^{2j}(\theta)\,d\theta
+        = \pi \binom{2j}{j} 4^{-j}
+    \]
+    by integration by parts.
+    Lifting the oval to the universal cover, where the differential pulls back to $dz$, gives $\exp_{E_n}(\Omega_n) = 0$.
+
+    Fix a finite set $I$ of indices and any logarithms $w_1, \ldots, w_d$ of nonzero algebraic numbers.
+    Consider the smooth connected commutative group over $\kk$ and the vector in its complex Lie algebra given by
+    \[
+        G = \mathbb{G}_{a} \times \mathbb{G}_{m}^{d} \times \prod_{n \in I} E_n,
+        \qquad
+        v = \bigl(1, w_1, \ldots, w_d, (\Omega_n)_{n \in I}\bigr).
+    \]
+    We have $\exp_G(v) \in G(\kk)$.
+    The analytic subgroup theorem in the form of Huber and W\"{u}stholz \cite[Theorem~6.2]{HW} gives an algebraic subgroup $H$ over $\kk$ such that $v \in \Lie(H) \otimes_{\kk} \C$ and every $\kk$-linear form on $\Lie(G)$ vanishing at $v$ annihilates $\Lie(H)$.
+    We may take the identity component of $H$ without changing its Lie algebra.
+
+    We claim that $H$ contains each elliptic factor $E = E_n$.
+    Its projection onto $E$ is surjective since $\Omega_n \ne 0$.
+    Choose a connected algebraic subgroup $U$ of $H$ of least dimension projecting onto $E$.
+    If $U$ projects nontrivially onto another one-dimensional factor $B$, this projection is surjective as well.
+    By minimality the identity component of $\ker(U \to B)$ maps trivially to $E$.
+    Thus the image of $U$ in $E \times B$ is a connected algebraic subgroup of dimension one, since its projection onto $B$ has finite kernel.
+    Here images of algebraic group homomorphisms are closed because a constructible subgroup contains an open subset of its closure and hence equals its closure.
+
+    The projection of this smooth curve onto $E$ is finite.
+    Indeed, the map from its smooth projective completion is finite, so the original map is finite over a nonempty open set of $E$, and translations cover $E$ by such opens.
+    The curve is therefore a complete connected group of dimension one, hence an elliptic curve isogenous to $E$.
+    Completeness rules out a surjection onto an affine curve, and pairwise nonisogeny rules out a surjection onto any other elliptic factor.
+    Consequently $U = E$, proving the claim.
+
+    Every algebraic linear relation on the coordinates of $v$ thus has zero coefficient at each $\Omega_n$.
+    This gives independence of the $\Omega_n$ modulo $W$, hence of the $R(1/n)$ modulo $\pi^{-1}W$.
+    Since $i\pi$ is a logarithm of $-1$, we have $\kk \subseteq \pi^{-1}W$.
+    The last assertion follows because the integers $p^{6L}$ are at least $64$ and distinct by unique factorization.
+\end{proof}
+
+\section{Choosing one block length for all primes}
+\label{app:length}
+
+The Chinese remainder argument in Proposition~\ref{prop:core} constructs a finite word for each $p$.
+We give a uniform bound on its length by bounding the number of monomials needed to interpolate a translation.
+This will also give an effective, though large, choice of $L$.
+
+\begin{lemma}
+    \label{lem:powers}
+    Let $x$ generate a subgroup $H$ of order $s$ in the multiplicative group of a field of size $v$, with $s > v^{3/4}$.
+    Every field element is a sum of at most two nonnegative powers of $x$, allowing the empty sum.
+    If $y$ in the field is not a Frobenius conjugate of $x$, some signed sum of at most five monomials vanishes at $x$ and is nonzero at $y$.
+\end{lemma}
+
+\begin{proof}
+    For each scalar $t$ let $N_t$ count ordered collisions $a + tb = c + td$ with $a, b, c, d \in H$.
+    Cauchy--Schwarz gives $N_t \ge s^4/v$.
+    Separating $b = d$ from $b \ne d$ gives
+    \[
+        \sum_t (N_t - s^4/v) = vs^2 + s^3(s - 1) - s^4 = s^2(v - s).
+    \]
+    All $t \in H$ give the same count, so $N_1 \le s^4/v + s(v - s)$.
+    Consequently
+    \[
+        |H + H|\ge \frac{s^4}{N_1}
+        \ge \frac{v}{1 + v(v - s)/s^3}
+        >v - \frac{v^3}{s^3} > v - s .
+    \]
+    A missing nonzero element would force a whole multiplicative coset of $H$ to be missing.
+
+    If there is no separator of the asserted size, represent each field element as a sum of at most two powers of $x$ and evaluate at $y$.
+    The result is well defined since two representations differ by at most four signed terms.
+    It commutes with adding a single power, by comparing at most five terms.
+    Starting from zero, it therefore carries the value at $x$ of every polynomial over the prime field to its value at $y$, with coefficients represented by repetitions.
+    Apply this to the minimal polynomial of $x$ for a contradiction.
+\end{proof}
+
+\begin{proposition}
+    \label{prop:bound}
+    All constructions in Theorems~\ref{thm:main}--\ref{thm:variation} work at every prime for any
+    \[
+        L \ge 16\,806\,967\,660, \qquad L \equiv 1281 \pmod{1708}.
+    \]
+\end{proposition}
+
+\begin{proof}
+    In any row of the table in Proposition~\ref{prop:core}, the plain multipliers $r^c$, $c \in \mathcal{D}$, have distinct minimal polynomials.
+    They belong to $\F_{p^j}$, where $j = m$ or $n$, and each has order at least
+    \[
+        R_j/K > p^{j - 3}/2 > p^{3j/4}
+    \]
+    since $j \ge 20$.
+    To isolate one reading, multiply three separators from Lemma~\ref{lem:powers}, one vanishing at each competitor and nonzero at the chosen multiplier.
+    Multiplying by a sum of at most two powers prescribes any desired value at that multiplier.
+    Thus $S_0 = 2 \cdot 5^3 = 250$ signed powers of the tuple suffice per isolated entry.
+
+    In the same notation as Proposition~\ref{prop:core}, to translate by $v_c \in \F_{p^j}$ at reading $c$, expand
+    \[
+        \frac{v_c}{u_c} = \sum_{a = 0}^{e_j - 1} d_{a, c}(s^c)^a,
+        \qquad d_{a, c} \in \F_{p^j}, \qquad e_m = 1, \quad e_n = m .
+    \]
+    Indeed $u_c = (r^c - 1)(1 - s^c)$ is nonzero.
+    In the first row $s$ lies in $\F_{p^m}$, and in the other two rows it lies in $\F_{p^{mn}}$.
+    For each $a$ interpolate the four coefficients using at most $4S_0$ signed powers of the tuple.
+    A term of exponent $i$ is the commutator or its inverse conjugated by $U^i V^a$, in the notation of the simultaneous dilations of Section~\ref{sec:moves}.
+    It costs at most eight segments, because powers and inverses of one dilation use just one segment by reduction modulo $W$.
+
+    Three translations in the first row and six in the other rows therefore cost, with the six neutral pairs,
+    \[
+        N = 32 S_0(3 + 6m) + 6 = 984\,006
+    \]
+    segments at most.
+    With the initial zeros, seven test and offset segments and the neutral suffix, the required length is at most $M(1 + 2(N + 8)) = 16\,806\,967\,660$.
+    The congruence permits the required Frobenius phases, and any surplus digits are zeros before the suffix.
+    The terminal estimates only require $L \ge 17M$, already accounted for here.
+\end{proof}
+
+\clearpage
+\section*{Provenance}
+\phantomsection
+\label{sec:credits}
+OpenAI Codex developed the constructions in this paper for Matthew Toeniskoetter on 29--30 December 2026.
+OpenAI Codex (\mbox{GPT-6.3 Astra}) wrote this draft on 30 December 2026.
+Separate AI agents reviewed the arguments, including the block recursion, the four simultaneous readings and the two transfers to maximal ideals.
+No Lean formalization accompanies this paper.
+No human authorship or human verification is claimed.
+
+\begin{thebibliography}{99}
+    \small
+    \setlength{\itemsep}{0.25em}
+
+    \bibitem{Barez}
+    S.~Barez,
+    \href{https://hexagonmath.org/2612.08706v1}{Undecidability of equality of Hilbert--Kunz multiplicities},
+    Hexagon 2612.08706v1 (2026).
+
+    \bibitem{BrennerRat}
+    H.~Brenner,
+    \href{https://doi.org/10.1007/s00208-005-0703-x}{The rationality of the Hilbert--Kunz multiplicity in graded dimension two},
+    Math. Ann. \textbf{334} (2006), 91--110.
+
+    \bibitem{BrennerIrr}
+    H.~Brenner,
+    \href{https://arxiv.org/abs/1305.5873}{Irrational Hilbert--Kunz multiplicities},
+    arXiv:1305.5873 (2013).
+
+    \bibitem{Caminata}
+    A.~Caminata,
+    \href{https://arxiv.org/abs/2612.22099}{Irrational Hilbert--Kunz multiplicities from abelian surfaces},
+    arXiv:2612.22099 (2026).
+
+    \bibitem{DLP}
+    S.~Das, S.~Landsittel and V.~A.~Ph\d{a}m,
+    \href{https://arxiv.org/abs/2607.28205}{Transcendental Hilbert--Kunz multiplicities},
+    arXiv:2607.28205 (2026).
+
+    \bibitem{HW}
+    A.~Huber and G.~W\"{u}stholz,
+    \href{https://doi.org/10.1017/9781009019729}{Transcendence and linear relations of 1-periods},
+    Cambridge Tracts in Mathematics \textbf{227}, Cambridge University Press, 2022.
+
+    \bibitem{Kenku}
+    M.~A.~Kenku,
+    \href{https://doi.org/10.1016/0022-314X(82)90025-7}{On the number of $\Q$-isomorphism classes of elliptic curves in each $\Q$-isogeny class},
+    J. Number Theory \textbf{15} (1982), 199--202.
+
+    \bibitem{MonskyHK}
+    P.~Monsky,
+    \href{https://doi.org/10.1007/BF01457082}{The Hilbert--Kunz function},
+    Math. Ann. \textbf{263} (1983), 43--49.
+
+    \bibitem{Monsky}
+    P.~Monsky,
+    \href{https://arxiv.org/abs/0908.0971}{Transcendence of some Hilbert--Kunz multiplicities (modulo a conjecture)},
+    arXiv:0908.0971 (2009).
+
+    \bibitem{RB5}
+    requirebuzz,
+    \href{https://hexagonmath.org/2612.06987v1}{Transcendental Hilbert--Kunz multiplicities over every prime field},
+    Hexagon 2612.06987v1 (2026).
+
+    \bibitem{RB4}
+    requirebuzz,
+    \href{https://hexagonmath.org/2612.11628v1}{Transcendental Hilbert--Kunz multiplicities in dimension four over every prime field},
+    Hexagon 2612.11628v1 (2026).
+
+    \bibitem{Silverman}
+    J.~H.~Silverman,
+    \href{https://doi.org/10.1007/978-0-387-09494-6}{The arithmetic of elliptic curves},
+    second ed., Graduate Texts in Mathematics \textbf{106}, Springer, 2009.
+
+    \bibitem{Advanced}
+    J.~H.~Silverman,
+    \href{https://doi.org/10.1007/978-1-4612-0851-8}{Advanced topics in the arithmetic of elliptic curves},
+    Graduate Texts in Mathematics \textbf{151}, Springer, 1994.
+
+    \bibitem{Stacks}
+    The Stacks Project Authors,
+    \href{https://stacks.math.columbia.edu/tag/031S}{The Stacks Project, tag 031S, Serre's criterion for normality}.
+
+    \bibitem{Trivedi}
+    V.~Trivedi,
+    \href{https://doi.org/10.1016/j.jalgebra.2004.10.016}{Semistability and Hilbert--Kunz multiplicities for curves},
+    J. Algebra \textbf{284} (2005), 627--644.
+
+    \bibitem{Truong}
+    H.~L.~Truong,
+    \href{https://arxiv.org/abs/2611.30790}{Monsky's nodal cubic and the arithmetic of Frobenius invariants},
+    arXiv:2611.30790 (2026).
+\end{thebibliography}
+\end{document}

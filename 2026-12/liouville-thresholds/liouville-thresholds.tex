@@ -1,0 +1,1034 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{143B55}
+\definecolor{sea}{HTML}{05615D}
+\definecolor{rust}{HTML}{994024}
+\hypersetup{
+    pdftitle={Liouville F-thresholds in dimension three},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},
+    pdfsubject={Research draft in commutative algebra},
+    pdfkeywords={F-thresholds, Hilbert-Kunz multiplicity, Frobenius, Liouville numbers, elementary transforms},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false
+}
+\urlstyle{same}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\mm}{\mathfrak{m}}
+\newcommand{\hk}{e_{\mathrm{HK}}}
+\DeclareMathOperator{\len}{length}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\Spec}{Spec}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\numberwithin{equation}{section}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Liouville F-thresholds in dimension three}}
+\fancyhead[R]{\small\color{ink}Research draft \enspace / \enspace \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+
+\title{\color{ink}\bfseries Liouville $F$-thresholds in dimension three}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT - 6.3 Astra)}
+\date{\small 30 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    For every prime $p$ we construct a three - dimensional normal local hypersurface at a rational point over $\F_p$.
+    On this one ring the ordinary $F$-thresholds of the maximal ideal, as the primary target varies, contain a countably infinite algebraically independent family of Liouville numbers.
+    A fixed principal ideal has the same thresholds against the same targets.
+    The thresholds are jointly algebraically independent with the Hilbert--Kunz multiplicities of a second family of ideals on the ring.
+    We track a single cohomology class through the elementary transforms of the companion paper.
+    Its divisibility gives the last surviving power of a parameter.
+    Killing one element changes each mixed colength by only $O(q)$ at Frobenius power $q$, yet lowers the threshold to an integer.
+    We compute the two stabilization points of the mixed lengths and give sharp logarithmic estimates for convergence to the ordinary thresholds.
+    \par\smallskip
+    \noindent\emph{Keywords.} $F$-thresholds, Hilbert--Kunz multiplicity, Liouville numbers, algebraic independence, elementary transforms.
+\end{abstract}
+
+\bigskip
+\noindent{\color{ink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:main}{Two fixed sources on one hypersurface}
+\guideentry{thm:rate}{Slow convergence from above}
+\guideentry{sec:inputs}{The plane curve and the transform sequence from the companion paper}
+\guideentry{sec:twist}{Choosing a line twist on the eight branches}
+\guideentry{lem:primitive}{A generator through every Frobenius and every correction}
+\guideentry{prop:depth}{Exact annihilation on a thickening and bounds for the depth}
+\guideentry{lem:column}{A single column over the prime field}
+\guideentry{thm:row}{The last nonzero power modulo a Frobenius power}
+\guideentry{thm:volume}{Equal mixed length functions and different thresholds}
+\guideentry{sec:arithmetic}{Joint independence with Hilbert--Kunz multiplicities}
+\guideentry{sec:rate}{The two logarithmic limits}
+\guideentry{sec:credits}{Provenance and references}
+\endgroup
+\clearpage
+
+\section{Two fixed sources on one hypersurface}
+\label{sec:intro}
+
+How much can the last nonzero power of an ideal change when we remove a submodule of negligible length?
+In the examples below, a cyclic submodule of length $O(q)$ in a quotient of length of order $q^3$ accounts for the entire irrational part of an ordinary $F$-threshold.
+
+Let $(R, \mm)$ be a Noetherian local ring of characteristic $p > 0$.
+For a source ideal $I \subseteq \mm$, an $\mm$-primary target $J$ and $q = p^e$, write
+\[
+    J^{[q]} = (z^q:z \in J), \qquad
+    \nu_I^J(q) = \max\{n \ge 0:I^n \not\subseteq J^{[q]}\}.
+\]
+The \emph{ordinary $F$-threshold} and the \emph{mixed length function} are
+\[
+    c^J(I) = \lim_{e \to \infty}\frac{\nu_I^J(q)}{q},
+    \qquad H_{I, J}(s) = \lim_{e \to \infty}
+    \frac{\len_R(R/(I^{\lceil sq\rceil} + J^{[q]}))}{q^{\dim R}}
+    \quad(s \ge 0).
+\]
+The first limit exists by \cite[Theorem~3.4]{DS}.
+For the second we use \cite[Theorem~A(1)]{MM} in the $F$-finite local domains below.
+Write $\hk(J, R)$ for the limit of $\len_R(R/J^{[q]})/q^{\dim R}$.
+For $s > c^J(I)$ the mixed function equals $\hk(J, R)$.
+Denote the least point of permanent constancy by $\alpha_{I, J}$.
+We will verify the value at the endpoint as well.
+
+Recall that a Liouville number is an irrational real number admitting rational approximations $a/b$ with error less than $b^{-h}$ for arbitrarily large positive integers $h$ and $b > 1$.
+Every such number is transcendental.
+
+\begin{theorem}
+    \label{thm:main}
+    For every prime $p$ there is a geometrically normal three-dimensional local hypersurface domain $(R_0, \mm)$ essentially of finite type over $\F_p$, with residue field $\F_p$, and an element $t \in \mm$ with the following properties.
+    There are two sequences of $\mm$-primary ideals $J_m$ and $I_m^{\mathrm{II}}$ for which the numbers
+    \[
+        c^{J_m}(\mm) = c^{J_m}((t)), \qquad
+        \hk(I_m^{\mathrm{II}}, R_0)
+    \]
+    taken together, counting each common threshold once, are algebraically independent over $\Q$.
+    Every irrational element of the field they generate over $\Q$ is Liouville.
+
+    There is a fixed positive integer $D$ and, for each index $m$, a positive Liouville number $B_m$.
+    One may choose any integers $A_m > B_m + D$ in the construction of the $J_m$.
+    Then
+    \[
+        c^{J_m}(\mm) = 2A_m - B_m, \qquad
+        \alpha_{\mm, J_m} = A_m + D, \qquad \alpha_{(t), J_m} = A_m.
+    \]
+    Adjoining one generator to $J_m$ leaves both mixed functions unchanged and lowers the two ordinary thresholds to the respective stabilization points.
+\end{theorem}
+
+The integers $A_m$ are chosen once for each sequence.
+At one fixed index the ratio $c^{J_m}(\mm)/\alpha_{\mm, J_m}$ tends to two as $A_m$ increases.
+All independence statements are for a fixed prime.
+
+\begin{theorem}
+    \label{thm:rate}
+    Fix any one target $J = J_m$ of Theorem~\ref{thm:main}, take $I = \mm$ or $(t)$ and let
+    \[
+        \Delta_I(e) = \frac{\nu_I^J(p^e)}{p^e} - c^J(I).
+    \]
+    Then $\Delta_I(e) > 0$ eventually, $\Delta_I(e) = o((\log e)^{-2})$ and
+    \[
+        \liminf_{e \to \infty}\frac{-\log\Delta_I(e)}{\log\log e} = 2, \qquad
+        \limsup_{e \to \infty}\frac{-\log\Delta_I(e)}{\log e} = 2.
+    \]
+    In particular, there is no bound $O(e^{-\varepsilon})$ for any $\varepsilon > 0$.
+\end{theorem}
+
+The two denominators in these limits are different.
+The error can be as small as $e^{-2 + o(1)}$ along one sequence and as large as $(\log e)^{-2 + o(1)}$ along another.
+The general inequality $q c^J(I) - \nu_I^J(q) \le \mu(I)$, where $\mu(I)$ is the minimal number of generators, bounds the error on the other side \cite[Lemma~3.3]{DS}.
+Indeed, for a power $r$ of $p$, a monomial of degree $r\nu_I^J(q) + \mu(I)(r - 1) + 1$ in the generators contains at least $\nu_I^J(q) + 1$ groups of $r$ identical factors.
+This gives the inequality upon division by $rq$ and passage to the limit in $r$.
+
+\subsection*{Context}
+
+Musta\c{t}\u{a}, Takagi and Watanabe posed the rationality question for regular local rings \cite[Question~1.4]{MTW}.
+Blickle, Musta\c{t}\u{a} and Smith proved rationality and discreteness for regular rings essentially of finite type over an $F$-finite field \cite[Corollary~2.30 and Theorem~3.1]{BMS}.
+Huneke, Musta\c{t}\u{a}, Takagi and Watanabe discuss the question for singular rings in \cite[Remark~2.1(2)]{HMTW}.
+For two-dimensional standard graded domains over a perfect field, Trivedi proves rationality for the graded maximal source and a homogeneous target of finite colength \cite[Theorems~A and~C]{Tri}.
+An anonymous preprint \cite[Part~3, Theorem~1.1]{Six} gives a quadratic irrational example with two primary ideals on a normal local domain of dimension $92$ over $\overline{\F}_p$.
+
+Meng and Mukhopadhyay ask whether $\alpha_{I, J} = c^J(I)$ in $F$-finite local rings \cite[Question~9.1]{MM}.
+Meng gives a three-dimensional normal hypersurface in characteristic seven with $\alpha_{\mm, J} = 5$ and $c^J(\mm) = 6$ \cite[Example~3.1]{Meng}.
+In Theorem~\ref{thm:main} the gap is itself Liouville, and the full mixed function for each source is shared by a larger target for which equality holds.
+
+Here the local ring is singular and the targets mix degrees in a grading with $\deg t = 0$.
+The maximal ideal contains $t$.
+Our question concerns ordinary containment with a varying primary target.
+We obtain no conclusion for the diagonal threshold $c^\mm(\mm)$ or for $F$-pure thresholds.
+
+\subsection*{How the threshold records time}
+
+In the companion paper \cite{II}, a rank-two bundle on a family of curves undergoes two operations.
+A Frobenius pullback raises the level $f$ by one.
+A correction on the special fiber at level $f$ contributes time $p^{-f}$.
+The second moment of the normalized destabilizing degrees gives a Hilbert--Kunz multiplicity up to a rational affine change.
+Here we recover the total time $B_m$, the zeroth moment.
+
+We choose a line twist for which one class in first cohomology can be followed through every correction.
+Its uncorrected Frobenius pullback has depth $\delta_e$ in the free quotient of cohomology, with $\delta_e/q \to B_m$.
+On the thickening of order $Aq$ it takes precisely $Aq - \delta_e$ more powers of $t$ to kill this class.
+We realize the class by a form $F^q$ and impose $t^{Aq} = F^q$.
+This adds $Aq$ to the vanishing exponent, giving $2Aq - \delta_e$.
+Products with forms of bounded positive degree already kill $F^q$, which explains both the second source and the small change in length.
+
+\section{The plane curve and the transform sequence}
+\label{sec:inputs}
+
+We specify the inputs from II.
+We use its word of length $4L$ and the proof of its switch rule, including the order of the pairs.
+The construction of the cohomology class begins in Section~\ref{sec:twist}.
+
+\subsection{The common ring}
+
+Fix $p$ and take $k = \F_{p^s}$, with $s = 5, 3, 2, 1$ for $p = 2, 3, 5$ and $p \ge 7$, respectively, as in \cite[Table~1]{II}.
+Let $V_0 = \F_p[t]_{(t)}$ and $V = k[t]_{(t)}$.
+On $\PP^1_V$ there are eight marked sections $z_i$, called sources in~II.
+They are $\infty, 0$, five other constant labels and the moving section $1 + t$.
+Choose the five static residues as in \cite[Lemma~4.1 and Table~1]{II}.
+For each of these five residues the ratios to the other five nonzero finite residues have degree $s$ and lie in distinct Frobenius orbits.
+All eight marked sections have distinct reductions.
+Write $\ell_i$ for their primitive linear equations.
+The word of \cite[Theorem~5.1]{II} has four blocks of $L$ digits each, with a fixed position $0 < e_* < L$ in a block.
+Set
+\[
+    Q = p^L, \qquad d_0 = 2p^{L - e_*}, \qquad \beta = d_0/Q, \qquad
+    d = \begin{cases}
+        p^{4L} - 1 & (p = 2), \\
+        2(p^{4L} - 1) & (p \ne 2).
+    \end{cases}
+\]
+As in \cite[\S7.1]{II}, include the constant conjugates without repetition, take $L$ sufficiently large and complete the branches to degree $d$ by a constant closed point of the remaining degree.
+This degree may be taken larger than the number of geometric sections already used.
+The product $B_0(X, Y)$ of the linear equations, using $Y$ at infinity and $X - zY$ elsewhere, belongs to $\F_p[t][X, Y]$.
+Fix these choices for the two papers.
+
+Use the grading with $X, Y, W$ of degree one and $t$ of degree zero, and write
+\[
+    \mathcal{R}_0 = V_0[X, Y, W]/(W^d - B_0(X, Y)), \qquad
+    G = (X, Y, W), \qquad \mm = (t, G), \qquad R_0 = (\mathcal{R}_0)_{\mm}.
+\]
+Use the same names for ideals upon localization.
+Write $\mathcal{R} = \mathcal{R}_0 \otimes_{\F_p} k$, $C = \operatorname{Proj}\mathcal{R}$ over $V$, and $\pi \colon C \to \PP^1_V$ for projection to $[X:Y]$.
+The monic equation gives a finite flat cover of degree $d$.
+The two geometric fibers are smooth by simple branching and $p \nmid d$, and integral by Eisenstein at a branch.
+Write $H_0$ for the class of $\pi^*\OO(1) = \OO_C(1)$, $g = (d - 1)(d - 2)/2$ for the genus and $D_i$ for the ramification sections.
+Then $\pi^*[z_i] = dD_i$ and $\deg H_0 = d$.
+
+The local ring $R_0$ is a domain by generic integrality and freeness over the localized polynomial ring in $t, X, Y$.
+It has dimension three and residue field $\F_p$.
+Away from $X = Y = W = 0$ the affine cone is covered by smooth charts with one invertible variable.
+The remaining axis has codimension two, so the hypersurface is normal by Serre's criterion.
+The argument also works after extension of the constants to $\overline{\F}_p$.
+All primary quotients supported at $\mm$ can be computed before localization.
+
+\subsection{Poles, flags and corrections}
+
+At each digit a pair of labels carries a common integer $h \in \{1, \ldots, p - 1\}$, or the position is blank and $h = 0$.
+Let $c_i$ be the digit at label $i$, equal to $h$ on the pair and zero elsewhere.
+Read the periodic digits at $i$, starting at the current position, as the fractional part $\alpha_i$ of a base-$p$ expansion.
+Write $k_i = d\alpha_i$.
+A prime on the digit data denotes advancement by one position, so $pk_i = dc_i + k_i'$.
+The integers $k_i$ lie in $[0, d)$.
+The recurring blanks give $\sum_i\alpha_i < 2$ at every phase.
+
+A flag at $i$ is a direction in $V^2$ spanned by a primitive vector $v_i$.
+In a basis starting with $v_i$, the \textbf{pole bundle} $\mathcal{G}$ is generated at $D_i$ by $\zeta^{-k_i}v_i$ and the second basis vector, where $\zeta$ cuts out $D_i$.
+Off the marked divisors it is $\OO_C^2$.
+In particular its degree is $\sum_i k_i$.
+The flags are called targets in II and can coincide on reduction even though the sections $z_i$ remain disjoint.
+
+Let $\Phi$ denote absolute Frobenius on $C$.
+Begin at level zero.
+At a semistable special fiber take the \textbf{horizontal} step $\Phi^*$, advancing one digit and one level.
+At an unstable special fiber let $U$ be the maximal destabilizing line of the current bundle $\mathcal{B}$ on that fiber.
+Write $i_0$ for the inclusion of the fiber and $v = \deg U - \deg(\mathcal{B})/2$ for the \textbf{half-gap}.
+The \textbf{vertical} correction at the same level replaces $\mathcal{B}$ by
+\[
+    \mathcal{B}' = \ker\big(\mathcal{B} \longrightarrow
+        (i_0)_*(i_0^*\mathcal{B}/U)\big).
+\]
+Locally the inclusion is $\operatorname{diag}(1, t)$.
+The degree on the fibers is unchanged.
+Semistability here is geometric.
+Tensoring by a line bundle commutes with the correction and preserves the half-gap.
+These are the conventions of \cite[\S2.1]{II}.
+
+We use the following features of \cite[Lemmas~3.1--3.3]{II}.
+At a nonblank horizontal step the pair of flags has distinct reductions.
+In the basis of the two flags the comparison with the next pole bundle acts after Frobenius by multiplying the two rational components by the respective endpoint equations to the power $h$, up to a common line twist and integral frame changes.
+A passive flag is transformed by evaluating these factors at its section.
+At a vertical step the destabilizing line is the saturation of a constant direction on the special fiber, called the \textbf{pivot}.
+In a pivot-first frame the corrected constant vectors map by $\operatorname{diag}(1, t)$.
+All calculations can be made over $V$.
+Indeed the normalizations use matrices invertible over $V$, and divisions by powers of $t$ with integral result in the completion have integral result in $V$ for rational inputs.
+The reductions and valuations used in II are unchanged by completion.
+
+\subsection{Initial data and time}
+
+Let $m$ run through the positive multiples of $Q$ which are not powers of $p$.
+Take $w_0 = m\beta$, $u_0 = mw_0$.
+Initially the flags at $\infty, 0$ have these same respective coordinates $\infty, 0$.
+In the order of the five static roles $(a, X, Y, S, Z)$ in \cite[\S5.1]{II} the flag coordinates are
+\[
+    1, \quad t^{u_0}, \quad t^{w_0}, \quad t^{u_0} + t^{w_0}, \quad 1,
+\]
+and the moving label has flag coordinate $1$.
+Here a finite coordinate $z$ denotes $(z, 1)$.
+The role names are independent of the plane variables.
+In particular the initial reductions are common to every $m$.
+
+Run the rule without a cutoff.
+Index the individual vertical steps chronologically by $i$, with repetitions of a level allowed, and let $f_i, v_i^{\mathrm{gap}}$ be the level and half-gap.
+By \cite[Theorems~5.1 and~6.1, \S6.5]{II}, each level has finitely many corrections, every block has a positive initial run of corrections and
+\begin{equation}
+    \label{eq:time}
+    P(r) = \sum_{f_i \le r}p^{-f_i}, \qquad
+    B_m = \lim_{r \to \infty}P(r)
+       = 10u_0 + w_0 + 2\beta\sum_{j \ge 0}Q^{-n_j}.
+\end{equation}
+Use $P(r) = 0$ for $r < 0$.
+The indices $n_j$ of the exceptional blocks are specified in Section~\ref{sec:rate}.
+The sum of all costs is finite.
+We use the arithmetic of this time only after proving the containment formula.
+
+\section{A class through all the corrections}
+\label{sec:twist}
+
+We will twist $\mathcal{G}$ to degree zero and make exactly one of the eight flags visible as a simple pole on the base in the invariant part.
+The choice of this flag has to change before certain corrections.
+
+\subsection{Choosing a distinguished label}
+
+A chart is a triple of labels whose flags are distinct on reduction.
+For a change from $(a, b, c)$ to $(b, c, h_*)$ involving four static sources, \cite[Lemma~3.3]{II} uses three pairs on each side of the bar in the order
+\begin{equation}
+    \label{eq:guard}
+    (b, c), \ (a, c), \ (a, b)\quad\big|\quad
+    (b, c), \ (c, h_*), \ (h_*, b).
+\end{equation}
+Each pair here represents $s$ consecutive digits $p - 1$.
+The old triple stays separated through its three pairs.
+At each such bar in the word of II the incoming flag avoids $b$ and has finite depth against $c$, measured by the valuation of the determinant of primitive lifts.
+The corrections there separate the incoming flag from $c$, with $b$ always distinct from the pivot.
+Indeed, in the coordinates of \cite[Lemma~3.3]{II} one keeps $c$ at zero and $b$ at infinity during the successive divisions by $t$.
+
+For precision, the complete list of bars that can have positive cost in one block is given below.
+The role names refer to the block in question.
+The entries follow from the chart changes for a square multiplication in \cite[\S4.3]{II} and the ordered instructions and depth table in \cite[\S\S5.2--5.5]{II}.
+\begin{center}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Change & Third label replaced & $b$ & $c$\\
+        \midrule
+        Beginning of the block & $a \to S$ & $\infty$ & $0$\\
+        Three entries, in order & $S \to X, \ S \to Z, \ S \to Z$ & $\infty$ & $0$\\
+        Return after each entry & $X \to S, \ Z \to S, \ Z \to S$ & $0$ & $\infty$\\
+        \bottomrule
+    \end{tabular}
+\end{center}
+The other static changes have zero depth.
+The separate sequence for the moving operation needs no corrections by \cite[\S4.4]{II}.
+We prescribe the same schedule whether or not a particular bar actually has positive depth.
+
+At each listed bar distinguish $\sigma = b$.
+Retain the old designation until the middle pair $(a, c)$ of the old triple in~\eqref{eq:guard} for the next listed bar, using $a$ there for whichever label is leaving.
+If a change is required, the old designation is $c$.
+On the first digit of that pair switch from $c$ to $b$.
+Thus every change of designation occurs \emph{from an endpoint to an outside label at a digit $p - 1$}.
+The other endpoint $a$ stays distinct from the new designation on reduction throughout this digit.
+The old triples used for these instructions have disjoint segments.
+The final triple of the fourth block prepares the first bar of the next period.
+This gives a periodic schedule with initial designation $\infty$.
+
+\subsection{The twist digits}
+
+At each digit choose a helper $\epsilon$ among the five nonzero finite static labels outside the current pair.
+At least three are available.
+At two fixed blank positions choose different helpers, using the padding in \cite[\S5.4]{II}.
+Repeat the choices periodically.
+The helper can have a positive pole order.
+Only its current digit $c_\epsilon$ needs to vanish.
+In particular the construction needs no ninth marked point, even at $p = 7$.
+
+Let $\tau_i = \mathbf{1}_{i = \sigma}$ and $\tau_i' = \mathbf{1}_{i = \sigma'}$ for the current and next designations.
+Define common twist digits $b_i$ by the following table, with all unlisted entries zero.
+The last column records the residual digits $r_i = c_i + b_i + \tau_i' - p\tau_i$.
+In the last two rows $v$ denotes the partner of $\sigma$.
+The residual digits will give exactly one simple pole downstairs.
+The helper lets us retain a $(p - 1)$st power of a linear form in the multiplier of a transverse direction, making the cohomology test a unit.
+\begin{center}
+    \small
+    \begin{tabular}{@{}lcc l@{}}
+        \toprule
+        Designation & $b_\sigma$ & $b_\epsilon$ & Residual digits\\
+        \midrule
+        Fixed outside, including blank & $p - 1$ & $p - 1 - h$ & $c_i$ on pair, $p - 1 - h$ at $\epsilon$\\
+        Fixed inside & $p - 1 - h$ & $p - 1$ & $h$ at $v$, $p - 1$ at $\epsilon$\\
+        Change ($h = p - 1$) & $1$ & $p - 2$ & $p - 1$ at $v$, $1$ at $\sigma'$, $p - 2$ at $\epsilon$\\
+        \bottomrule
+    \end{tabular}
+\end{center}
+Let $\gamma_i$ be the purely periodic fraction with digits $b_i$ starting at the current phase.
+All entries are between zero and $p - 1$, including at $p = 2$.
+At a blank only the helper has a nonzero residual digit.
+The two chosen blanks ensure that every residual expansion has a zero in each period.
+This holds for the twist expansions too, since both designations occur and neither is ever a helper.
+Summing the residual expansions, the terms involving $\tau$ telescope, giving
+\begin{equation}
+    \label{eq:floors}
+    0 \le \gamma_i < 1, \qquad 0 \le \alpha_i + \gamma_i - \tau_i < 1.
+\end{equation}
+Also $\sum_i b_i = 2(p - 1) - h$ and $\sum_i c_i = 2h$.
+Summation as rational numbers gives $\sum_i(\gamma_i + \alpha_i/2) = 2$ at every phase.
+
+Define $l_i = d\gamma_i$, so that $pl_i = db_i + l_i'$.
+These are integers because $p^{4L} - 1$ divides $d$.
+In the current frame we obtain the degree-zero bundle
+\begin{equation}
+    \label{eq:twist}
+    \mathcal{E} = \mathcal{G} \otimes
+    \OO_C\left(\sum_i l_iD_i - 2H_0\right), \qquad
+    \deg\mathcal{E} = \sum_i(k_i + 2l_i) - 4d = 0.
+\end{equation}
+Write $E_m$ for the initial bundle.
+The orders in the common line twist stay fixed throughout each run of vertical corrections.
+
+\subsection{Invariant cohomology}
+
+\begin{lemma}
+    \label{lem:primitive}
+    At every stage the invariant summand of $H^1(C, \mathcal{E})$ for the deck action is free of rank one over $V$.
+    Horizontal Frobenius followed by comparison with the next model takes a generator to a generator.
+    A vertical inclusion from the corrected model to the preceding model induces an isomorphism on the two invariant summands.
+    We can choose initial generators $x_m \in H^1(C, E_m)$ with common special restriction.
+\end{lemma}
+
+\begin{proof}
+    The action of $\mu_d$ scales $W$ and gives the natural action on the pole lattices and the divisor twist.
+    It splits the pushforward into weights modulo $d$ over $V$ itself.
+    Indeed the coefficients of $1, T, \ldots, T^{d - 1}$ in the coaction with $T^d = 1$ are complementary projections by coassociativity and the counit identity.
+    They commute with reduction.
+    Since $\pi$ is finite, the weight-zero sheaf gives a direct summand in cohomology.
+
+    Near $D_i$ in a plane chart trivializing $H_0$, the two allowed pole orders in an adapted basis are $k_i + l_i$ and $l_i$.
+    For a pole of order $a$ the invariant part allows order $\lfloor a/d\rfloor$ downstairs.
+    Locally the chart coordinate $W$ in this trivialization is a parameter for the branch and $W^d$ is the base equation times a unit.
+    The module with this pole is spanned over the base by $W^{-a}, \ldots, W^{d - 1 - a}$.
+    Its unique exponent divisible by $d$ gives the asserted floor.
+    Thus the calculation also works modulo every $t^n$.
+    Away from marked sections the invariant part is unchanged.
+    By~\eqref{eq:floors} the only enlargement occurs at $\sigma$, in the first direction of a basis $v_\sigma, v_\perp$.
+    Consequently
+    \[
+        (\pi_*\mathcal{E})_0
+         = \OO(-2)([z_\sigma])v_\sigma \oplus \OO(-2)v_\perp, \qquad
+        H^1(C, \mathcal{E})_0 \simeq V^2/Vv_\sigma.
+    \]
+    The latter map is induced from $\OO(-2)^2$ using $H^1(\PP^1_V, \OO(-2)) \simeq V$ and $[z_\sigma] \sim \OO(1)$.
+
+    \medskip
+    \noindent\emph{Horizontal step.}
+    Let $P_* = \prod_i\ell_i^{b_i}$.
+    At a pair $u, v$ take the integral basis of their flags, and its componentwise $p$th power after pullback.
+    In rational representatives the two multipliers after Frobenius are
+    \begin{equation}
+        \label{eq:factors}
+        P_*\ell_u^h, \qquad P_*\ell_v^h .
+    \end{equation}
+    At a blank use $P_*$ twice.
+    In fact multiplication by $P_*$ removes the common whole poles of orders $db_i$, as $pl_i = db_i + l_i'$.
+    The extra multiplier at each endpoint removes its own whole pole of order $dh$ in that direction.
+    At any passive label both extra factors are units.
+    After factoring out the common twist, their differences from their values at the section vanish to order at least $d > k_i'$.
+    They therefore act on the pole lattice by the prescribed flag update.
+    The resulting base twist is $-2p + \sum_i b_i + h = -2$.
+    This identifies the pulled bundle with the next model up to integral changes of basis and verifies the direction of multiplication in~\eqref{eq:factors}.
+
+    On the subsheaves $\OO(-2)^2$ the same comparison raises the two components to $p$th powers and applies~\eqref{eq:factors}.
+    It computes the induced map on the displayed quotients by functoriality.
+    For any integral coordinates $U, V'$ on the base line, use the \v{C}ech generator $1/(UV')$.
+    A multiplier $M$ of degree $2p - 2$ sends this generator after Frobenius to a class with coefficient
+    \[
+        [U^{p - 1}(V')^{p - 1}]M,
+    \]
+    since the other terms extend to one of the charts.
+    In particular the coefficient is a unit if $M$ has the factor $U^{p - 1}$ and its remaining linear factors are nonproportional to $U$ on reduction.
+
+    It suffices to follow one direction transverse to the distinguished flag before and after the step.
+    \begin{itemize}
+        \item For a fixed outside designation take a transverse endpoint.
+        At least one exists, and it stays transverse since the two endpoint directions are preserved in pair coordinates and, after removing the common twist, both endpoint factors are units at the outside label.
+        At a blank take any transverse direction.
+        Use $U = \ell_\sigma$.
+        \item For a fixed inside designation take the partner $v$ and use $U = \ell_\epsilon$.
+        \item At a change take the partner $v$ again.
+        It is transverse to the new designation by the old triple in~\eqref{eq:guard}.
+        Its multiplier is $\ell_\sigma\ell_\epsilon^{p - 2}\ell_v^{p - 1}$, so use $U = \ell_v$.
+    \end{itemize}
+    Disjoint reduction of the marked sections gives the unit test in every case.
+    Thus the map in bases of the invariant lines is a unit times scalar Frobenius.
+    It carries generators to generators, which requires no surjectivity of Frobenius on $V$.
+
+    \medskip
+    \noindent\emph{Vertical step.}
+    The old distinguished flag $b$ is transverse to the pivot at every correction in its run.
+    The comparison on constant vectors reduces to a map with image the pivot line.
+    Modulo the old kernel $Vv_b$ it is therefore nonzero on reduction.
+    The inclusions of $\OO(-2)^2$ commute with this comparison, so the map from the corrected invariant line to the old one is an isomorphism.
+
+    Initially take the image of one constant vector transverse to the flag at infinity.
+    The flags, orders and twist have common reduction, so the special bundle and class agree for all $m$.
+\end{proof}
+
+\section{Divisibility before correction}
+\label{sec:depth}
+
+Fix $m$ and write $E = E_m$, $B = B_m$.
+At $q = p^e$ let $E(q) = (\Phi^e)^*E$ and let $x(q)$ be the pullback of $x_m$.
+Thus $E(q)$ has undergone no vertical corrections.
+Write $T_e$ for the model after all corrections through level $e$ and
+\[
+    \kappa_e = qP(e) = \sum_{f_i \le e}p^{e - f_i}.
+\]
+Let $\delta_e$ denote the depth of the image of $x(q)$ in the torsion-free quotient of $H^1(C, E(q))$, meaning the largest power of $t$ dividing it, measured by the exponent.
+
+\begin{proposition}
+    \label{prop:depth}
+    The image defining $\delta_e$ is nonzero.
+    For any integer $\lambda \ge 0$ with $p^\lambda > 2g - 2$ we have
+    \begin{equation}
+        \label{eq:depth}
+        P(e - \lambda) \le \delta_e/q \le P(e).
+    \end{equation}
+    In particular $\delta_e/q \to B$.
+    For every integer $n \ge \kappa_e$,
+    \begin{equation}
+        \label{eq:ann}
+        \min\{u \ge 0:t^u x(q) \in t^n H^1(C, E(q))\} = n - \delta_e .
+    \end{equation}
+    Also, for every form $P_1$ of degree $j > d - 3$,
+    \[
+        P_1 x(q) = 0\quad\text{in }H^1(C, E(q)(j)).
+    \]
+\end{proposition}
+
+\begin{proof}
+    Pull each vertical inclusion at level $f_i \le e$ to level $e$.
+    It is locally $\operatorname{diag}(1, t^{h_i})$ with $h_i = p^{e - f_i}$.
+    Hence there are inclusions
+    \[
+        t^{\kappa_e}E(q)\ \subseteq \ T_e\ \subseteq \ E(q).
+    \]
+    Starting with $x_m$, pull the class at horizontal steps and lift it at vertical steps using Lemma~\ref{lem:primitive}.
+    Functoriality of pullback with respect to each inclusion gives a primitive class $y \in H^1(C, T_e)$ mapping to $x(q)$.
+    More explicitly, after any initial part of the sequence, the composition of the inclusions pulled to the current level takes the current class to the uncorrected pullback.
+    This identity is preserved by the next pullback or lift.
+
+    The special restriction of $T_e$ is semistable of degree zero and has no nonzero section.
+    Otherwise a section would saturate to a line of degree zero by semistability, expressing the bundle as an extension of two degree-zero lines.
+    Every Frobenius pullback of that extension would remain semistable.
+    This contradicts the future positive correction supplied by the next block.
+    The multiplication-by-$t$ sequence therefore gives a torsion-free, hence free, finite $V$-module $D_* = H^1(C, T_e)$.
+
+    Write $D_e = H^1(C, E(q))$ and $\kappa = \kappa_e$.
+    Inclusion and multiplication by $t^\kappa$ give maps
+    \[
+        f:D_* \longrightarrow D_e, \qquad g_*:D_e \longrightarrow D_*,
+        \qquad g_* f = t^\kappa 1_{D_*}, \qquad f g_* = t^\kappa 1_{D_e}.
+    \]
+    Thus $\ker g_*$ is the torsion of $D_e$, and $g_*$ is injective on $fD_*$.
+    The lattice $g_*D_e$ identifies with the free quotient of $D_e$.
+    Since $g_* x(q) = t^\kappa y$ with $y$ primitive in $D_*$, the image is nonzero and its depth in $g_*D_e$ is at most $\kappa$.
+    When $n \ge \kappa$, both $x(q)$ and $t^n D_e$ lie in $fD_*$.
+    Applying $g_*$ tests the containment exactly there.
+    The condition becomes $t^u g_*x(q) \in t^n g_*D_e$, proving~\eqref{eq:ann} including possible torsion in $D_e$.
+
+    To bound the depth below, use all steps through level $e - \lambda$.
+    At one such step, write $\mathcal{B}' \subseteq \mathcal{B}$ for the original correction, before pulling to level $e$.
+    The reverse map $\mathcal{B} \to \mathcal{B}'$ by multiplication by $t$ has cokernel $\mathcal{B}'/t\mathcal{B} = (i_0)_* U$.
+    After pullback its cokernel has $h_i$ successive layers, each the pullback of $U$ by $e - f_i$ Frobenius steps on the special fiber.
+    Indeed it is locally free of rank one over the thickening defined by $t^{h_i}$, by the diagonal description, and the parameter identifies the successive layers.
+    The map from this thickening to the special fiber induced by $\Phi^{e - f_i}$ restricts on the special fiber to its own $(e - f_i)$th Frobenius iterate.
+    The degree of each layer is $h_i v_i^{\mathrm{gap}}$ since the slope is zero.
+    This exceeds $2g - 2$ because the positive half-gap is now an integer and $h_i \ge p^\lambda$.
+    Each reverse map is consequently surjective on $H^1$ by duality and the long exact sequence.
+
+    Compose these reverse maps through the indicated initial part of the sequence.
+    The composition is surjective on $H^1$, and following it by the forward inclusions gives multiplication by $t^{qP(e - \lambda)}$.
+    Hence the forward image of this part is exactly $t^{qP(e - \lambda)}D_e$.
+    It contains $x(q)$ since the full inclusion factors through it.
+    This proves~\eqref{eq:depth}, also when the initial part is empty.
+
+    Finally $2g - 2 = d(d - 3)$.
+    For $j > d - 3$ the semistable special restriction of $T_e(j)$ has slope $dj > 2g - 2$.
+    By duality it has zero first cohomology, and Nakayama's lemma gives $H^1(C, T_e(j)) = 0$.
+    The product $P_1 x(q)$ factors through this group.
+\end{proof}
+
+The depth need not be the elapsed number of layers $\kappa_e$.
+For example $\delta_0 = 0$ by the direct summand in Lemma~\ref{lem:primitive}, although the initial run has positive cost.
+The fixed lag in~\eqref{eq:depth} will also determine the rate in Theorem~\ref{thm:rate}.
+
+\section{A fixed column over the prime field}
+\label{sec:matrix}
+
+We realize the obstruction to lifting a section through an extension as a matrix membership test.
+For a matrix or column use $[q]$ for entrywise $q$th powers.
+
+\begin{lemma}
+    \label{lem:column}
+    There are integers $K > N > 0$ and $w \ge 3$ independent of $m$, a fixed column $\mathbf{g} = (X^K, 0, \ldots, 0, Y^K)^{\mathsf{t}}$ of length $w$, and matrices $S = S_m$ over $\mathcal{R}_0$ of fixed size with $w$ rows and entries of degree $K - N$ such that
+    \begin{equation}
+        \label{eq:column}
+        t^u\mathbf{g}^{[q]} \in \operatorname{im} S^{[q]} + t^n\mathcal{R}_0^w
+        \quad \Longleftrightarrow \quad
+        t^u x(q) \in t^n H^1(C, E(q))
+    \end{equation}
+    for every $q = p^e$, $n \ge 1$ and $u \ge 0$.
+    One interior row of every $S$ is zero.
+    Moreover
+    \begin{equation}
+        \label{eq:products}
+        G^{d - 2}\mathbf{g}^{[q]} \subseteq \operatorname{im} S^{[q]}
+        \quad\text{over }\mathcal{R}_0 .
+    \end{equation}
+\end{lemma}
+
+\begin{proof}
+    Represent $x_m$ by an extension
+    \[
+        0 \longrightarrow E_m \longrightarrow Z_m
+          \xrightarrow{\rho_m}\OO_C \longrightarrow 0
+    \]
+    whose boundary sends $1$ to $x_m$.
+    This is the identification $\operatorname{Ext}^1(\OO_C, E_m) = H^1(C, E_m)$.
+    The special extensions are isomorphic by Lemma~\ref{lem:primitive}, with the given identifications on both ends.
+
+    We use the following uniform choice twice.
+    For bundles with an identified common special restriction, choose a positive twist of the dual on the special fiber which is generated and has vanishing first cohomology.
+    Choose finitely many generating sections.
+    First cohomology on $C$ of the twisted dual vanishes by the multiplication sequence, finiteness and Nakayama's lemma.
+    Thus all the sections lift, and they generate on $C$ because the failure locus is proper over the local base and misses the special fiber.
+    Dualizing gives an embedding as a subbundle into a sum of equal twists with common reduction.
+
+    In this way embed $Z_m$ in $\mathcal{L} = \OO_C(N)^r$, including as two additional components of the embedding the prescribed maps $X^N\rho_m, Y^N\rho_m$.
+    Here $r$ includes these components.
+    The quotient bundle has common reduction.
+    Embed it in $\OO_C(K)^v$ by the same procedure with $K > N$.
+    Denote the composite from $\mathcal{L}$ by $T$ and the two prescribed coordinate projections of $\mathcal{L}$ by $\operatorname{pr}_X, \operatorname{pr}_Y$.
+    Over $k$ use the matrix and column
+    \[
+        S_k = \begin{pmatrix}
+            X^{K - N}\operatorname{pr}_X\\ T\\ Y^{K - N}\operatorname{pr}_Y
+        \end{pmatrix},\qquad
+        \mathbf{f} = \begin{pmatrix}
+            X^K\\ \mathbf{0}\\ Y^K
+        \end{pmatrix}.
+    \]
+    The middle equations have kernel $Z_m$ as a sheaf, and the two outer equations on this kernel record $\rho_m$.
+
+    Pull back by $\Phi^e$ and restrict to $C_n = C\times_V V/(t^n)$.
+    All the sequences remain exact because they are locally split.
+    A solution in sections to $S_k^{[q]}\mathbf{z} = t^u\mathbf{f}^{[q]}$ must come from a section of the pulled extension bundle by the middle equations.
+    The outer equations say that its image under the pulled $\rho_m$ is $t^u$, since $X, Y$ have no common zero.
+    Conversely any such lift solves the equations.
+    The boundary of $t^u$ is the restriction of $t^u x(q)$, as seen by pulling back local lifts of $1$.
+    The kernel of restriction on $H^1(C, E(q))$ is exactly $t^n H^1(C, E(q))$ by the sequence for multiplication by $t^n$.
+
+    For $j \ge 0$ the sections of $\OO_C(j)$ are the degree-$j$ forms of $\mathcal{R}$, and the same holds over $V/(t^n)$.
+    This follows from the plane hypersurface sequence and vanishing of $H^1$ of every twist on the projective plane.
+    Thus the section test is matrix membership over $\mathcal{R}$ modulo $t^n$.
+    In any solution we can keep just the source degree $Nq$, by projection onto degree $Kq$ in the target.
+    On $C$ itself, twist the pulled sequences by $j = d - 2$ and replace $t^u$ by any form of degree $j$.
+    The boundary vanishes by Proposition~\ref{prop:depth}, giving the product containment without any truncation.
+
+    Finally choose a basis $\beta_1 = 1, \ldots, \beta_s$ of $k$ over $\F_p$.
+    Replace each entry of $S_k$ by its full multiplication matrix over $\mathcal{R}_0$ and $\mathbf{f}$ by its single column of coordinates.
+    At level $q$ use the basis $\beta_1^q, \ldots, \beta_s^q$, a basis by perfection.
+    Raising the multiplication identities to the $q$th power shows that the resulting matrix and column for the pulled data are exactly the entrywise powers of the original ones.
+    This preserves the tests modulo $t^n$ and the product containment for prime-field forms.
+    Append a zero row to both outputs and permute them together to place the two nonzero coordinates first and last.
+\end{proof}
+
+\section{The last nonzero power}
+\label{sec:ideals}
+
+Choose an integer $a > K$ and define
+\[
+    b = (w - 1)a + K, \qquad D = (w + 1)a, \qquad
+    \omega_i = X^{(w - 1 - i)a}Y^{ia}\quad(0 \le i < w).
+\]
+Write $\omega$ for this row.
+With the matrix in Lemma~\ref{lem:column}, define
+\begin{equation}
+    \label{eq:ideal}
+    F = \omega\mathbf{g} = X^b + Y^b, \qquad
+    L_m = (\text{entries of }\omega S_m) + (X^a, Y^a)^w, \qquad
+    J_m = L_m + (t^A - F).
+\end{equation}
+Here $A = A_m$ is any integer greater than $B_m + D$.
+The row and the form $F$ are common to all indices.
+In what follows fix $m$, write $J = J_m$, $B = B_m$ and abbreviate $\nu_I^J$ to $\nu_I$.
+The radical of $J$ contains $X, Y$, then $W$ by the monic equation and finally $t$.
+Thus $J$ is $\mm$-primary.
+
+\begin{theorem}
+    \label{thm:row}
+    At every $q = p^e$, including $q = 1$,
+    \[
+        \nu_{(t)}(q) = 2Aq - \delta_e - 1, \qquad
+        0 \le \nu_{\mm}(q) - \nu_{(t)}(q) \le d - 3.
+    \]
+    In particular $c^J((t)) = c^J(\mm) = 2A - B$.
+\end{theorem}
+
+\begin{proof}
+    Work in $\mathcal{R}_0$ before localization.
+    In degree $bq$ the generators of $(X^{aq}, Y^{aq})^w$ have no effect because $wa > b$.
+    Multiplication by the row $\omega^{[q]}$ is injective on columns of degree $Kq$, including modulo $t^{Aq}$.
+    Indeed, in the monic basis $1, W, \ldots, W^{d - 1}$ the $X$-exponents of the input lie between zero and $Kq < aq$.
+    The translations by the different row monomials give disjoint intervals.
+    The multipliers of the other generators of $L_m^{[q]}$ in this degree have degree $Nq$.
+    Reading the row back and using~\eqref{eq:column} gives
+    \begin{equation}
+        \label{eq:row}
+        t^u F^q \in L_m^{[q]} + (t^{Aq})
+        \quad \Longleftrightarrow \quad
+        t^u x(q) \in t^{Aq}H^1(C, E(q)).
+    \end{equation}
+
+    We claim that the left condition is equivalent to $t^u F^q \in J^{[q]}$.
+    This is the step where the inhomogeneous relation matters.
+    In the graded ring $T_q = \mathcal{R}_0/L_m^{[q]}$, suppose
+    \[
+        t^u F^q = (t^{Aq} - F^q)z .
+    \]
+    In degree zero $t^{Aq}z_0 = 0$ in $V_0$, so $z_0 = 0$.
+    The degree $bq$ part gives $t^u F^q = t^{Aq}z_{bq}$.
+    Conversely, if the left condition of~\eqref{eq:row} holds, its column version gives a vector $\mathbf{z}$ with
+    \[
+        t^u F^q = t^{Aq}\omega^{[q]}\mathbf{z}\quad\text{in }T_q .
+    \]
+    Both $F^q$ and $\omega^{[q]}\mathbf{z}$ lie in $(X^{aq}, Y^{aq})^{w - 1}T_q$, whose square vanishes since $2(w - 1) \ge w$.
+    Hence we may replace $t^{Aq}$ on the right by $t^{Aq} - F^q$.
+    This proves the claim without dividing in $T_q$.
+
+    Now $t^{Aq} = F^q$ modulo $J^{[q]}$ and $Aq > qB \ge \kappa_e$.
+    By~\eqref{eq:ann} the least $u \ge 0$ killing $t^{Aq + u}$ in the quotient is $Aq - \delta_e > 0$.
+    This proves the principal formula.
+
+    Two bounds suffice to handle the other monomials.
+    First, the pure generators of $L_m^{[q]}$ leave only normal monomials $X^iY^jW^k$ with
+    \[
+        \left\lfloor\frac{i}{aq}\right\rfloor+
+        \left\lfloor\frac{j}{aq}\right\rfloor \le w - 1, \qquad 0 \le k < d.
+    \]
+    Their total degree is at most $Dq + d - 3$.
+    Second, applying the row to~\eqref{eq:products} gives
+    \begin{equation}
+        \label{eq:kill}
+        F^qG^{d - 2} \subseteq L_m^{[q]} .
+    \end{equation}
+    Let $n = \nu_{(t)}(q) + d - 2 = 2Aq - \delta_e + d - 3$.
+    In $\mm^n = \sum_{j = 0}^n t^{n - j}G^j$ the terms for $j \le d - 3$ vanish modulo $J^{[q]}$ by the principal formula, and those for $j > Dq + d - 3$ vanish by the degree bound.
+    In the remaining range
+    \[
+        n - j \ge (2A - D)q - \delta_e \ge (2A - D - B)q > Aq.
+    \]
+    Replacing $t^{Aq}$ by $F^q$ kills the remaining terms by~\eqref{eq:kill}.
+    The opposite inequality follows from $(t) \subseteq \mm$.
+    Proposition~\ref{prop:depth} gives both limits.
+\end{proof}
+
+\section{Equal mixed length functions and different thresholds}
+\label{sec:volume}
+
+The zero row of the matrix leaves a family of monomials on which no cancellation can occur.
+This gives a positive amount of length below each proposed stabilization point.
+
+\begin{theorem}
+    \label{thm:volume}
+    Let $J^{+} = J + (F) = L_m + (t^A, F)$.
+    For $I = \mm$ and $I = (t)$ one has $H_{I, J} = H_{I, J^{+}}$ on $[0, \infty)$.
+    More precisely, for every $q = p^e$,
+    \[
+        \nu_\mm^{J^{+}}(q) = (A + D)q + d - 4, \qquad
+        \nu_{(t)}^{J^{+}}(q) = Aq - 1.
+    \]
+    The stabilization points are
+    \[
+        \alpha_{\mm, J} = c^{J^{+}}(\mm) = A + D, \qquad
+        \alpha_{(t), J} = c^{J^{+}}((t)) = A .
+    \]
+\end{theorem}
+
+\begin{proof}
+    Write $U_q = \mathcal{R}_0/J^{[q]}$ and $U_q^{+} = \mathcal{R}_0/(J^{+})^{[q]}$.
+    The kernel of $U_q \to U_q^{+}$ is generated by $F^q$.
+    It is killed by $G^{d - 2}$ by~\eqref{eq:kill} and by $t^{Aq}$ since $F^{2q} = 0$ in $T_q$.
+    On the other hand the $V_0$-span of $F^q$ alone has dimension over $\F_p$ equal to $Aq - \delta_e$ by Theorem~\ref{thm:row} and $F^q = t^{Aq}$ in $U_q$.
+    Thus the full kernel has length of order $q$, with bounds
+    \[
+        (A - B)q \le \len_{R_0}(F^q U_q) \le Aq\sum_{j = 0}^{d - 3}\binom{j + 2}{2}.
+    \]
+    The upper bound persists upon quotienting both modules by any ideal, since the new kernel is an image of the old one.
+    Thus the normalized full lengths and all normalized mixed lengths differ by $O(q^{-2})$ uniformly in the cutoff.
+    The mixed limits exist by \cite[Theorem~A(1)]{MM} since $R_0$ is $F$-finite and $I + J$ and $I + J^{+}$ are primary to $\mm$.
+
+    In $U_q^{+}$ the normal monomials $t^r X^iY^jW^k$ span over $\F_p$, with $0 \le r < Aq$ and with the bounds on $i, j, k$ from Theorem~\ref{thm:row}.
+    In particular $r + i + j + k \le (A + D)q + d - 4$.
+    The image of $\mm^n$ is spanned by such monomials with $r + i + j + k \ge n$.
+    Indeed reduction by the monic equation preserves the degree in $X, Y, W$ and never lowers the $t$-order.
+    Coefficients in $V_0$ have polynomial representatives modulo $t^{Aq}$.
+    At $n = (A + D)q$ only $O(1)$ such monomials occur.
+    To see this, fix the two quotients on division of $i, j$ by $aq$.
+    They sum to at most $w - 1$, and the deficiencies of the two remainders and $r$ from their maxima sum to at most $d - 4$.
+    This proves equality with the limiting full length at $A + D$ and beyond.
+    For $(t)$ it already holds at $A$.
+
+    For the lower bounds let $X^{au}Y^{av}$ be the row monomial in the padded position, so $u + v = w - 1$ and $u, v > 0$.
+    Project the normal expansion onto
+    \begin{equation}
+        \label{eq:rectangle}
+        i = uaq + i', \qquad j = vaq + j', \qquad
+        0 \le i', j' < aq, \qquad 0 \le k < d
+    \end{equation}
+    and reduce its coefficients modulo $t^{Aq}$.
+    This defines a surjection from $U_q^{+}$ onto the free $V_0/(t^{Aq})$-module on this rectangle.
+    Indeed the pure generators miss it, and every other row monomial raised to the $q$th power has one exponent at least the corresponding upper edge.
+    Multiplication and reduction by the monic equation cannot decrease either exponent.
+    In the padded position the entries of $S_m$ and $\mathbf{g}$ are zero, so the projection kills the multiples of the row generators and of $F^q$ as well.
+
+    The monomial with $r = Aq - 1$, $i' = j' = aq - 1$ and $k = d - 1$ survives, proving both finite exponent formulas by the upper bounds.
+    For $0 \le s < A + D$ choose $0 < \eta < \min\{a, A, (A + D - s)/3\}$.
+    In~\eqref{eq:rectangle} take $k = 0$, $i', j' \ge (a - \eta)q$ and $r \ge (A - \eta)q$ below their respective upper edges.
+    These monomials lie in $\mm^{\lceil sq\rceil}$ and supply $\eta^3 q^3 + O(q^2)$ independent vectors over $\F_p$.
+    The mixed limit is therefore strictly below the full length limit.
+    For $0 \le s < A$ use all $i', j'$ with $k = 0$ and $\lceil sq\rceil \le r < Aq$.
+    This gives $a^2(A - s)q^3 + O(q^2)$ independent vectors in the image of $(t^{\lceil sq\rceil})$.
+    These strict inequalities prove minimality at both endpoints.
+\end{proof}
+
+\section{Joint independence with Hilbert--Kunz multiplicities}
+\label{sec:arithmetic}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+    Theorems~\ref{thm:row} and~\ref{thm:volume} prove the threshold and length formulas on the ring of Section~\ref{sec:inputs}.
+    We specify the arithmetic input to see why the thresholds and multiplicities can be listed together.
+
+    In the notation of~\eqref{eq:time} consider the moments
+    \[
+        T_{m, r} = \sum_i p^{-f_i}
+        \left(\frac{p^{-f_i}v_i^{\mathrm{gap}}}{d}\right)^r
+        \qquad (r = 0, 1, 2, \ldots).
+    \]
+    They are the moments in \cite[Theorem~1.2 and \S6.5]{II}, because the common line twist in~\eqref{eq:twist} preserves each half-gap and each level.
+    In particular $T_{m, 0} = B_m$.
+    The entire family over $m$ and $r$ is algebraically independent over $\Q$ by \cite[Theorem~6.1]{II} applied there.
+
+    Take $I_m^{\mathrm{II}}$ to be the prime-field ideals of \cite[Theorem~7.2]{II}.
+    The plane equation and local ring are precisely the ones fixed here, and $s = [k:\F_p]$ as in Section~\ref{sec:inputs}.
+    The section calculation and the restriction of scalars in \cite[\S\S7.2--7.3]{II} give
+    \[
+        \hk(I_m^{\mathrm{II}}, R_0) = r_m + sd\, T_{m, 2}
+        \qquad(r_m \in \Q).
+    \]
+    Indeed the second moment has coefficient $d$ before restriction of scalars, and that operation multiplies by $s$ and adds a rational correction.
+    The ideals in this formula are the primary targets of II.
+    We use different ideals $J_m$ for the thresholds.
+
+    We can now replace the zeroth moment by $2A_m - T_{m, 0}$ and the second by $r_m + sd\, T_{m, 2}$.
+    These invertible rational affine substitutions act on distinct coordinates, so every finite subfamily remains algebraically independent.
+    The other moments can even be retained.
+    By \cite[Proposition~9.1]{II} every irrational element of the field of all the moments is Liouville.
+    This proves the field assertion and completes the proof.
+\end{proof}
+
+\section{The two logarithmic limits}
+\label{sec:rate}
+
+We finish by computing how the finite exponents approach their limits.
+The rational approximations used to prove independence in II sum entire stretches of blocks.
+A finite Frobenius level can stop anywhere inside such a stretch.
+This distinction gives very different rates.
+
+\subsection{The tail in blocks}
+
+Fix one index and target as in Theorem~\ref{thm:rate} and a lag $\lambda$ as in Proposition~\ref{prop:depth}.
+Theorem~\ref{thm:row} and~\eqref{eq:depth} give, for either source,
+\begin{equation}
+    \label{eq:approx}
+    B - P(e) - p^{-e} \le \Delta_I(e)
+        \le B - P(e - \lambda) + (d - 3)p^{-e}.
+\end{equation}
+We recall the block calculation in \cite[Theorem~5.1, \S5.5 and \S\S6.1--6.2]{II}.
+There are consecutive stretches of blocks $[n_j, n_{j + 1})$, starting at $n_0 = 0$.
+With $M_0 = M_1 = m$ they satisfy
+\[
+    \ell_j = n_{j + 1} - n_j = 4M_j - 3, \qquad M_{j + 2} = Q^{\ell_j}.
+\]
+Here $\ell_j$ denotes a stretch length, independently of the branch equations in Section~\ref{sec:twist}.
+Let $c_{-1} = u_0$, $c_0 = w_0$, $c_{j + 1} = \beta Q^{-n_j}$.
+Then $c_{j - 1} = M_jc_j$.
+Each block $h$ in the $j$th stretch has initial cost $c_j$ at level $hL$.
+All the additional cost in this stretch occurs in its first block and equals $6(c_{j - 1} - c_j) + c_{j + 1}$.
+Indeed the discounted minimum is $c_j$ throughout the stretch and the discounted positive difference of the two valuations is $c_{j - 1} - c_j$ at its start and zero thereafter.
+The moving operation contributes $\beta Q^{-n_j}$ there.
+Thus the total cost beginning with block $n_j$ is
+\begin{align}
+    \sum_{i \ge j}\big(\ell_i c_i + 6(c_{i - 1} - c_i) + c_{i + 1}\big)
+        &= 10c_{j - 1} + c_j + 2\sum_{i > j}c_i \notag\\
+        &= O(c_{j - 1}),
+    \label{eq:tail}
+\end{align}
+using $M_i \ge 2$.
+
+\subsection{Two overlapping ranges of levels}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rate}]
+    The stretch lengths come in equal pairs.
+    Define
+    \[
+        \Lambda_k = \ell_{2k} = \ell_{2k + 1}, \qquad
+        \Lambda_{k + 1} = 4Q^{\Lambda_k} - 3, \qquad
+        n_{2k} = 2\sum_{i < k}\Lambda_i .
+    \]
+    For $k \ge 1$ set
+    \[
+        H_k = c_{2k - 1} = \beta Q^{-n_{2k - 2}}, \qquad
+        r_k = Ln_{2k} + \lambda, \qquad
+        s_k = L(n_{2k} + \lfloor\Lambda_k/2\rfloor) - 1.
+    \]
+    Eventually $s_{k - 1} < r_k < s_k < r_{k + 1}$.
+    We use the two bounds
+    \begin{align}
+        \Delta_I(e)& \le C_1 H_k &&(r_k \le e < r_{k + 1}), \label{eq:upper}\\
+        \Delta_I(e)& \ge (1 - o(1))H_k &&(s_{k - 1} \le e \le s_k).\label{eq:lower}
+    \end{align}
+    Here $C_1$ is a positive constant and the estimates are uniform on the indicated intervals as $k \to \infty$.
+
+    For the upper bound, all blocks before $n_{2k}$ are fully charged in $P(e - \lambda)$, so apply~\eqref{eq:tail} and~\eqref{eq:approx}.
+    For the lower bound, even at $s_k$ at least $\Lambda_k/2$ initial block costs of size $c_{2k}$ remain in that stretch.
+    Since $(4M_{2k} - 3)/2 \ge M_{2k}$, these costs alone contribute at least $H_k$.
+    Throughout both ranges the rounding term is negligible, since
+    \[
+        p^{-e} \le p^{-s_{k - 1}}
+        = p Q^{-n_{2k - 2} - \lfloor\Lambda_{k - 1}/2\rfloor} = o(H_k).
+    \]
+    This proves the two bounds and eventual positivity.
+
+    On the upper range $\log e = O(\Lambda_{k - 1})$.
+    For $k \ge 2$ the exact identity
+    \[
+        \Lambda_{k - 1}^2 H_k
+         = \beta\big(4 - 3Q^{-\Lambda_{k - 2}}\big)^2
+             Q^{-2\sum_{i < k - 2}\Lambda_i} \longrightarrow 0
+    \]
+    gives the strict little-oh in the statement.
+    Keeping the earlier summands of $n_{2k - 2}$ is essential here.
+
+    Finally, $n_{2k} \sim 2\Lambda_{k - 1}$ and $\log\Lambda_k \sim \Lambda_{k - 1}\log Q$.
+    Hence
+    \[
+        -\log H_k \sim 2\Lambda_{k - 2}\log Q, \qquad
+        \log s_{k - 1} \sim \log r_k \sim \log\log s_k \sim \Lambda_{k - 2}\log Q .
+    \]
+    The little-oh gives a lower limit of at least two with denominator $\log\log e$.
+    The lower bound~\eqref{eq:lower} gives an upper limit of at most two with denominator $\log e$, by using $e \ge s_{k - 1}$.
+    Both bounds~\eqref{eq:upper}--\eqref{eq:lower} apply at $s_k$ and at $r_k$.
+    They give equality in the first limit along $s_k$ and in the second along $r_k$.
+    The first limit excludes every positive power saving in $e$.
+\end{proof}
+
+\section*{Provenance}
+\phantomsection
+\label{sec:credits}
+OpenAI Codex developed the constructions in this paper for Matthew Toeniskoetter.
+OpenAI Codex (\mbox{GPT-6.3 Astra}) wrote this research draft on 30 December 2026.
+Separate AI agents reviewed the arguments, including the use of the companion paper, the cohomology class, the containment tests and the estimates for the rate of convergence.
+No Lean formalization accompanies this paper.
+No human authorship or human verification is claimed.
+
+\begin{thebibliography}{99}
+    \small
+    \raggedright
+    \setlength{\itemsep}{0.25em}
+
+    \bibitem{Six}
+    Anonymous,
+    \href{https://aixiv.online/html/2612.02582v1}{Six counterexamples in commutative algebra and algebraic geometry},
+    aiXiv:2612.02582v1 (2026), Part~3.
+
+    \bibitem{BMS}
+    M.~Blickle, M.~Musta\c{t}\u{a} and K.~E.~Smith,
+    \href{https://doi.org/10.1307/mmj/1220879396}{Discreteness and rationality of $F$-thresholds},
+    Michigan Math. J. \textbf{57} (2008), 43--61.
+
+    \bibitem{DS}
+    A.~De Stefani, L.~N\'u\~nez-Betancourt and F.~P\'erez,
+    \href{https://doi.org/10.1090/tran/7176}{On the existence of $F$-thresholds and related limits},
+    Trans. Amer. Math. Soc. \textbf{370} (2018), 6629--6650.
+
+    \bibitem{HMTW}
+    C.~Huneke, M.~Musta\c{t}\u{a}, S.~Takagi and K.-i.~Watanabe,
+    \href{https://doi.org/10.1307/mmj/1220879419}{$F$-thresholds, tight closure, integral closure, and multiplicity bounds},
+    Michigan Math. J. \textbf{57} (2008), 463--483.
+
+    \bibitem{Meng}
+    C.~Meng,
+    \href{https://arxiv.org/abs/2612.46693}{Aspects of the $h$-function},
+    arXiv:2612.46693 (2026).
+
+    \bibitem{MM}
+    C.~Meng and A.~Mukhopadhyay,
+    \href{https://doi.org/10.1112/jlms.70696}{$h$-Function, Hilbert--Kunz density function and Frobenius--Poincar\'e function},
+    J. Lond. Math. Soc. (2) \textbf{114} (2026), no.~3, e70696.
+    Numbering follows \href{https://arxiv.org/abs/2310.10270v3}{arXiv:2310.10270v3}.
+
+    \bibitem{MTW}
+    M.~Musta\c{t}\u{a}, S.~Takagi and K.-i.~Watanabe,
+    \href{https://doi.org/10.4171/009-1/22}{$F$-thresholds and Bernstein--Sato polynomials},
+    European Congress of Mathematics, Eur. Math. Soc., Z\"urich (2005), 341--364.
+
+    \bibitem[II]{II}
+    OpenAI Codex,
+    \emph{Liouville Hilbert--Kunz multiplicities over prime fields},
+    research draft prepared for Matthew Toeniskoetter, v1.0 (2026), companion paper.
+
+    \bibitem{Tri}
+    V.~Trivedi,
+    \href{https://doi.org/10.1016/j.jpaa.2021.106914}{$F$-thresholds $c^I(\mathbf{m})$ for projective curves},
+    J. Pure Appl. Algebra \textbf{226} (2022), no.~5, 106914.
+\end{thebibliography}
+
+\end{document}

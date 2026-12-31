@@ -128,6 +128,14 @@ On the same hypersurface as the preceding draft, a cohomology class records the 
 
 OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 30 December 2026. Separate AI agents reviewed the arguments. No Lean formalization accompanies this paper. No human authorship or human verification is claimed.
 
+### The arithmetic of F-volumes
+
+[PDF v1.0](f-volumes/f-volumes.pdf) · [LaTeX](f-volumes/f-volumes.tex) · [Reading guide](f-volumes/README.md)
+
+Over every prime field, the draft constructs a geometrically normal standard graded domain of dimension nine with a fixed primary target and a fixed first source. Varying the second source gives infinitely many algebraically independent binary $F$-volumes, although every nonconstant product of the sources in each pair has rational $F$-threshold. The normalized volumes extend to a real analytic function whose values and derivatives of all orders at rational points of the interval are jointly algebraically independent. A separate threefold construction recovers a Hilbert–Kunz multiplicity from six volumes.
+
+OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 30 December 2026. Separate AI agents reviewed the arguments. No Lean formalization accompanies this paper. No human authorship or human verification is claimed.
+
 ## Ideal class groups and capitulation
 
 ### Capitulation over totally real fields by rational cyclic extensions

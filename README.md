@@ -71,6 +71,10 @@ I'm writing this at the end of 2026, where a paper that would have taken a team 
 
   On the same hypersurface, the maximal ideal and one fixed principal ideal give the same Liouville $F$-thresholds as the primary target varies. These thresholds and the preceding paper’s primary multiplicities are jointly algebraically independent.
 
+- [The arithmetic of F-volumes](2026-12/f-volumes/f-volumes.pdf) · [LaTeX](2026-12/f-volumes/f-volumes.tex) · [Reading guide](2026-12/f-volumes/README.md)
+
+  Over every prime field, the draft constructs infinitely many algebraically independent binary $F$-volumes on one nine-dimensional ring with the target and first source fixed. Every nonconstant product of the two sources in each pair has rational $F$-threshold.
+
 ### Ideal class groups and capitulation
 
 - [Capitulation over totally real fields by rational cyclic extensions](2026-12/capitulation/capitulation.pdf) · [LaTeX](2026-12/capitulation/capitulation.tex) · [Lean guide and sources](2026-12/capitulation/README.md)

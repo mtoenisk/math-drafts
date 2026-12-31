@@ -7,7 +7,7 @@ For every prime $p$, [Theorem 1.1](f-volumes.pdf#page=2) gives a geometrically n
 [Theorem 11.1](f-volumes.pdf#page=55) computes the areas. For rational $t$ in the specified interval and positive even $n$ with $nt$ integral, the normalized volume
 
 $$
-F(t)=n\,\mathrm{Vol}_F^T(I,K(t,n))
+F(t) = n \cdot \mathrm{Vol}_{F}^{T}(I,K(t,n))
 $$
 
 is independent of $n$ and extends to a real analytic function. [Theorem 12.4](f-volumes.pdf#page=66) proves joint algebraic independence of the values and all derivatives at rational points of the interval. The function is differentially transcendental over $\mathbb C(t)$. Use one normalized value per point. Derivatives of positive order are limits of finite differences.

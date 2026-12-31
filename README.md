@@ -16,6 +16,7 @@ I'm writing this at the end of 2026, where a paper that would have taken a team 
 
 - [A hereditarily atomic ring of algebraic integers without ACCP](2026-12/ha-integers/ha-integers.pdf) · [Lean guide and sources](2026-12/ha-integers/README.md)
 - [Hereditary atomicity without ACCP in every prime characteristic](2026-12/ha-prime/ha-prime.pdf) · [Lean guide and sources](2026-12/ha-prime/README.md)
+- [Hereditary atomicity in semilocal domains and intermediate rings](2026-12/ha-semilocal/ha-semilocal.pdf) · [Lean guide and sources](2026-12/ha-semilocal/README.md)
 
 ### Atomicity in local domains
 

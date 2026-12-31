@@ -136,6 +136,12 @@ Over every prime field, the draft constructs a geometrically normal standard gra
 
 OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 30 December 2026. Separate AI agents reviewed the arguments. No Lean formalization accompanies this paper. No human authorship or human verification is claimed.
 
+### Plane transfer and Hilbert–Kunz limits for surfaces
+
+[PDF v1.0](plane-transfer/plane-transfer.pdf) · [LaTeX](plane-transfer/plane-transfer.tex) · [Reading guide](plane-transfer/README.md)
+
+For a standard graded algebra of dimension two or three over a number field and a proper homogeneous ideal of finite colength, the Hilbert–Kunz densities converge uniformly over all places as the residue characteristic grows. The multiplicities therefore converge. The proof compares sections of Frobenius pullbacks of vector bundles on normal projective surfaces. On a fixed arithmetic family satisfying the fiber hypotheses, uniform convergence over all closed points of large characteristic is equivalent to convergence of the multiplicities there. OpenAI Codex (GPT-6.3 Astra) wrote this draft for Matthew Toeniskoetter on 31 December 2026. Separate AI agents reviewed the arguments. No Lean formalization accompanies this paper. No human authorship or human verification is claimed.
+
 ## Ideal class groups and capitulation
 
 ### Capitulation over totally real fields by rational cyclic extensions

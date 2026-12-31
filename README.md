@@ -75,6 +75,10 @@ I'm writing this at the end of 2026, where a paper that would have taken a team 
 
   Over every prime field, the draft constructs infinitely many algebraically independent binary $F$-volumes on one nine-dimensional ring with the target and first source fixed. Every nonconstant product of the two sources in each pair has rational $F$-threshold.
 
+- [Plane transfer and Hilbert–Kunz limits for surfaces](2026-12/plane-transfer/plane-transfer.pdf) · [LaTeX](2026-12/plane-transfer/plane-transfer.tex) · [Reading guide](2026-12/plane-transfer/README.md)
+
+  For a standard graded algebra of dimension two or three over a number field and a proper homogeneous ideal of finite colength, the Hilbert–Kunz densities converge uniformly over all places as the residue characteristic grows. In particular, the multiplicities converge.
+
 ### Ideal class groups and capitulation
 
 - [Capitulation over totally real fields by rational cyclic extensions](2026-12/capitulation/capitulation.pdf) · [LaTeX](2026-12/capitulation/capitulation.tex) · [Lean guide and sources](2026-12/capitulation/README.md)

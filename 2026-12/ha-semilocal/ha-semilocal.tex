@@ -1,0 +1,2048 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern,microtype}
+\usepackage{xcolor,fancyhdr,enumitem,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{15374C}
+\definecolor{sea}{HTML}{06665F}
+\definecolor{rust}{HTML}{924523}
+\definecolor{mist}{HTML}{EDF5F4}
+\hypersetup{pdftitle={Hereditary atomicity in semilocal domains and intermediate rings},
+    pdfauthor={OpenAI Codex (GPT-6.3 Astra), prepared for Matthew Toeniskoetter},pdfsubject={Research draft in commutative algebra},
+    colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,hypertexnames=false}
+\urlstyle{same}
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\Jac}{Jac}
+\DeclareMathOperator{\Max}{Max}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\ev}{ev}
+\DeclareMathOperator{\ini}{in}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\m}{\mathfrak{m}}
+\newcommand{\p}{\mathfrak{p}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\EE}{\mathcal{E}}
+\newcommand{\RR}{\mathcal{R}}
+\newcommand{\JJ}{\mathcal{J}}
+\newcommand{\SSS}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\wt}{\operatorname{wt}}
+\newtheoremstyle{main}{10pt}{10pt}{\itshape}{}{\color{sea}\bfseries}{.}{.55em}{}
+\theoremstyle{main}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{construction}[theorem]{Construction}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=*}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Hereditary atomicity in semilocal domains}}
+\fancyhead[R]{\small\color{ink}Research draft\enspace / \enspace\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\guideentry}[2]{\noindent\hyperref[#1]{#2}\nobreak\dotfill\pageref{#1}\par}
+\newcommand{\step}[1]{\par\smallskip\noindent\textbf{\color{ink}#1.}\enspace}
+
+\definecolor{coverink}{HTML}{143B55}
+\title{\color{coverink}\bfseries Hereditary atomicity in semilocal domains\\and intermediate rings}
+\author{Research draft prepared for Matthew Toeniskoetter\\[3pt]
+    \small Written by OpenAI Codex (GPT-6.3 Astra)}
+\date{\small 30 December 2026}
+
+\begin{document}
+\hypersetup{linkcolor=coverink}
+\pdfbookmark[0]{Hereditary atomicity in semilocal domains and intermediate rings}{title}
+\maketitle
+
+\begin{abstract}
+    A semilocal domain is hereditarily atomic if and only if every unital subring satisfies the ascending chain condition on principal ideals (ACCP).
+    In that case every maximal localization also satisfies ACCP.
+    We prove a relative theorem.
+    Let $A$ be a one-dimensional semilocal Noetherian domain contained in a domain $D$ whose fraction field is algebraic over that of $A$.
+    If all rings between $A$ and $D$ are atomic, they and all their maximal localizations satisfy ACCP.
+    The normalization of $A$ need not be finite.
+    We construct a nonatomic intermediate ring from an infinite strictly ascending chain of principal ideals in one maximal localization.
+    The key is to identify the same factor at every branch of the local base ring.
+    Two examples separate the roles of Noetherianity and algebraicity.
+\end{abstract}
+
+\bigskip
+\noindent{\color{coverink}\large\bfseries Guide to the results}\par
+\smallskip
+\begingroup
+\small
+\guideentry{thm:hereditary}{The semilocal equivalence and maximal localizations}
+\guideentry{thm:relative}{Atomicity and ACCP over a prescribed base}
+\guideentry{thm:support}{A chain with common support}
+\guideentry{sec:outside}{How many factors can become units?}
+\guideentry{sec:reduction}{Reducing the problem to a chain with fixed support}
+\guideentry{sec:strategy}{The element that must split}
+\guideentry{sec:model}{A finite calculation with independent variables}
+\guideentry{sec:windows}{Choosing products of large relative degree}
+\guideentry{sec:kernel}{Controlling the relations introduced by evaluation}
+\guideentry{sec:assembly}{Recovering the same factor at every branch}
+\guideentry{sec:transcendental}{A maximal localization that loses atomicity}
+\guideentry{tree:section}{Building the non-Noetherian example}
+\guideentry{conduct:section}{Atomicity of every intermediate ring in the example}
+\guideentry{sec:verification}{Formalization and provenance}
+\endgroup
+\clearpage
+\hypersetup{linkcolor=ink}
+
+\section{Which subrings see a chain?}
+\label{sec:intro}
+
+Fix a nonzero nonunit $x_0 = x$ in a domain $D$.
+If $x$ has no factorization into irreducibles, write $x = t_1 x_1$ with both factors nonunits and with $x_1$ still having no such factorization.
+Indefinite repetition gives
+\[
+    xD \subsetneq x_1D \subsetneq x_2D \subsetneq \cdots .
+\]
+Now consider an arbitrary infinite strictly ascending chain of nonzero principal ideals.
+Its generators might all factor into irreducibles.
+Grams constructed a local atomic domain with such a chain \cite[Theorem~1.3]{Grams}.
+
+We ask whether we can keep enough of the divisions $x_{i - 1} = t_i x_i$ in a subring to prevent \emph{every} factorization of a single element into irreducibles.
+All rings are commutative with identity and all subrings have the same identity.
+An \emph{atom} is a nonzero nonunit that cannot be written as a product of two nonunits.
+A domain is \emph{atomic} if each nonzero nonunit is a finite product of atoms.
+It satisfies \emph{ACCP} if every ascending chain of principal ideals stabilizes.
+We say a property holds \emph{hereditarily} if it holds in every subring, using that subring's own units and divisibility.
+A domain is \emph{semilocal} if it has only finitely many maximal ideals.
+
+\begin{maintheorem}[Semilocal domains]
+    \label{thm:hereditary}
+    Let $D$ be semilocal.
+    Every subring of $D$ is atomic if and only if every subring of $D$ satisfies ACCP.
+    When this holds, all maximal localizations of $D$ satisfy ACCP as well.
+\end{maintheorem}
+
+In particular, a local domain failing ACCP contains a nonatomic subring.
+Theorem~\ref{thm:hereditary} appeared in the November 2026 manuscript \cite[Theorem~C]{November}.
+Here we derive it from a theorem about all intermediate rings over a prescribed base.
+Coykendall, Gotti and Hasenauer asked whether the equivalence in Theorem~\ref{thm:hereditary} holds without semilocality \cite[Conjecture~6.1 and Proposition~6.2]{CGH}.
+It fails even for a domain in $\Q(t)$ all of whose maximal localizations are discrete valuation rings \cite[Theorem~1.1 and Proposition~8.1]{Toen}.
+Thus the finiteness of the set of maximal ideals matters even when one already knows ACCP at every maximal ideal.
+
+\subsection{Keeping a prescribed base}
+
+Write $[A, D]$ for the rings $B$ with $A \subseteq B \subseteq D$, including $A$ and $D$.
+If we can use only such rings, we cannot discard any coefficient from $A$, even if it gives a factorization we would like to exclude.
+
+\begin{maintheorem}[Intermediate rings]
+    \label{thm:relative}
+    Let $A$ be a one-dimensional semilocal Noetherian domain and let $A \subseteq D$ be an extension of domains with $\Frac(D)$ algebraic over $\Frac(A)$.
+    The following conditions are equivalent.
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item Every ring in $[A, D]$ is atomic.
+        \item Every ring in $[A, D]$ satisfies ACCP.
+    \end{enumerate}
+    Under either condition, $B_M$ satisfies ACCP for each $B \in [A, D]$ and each $M \in \Max B$.
+\end{maintheorem}
+
+Neither finiteness of the field extension nor integrality over $A$ is required.
+Semilocality of each nonfield intermediate ring will follow from atomicity.
+In particular, if a domain containing a discrete valuation ring (DVR) has fraction field algebraic over that of the DVR and fails ACCP, it contains a nonatomic subring containing that DVR.
+Theorem~\ref{thm:relative} also allows a singular base such as $k[t^2, t^3]_{(t^2, t^3)}$.
+One cannot simply start over its normalization, since $t$ need not be in $D$.
+Even when using the normalization to compute valuations, we will have to return the factors to the original ring.
+
+\subsection{A chain with fixed support}
+
+For a domain $B$ write $V_B(t) = \{M \in \Max B:t \in M\}$.
+A \textbf{strict chain} in $B$ consists of nonzero $x_0, x_1, \ldots$ with $x_{i - 1} = t_i x_i$ and $t_i$ a nonunit of $B$ for each $i \ge 1$.
+We call the $t_i$ the \textbf{ratios}.
+A chain with all the $V_B(t_i)$ equal allows us to keep track of division inside $B$ even when the coefficient ring is available only locally.
+
+\begin{maintheorem}[Common support]
+    \label{thm:support}
+    Suppose a strict chain in $B$ has $V_B(t_i) = U$ for every $i \ge 1$.
+    Let $\OO$ be a DVR in $\Frac(B)$ with uniformizer $\pi \in B$, with $\Frac(B)$ algebraic over $\Frac(\OO)$.
+    Assume $\OO \subseteq B_M$ and $\pi \in M$ for every $M \in U$.
+    Then $B$ has a nonatomic subring containing $B \cap \OO$.
+\end{maintheorem}
+
+The set $U$ can be infinite.
+In Corollary~\ref{cor:finite} we use this theorem to show that, in prime characteristic and absolute transcendence degree one, a strict chain in a hereditarily atomic domain must start at an element lying in infinitely many maximal ideals.
+
+\subsection{Where the hypotheses enter}
+
+A \emph{bounded factorization domain} (BFD) is an atomic domain in which each nonzero element has a bound on the lengths of its factorizations into atoms.
+Equivalently one can bound the lengths of all products of nonunits equal to that element, since a longest such product has only atoms as factors.
+
+Semilocality of the base cannot be omitted.
+The companion construction in \cite[Theorem~A]{Prime} is integral over $\F_p[z]$, is hereditarily atomic and has a strict chain starting at $z$.
+Thus every ring in the interval over this polynomial base is atomic, while the upper ring fails ACCP.
+
+Two other changes to Theorem~\ref{thm:relative} have different consequences.
+If $A$ is a DVR with uniformizer $\pi$ and $T$ is indeterminate, every ring in $[A, A[T]]$ has bounded factorization.
+Yet the ring
+\[
+    A + (\pi T - 1)A[T]
+\]
+has a maximal localization in which $\pi T - 1$ has no factorization into atoms (Section~\ref{sec:transcendental}).
+Thus algebraicity matters for the localization assertion.
+Whether atomicity throughout the interval still implies ACCP throughout the interval in the transcendental case is open.
+
+On dropping Noetherianity we can keep the very same fraction field and lose ACCP in the upper ring.
+
+\begin{maintheorem}[A non-Noetherian base]
+    \label{thm:nonnoeth}
+    For each prime $p$ there is a proper integral extension $A \subsetneq D$ of one-dimensional local domains of characteristic $p$ with the same fraction field such that
+    \begin{enumerate}[label=\textup{(\roman*)}]
+        \item $A$ is non-Noetherian and hereditarily BFD,
+        \item every ring in $[A, D]$ is atomic, and
+        \item $D$ fails ACCP.
+    \end{enumerate}
+\end{maintheorem}
+
+In this example $A$ and $D$ contain the same nonzero ideal of their normalization.
+It gives all the intermediate rings enough divisors for atomicity.
+The strict chain would instead produce a nonatomic subring if we were free to omit parts of this ideal.
+Sections~\ref{tree:section} and~\ref{conduct:section} give the construction and the factorization argument.
+
+\subsection{How the proofs fit together}
+
+We give a proof that treats the relative and common-support questions together.
+The argument begins with a concrete distinction.
+A subring may lose a unit, which can create a strict inclusion of principal ideals.
+A localization may gain a division, which can create a chain whose generators we need to bring back.
+Section~\ref{sec:outside} deals with the first issue.
+Section~\ref{sec:reduction} deals with the second and reduces both Theorems~\ref{thm:relative} and~\ref{thm:support} to one construction.
+
+Our target is one element of one subring such that every factorization has a factor admitting a further proper division in that subring.
+We first locate this factor by studying a product of Laurent polynomials with a prescribed term of lowest weight.
+The proof for a singular base needs information also about the \emph{product of the other factors}.
+We prove both assertions at once in Section~\ref{sec:model}.
+Sections~\ref{sec:windows} and~\ref{sec:kernel} show how to keep this information when the variables are replaced by algebraic elements.
+In Section~\ref{sec:assembly}, dividing out the cofactor recovers the desired factor inside an ideal where we can keep dividing.
+This last step needs only a finite algebra chosen before we consider any factorization.
+
+\section{How many factors can become units?}
+\label{sec:outside}
+
+Suppose a strict chain in a subring $S$ becomes stationary on extending ideals to $D$.
+From some point on, every ratio is a unit in $D$.
+The ratios still have to divide one fixed element in $S$.
+We will count how often this can happen, with a bound independent of $S$.
+
+For a domain $D$ with fraction field $K$, call a valuation ring $W$ of $K$ an \textbf{outside valuation ring} if $D \nsubseteq W$.
+We use additive valuations, assigning $+ \infty$ to zero.
+A valuation ring \emph{dominates} a local subring if it contains that subring and its maximal ideal contracts to the maximal ideal of the subring.
+We use the existence of such a valuation ring in any ambient field \cite{Stacks}.
+
+\begin{lemma}[Counting changes of units]
+    \label{lem:unit-bound}
+    Suppose every outside valuation ring of $D$ is a DVR, and every nonzero element of $D$ is a unit in all but finitely many of them.
+    For each such ring $W$ let $w_W$ have value group $\Z$.
+    In any subring $S \subseteq D$ and any equality
+    \[
+        z = b\,a_1 \cdots a_n \ne 0, \qquad b \in S, \quad a_i \in S \setminus S^ \times,
+    \]
+    the number of indices with $a_i \in D^ \times$ is at most
+    \[
+        U_D(z) = \sum_{W\text{ outside}}\max\{0, w_W(z)\}.
+    \]
+\end{lemma}
+
+\begin{proof}
+    For each index to be counted choose a maximal ideal $P$ of $S$ containing $a_i$.
+    A valuation ring of $K$ dominating $S_P$ cannot contain $a_i^{-1}$, so it is outside.
+    Assign $i$ to one such ring.
+    A ring receiving even one index contains all the factors displayed in the lemma.
+    Each index assigned to it contributes at least one to the value of $z$, and all the other contributions are nonnegative.
+    This gives the sum, including multiplicities.
+\end{proof}
+
+\subsection{The field of fractions}
+
+For the rest of this section until the proof of Theorem~\ref{thm:hereditary}, let $D$ be a semilocal hereditarily atomic domain that is not a field.
+
+\begin{lemma}
+    \label{lem:base}
+    There is a one-dimensional semilocal principal ideal domain $A \subseteq D$ such that $K = \Frac(D)$ is algebraic over $\Frac(A)$.
+    We may take $\Frac(A) = \Q$ or $\F_p(t)$ according to the characteristic.
+\end{lemma}
+
+\begin{proof}
+    We first record the obstruction to having a transcendental element.
+    Let $B \subseteq D$, and let $q$ be a nonunit in $B$ with inverse in $D$.
+    If $y \in D$ is transcendental over $\Frac(B)$, consider
+    \[
+        B + I, \qquad I = yB[1/q][y].
+    \]
+    Evaluation at zero has kernel $I$ and image $B$.
+    In particular $I$ is prime and $q$ is a nonunit in $B + I$.
+    Every nonzero $f \in I$ splits as $q(f/q)$ with $f/q \in I$.
+    A factorization of $y$ into atoms would have to include an atom in $I$, a contradiction.
+
+    In characteristic zero let $B = \Z$.
+    The finitely many maximal ideals of $D$ contain between them only finitely many rational primes.
+    Use any other prime for $q$.
+    It follows that $K/\Q$ is algebraic.
+    At least one rational prime is a nonunit, since a domain algebraic over a field it contains is a field.
+    Inverting in $\Z$ all primes that are units of $D$ gives the required $A$.
+
+    In characteristic $p$, choose nonzero $t$ in the Jacobson radical $\Jac D$, for instance a product of nonzero elements from the maximal ideals.
+    The ring $\F_p[t]$ cannot be a field, so $t$ is transcendental.
+    Apply the obstruction with $B = \F_p[t]$ and $q = 1 + t$.
+    Every polynomial in $t$ with nonzero constant coefficient avoids every maximal ideal of $D$.
+    Thus $A = \F_p[t]_{(t)}$ works.
+\end{proof}
+
+Every nontrivial valuation on $K$ now has rank one.
+In fact, in a polynomial relation for $z \in K^ \times$ over $\Frac(A)$ two terms of minimum value must tie.
+Hence a positive multiple of $v(z)$ belongs to the value group of the base.
+The restriction is nontrivial, and on $\Q$ it is a prime order up to scaling.
+On $\F_p(t)$ one uses the irreducible polynomial below the center on $\F_p[t]$ if $v(t) \ge 0$, and the degree at infinity if $v(t) < 0$.
+In particular we may always use rational values.
+
+\subsection{Prescribing values on units}
+
+\begin{lemma}
+    \label{lem:simultaneous-units}
+    For any finite family of distinct outside valuation rings with valuations $v_1, \ldots , v_r$, the map
+    \[
+        D^ \times \longrightarrow\prod_{i = 1}^r v_i(K^ \times),
+        \qquad u\longmapsto (v_i(u))_i
+    \]
+    is onto.
+\end{lemma}
+
+\begin{proof}
+    By approximation for inequivalent nontrivial absolute values \cite[Theorem~1.1.3]{EP}, a fraction $a/b$ with $a, b \in D \setminus \{0\}$ has the desired values.
+    Indeed one approximates a representative of each value more closely than its distance from zero.
+
+    We can find $c \in D$ with $v_i(c) < 0$ simultaneously.
+    Choose $c_j \in D$ with $v_j(c_j) < 0$ and use $c = \sum_j c_j^{m^j}$.
+    For each $i$ two negative values $m^j v_i(c_j)$ and $m^k v_i(c_k)$ with $j \ne k$ tie for at most one positive integer $m$.
+    Avoid these finitely many choices.
+    Fix nonzero $h \in \Jac D$.
+    For $l$ large, $hc^l a$ and $hc^l b$ have negative value at all the selected rings.
+    Consequently
+    \[
+        u = \frac{1 + hc^l a}{1 + hc^l b}
+    \]
+    has the same values as $a/b$, and both numerator and denominator are units of $D$.
+\end{proof}
+
+\begin{proposition}
+    \label{prop:outside}
+    Every outside valuation ring of $D$ is a DVR, and each $z \in K^ \times$ has value zero at all but finitely many of them.
+\end{proposition}
+
+\begin{proof}
+    Fix an outside valuation ring $W$ with valuation $v$.
+    Every positive value occurs on a $D$-unit by Lemma~\ref{lem:simultaneous-units}.
+    Factor such a unit into atoms in the subring $D \cap W$.
+    Each atom in this factorization is a $D$-unit of strictly positive value.
+    A smaller positive value would be attained by another $D$-unit, which would divide this atom properly in $D \cap W$.
+    Thus each of the atom values is the least positive value.
+    Since we started at an arbitrary positive value, the group is cyclic and $W$ is a DVR.
+
+    Suppose now that infinitely many distinct outside rings have nonzero value on some $z \in K^ \times$.
+    Keep an infinite sequence with the same sign on $z$.
+    The field $K$ is countable by Lemma~\ref{lem:base}.
+    A diagonal selection along an enumeration of $K^ \times$ makes every sign eventually constant.
+    Let $W_\infty$ consist of zero and the elements with eventually nonnegative value.
+    The valuation inequalities make this a ring, and for every nonzero fraction it contains the fraction or its inverse.
+    Its positive and zero values correspond exactly to eventual positive and zero values.
+    It is nontrivial by the sign of $z$.
+    Delete it from the sequence if necessary.
+
+    There is a nonzero $h \in D$ of positive value at $W_\infty$.
+    If $W_\infty$ contains $D$, this follows from $\Frac(D) = K$ and nontriviality.
+    Otherwise Lemma~\ref{lem:simultaneous-units} supplies even a unit of $D$.
+    Discard an initial segment so that $h$ has positive value everywhere in the sequence.
+
+    We can now choose a subsequence $W_1, W_2, \ldots$ and units $u_i \in D^ \times$ such that
+    \[
+        w_{W_j}(u_i) =
+        \begin{cases}
+            1 & j = i, \\
+            0 & j \ne i,
+        \end{cases}
+        \qquad u_i \in W_\infty^ \times.
+    \]
+    At step $i$, choose $W_i$ far enough along for all earlier units to have value zero there.
+    Prescribe the values of $u_i$ at the first $i$ rings by Lemma~\ref{lem:simultaneous-units}, including $W_\infty$ with value zero if it is outside.
+    Otherwise the last condition is automatic.
+
+    In the ring $T = D \cap W_\infty \cap \bigcap_{i \ge 1} W_i$ consider the prime $P = T \cap \m_{W_\infty}$.
+    For any nonzero $f \in P$, eventually $w_{W_i}(f) \ge 1$.
+    At such an index $f/u_i \in P$, since the division changes just one of the displayed orders and is allowed in $D$.
+    Both factors of $f = u_i(f/u_i)$ are nonunits of $T$.
+    But $h \in P$ and primality requires an atom in $P$ in any atomic factorization of $h$.
+    This contradicts hereditary atomicity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hereditary} assuming Theorem~\ref{thm:relative}]
+    Splitting a nonfactorable element as in the introduction shows that ACCP implies atomicity, also in each subring.
+    Conversely let $D$ be semilocal and hereditarily atomic.
+    If $D$ is a nonfield, apply Theorem~\ref{thm:relative} with the base of Lemma~\ref{lem:base}.
+    This gives ACCP for $D$ and its maximal localizations.
+    In any strict chain in a subring, the ideals extended to $D$ must stabilize.
+    Hence all sufficiently late ratios are units of $D$.
+    Proposition~\ref{prop:outside} allows us to apply Lemma~\ref{lem:unit-bound} with $z = x_0$, the first generator.
+    In every prefix at most $U_D(x_0)$ ratios can be units of $D$, a contradiction.
+
+    If $D$ is a field, its only maximal localization is itself.
+    Each nonfield subring $S$ lies in a nonfield valuation ring of $\Frac(S)$ dominating $S_P$ at a nonzero maximal ideal $P$.
+    This valuation ring is a local subring of $D$, hence hereditarily atomic.
+    By the nonfield case this valuation ring is hereditarily ACCP, so $S$ satisfies ACCP.
+\end{proof}
+
+\begin{example}\label{ex:integer-bound}
+    For $D = \Z_{(p)}$ the outside valuation rings are precisely the $\Z_{(q)}$ with $q \ne p$ prime.
+    If $z$ is a positive integer, Lemma~\ref{lem:unit-bound} gives
+    \[
+        U_D(z) = \sum_{q \ne p}\ord_q(z).
+    \]
+    The prime factorization of $z$ in the subring $\Z$ attains the bound.
+    For instance, among the five prime factors of $72$ counted with multiplicity, exactly two become units of $\Z_{(2)}$.
+    The same upper bound of two applies to every decomposition of $72$ in every subring of $\Z_{(2)}$.
+\end{example}
+\clearpage
+
+\section{Reducing to a chain with fixed support}
+\label{sec:reduction}
+
+We now work towards Theorems~\ref{thm:relative} and~\ref{thm:support}.
+The following criterion describes the data we will use.
+Its subring $C$ supplies coefficients.
+The larger ring $R$ allows division at the selected maximal ideals.
+The intermediate calculation takes place in a third ring $E$ whose elements return to $R$ after multiplication by one fixed power of $a$.
+
+\begin{proposition}[Chain criterion]
+    \label{prop:criterion}
+    Let $B$ have fraction field $K$ and a strict chain $x_{i - 1} = t_i x_i$ with $V_B(t_i) = U$ independent of $i$.
+    Write
+    \[
+        R = \bigcap_{M \in U}B_M.
+    \]
+    Let $C \subseteq R$ be a local domain with $L = \Frac(C)$ and $K/L$ algebraic.
+    Let $\mathcal{V}$ be a nonempty finite set of real valuations $v$ of $K$ nonnegative on $R$, positive on all $t_i$, and restricting on $L$ to discrete valuations with value group $\Z$ whose valuation rings dominate $C$.
+    Suppose there are nonzero $a \in C \cap B$, a ring $R \subseteq E \subseteq K$, and an integer $m \ge 1$ such that
+    \begin{align}
+        &v(a) > 0\quad(v \in \mathcal{V}), \qquad a/x_0 \in R, \qquad
+        t_i \in \sqrt{aR}\quad(i \ge 1), \label{eq:chain-data}\\
+        &a^m E \subseteq R, \qquad a \in \Jac E, \label{eq:finite-data}\\
+        &c \in C, \quad v(c) \ge 2v(a)\quad(v \in \mathcal{V})
+        \quad \Longrightarrow \quad c/a \in \Jac E. \label{eq:coeff-data}
+    \end{align}
+    Then $B$ has a nonatomic subring containing $B \cap C$.
+\end{proposition}
+
+The proof occupies Sections~\ref{sec:strategy}--\ref{sec:assembly}.
+We check the criterion first where one valuation suffices and then where several are necessary.
+
+\subsection{One discrete valuation on the coefficient field}
+
+\begin{proof}[Proof of Theorem~\ref{thm:support} from Proposition~\ref{prop:criterion}]
+    Take $C = \OO$, $E = R$ and $m = 1$.
+    A valuation ring dominating any one $B_M$ with $M \in U$ restricts to $\OO$, since it contains $\OO$ and its maximal ideal contains $\pi$.
+    Algebraicity gives a rational valuation $v$ with $v(\pi) = 1$ as in Section~\ref{sec:outside}.
+    It is positive on all the ratios.
+
+    A polynomial relation for $x_0$ over $\OO$ with nonzero constant term gives $\pi^j/x_0 \in R$ for some $j \ge 1$.
+    Take $a = \pi^j$.
+    It belongs to $\Jac R$ because $1 - ar$ is invertible in each $B_M$ with $M \in U$ for every $r \in R$.
+    Condition~\eqref{eq:coeff-data} follows from $c/a \in a\OO$.
+
+    To check the radical condition even for infinite $U$, take $t = t_i$ and a nonzero relation $\sum b_l t^l = 0$ over $\OO$ with a unit coefficient.
+    Let $l_0$ be the least index of a unit coefficient.
+    In
+    \[
+        t^{l_0}\Bigl(b_{l_0} + \sum_{l > l_0} b_l t^{l - l_0}\Bigr)
+        = -\sum_{l < l_0}b_l t^l
+    \]
+    the parenthesis is invertible at every selected maximal ideal.
+    Its inverse therefore belongs to $R$.
+    The right side belongs to $\pi R$, so $l_0 > 0$ and $t^{j l_0} \in aR$.
+\end{proof}
+
+\begin{corollary}\label{cor:finite}
+    Let $B$ be hereditarily atomic of characteristic $p > 0$ and let its fraction field have transcendence degree one over $\F_p$.
+    No strict chain starts at a nonzero element of finite maximal support.
+    Consequently $B$ satisfies ACCP if it has \emph{finite character}, meaning that each nonzero element lies in only finitely many maximal ideals.
+\end{corollary}
+
+\begin{proof}
+    Every ratio belongs only to maximal ideals containing $x_0$.
+    If these are finite in number, discard an initial segment after which only ideals occurring infinitely often remain.
+    Group consecutive ratios so that each product meets every remaining ideal.
+    These products are the ratios of a subsequence of the chain, all with the same nonempty support.
+    Write $t$ for the first product.
+    It is transcendental, since it is a nonzero nonunit.
+    The DVR $\F_p[t]_{(t)}$ lies in all the selected localizations by reduction modulo their maximal ideals.
+    Apply Theorem~\ref{thm:support} with uniformizer $t$.
+\end{proof}
+
+\subsection{Why atomic intermediate rings are semilocal}
+
+\begin{lemma}\label{lem:jac}
+    A one-dimensional atomic domain $B$ with nonzero Jacobson radical is semilocal.
+\end{lemma}
+
+\begin{proof}
+    Fix nonzero $h \in \Jac B$.
+    We show that each atom $b$ belongs to just one maximal ideal.
+    The ring $B/hb^2B$ has dimension zero and its spectrum consists of all the maximal ideals of $B$.
+    Any two of its points can be separated by an idempotent.
+    Indeed, the reduced quotient has fields as its local rings, so $(u) = (u^2)$ there by localization.
+    A principal ideal is therefore generated by an idempotent, and idempotents lift modulo nil ideals.
+
+    If $b$ lies in two different maximal ideals, choose a lift $e \in B$ of an idempotent with respective residues one and zero.
+    Let $c = 1 - e + eb$.
+    In each localization $B_M$, the image of $e$ modulo $hb^2B_M$ is zero or one.
+    In the first case $c$ is a unit, and in the second $c$ is $b$ times a unit since $c - b \in hb^2B_M$.
+    Thus $c$ divides $b$ locally everywhere and hence in $B$.
+    Both $c$ and $b/c$ are nonunits, one at each prescribed ideal, which is impossible.
+    Factoring $h$ now gives a finite list containing every maximal ideal.
+\end{proof}
+
+\begin{lemma}\label{lem:dimension}
+    Under the field and base hypotheses of Theorem~\ref{thm:relative}, every nonfield $B \in [A, D]$ has dimension one and nonzero Jacobson radical.
+    The normalization of $A$ in $\Frac(A)$ is a semilocal Dedekind domain.
+\end{lemma}
+
+\begin{proof}
+    Write $\widetilde{A}$ for this normalization.
+    We include the finiteness argument to distinguish the two finiteness properties in use.
+    If $A'$ is a finite $A$-subalgebra of $\widetilde{A}$, the torsion module $A'/A$ has finite length since a common nonzero denominator kills it.
+    For nonzero $b \in A$, multiplication by $b$ on $A'/A$ has kernel and cokernel of equal length.
+    Applying the kernel-cokernel sequence to $A \subseteq A'$ gives
+    \[
+        \ell_A(A'/bA') = \ell_A(A/bA).
+    \]
+    Every finite set of classes in $\widetilde{A}/b\widetilde{A}$ comes from one such $A'$.
+    The same right side therefore bounds the length of this quotient.
+    Every nonzero ideal of $\widetilde{A}$ contains a nonzero element of $A$, by clearing a denominator, so is finitely generated.
+    By integrality $\widetilde{A}$ has dimension one.
+    Taking $b$ nonzero in the intersection of the maximal ideals of $A$ shows that $\widetilde{A}$ is semilocal as well.
+
+    Every nonzero prime of $B$ meets $A$ nontrivially, by a polynomial relation with nonzero constant term for a nonzero member.
+    In particular $\Jac B$ contains $\Jac A \ne 0$.
+    If two nonzero primes of $B$ were strictly nested, lift the chain by going up to $B[\widetilde{A}]$.
+    Both lifted primes contract to the same maximal ideal $\p$ of $\widetilde{A}$.
+    Localize at the larger lifted prime.
+    The resulting ring contains the DVR $\widetilde{A}_{\p}$.
+    Modulo the smaller prime every element is algebraic over the residue field of $\widetilde{A}_{\p}$, since a polynomial relation over the DVR may be divided by the common uniformizer power of its coefficients before reduction.
+    The quotient is a field, contradicting strict inclusion.
+\end{proof}
+
+\subsection{From a chain in one localization to a chain in the ring}
+
+\begin{lemma}\label{lem:lift}
+    Let $B$ be one-dimensional and semilocal.
+    If $B_M$ fails ACCP, then $B$ has a strict chain with $V_B(t_i) = \{M\}$ for every $i$.
+\end{lemma}
+
+\begin{proof}
+    Write $R = B_M$.
+    Each nonzero principal ideal of $R$ has a generator $b \in B$.
+    We can change $b$ without changing $bR$.
+    The contraction of $bMR$ has radical $M$, so by the Chinese remainder theorem we may choose $x \in B$ congruent to $b$ modulo that contraction and to $1$ at all other maximal ideals.
+    Then $x/b \in 1 + MR$.
+    Make this choice for each generator of the local chain.
+    Each ratio lies in $MR$ and is a unit at every other maximal localization, hence belongs to $B$ and has support $\{M\}$.
+\end{proof}
+
+\subsection{The finite algebra needed at a singularity}
+
+\begin{proof}[Proof of Theorem~\ref{thm:relative} from Proposition~\ref{prop:criterion}]
+    Assume all intermediate rings are atomic and fix a nonfield $B \in [A, D]$.
+    Lemmas~\ref{lem:jac} and~\ref{lem:dimension} give semilocality and dimension one.
+    If some $B_M$ fails ACCP, take the chain of Lemma~\ref{lem:lift}.
+    Here $R = B_M$ and we take $C = A_{M \cap A}$.
+    Write $L = \Frac(A)$, let $\widetilde{C}$ be the normalization of $C$ in $L$, and let
+    \[
+        R' = R[\widetilde{C}] \subseteq \Frac(B).
+    \]
+    There are finitely many maximal ideals of $\widetilde{C}$ by Lemma~\ref{lem:dimension} applied to the base $C$.
+    Keep those which occur as contractions of maximal ideals of $R'$.
+    For each retained $\p$ choose one maximal ideal of $R'$ above it, and dominate the corresponding local ring by a valuation ring.
+    This gives our finite family $\mathcal{V}$.
+    Every member dominates $R$ by integrality and restricts on $L$ to the DVR $\widetilde{C}_{\p}$.
+    Normalize on $L$ and extend the scale to $\Frac(B)$ by algebraicity.
+
+    The point of taking one valuation at each retained branch is the implication
+    \begin{equation}\label{eq:all-branches}
+        b \in L, \quad v(b) \ge 0\quad(v \in \mathcal{V})
+        \quad \Longrightarrow \quad b \in R'.
+    \end{equation}
+    Each maximal localization of $R'$ contains the corresponding $\widetilde{C}_{\p}$, even if we did not choose a valuation at that particular maximal ideal.
+
+    Choose nonzero $a \in M \cap A$ with $a/x_0 \in R$ by taking a sufficiently high power, since $\sqrt{x_0R} = MR$.
+    Similarly $t_i \in \sqrt{aR}$ for all $i$.
+    Define
+    \[
+        I = \{c \in C:v(c) \ge 2v(a)\text{ for all }v \in \mathcal{V}\},
+        \qquad E = R[I/a].
+    \]
+    For $c \in I$, \eqref{eq:all-branches} gives $c/a^2 \in R'$.
+    Thus $R \subseteq E \subseteq R'$ and $I/a \subseteq aR'$.
+    Since $R'$ is integral over both smaller rings, lying over gives $I/a \subseteq \Jac E$ and $a \in \Jac E$.
+    The ideal $I$ is finitely generated in $C$.
+    Its finitely many generators divided by $a$ are integral over $R$, so $E$ is finite as an $R$-module.
+    Clearing powers of $a$ in a finite set of module generators gives $a^m E \subseteq R$ for some $m \ge 1$.
+
+    All hypotheses of the chain criterion hold.
+    It gives a nonatomic subring of $B$ containing $A$, contrary to assumption.
+    Thus every maximal localization has ACCP.
+    The ring $B$ has ACCP too, since any chain stabilizes in each of finitely many localizations and equality of ideals can be checked there.
+    Fields pose no exception, and the converse follows from ACCP implying atomicity.
+\end{proof}
+
+Only $E$ had to be finite over $R$.
+Even the high valuation in \eqref{eq:coeff-data} does not by itself permit division inside the base.
+For example take $C = k[t^2, t^5]_{(t^2, t^5)}$ with $k$ a field.
+For $a = t^2$ the coefficient $c = t^5$ satisfies $\ord_t(c) \ge 2\ord_t(a)$, yet $c/a = t^3 \notin C$.
+Indeed no polynomial in $t^2, t^5$ has order three, and the denominators inverted in $C$ have order zero.
+
+\section{The element that must split}
+\label{sec:strategy}
+
+Work with the data of Proposition~\ref{prop:criterion} until its proof is complete.
+Our goal is to exhibit one element $z_1$ in a subring of $B$ containing $B \cap C$.
+Every factorization of $z_1$ will contain a factor admitting a further proper division.
+The construction separates two tasks.
+It is easy to arrange that all members of an ideal split.
+The harder task is to force every factorization of $z_1$ to enter that ideal.
+
+\subsection{Leaving room for division}
+
+Fix
+\begin{equation}\label{eq:theta}
+    \theta = a^{m + 3}, \qquad
+    c_i = \frac{\theta}{t_1 \cdots t_i}
+        = a^{m + 2}\frac{a}{x_0}\,x_i\quad(i \ge 0).
+\end{equation}
+Here $c_0 = \theta$.
+Each $c_i$ belongs to $a^{m + 2}R$.
+At maximal ideals outside $U$ all the denominators in the first expression are units, so $c_i \in B$.
+For each $i \ge 1$ choose an integer $n_i \ge 2$ with $t_i^{n_i} \in \theta R$, using \eqref{eq:chain-data}.
+We will choose indices $0 = l_0 < l_1 < \cdots$ and form
+\begin{equation}\label{eq:blocks}
+    y_j = \prod_{l_{j - 1} < i \le l_j}t_i, \qquad
+    z_j = c_{l_j}, \qquad m_j = n_{l_{j - 1} + 1}.
+\end{equation}
+With $z_0 = \theta$, we have $z_{j - 1} = y_jz_j$ and $y_j^{m_j} \in \theta R$.
+The exponent $m_j$ is fixed before we choose the end of the block, as the grouping in Figure~\ref{fig:blocks} illustrates.
+It depends on the first ratio of block $j$, whereas $m$ in \eqref{eq:theta} clears denominators in $E$.
+For every finite set $I$ of block indices, write $y_I = \prod_{i \in I}y_i$, with empty product one.
+Restoring the omitted ratios shows
+\begin{equation}\label{eq:restore}
+    x_0/y_I \in B, \qquad a/y_I \in R.
+\end{equation}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,every node/.style={font=\small}]
+        \foreach \i in {0,...,6}{
+            \node[ink] (c\i) at (1.75*\i,0) {$c_{\i}$};
+        }
+        \foreach \i [evaluate=\i as \j using int(\i-1)] in {1,...,6}{
+            \draw[->,ink] (c\j)--node[above] {$t_{\i}$}(c\i);
+        }
+        \foreach \i/\j in {0/0,2/1,5/2,6/3}{
+            \node[sea] (z\j) at (1.75*\i,-1.05) {$z_{\j}$};
+            \draw[densely dotted,sea] (c\i)--(z\j);
+        }
+        \draw[->,thick,sea] (z0)--node[below] {$y_1 = t_1t_2$}(z1);
+        \draw[->,thick,sea] (z1)--node[below] {$y_2 = t_3t_4t_5$}(z2);
+        \draw[->,thick,sea] (z2)--node[below] {$y_3$}(z3);
+    \end{tikzpicture}
+    \caption{Each arrow divides by its label. A choice of endpoints fixes the same products at every valuation. The example illustrates the indexing only.}
+    \label{fig:blocks}
+\end{figure}
+
+\subsection{A sufficient property of the blocks}
+
+The next lemma specifies what the choice of indices must accomplish.
+The extra ring $H$ controls which multiples of the endpoints we allow.
+We prove the lemma in Section~\ref{sec:assembly}.
+
+\begin{lemma}[A factor in the endpoint ideal]\label{lem:target}
+    There are blocks as in \eqref{eq:blocks}, a tail $\Lambda = \{j:j > j_0\}$ with $j_0 \ge 1$, and a ring $C[y_j, z_j:j \ge 1] \subseteq H \subseteq E$ with the following property.
+    Define the \textbf{endpoint ideal} $J$ and the ring $S$ by
+    \[
+        J = \bigcup_{j \ge 1}z_jH, \qquad S = C[y_j:j \in \Lambda] + J.
+    \]
+    Whenever $z_1 = f_1 \cdots f_r$ in $S$, $r \ge 1$, one of the $f_i$ belongs to $J$.
+\end{lemma}
+
+\begin{proof}[Proof of Proposition~\ref{prop:criterion} from Lemma~\ref{lem:target}]
+    The ideals $z_jH$ are nested in ascending order.
+    Their union $J$ is an ideal of $H$ and is contained in $a^{m + 2}E \subseteq R$ by \eqref{eq:finite-data}.
+    Hence $S$ is a ring in $R$.
+    Each $v \in \mathcal{V}$ is nonnegative on $E$, since $a^m h^n \in R$ for every $h \in E$ and every $n \ge 1$.
+    In particular $z_1$ has positive value and is a nonunit of $S$.
+
+    Take $T = S \cap B$.
+    This ring contains $B \cap C$ and $z_1$.
+    A factorization of $z_1$ in $T$ has a factor $f \in J \cap B$ by the lemma.
+    Write $f = z_j h$ with $h \in H$.
+    For any $l \in \Lambda$ larger than $j$ we have
+    \[
+        \frac{f}{y_l} = z_l h\prod_{j < i < l}y_i \in J.
+    \]
+    Thus the quotient belongs to $B_M$ for $M \in U$.
+    It belongs to every other $B_M$ because $y_l$ is a unit there.
+    The quotient therefore belongs to $T$, as does $y_l$.
+    Both have positive value at any of our valuations.
+    This splits $f$ into two nonunits in $T$ and rules out any factorization of $z_1$ into atoms there.
+\end{proof}
+
+It would suffice if $J$ were prime, but this is too much to expect.
+For instance, in the DVR case of Section~\ref{sec:reduction}, the uniformizer has value one and lies outside $J$ by \eqref{eq:theta}, while $\theta = y_1z_1$ is a power of that uniformizer in $J$.
+What distinguishes $z_1$ from $\theta$ is the first division by $y_1$.
+
+\subsection{Why use formal variables?}
+
+Replace $y_i$ temporarily by an independent variable $Y_i$ and write $Z_j = \theta/(Y_1 \cdots Y_j)$.
+If a product equals $Z_1$, its initial monomials must account for the single denominator $Y_1$.
+A formal calculation will force one factor into a specified ideal and will restrict the smallest monomial in the product of the remaining factors.
+In particular, this monomial will be squarefree, which is exactly what we need for \eqref{eq:restore}.
+
+Two difficulties remain.
+First, an equality after evaluation need not have been an identity in the variables.
+We must allow an error in the formal product and choose the $y_i$ so that every relation among the chosen expressions gives only such an error.
+Second, divisibility obtained separately at each valuation need not be divisibility in $R$.
+For this reason we will keep a single Laurent polynomial for each factor across all valuations.
+The restrictions on the cofactor will allow us to carry out an actual division in $E$.
+Table~\ref{tab:rings} lists the rings involved in these two checks.
+
+\begin{table}[ht]
+    \centering
+    \caption{The rings in the proof of Lemma~\ref{lem:target}. The middle two rows are constructed separately at each valuation.}
+    \label{tab:rings}
+    \medskip
+    \small
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{@{}p{.24\linewidth}p{.69\linewidth}@{}}
+        \toprule
+        \textbf{Rings} & \textbf{Role in the proof}\\
+        \midrule
+        $B, \ R, \ E$ &
+        The given domain, its intersection of selected localizations, and the algebra allowing the division in \eqref{eq:coeff-data}.\\
+        $\RR_N, \ \JJ_N, \ \SSS_N$ &
+        Formal Laurent polynomials over a complete field. Membership can be tested on individual terms (\S\ref{sec:model}).\\
+        $\EE_N^v$ &
+        Laurent polynomials over $L$ for which evaluation errors are controlled (\S\ref{sec:kernel}).\\
+        $H, \ J, \ S$ &
+        Evaluated elements in $E$, the endpoint ideal and the subring in which every factorization meets it (\S\ref{sec:assembly}).\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{A finite factorization with a distinguished factor}
+\label{sec:model}
+
+This section uses independent variables only.
+Fix $N \ge 1$ and a discretely valued field with valuation $v$ and valuation ring $O$.
+For the application the field will be a completion of $L$.
+Take $\theta \in O$ of value $\kappa \ge 1$.
+Give $Y_i$ positive weight $u_i$, for $1 \le i \le N$, subject to
+\[
+    s_k = \kappa - \sum_{i = 1}^k u_i \ge 1\qquad (0 \le k \le N).
+\]
+For $I \subseteq \{1, \ldots , N\}$ write $u_I = \sum_{i \in I}u_i$ and $Y_I = \prod_{i \in I}Y_i$.
+Let $I_{\le k} = I \cap \{1, \ldots , k\}$.
+The numbers $m_i$ record exponents for which actual division is available in \eqref{eq:blocks}.
+For smaller exponents, the following thresholds make it possible to read off coefficients even in the presence of relations.
+Take $m_i \ge 2$ and define
+\begin{equation}\label{eq:thresholds}
+    T_k = 2\kappa\sum_{i = 1}^k m_i, \qquad \tau_k = T_k + s_k
+    \qquad (0 \le k \le N).
+\end{equation}
+Take $\Lambda \subseteq \{2, \ldots , N\}$ with $u_\Lambda < 1/3$.
+At a finite stage this set may be empty.
+
+\subsection{Two tests on Laurent monomials}
+
+For a Laurent monomial $t = cY^\beta$, $c \ne 0$, $\beta \in \Z^N$, define
+\[
+    e(t) = v(c), \qquad
+    \wt(t) = e(t) + \sum_{i = 1}^N\beta_i u_i.
+\]
+The weight of a nonzero Laurent polynomial is the minimum of the term weights after collecting like powers, and $\wt(0) = + \infty$.
+If there is just one term of minimum weight we call it the \textbf{initial term}.
+We will use two elementary observations.
+
+\begin{enumerate}
+    \item Weights add under multiplication, $\wt(FG) = \wt(F) + \wt(G)$.
+    If the product has an initial term, so do both factors.
+    In fact, among terms of minimum weight take the lexicographically first exponent in each factor.
+    Their sum occurs at minimum weight in the product, since only that pair can contribute there at that weight.
+    The same holds for the last exponents.
+    If the sums agree then the first and last exponents agree in each factor.
+    For initial terms both exponents and coefficient values thus add, even if higher-weight terms alter the resulting coefficient.
+    \item If a class of monomials allows the coefficient of any member to be replaced by any coefficient of at least the same value, its additive span is determined term by term.
+    This follows from the valuation inequality on collecting each exponent.
+    The sum of two such spans corresponds to the union of the classes.
+    Multiplication by a fixed monomial translates the class.
+\end{enumerate}
+
+For each cut after index $k$ define
+\begin{equation}\label{eq:prefix}
+    \begin{aligned}
+        \delta_k(\beta)& = \max\bigl(\{0\} \cup \{-\beta_i:i > k\}\bigr), \\
+        P_k(t)& = e(t) + \sum_{i \le k}\beta_i u_i, \qquad
+        \phi_k(t) = P_k(t) - \delta_k(\beta)s_k .
+    \end{aligned}
+\end{equation}
+The correction by $\delta_k$ accounts for the largest pole in the remaining variables.
+Indeed, writing $Z_k = \theta/(Y_1 \cdots Y_k)$, including $Z_0 = \theta$, we have
+\begin{equation}\label{eq:split}
+    t = \underbrace{\left(c\theta^{-\delta}\prod_{i \le k}Y_i^{\beta_i + \delta}\right)}_{\text{weight }\phi_k(t)}
+      Z_N^\delta\prod_{i > k}Y_i^{\beta_i + \delta}, \qquad \delta = \delta_k(\beta).
+\end{equation}
+The last product has no negative exponents.
+We allow the first factor to have poles if it has sufficiently large weight.
+
+\begin{definition}\label{def:model}
+    In the Laurent polynomial ring over the valued field, let $\RR$ be the additive span of monomials $t$ with $\phi_k(t) \ge T_k$ for at least one $0 \le k \le N$.
+    Define
+    \[
+        \JJ = Z_N\RR, \qquad \SSS = O[Y_i:i \in \Lambda] + \JJ .
+    \]
+    A monomial with nonnegative exponent vector $\mu$ is \textbf{small in degree} if $\mu_i < m_i$ for all $i$.
+\end{definition}
+
+\begin{lemma}\label{lem:tests}
+    The sets $\RR, \SSS$ are rings, $\JJ$ is an ideal of both, and membership in all three is termwise.
+    The $Y_i, Z_i$ belong to $\RR$, and $\wt$ is nonnegative on $\RR$ and at least $s_N$ on $\JJ$.
+    Moreover,
+    \begin{enumerate}[label=\textup{(\alph*)}]
+        \item A monomial $t$ with nonnegative exponents belongs to $\JJ$ precisely when $P_k(t) \ge \tau_k$ for some $0 \le k \le N$, even if $e(t) < 0$.
+        \item At a small degree the coefficient of any member of $\JJ$ has value at least $\kappa$.
+        \item If $t \in \JJ$ is a monomial of weight less than $2\kappa$, then $e(t) \ge \kappa$.
+        If equality holds, $t$ is $Z_N$ times an ordinary monomial with unit coefficient.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    Write $\delta_k = \delta_k(\beta)$.
+    Since $\delta_{k - 1} = \max(\delta_k, -\beta_k)$,
+    \[
+        \phi_k(t) - \phi_{k - 1}(t)
+        = (\beta_k + \delta_{k - 1})u_k + (\delta_{k - 1} - \delta_k)s_k \ge 0.
+    \]
+    Also $\phi_k$ is superadditive on products by subadditivity of pole orders.
+    For two monomials satisfying the defining inequalities at different cuts, use the later cut.
+    One factor meets the threshold there and the other contributes at least zero.
+    This proves closure under multiplication and the weight assertion since $\phi_N = \wt$.
+    At cut zero the condition is $e(t) \ge \kappa\delta_0$, which includes the $Y_i, Z_i$ and the integral constants.
+    The ring and ideal assertions follow, with termwise membership by our second observation.
+
+    For (a), dividing by $Z_N$ leaves no pole when all exponents of $t$ are nonnegative.
+    Therefore $\phi_k(t/Z_N) = P_k(t) - s_k$.
+    For (b), if $e(t) < \kappa$ and $t$ is small in degree then for $k \ge 1$
+    \[
+        P_k(t) < \kappa + \kappa\sum_{i \le k}(m_i - 1) \le T_k/2 .
+    \]
+    Cut zero also fails in (a).
+    For (c), the weight of $t/Z_N$ is less than $2\kappa$.
+    No positive cut can work for membership in $\RR$, since every $\phi_k$ is at most the weight.
+    At cut zero we obtain $e(t) - \kappa \ge \kappa\delta_0(\beta + \one)$, where $\beta$ is the exponent of $t$ and $\one$ is the vector of ones.
+\end{proof}
+
+\subsection{A product and its cofactor}
+
+For the rings of Definition~\ref{def:model} we first prove a closure property that will let us use a finite geometric sum.
+For a partition $I\sqcup J = \{2, \ldots , N\}$ the variables in $I$ will occur in the initial term of the cofactor.
+Those in $J$ will occur on the other side.
+
+\begin{lemma}\label{lem:translate}
+    Let $g$ be a Laurent polynomial such that for each of its terms $t$ both $Y_I t$ and $Y_J t$ belong to $\RR$.
+    Then $Y_Jg^n \in \RR$ for every integer $n \ge 0$.
+\end{lemma}
+
+\begin{proof}
+    Let $\mathfrak{b}$ be the ideal of $\RR$ generated by Laurent monomials in the first $k$ variables of weight at least $T_k$, for $1 \le k \le N$.
+    If two such generators have indices $j \le k$, their product divided by $\theta^2$ still has weight at least $T_j + T_k - 2\kappa \ge T_k$ and uses only the first $k$ variables.
+    Hence $(\theta^{-1}\mathfrak{b})^2 \subseteq \RR$.
+
+    Each term $t$ in the lemma belongs to $\RR$ or to $\theta^{-1}\mathfrak{b}$.
+    Indeed, for $X = I$ or $J$ and $k \ge 1$, multiplication by $Y_X$ lowers the largest pole order after a cut by at most one, so
+    \[
+        \phi_k(Y_Xt) - \phi_k(t) \le u_{X_{\le k}} + s_k \le s_1 < \kappa .
+    \]
+    If a translate meets a positive threshold then $\theta t$ does too, so \eqref{eq:split} places $\theta t$ in $\mathfrak{b}$.
+    Otherwise both translates pass at zero.
+    At least one preserves the largest pole order of $t$ since $I, J$ are disjoint, so $t$ passes at zero.
+
+    In a product of terms of $g$, pair the terms outside $\RR$.
+    Each pair multiplies into $\RR$.
+    One unpaired term, if present, is taken into $\RR$ by $Y_J$.
+    Summing gives the result.
+\end{proof}
+
+The first term of a product tells us which factor to examine.
+The main point is to prove that \emph{every} term of that factor belongs to $\JJ$.
+At the same time we will see how much of the initial monomial of the cofactor divides its other terms.
+
+\begin{theorem}[The finite calculation]\label{thm:finite}
+    Let $F_1, \ldots , F_r \in \SSS$, $r \ge 1$, with
+    \[
+        F_1 \cdots F_r = Z_1(1 + h), \qquad h \in \JJ .
+    \]
+    Exactly one factor belongs to $\JJ$.
+    Denote it by $F_*$ and let $Q$ be the product of all the other factors.
+    There is a subset $I \subseteq \Lambda$ such that $Q$ has initial term $cY_I$ with $v(c) = 0$.
+    Moreover, if a small-degree term of $Q$ has coefficient value less than $\kappa$, its monomial is divisible by $Y_I$ in the polynomial sense.
+\end{theorem}
+
+\begin{proof}
+    \step{Distributing the exponents}
+    The product has a unique term of least weight, at the exponent of $Y_1^{-1}$, with coefficient value $\kappa$.
+    The initial terms of the factors have weights between zero and $s_1 < 2\kappa$.
+    At least one has a negative first exponent, so lies in $\JJ$.
+    By Lemma~\ref{lem:tests}(c) this initial term alone accounts for at least $\kappa$ in coefficient value.
+    All initial terms outside $\JJ$ have nonnegative coefficient value, and those inside have coefficient value at least $\kappa$.
+    Thus just one initial term lies in $\JJ$.
+    For now let $F_*$ denote its factor.
+
+    That initial term is $Z_N$ times a unit coefficient and a monomial with nonnegative exponents.
+    Removing $Z_N$ from the initial product leaves the exponent vector of $Y_2 \cdots Y_N$.
+    So the initial term of $Q$ is $cY_I$ as stated, and the initial term of $F_*$ has the exponents of $Z_NY_J$ for $J = \{2, \ldots , N\} \setminus I$.
+    This includes $Q = 1$ when $r = 1$.
+
+    \step{An equality modulo terms of high weight}
+    Write
+    \[
+        Q = cY_I(1 - d), \qquad
+        \frac{cF_*}{Z_N}(1 - d) = Y_J(1 + h).
+    \]
+    Here $\wt(d) > 0$, and $Y_I t \in \SSS$ for each term $t$ of $d$.
+    Split $d = g + b$, keeping in $g$ exactly the terms $t$ for which $Y_Jt \in \RR$.
+    Lemma~\ref{lem:translate} gives $Y_J g^n \in \RR$ for all $n \ge 0$.
+
+    For any real cutoff $H$, expand the last equality using the finite sum $\sum_{j = 0}^{n - 1}d^j$ with $n$ large.
+    The remainder $(cF_*/Z_N)d^n$ then has weight greater than $H$.
+    The terms $Y_J(1 + h)\sum_{j = 0}^{n - 1}g^j$ belong to $\RR$.
+    If $b = 0$, take $H$ greater than all the finitely many term weights of $cF_*/Z_N$. This proves $cF_*/Z_N \in \RR$, since the cutoff is arbitrary and membership at an exponent is preserved under an increase in coefficient value.
+
+    Suppose $b \ne 0$ and take $H = u_J + \wt(b)$.
+    Modulo terms of weight greater than $H$, the only additional contribution is $Y_J b$.
+    Indeed, $hb$ has weight larger than $\wt(b)$, and for $j \ge 2$ every term of $d^j - g^j$ contains $b$ and at least one further factor of positive weight.
+    We have obtained
+    \[
+        \frac{cF_*}{Z_N} = G + Y_J b + \text{terms of weight greater than }H,
+        \qquad G \in \RR .
+    \]
+
+    \step{A term that cannot occur}
+    Take a term $t$ of $b$ of minimum weight.
+    The monomial $Y_J t$ is outside $\RR$.
+    At its exponent the coefficient of $G$ must have strictly higher value, or else the monomial would belong to $\RR$.
+    Thus there is a term $\ell$ of $cF_*$ with the same exponent and coefficient value as $Z_NY_Jt$.
+    Necessarily $\ell \notin \JJ$.
+    It is an ordinary polynomial monomial, with $P_k(\ell) < \tau_k$ at all cuts, by Lemma~\ref{lem:tests}(a).
+
+    Since $Y_I t \in \SSS$, termwise membership would give
+    \[
+        \sigma = \frac{\ell Y_I}{Z_NY_J} = \frac{\ell Y_I^2}{Z_1} \in \SSS .
+    \]
+    But $e(\sigma) = e(\ell) - \kappa < 0$, so this ordinary exponent vector must pass the test for $\JJ$.
+    It fails at zero and at every $k \ge 1$, since
+    \[
+        P_k(\sigma) = P_k(\ell) - s_1 + 2u_{I_{\le k}} \le P_k(\ell) < \tau_k.
+    \]
+    Here $2u_I < 2/3 < s_1$.
+    This contradiction proves $b = 0$, hence $F_* \in \JJ$.
+    No other factor can be in $\JJ$ by its initial term.
+
+    \step{The extra information about $Q$}
+    We have proved that $Y_Jt \in \RR$ for every term of $d$.
+    Suppose a term of $Q$ of exponent $\mu$ and coefficient value $e < \kappa$ is small in degree but omits a variable from $I$.
+    Its contribution to $Y_Jd$ has exponent $\mu + \one_J - \one_I$ and coefficient value $e$.
+    Here $\one_X$ denotes the indicator vector of $X$.
+    There is a pole of order one, so $\phi_0 = e - \kappa < 0$.
+    For $k \ge 1$ this contribution satisfies
+    \[
+        \phi_k \le P_k < \kappa + \kappa\sum_{i \le k}m_i \le T_k .
+    \]
+    No cut works, contradicting membership in $\RR$.
+\end{proof}
+
+The last conclusion is what permits division over a singular base.
+For example, if $I = \{2, 4\}$, a polynomial term of $Q$ missing $Y_4$ either has high coefficient value or contains some $Y_i^{m_i}$.
+These alternatives will be handled respectively by \eqref{eq:coeff-data} and by the choice of $m_i$ in \eqref{eq:blocks}.
+
+\section{Choosing products of large relative degree}
+\label{sec:windows}
+
+For each $v \in \mathcal{V}$ we need a large collection of monomials whose evaluations at $Y_i = y_i$ are linearly independent over the completed coefficient field.
+There is a separate choice of basis at each valuation, but we will choose the $y_i$ only once.
+We describe the basis before making that choice.
+
+Fix $v$ and take the completion of $K$ at $v$.
+Write $F_0$ for the closure of $L$ in this completion.
+It is complete with value group $\Z$, since every nonzero limit has the value of its sufficiently close approximants.
+For any proposed blocks let
+\[
+    F_i = F_{i - 1}(y_i), \qquad D_i = [F_i:F_{i - 1}], \qquad u_i = v(y_i).
+\]
+These are finite extensions.
+We use the equivalence of norms on finite-dimensional spaces over complete valued fields and the uniqueness of the valuation extending a complete real valuation to algebraic extensions \cite[Proposition~1.2.2 and \S4.1]{EP}.
+
+\subsection{Why the intervals move}
+
+\begin{lemma}\label{lem:interval}
+    Suppose $y$ has degree $D$ over a complete valued field $F$ and $y \ne 0$.
+    In the basis of $F(y)$ given by any $D$ consecutive powers of $y$, every term in the expansion of $y^n$ has value at least $nv(y)$ for every $n \in \Z$.
+\end{lemma}
+
+\begin{proof}
+    Let $\sum_{i = 0}^D a_i X^i$ be the monic minimal polynomial and write $u = v(y)$.
+    Counting roots with multiplicity, all have value $u$ by uniqueness.
+    Hence $v(a_i) \ge (D - i)u$ and $v(a_0) = Du$.
+    On the usual basis, multiplication by $y$ replaces $y^D$ by terms of value at least $Du$.
+    In the opposite direction the identity
+    \[
+        y^{-1} = -\sum_{i = 1}^D(a_i/a_0)y^{i - 1}
+    \]
+    replaces $y^{-1}$ by terms of value at least $-u$.
+    Starting at $1$ proves the claim by iteration, since adding terms at a common exponent cannot lower the bound.
+    For the interval starting at $j$, expand $y^{n - j}$ first and then multiply all terms by $y^j$.
+\end{proof}
+
+At each step use the centered interval
+\[
+    I_i = \{-L_i, \ldots , D_i - L_i - 1\}, \qquad L_i = \lfloor D_i/2\rfloor .
+\]
+If a tail of a monomial contains a pole of order $\delta$, the factorization \eqref{eq:split} moves the first exponents up by $\delta$.
+It is those shifted exponents that we want to reduce on a power basis.
+Define
+\[
+    \mathcal{B}_N = \{\beta \in \Z^N:\beta_i + \delta_i(\beta) \in I_i
+                         \text{ for }1 \le i \le N\},
+\]
+where $\delta_i$ is as in \eqref{eq:prefix}.
+For instance, for degrees $3, 2$ the allowed first exponents are $-1, 0, 1$ when the second exponent is zero, and $-2, -1, 0$ when it is $-1$.
+
+\begin{lemma}\label{lem:basis}
+    The monomials $y^\beta$ for $\beta \in \mathcal{B}_N$ form an $F_0$-basis of $F_N$.
+    Fix a tail $\beta_{ > l}$ passing the tests at indices greater than $l$.
+    The allowed prefixes are exactly
+    \[
+        \gamma - \delta_l(\beta)\one, \qquad \gamma \in \mathcal{B}_l,
+    \]
+    where $\one$ is the vector of ones.
+\end{lemma}
+
+\begin{proof}
+    With $\delta = \delta_l(\beta)$ and $\gamma = \beta_{\le l} + \delta\one$, the maximum in \eqref{eq:prefix} gives $\delta_i(\beta) = \delta + \delta_i(\gamma)$ for $i \le l$.
+    This proves the prefix assertion.
+    Use it for $l = N - 1$ in each summand $F_{N - 1}y_N^j$, $j \in I_N$.
+    The proposed basis of this summand is the preceding basis multiplied by the nonzero scalar $(y_1 \cdots y_{N - 1})^{-\max(0, -j)}$ in $F_{N - 1}$ and then by $y_N^j$.
+    Induction starts at the empty product.
+\end{proof}
+
+\begin{lemma}[The loss is known one step in advance]\label{lem:loss}
+    Before choosing $y_l$ one can fix $\Omega_l \ge 0$ so that for every Laurent monomial $t$ over $F_0$ in the first $l$ variables, all terms in the $\mathcal{B}_l$-expansion of $t(y)$ have value at least $\wt(t) - \Omega_l$.
+\end{lemma}
+
+\begin{proof}
+    In the preceding basis of $F_{l - 1}$ take the norm given by the largest absolute value of a basis term, with $|c| = \exp(-v(c))$.
+    Its ratio to the extended absolute value $|\, \cdot \,|$ is bounded by some $\exp(\Omega_l)$.
+    For $l = 1$ take $\Omega_1 = 0$.
+
+    Write $t(y) = b y_l^n$ with $b \in F_{l - 1}$.
+    Lemma~\ref{lem:interval} expands it as $\sum_{j \in I_l}b_j y_l^j$ without any loss.
+    For each $j$, expand $b_j(y_1 \cdots y_{l - 1})^{\max(0, -j)}$ on the preceding basis, then undo this multiplication and multiply by $y_l^j$.
+    Lemma~\ref{lem:basis} gives exactly the required exponents.
+    Only the expansion in $F_{l - 1}$ can lose value.
+\end{proof}
+
+\subsection{One sequence for all the valuations}
+
+We return to \eqref{eq:theta} and \eqref{eq:blocks}.
+For each $v$ use $\kappa = v(\theta)$, $s_j = v(z_j)$, and $T_j$ as in \eqref{eq:thresholds}.
+Thus $s_j \ge 1$ and $0 < u_j < \kappa$.
+The indexed quantities depend on $v$, except for the integers $m_j$ and the actual blocks and endpoints.
+The next inequality forces monomials outside the basis to have sufficient weight at some cut to absorb the loss in Lemma~\ref{lem:loss}.
+The two ends of the interval give different estimates, and the factor $3\kappa$ allows for the weaker of the two.
+
+\begin{proposition}\label{prop:choose}
+    There is a single choice of the indices $l_j$ in \eqref{eq:blocks} for which
+    \begin{equation}\label{eq:large}
+        D_j u_j \ \ge \ 3\kappa(2T_j + \Omega_j)
+        \qquad(j \ge 1, \ v \in \mathcal{V}).
+    \end{equation}
+    There is then one tail $\Lambda$ excluding $1$ such that $\sum_{j \in \Lambda}u_j < 1/3$ at every valuation.
+\end{proposition}
+
+\begin{proof}
+    With $l = l_{j - 1}$ fixed, the candidate products $c_l/c_b$ for $b > l$ have strictly increasing values bounded by $v(c_l)$.
+    Their degrees over $F_{j - 1}$ tend to infinity.
+    Indeed a subsequence of bounded degree would also have bounded degree over $F_0$, say at most $M$.
+    The constant coefficient calculation in Lemma~\ref{lem:interval} then places those values in $(M!)^{-1}\Z$, an impossibility.
+
+    For each valuation, $u_j$ is at least the fixed positive value of $t_{l + 1}$.
+    Both $T_j$ and $\Omega_j$ are fixed already, one by the first ratio and one by the preceding field.
+    Thus every sufficiently large $b$ works at every one of the finitely many valuations.
+    Take such a $b$ for $l_j$.
+    Finally the partial sums of the $u_j$ equal $\kappa - s_j$, so the series converges at every valuation.
+    Finiteness gives the common tail.
+\end{proof}
+
+\section{Which polynomial relations can evaluation introduce?}
+\label{sec:kernel}
+
+Fix the blocks and tail from Proposition~\ref{prop:choose}.
+In this section work at one valuation $v$.
+Write $\OO_v = L \cap \{b:v(b) \ge 0\}$.
+Use the model of Section~\ref{sec:model} over $F_0$ with $O$ its valuation ring and with the first $N$ weights, cutting $\Lambda$ off at $N$.
+We write $\RR_N, \JJ_N, \SSS_N$ for its three rings or ideals.
+
+For a polynomial term $cY^\mu$ with $c \in \OO_v$ nonzero and $\mu \ge 0$, membership in $\JJ_N$ is decided by the first cut $j$ at which $P_j(cY^\mu) \ge \tau_j$.
+We need to be able to divide such terms by $Z_N$.
+Adjoining all of $\RR_N$ for this purpose would give us little control over the kernel of evaluation.
+Instead, adjoin just the quotients required at their first qualifying cuts.
+
+\begin{definition}\label{def:lifts}
+    Let $\EE_N^v \subseteq L[Y_1^{\pm 1}, \ldots , Y_N^{\pm 1}]$ be the $\OO_v$-algebra generated by the $Y_i, Z_i$ for $i \le N$ and by
+    \begin{equation}\label{eq:quotient}
+        Q = \frac{cY^\mu}{Z_j} = \frac{c}{\theta}\prod_{i = 1}^j Y_i^{\mu_i + 1},
+        \quad 1 \le j \le N, \quad 0 \ne c \in \OO_v, \quad \mu \in \Z_{\ge 0}^j ,
+    \end{equation}
+    whenever $P_i(cY^\mu) < \tau_i$ for $0 \le i < j$ and $P_j(cY^\mu) \ge \tau_j$.
+    The index $j$ is the \textbf{level} of $Q$.
+    Let $\ev$ denote substitution of $y_i$ for $Y_i$.
+\end{definition}
+
+\begin{lemma}\label{lem:division}
+    We have $\EE_N^v \subseteq \RR_N$.
+    If $P \in \OO_v[Y_1, \ldots , Y_N] \cap \JJ_N$, then $P/Z_N \in \EE_N^v$.
+\end{lemma}
+
+\begin{proof}
+    A generator of level $j$ has weight at least $\tau_j - s_j = T_j$ and uses only the first $j$ variables.
+    Hence it passes the test at $j$ for $\RR_N$.
+    The other generators were treated in Lemma~\ref{lem:tests}.
+
+    For each term $cY^\mu$ of $P$ use Lemma~\ref{lem:tests}(a).
+    If cut zero works then $c/\theta \in \OO_v$, so division by $Z_N$ leaves an ordinary polynomial term over $\OO_v$.
+    If the first qualifying cut is $j > 0$, use \eqref{eq:quotient} on the prefix and multiply by $\prod_{j < i \le N}Y_i^{\mu_i + 1}$.
+\end{proof}
+
+The coefficients in $\EE_N^v$ are in $L$, even though the tests for $\RR_N$ use the completion $F_0$.
+Even if a quotient belongs to every $\EE_N^v$, we still need to show that its evaluation belongs to $E$.
+Section~\ref{sec:assembly} will do this for the particular quotient we need.
+
+\begin{proposition}[Relations after substitution]\label{prop:kernel}
+    At each stage $N$,
+    \[
+        \ker(\ev|_{\EE_N^v}) \subseteq Z_1\JJ_N .
+    \]
+\end{proposition}
+
+We prove the estimate responsible for this inclusion separately.
+The intended division is by $Z_1Z_N$.
+At a positive cut $k$ this uses $s_1 + s_k$ of the partial value.
+We must also allow $\Omega_l$ for a basis expansion at a failed interval $l$.
+The next estimate supplies both amounts, and explains why the generators in \eqref{eq:quotient} use the \emph{first} qualifying cut.
+
+\begin{lemma}\label{lem:estimate}
+    Let $t = cY^\beta$ be a product of the generators in Definition~\ref{def:lifts} and a nonzero coefficient in $\OO_v$.
+    If $\beta$ fails the interval test of Lemma~\ref{lem:basis} at $l$, there is $k \ge l$ with
+    \[
+        \phi_k(t)\ \ge \ T_k + s_k + s_1 + \Omega_l .
+    \]
+\end{lemma}
+
+\begin{proof}
+    Use a presentation
+    \[
+        t = c'\prod_{i = 1}^N Y_i^{p_i}Z_i^{b_i}\prod_r Q_r ,
+        \qquad c' \in \OO_v \setminus \{0\}, \quad p_i, b_i \ge 0,
+    \]
+    where $Q_r$ has index $j_r$ and vector $\mu^r$ in \eqref{eq:quotient}.
+    Choose $k = \max(\{l\} \cup \{j_r\}_r)$.
+    Thus $P_k$ counts the full weight of every $Q_r$.
+    For $i \le N$ write
+    \[
+        B_i = \sum_{j \ge i}b_j, \qquad M_i = \sum_{r:\,j_r \ge i}(\mu^r_i + 1),
+        \qquad \beta_i = p_i + M_i - B_i,
+    \]
+    with $B_{N + 1} = 0$.
+    In particular $\delta = \delta_l(\beta) \le B_{l + 1}$ and $\eta = \delta_k(\beta) \le \min(\delta, B_{k + 1})$.
+    Since $P_k(Z_i) = s_{\min(i, k)}$, subtracting $\eta s_k$ leaves a contribution from the endpoints of
+    \[
+        \sum_{i \le k}b_i s_i + (B_{k + 1} - \eta)s_k \ge B_l - \eta .
+    \]
+    All other contributions are nonnegative.
+
+    \step{Weights of the quotients}
+    For $j_r \ge l$, let $d_r = (\mu_l^r + 1)u_l$.
+    Formula~\eqref{eq:quotient} gives $\wt(Q_r) \ge d_r - \kappa$.
+    We also have $\wt(Q_r) \ge T_{j_r} \ge 2\kappa$.
+    Combining these in proportions $2/3$ and $1/3$ gives $\wt(Q_r) \ge 2d_r/3$.
+    When $k > l$, choose one quotient of level $k$.
+    It did not qualify at $l$, so
+    \[
+        d_r < \tau_l + u_l = T_l + s_{l - 1} \le 3T_l/2.
+    \]
+    Its weight is at least $T_k$, which covers both $2d_r/3$ and the difference $T_k - T_l$.
+    Hence whether $k = l$ or $k > l$,
+    \[
+        \sum_r\wt(Q_r) \ge T_k - T_l + \tfrac23 M_lu_l .
+    \]
+
+    \step{The two ends of the interval}
+    We have proved
+    \[
+        \phi_k(t) \ge T_k - T_l + (B_l - \eta) + p_l u_l + \tfrac23 M_lu_l .
+    \]
+    Failure below $-L_l$ gives $B_l - \eta \ge B_l - \delta \ge L_l + 1 > D_l/2$.
+    Failure above the interval gives $p_l + M_l = \beta_l + B_l \ge D_l - L_l \ge D_l/2$.
+    Using $0 < u_l < \kappa$ and $\kappa \ge 1$ gives in both cases
+    \[
+        \phi_k(t) \ge T_k - T_l + \frac{D_lu_l}{3\kappa}
+        \ge T_k + T_l + \Omega_l
+    \]
+    by \eqref{eq:large}.
+    Now $T_l \ge 2\kappa \ge s_k + s_1$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:kernel}]
+    There is a canonical linear representative $\sigma_N:F_N \to F_0[Y_1^{\pm 1}, \ldots , Y_N^{\pm 1}]$ for our chosen basis, given by $y^\gamma \mapsto Y^\gamma$ for $\gamma \in \mathcal{B}_N$.
+    We will prove
+    \begin{equation}\label{eq:replace}
+        t - \sigma_N(\ev t) \in Z_1\JJ_N
+    \end{equation}
+    on each product $t$ as in Lemma~\ref{lem:estimate}.
+    The difference vanishes when the exponent vector lies in $\mathcal{B}_N$.
+
+    Otherwise take $l$ to be the \emph{last} failed test.
+    Write $\delta = \delta_l(\beta)$ and
+    \[
+        m' = Z_l^\delta\prod_{i > l}Y_i^{\beta_i}, \qquad t = h m' .
+    \]
+    The monomial $h$ uses only the first $l$ variables.
+    Expand $\ev h = \sum_{\gamma \in \mathcal{B}_l}c_\gamma y^\gamma$.
+    By the prefix assertion of Lemma~\ref{lem:basis} the exponents of $Y^\gamma m'$ lie in $\mathcal{B}_N$.
+    Consequently
+    \[
+        \sigma_N(\ev t) = \sum_{\gamma \in \mathcal{B}_l} c_\gamma Y^\gamma m'.
+    \]
+    At the cut $k \ge l$ from Lemma~\ref{lem:estimate} this substitution leaves the pole order after $k$ unchanged.
+    For each nonzero term the drop in $\phi_k$ is just the drop from $\wt(h)$ to $\wt(c_\gamma Y^\gamma)$, at most $\Omega_l$ by Lemma~\ref{lem:loss}.
+
+    Thus $t$ and each replacement term have $\phi_k \ge T_k + s_k + s_1$.
+    Dividing by $Z_1Z_N$ subtracts $s_1 + s_k$ from $P_k$ since $k \ge 1$, and cannot increase $\delta_k$.
+    All these monomials therefore belong to $Z_1 Z_N\RR_N = Z_1\JJ_N$, proving \eqref{eq:replace}.
+    Sum \eqref{eq:replace} over a presentation of an element of the kernel.
+    Its linear representative is zero.
+\end{proof}
+
+\section{Recovering the same factor at every branch}
+\label{sec:assembly}
+
+We prove Lemma~\ref{lem:target}.
+Recall that $\mathcal{V}$ is the finite family in Proposition~\ref{prop:criterion}.
+The variables $Y_i$, the coefficient $\theta$, the blocks $y_i$ and their endpoints $z_i$ are common to all its members.
+The weights and the test for membership in $\EE_N^v$ need not agree.
+Write
+\[
+    \EE_N = \bigcap_{v \in \mathcal{V}}\EE_N^v,
+    \qquad
+    H = E \cap \ev\Bigl(\bigcup_{N \ge 1}\EE_N\Bigr).
+\]
+The intersection defining $\EE_N$ takes place in the Laurent polynomial ring over $L$.
+In particular each element of $H$ admits \emph{one} representative valid for all the valuations.
+The algebras increase with $N$ by Definition~\ref{def:lifts}.
+Since $C \subseteq \OO_v$ at every branch and $y_i, z_i \in R$, the ring $H$ contains $C$ and all the blocks and endpoints.
+
+\subsection{Reading off a factor and a subset}
+
+Define $J$ and $S$ as in Lemma~\ref{lem:target}.
+Given $z_1 = f_1 \cdots f_r$ in $S$, there is a single $N$ for which each factor is the evaluation of
+\begin{equation}\label{eq:lift-factors}
+    F_i = P_i + Z_N G_i, \qquad
+    P_i \in C[Y_j:j \le N, \ j \in \Lambda], \qquad
+    G_i \in \EE_N, \quad G_i(y) \in E .
+\end{equation}
+Indeed choose $N$ after taking representatives of all the multipliers from $H$, and replace each earlier $Z_l$ by $Z_NY_{l + 1} \cdots Y_N$.
+The same form holds for every subproduct, with polynomial part the product of its $P_i$.
+
+Work temporarily at a single $v$.
+The product of the $F_i$ differs from $Z_1$ by a member of the kernel in Proposition~\ref{prop:kernel}.
+Thus
+\[
+    \prod_i F_i = Z_1(1 + h_v), \qquad h_v \in \JJ_N .
+\]
+Each $F_i$ belongs to $\SSS_N$ by Lemma~\ref{lem:division}.
+Theorem~\ref{thm:finite} distinguishes one $F_*$ in $\JJ_N$.
+Write $Q = P + Z_NG$ for the product of the remaining factors, using \eqref{eq:lift-factors}.
+Its initial term is $cY_I$ with $I \subseteq \Lambda$.
+
+\step{Why the factor is the same}
+At every small degree the coefficients of $Q$ and $P$ agree modulo elements of value at least $\kappa$, by Lemma~\ref{lem:tests}(b).
+The exponent of $Y_I$ is small since $m_j \ge 2$.
+Hence the coefficient of $Y_I$ in $P$ has value zero.
+It belongs to $C$, and $v$ dominates $C$, so this coefficient is a unit of $C$.
+It therefore has value zero at every other branch as well.
+Applying the small-degree test again shows that the coefficient in $Q$ has value zero at every branch, even though it need not equal the coefficient in $P$.
+
+Consequently $Q$ belongs to none of the branch ideals $\JJ_N$.
+Since these are ideals of the corresponding $\SSS_N$, no factor of $Q$ can be the distinguished factor at any branch.
+This leaves just $F_*$ everywhere.
+
+\step{Why the subset is the same}
+If the initial term of $Q$ at a second branch uses $I'$, Theorem~\ref{thm:finite} there implies $I' \subseteq I$, since the $Y_I$ term still has unit coefficient in $Q$.
+Interchanging branches gives equality.
+In particular we have the following information about the \emph{same} polynomial $P$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+    \item Its coefficient at $Y_I$ belongs to $C^ \times$.
+    \item If a term $bY^\mu$ of $P$ is small in degree and omits a variable in $I$, then
+    \[
+        v(b) \ge v(\theta)\qquad\text{for every }v \in \mathcal{V}.
+    \]
+    Otherwise its coefficient in $Q$ would have the same value at a violating branch, contradicting the last assertion of Theorem~\ref{thm:finite}.
+\end{enumerate}
+
+\subsection{A division in the actual ring}
+
+We claim
+\begin{equation}\label{eq:cofactor}
+    Q(y)/y_I \in E^ \times.
+\end{equation}
+The $Y_I$ term of $P$ gives a unit after division.
+Every other term gives an element of $\Jac E$, as the following three cases show.
+\begin{enumerate}
+    \item If $Y_I$ divides the monomial, at least one $y_j$ remains.
+    Each $y_j$ lies in $\Jac E$ because it has a power in $aR$ and $a \in \Jac E$.
+    \item If the monomial omits a variable in $I$ but has an exponent at least $m_j$ for some $j$, its evaluation belongs to $\theta R$ since $y_j^{m_j} \in \theta R$.
+    We have $\theta/y_I \in aR$ by \eqref{eq:restore}.
+    \item In the remaining case the coefficient $b$ satisfies (ii).
+    Hence $v(b) \ge v(\theta) = (m + 3)v(a)$ at every branch, so $b/a \in \Jac E$ by \eqref{eq:coeff-data}, and $a/y_I \in R$ by \eqref{eq:restore}.
+\end{enumerate}
+The same conclusion holds for $z_NG(y)/y_I$, since $z_N \in a^{m + 2}R$ and $a/y_I \in R$.
+This proves \eqref{eq:cofactor}.
+
+Let $I^{\mathrm{c}} = \{2, \ldots , N\} \setminus I$.
+We can now divide the distinguished factor $f_* = F_*(y)$ by the last endpoint.
+There are two separate checks.
+\begin{align*}
+    \text{In the field}\qquad
+    \frac{f_*}{z_N}
+        & = \frac{z_1}{z_N Q(y)}
+         = \frac{y_{I^{\mathrm{c}}}}{Q(y)/y_I} \in E.\\
+    \text{In the Laurent ring}\qquad
+    \frac{F_*}{Z_N}
+        & = G_* + \frac{P_*}{Z_N} \in \EE_N .
+\end{align*}
+For the second line, $P_* \in \JJ_N$ at each valuation because $F_*$ and $Z_NG_*$ both belong to that ideal there.
+Apply Lemma~\ref{lem:division} at every branch to the one polynomial $P_*$.
+The second line evaluates to the first, so $f_*/z_N \in H$.
+Consequently $f_* \in J$, proving Lemma~\ref{lem:target} and completing the proofs of Theorems~\ref{thm:hereditary}--\ref{thm:support}.
+\hfill$\square$
+
+It is important that the first line uses the cofactor.
+The second line alone only performs formal division, and a coefficient regular at all branches may still be missing from a singular ring.
+
+\section{A maximal localization that loses atomicity}
+\label{sec:transcendental}
+
+The ring in this section is close enough to a polynomial ring for degree to bound factorization lengths.
+Localizing at one maximal ideal makes possible a division that can be repeated indefinitely.
+
+\begin{example}\label{ex:bad-stalk}
+    Let $A$ be a one-dimensional semilocal Noetherian domain, $\p$ a maximal ideal, $a$ a nonzero member of $\p$, and $T$ an indeterminate.
+    Define
+    \[
+        h = aT - 1, \qquad J = hA[T], \qquad D = A + J, \qquad M = \p + J .
+    \]
+    Every ring in $[A, A[T]]$ is a BFD and has unit group $A^ \times$.
+    Yet $M$ is maximal in $D$ and $D_M$ is nonatomic.
+    If $A$ is a DVR and $a$ is a uniformizer, $D$ is normal and $D_M$ is a valuation domain of rank two.
+\end{example}
+
+\begin{proof}
+    Let $A \subseteq B \subseteq A[T]$.
+    Every unit of $B$ is a unit of $A[T]$, hence of $A$.
+    For nonzero $f \in B$, with leading coefficient $b$, every expression for $f$ as a product of nonunits of $B$ has length at most
+    \[
+        \deg f + \ell_A(A/bA).
+    \]
+    At most $\deg f$ factors have positive degree.
+    Each remaining factor is a nonunit constant of $A$ and contributes at least one to the length term.
+    Here $A/bA$ has finite length by dimension one and Noetherianity, and the lengths for a product of two nonzero coefficients add by the exact sequence for the quotient by a product.
+
+    Evaluation at $1/a$ maps $D$ onto $A$ and has kernel $J$, so $M$ is maximal.
+    In $D_M$ the element $1 + h$ is a unit.
+    For $g \in A[T]$ and $s \in D \setminus M$ we have
+    \[
+        \frac{hg}{s} = \frac{a}{1 + h} \cdot \frac{hTg}{s}.
+    \]
+    This splits every nonzero member of the prime $JD_M$ into nonunits, the second of which is again in the prime.
+    Thus $h$ cannot be a product of atoms, and the successive $hT^n$ generate a strict chain.
+    Notice that $T = (hT)/h$ is in the fraction field, so the relative transcendence degree is one.
+
+    Suppose now that $A$ is a DVR with uniformizer $a$ and fraction field $L$.
+    On $A[T]$ evaluation at $1/a$ has kernel $J$ and image $A[1/a] = L$.
+    The ring $D$ is the inverse image of $A$.
+    An element of $L(T)$ integral over $D$ lies in the normal ring $A[T]$.
+    Its value at $1/a$ is integral over $A$, hence lies in $A$, proving normality of $D$.
+
+    More explicitly, for $W = L[h]_{(h)}$ we have
+    \[
+        D_M = A + hW .
+    \]
+    A denominator outside $M$ specializes at $h = 0$ to a unit in $A$, giving one inclusion.
+    For the other use $h/a^n = hT^n/(1 + h)^n \in MD_M$ for all $n \ge 0$.
+    Thus $hL[h] \subseteq MD_M$ and every denominator from $W$ can be scaled to have constant coefficient one, making it a unit in $D_M$.
+    This describes the valuation with first coordinate the $h$-order and second coordinate the $a$-order of the first nonzero coefficient, in lexicographic order.
+    Its atoms have value $(0, 1)$, while $h$ has value $(1, 0)$.
+\end{proof}
+
+\begin{remark}
+    The example leaves the global part of the relative question open, but one can rule out one possible source of failure.
+    Let $A$ be any nonfield domain and suppose all rings of $[A, D]$ are atomic.
+    If $\Frac(D)/\Frac(A)$ is transcendental, then $D^ \times \cap B = B^ \times$ for every intermediate ring $B$.
+
+    Indeed, if a unit $u$ of $D$ is transcendental over $\Frac(A)$, choose a nonzero prime $\p$ of $A$.
+    In $A[u] + \p A[u, u^{-1}]$ the second summand is prime and its nonzero elements all split by $u$, a nonunit modulo that ideal.
+    This contradicts atomicity.
+    Thus $u$ is algebraic over $\Frac(A)$.
+    Choose $y \in D$ transcendental over $\Frac(A)$, hence also over $\Frac(A[u])$.
+    The first paragraph of the proof of Lemma~\ref{lem:base}, with $B = A[u]$ and $q = u$, forces $u^{-1} \in A[u]$.
+    So any strict chain in an intermediate ring remains strict in $D$.
+\end{remark}
+
+\section{A tower of function fields}
+\label{tree:section}
+
+We turn to Theorem~\ref{thm:nonnoeth} and start afresh with notation.
+Fix a prime $p$ and an indeterminate $\pi$, and write
+\[
+    V = \mathbb{F}_p[\pi]_{(\pi)}, \qquad
+    k = \Frac(V), \qquad
+    \lambda_j = 2^{-j} \quad (j \ge 1).
+\]
+Our example will have the form
+\[
+    A = \F_p + \pi B, \qquad D = A[b_1, b_2, \ldots ],
+    \qquad x_n = \frac{\pi^7}{b_1 \cdots b_n}.
+\]
+Here $B$ will be the integral closure of $V$ in an algebraic extension of $k$.
+We want every $b_j$ to be a nonunit, but also every $x_n$ to lie in $\pi B$.
+It will suffice to keep the sum of the orders of the $b_j$ at most six at each place above $(\pi)$, in the normalization where $\pi$ has order one.
+
+Why should the rings between $A$ and $D$ be atomic?
+We will need two different facts about polynomials in the $b_j$.
+At one distinguished place we want to read off all relations modulo $\pi B$ by looking at the weights $\lambda_j$.
+We also want each polynomial without constant term to have order at least one at \emph{some} place.
+That place must be allowed to vary with the polynomial, since a single place working for all the $b_j$ would violate the bound of six.
+At the other places of $k$ we arrange the finiteness needed for Lemma~\ref{lem:unit-bound}.
+
+\begin{proposition}
+    \label{tree:tower}
+    There is a tower of finite separable extensions
+    \[
+        k = F_0 \subseteq F_1 \subseteq \cdots , \qquad
+        F = \bigcup_{n \ge 0} F_n,
+    \]
+    with the following properties.
+    Let $B$ be the integral closure of $V$ in $F$ and let $X = \operatorname{Max} B$ have the Zariski topology.
+    Then $B$ is a B\'ezout domain with fraction field $F$, and each $B_P$ for $P \in X$ is a valuation ring.
+    Write $v_P$ for its valuation with $v_P(\pi) = 1$ and $v_P(0) = \infty$.
+    The space $X$ is compact, and $P \mapsto v_P(x)$ is locally constant for every $x \in F$.
+
+    There are nonzero $b_n \in B \cap F_n$ for $n \ge 1$ and $Q_0 \in X$ such that
+    \begin{equation}
+        \label{tree:bounds}
+        v_{Q_0}(b_n) = \lambda_n \le v_P(b_n), \qquad
+        \sum_{n \ge 1} v_P(b_n) \le 6 \qquad (P \in X).
+    \end{equation}
+    For $\tau = \sum_{\alpha} a_{\alpha} z^{\alpha} \in \mathbb{F}_p[z_1, z_2, \ldots ]$, write $\tau(b) = \tau(b_1, b_2, \ldots )$.
+    With the empty minimum taken as $\infty$, we have
+    \begin{equation}
+        \label{tree:minimum}
+        \min\{1, v_{Q_0}(\tau(b))\}
+        = \min\left\{1, \min_{\alpha\,:\,a_{\alpha} \ne 0} \sum_j \alpha_j \lambda_j\right\}.
+    \end{equation}
+    Moreover,
+    \begin{equation}
+        \label{tree:depth}
+        \tau(0) = 0 \quad \Longrightarrow \quad
+        v_P(\tau(b)) \ge 1 \text{ for some } P \in X.
+    \end{equation}
+
+    Every valuation ring of $F$ other than $F$ and the $B_P$ is a DVR lying over a place of $k$ different from $(\pi)$.
+    Each such place has only finitely many extensions to $F$, and every $x \in F^{\times}$ is a unit in all but finitely many of these DVRs.
+\end{proposition}
+
+\subsection{Prescribing completions}
+
+For a place $u$ of a global function field $E$, denote the completion by $E_u$.
+We use the uniqueness of extensions of the absolute value of a complete discretely valued field to finite extensions and the existence of an unramified extension of each positive degree when the residue field is finite \cite[Theorems~10.4 and~10.13]{Sutherland}.
+
+\begin{lemma}
+    \label{tree:prescribe}
+    Let $S$ be a finite set of places of $E$.
+    At each $u \in S$, prescribe a list of finite separable extensions of $E_u$, allowing repetitions, with the same sum $d$ of degrees at every $u$.
+    Suppose at least one list has length one.
+    There is a finite separable extension $E'/E$ of degree $d$ such that the completions of $E'$ over each $u \in S$ are precisely the fields on its list, counted with multiplicity.
+\end{lemma}
+
+\begin{proof}
+    At each $u$, take primitive elements of the listed fields.
+    Translating them successively by elements of the infinite field $E_u$, we may make their minimal polynomials pairwise coprime, since only finitely many translations introduce a common root with an earlier polynomial.
+    Write $h_u$ for the product of these monic minimal polynomials.
+
+    For a monic separable polynomial $h = h_u$ of degree $d \ge 2$, let $\rho$ be the minimum distance between distinct roots in an algebraic closure of $E_u$.
+    If a monic polynomial $g$ of degree $d$ is sufficiently close to $h$ in its coefficients, then $|g(\alpha)| < \rho^d$ at each root $\alpha$ of $h$.
+    Factoring $g$ shows that the open ball of radius $\rho$ about each $\alpha$ contains a root of $g$.
+    These balls are disjoint, so each contains exactly one root, necessarily simple.
+    The matching of roots commutes with the Galois action, since automorphisms preserve the absolute value.
+    Matched roots have the same stabilizer in a common splitting field, hence generate the same field over $E_u$.
+    Thus $E_u[Y]/(g)$ and $E_u[Y]/(h_u)$ are isomorphic by the Chinese remainder theorem.
+    For $d = 1$ this is immediate.
+
+    Weak approximation \cite[Theorem~8.5]{Sutherland} and density in each completion give a single monic $g \in E[Y]$ close enough to every $h_u$.
+    It is separable, and irreducibility follows at the place with a single prescribed field.
+    For $E' = E[Y]/(g)$ the decomposition
+    \[
+        E_u[Y]/(g) \simeq E' \otimes _E E_u
+        \simeq \prod_{u' \mid u} E'_{u'}
+    \]
+    gives the lists as claimed \cite[Theorem~11.23]{Sutherland}.
+\end{proof}
+
+\subsection{Approximating a root}
+
+A polynomial in the first $n$ variables becomes a polynomial in one variable once the place at level $n - 1$ has been chosen.
+The following observation lets us prescribe cancellation in the last variable, even for inseparable polynomials.
+
+\begin{lemma}
+    \label{tree:root}
+    Let $K$ be a complete discretely valued field with valuation $v$.
+    Suppose $G(Y) = \sum_{i = 0}^{d} a_i Y^i$ has integral coefficients, $a_d \ne 0$, $d \ge 1$, $v(a_0) < 1$, and
+    \[
+        s = \max_{i \ge 1, \, a_i \ne 0}
+        \frac{v(a_0) - v(a_i)}{i} > 0.
+    \]
+    Then $s < 1$, and there exists $r$ in a finite separable extension of $K$ with $v(r) = s$ and $v(G(r)) \ge 7$.
+\end{lemma}
+
+\begin{proof}
+    We have $s \le v(a_0) < 1$.
+    Choose $\epsilon \in K$ of value at least $7$ so that $H(Y) = G(Y) - \epsilon Y$ is separable.
+    Indeed a multiple root $\alpha$ must be a root of $G - YG'$, which has nonzero constant term, and then $\epsilon = G'(\alpha)$.
+    This excludes only finitely many choices among the infinitely many $\epsilon$ of value at least $7$.
+    The coefficients of value below one retain their values, so $H$ gives the same positive maximum $s$.
+
+    Factor $H(Y) = a_0 \prod_{\ell = 1}^{d}(1 - Y/r_{\ell})$, let $u$ be the largest valuation of a root, and let $t$ be the number of roots of that value.
+    The coefficient of $Y^i$ has value at least $v(a_0) - iu$, with equality for $i = t$ since exactly one product of $t$ reciprocals has minimum value.
+    Hence $u = s$.
+    For a root $r$ of this value we have $G(r) = \epsilon r$, as required.
+\end{proof}
+
+\subsection{Building the tower}
+
+At level $n$, the \textbf{nodes} $X_n$ are the places of $F_n$ above $(\pi)$, with parent given by restriction to $F_{n - 1}$.
+Start with $F_0 = k$ and its single node.
+At a node $w$ write $K_w$ for the completion, $v_w$ for the valuation normalized by $v_w(\pi) = 1$, and $v$ for its extension to any local field under discussion.
+For $w \in X_m$ and $0 \le j \le m$, measure the \textbf{excess} in the first $j$ coordinates by
+\[
+    E_j(w) = \sum_{i = 1}^{j}\bigl(v_w(b_i) - \lambda_i\bigr).
+\]
+We require $v_w(b_i) \ge \lambda_i$ for every $i \le m$ and $E_m(w) \le 5$.
+These inequalities will give the upper bound in \eqref{tree:bounds}, since $\sum_i \lambda_i = 1$.
+
+Suppose $F_{n - 1}$ and the elements $b_1, \ldots , b_{n - 1}$ have been constructed.
+For each $w \in X_{n - 1}$, write $v(K_w^{\times}) = e(w)^{-1} \mathbb{Z}$.
+Choose an integer $e_n$ divisible by $4^n$ and by every $i e(w)$ for $w \in X_{n - 1}$ and $1 \le i \le 2^n$.
+Our grid at this stage is $e_n^{-1} \mathbb{Z}$.
+At $w$, the allowed values for $b_n$ are the grid points $s$ satisfying
+\begin{equation}
+    \label{tree:allowed}
+    \lambda_n \le s \le 1, \qquad
+    E_{n - 1}(w) + s - \lambda_n \le 5.
+\end{equation}
+In particular $\lambda_n$ is always allowed.
+
+\paragraph{Choosing the centers.}
+Give $z^{\alpha}$ weight $\sum_j \alpha_j \lambda_j$.
+There are only finitely many polynomials in $\mathbb{F}_p[z_1, \ldots , z_n]$ all of whose monomials have weight less than one, since each exponent satisfies $\alpha_j < 2^j$.
+At each $w$ and for every such polynomial $\tau$ with $\tau(0) = 0$, consider
+\[
+    G(Y) = \tau(b_1, \ldots , b_{n - 1}, Y) \in K_w[Y].
+\]
+Its coefficients are integral.
+Whenever Lemma~\ref{tree:root} applies and its $s$ is allowed, retain one element $r$ supplied by the lemma as a \textbf{center} at $w$.
+In checking \eqref{tree:allowed}, $s$ automatically lies on the grid, since the nonzero coefficients have values in $e(w)^{-1}\mathbb{Z}$ and $\deg G < 2^n$.
+
+\paragraph{Local fields and children.}
+For each $w$, choose an element $\theta_w$ of value $1/e_n$ in a finite separable extension of $K_w$.
+In fact, for a uniformizer $\varpi$ of $K_w$ and $m = e_n/e(w) > 1$, take a root of
+\[
+    Y^m + \varpi Y + \varpi.
+\]
+The polynomial is Eisenstein with nonzero derivative, even when $p$ divides $m$.
+Its root has positive value by reduction, and $\theta_w^m = -\varpi(1 + \theta_w)$ gives the required value.
+For $m = 1$ use $\varpi$ itself.
+
+Form the finite separable extension $L_w$ of $K_w$ generated by $\theta_w$ and all the chosen centers at $w$.
+Let $H_w/L_w$ be unramified of degree $2^n$, and choose a unit $c_w$ of $H_w$ whose residue generates the residue field extension.
+We use $H_w$ as the completion at every child of $w$.
+The following list specifies a target $y \in H_w$ for $b_n$ at each child.
+\begin{itemize}
+    \item For every allowed $s$, take one \textbf{ordinary child} with $y = c_w \theta_w^{e_n s}$.
+    Designate the one with $s = \lambda_n$ as the \textbf{minimum child}.
+    \item For every center $r$ and every grid point $v(r) \le t \le 1$, take one \textbf{translated child} with
+    \[
+        y = r + c_w \theta_w^{e_n t}.
+    \]
+    Its value is $v(r)$ even at $t = v(r)$, since then $r/\theta_w^{e_n t}$ is a unit of $L_w$ and the residue of $c_w$ lies outside the residue field of $L_w$.
+\end{itemize}
+At the translated child with $t = 1$, the target satisfies $v(G(y)) \ge 1$ for the polynomial that produced $r$, since $v(G(r)) \ge 7$ and $v(y - r) = 1$.
+
+\paragraph{A single global extension.}
+If there are $N_w$ children on the list and $d_w = [H_w : K_w]$, choose a common multiple $d$ of the $d_w$ with $d \ge N_w d_w$ for every $w$.
+Append $d/d_w - N_w$ copies of the minimum child at $w$, with the same field and target.
+Thus the total local degree at each parent is $d$.
+
+Enumerate the places of $k$ other than $(\pi)$ as $\mathfrak{p}_1, \mathfrak{p}_2, \ldots$, including the place at infinity.
+At every place of $F_{n - 1}$ over $\mathfrak{p}_1, \ldots , \mathfrak{p}_n$ prescribe a single unramified field of degree $d$.
+Lemma~\ref{tree:prescribe} now gives $F_n/F_{n - 1}$ with all the prescribed completions.
+For every node $u \in X_n$ above $w$, fix a $K_w$-isomorphism of $K_u$ with the corresponding copy of $H_w$.
+By weak approximation choose $b_n \in F_n$ satisfying
+\[
+    v(b_n - y) \ge 7
+\]
+under these identifications at all the nodes at once.
+Thus $v_u(b_n) = v(y)$, giving the required inequalities by \eqref{tree:allowed}.
+Moreover, for any polynomial with integral coefficients over $K_w$, replacing $b_n$ by $y$ changes the output by an element of value at least $7$.
+In particular, it preserves the \textbf{truncated value} $\bar{v} = \min\{1, v\}$.
+
+\begin{example}[Why the translated children are needed]
+    Take $\tau = z_1 + z_2$ and follow the minimum child at the first step.
+    At an ordinary child of the second step the two terms cannot cancel below value one, even if both have value $1/2$.
+    Indeed in that case the new leading coefficient has degree four over the residue field of $L_w$.
+    The polynomial $G(Y) = b_1 + Y$ has $s = 1/2$, which is allowed.
+    At its translated child with $t = 1$ the two summands still have value $1/2$, but their sum has value at least one.
+    This is the cancellation we need in \eqref{tree:depth}.
+\end{example}
+
+\subsection{Valuation rings of the union}
+
+Let $F = \bigcup_n F_n$ and $B_n$ be the integral closure of $V$ in $F_n$.
+Each $B_n$ is a semilocal Dedekind domain with fraction field $F_n$ and maximal ideals indexed by $X_n$ \cite[Theorems~5.25 and~8.20]{Sutherland}.
+It is a PID, since the Chinese remainder theorem gives a generator for each maximal ideal by prescribing order one there and order zero at the other maximal ideals.
+Consequently $B = \bigcup_n B_n$ is B\'ezout, as every finite list of generators lies in one $B_n$.
+We have $\Frac(B) = F$ and $b_n \in B_n$ by the inequalities at $X_n$.
+
+The points of $X = \operatorname{Max} B$ correspond to compatible sequences of nodes, called \textbf{branches}.
+Indeed, the contractions of a maximal ideal are maximal by integrality, and a compatible union of maximal ideals is maximal since its quotient is a union of fields.
+This identifies $X$ topologically with $\varprojlim X_n$ for the finite discrete sets $X_n$.
+The fibers of restriction are clopen, and each basic open set is determined at a finite stage because its defining element belongs to some $B_n$.
+Thus $X$ is compact.
+For $P \in X$, the localization $B_P$ is the union of the corresponding discrete valuation rings $(B_n)_{P \cap B_n}$.
+It is the valuation ring of the compatible normalized valuations, so the value of any $x \in F$ is locally constant on $X$.
+In particular,
+\[
+    x \in B \quad \Longleftrightarrow \quad v_P(x) \ge 0 \quad\text{for all } P \in X.
+\]
+Following the designated minimum child at every stage gives $Q_0$, and the bounds on the excess give \eqref{tree:bounds}.
+
+To account for all the remaining valuation rings, let $W$ be a proper valuation ring of $F$.
+It restricts to a proper valuation ring of $k$, since otherwise algebraicity and integral closedness would give $W = F$.
+The restriction is the valuation ring of a place of $k$.
+Indeed, it contains either $\mathbb{F}_p[\pi]$ or $\mathbb{F}_p[\pi^{-1}]$ and is the localization at a nonzero prime of that polynomial ring.
+At each finite stage $W \cap F_n$ contains the integral closure of this base DVR, hence its localization at the center of $W \cap F_n$.
+The latter localization is a DVR, whose only strictly larger overring in its fraction field is that field.
+Thus it equals $W \cap F_n$.
+In particular, above $(\pi)$ we obtain exactly the $B_P$.
+
+Above $\mathfrak{p}_j$, each place of $F_{j - 1}$ has a unique continuation at every later step, with ramification index one by the choice of the completions.
+There are only finitely many places at level $j - 1$ above $\mathfrak{p}_j$, so there are only finitely many such $W$, and their value groups remain discrete.
+Finally, for $x \in F^{\times}$ take monic equations over $k$ for both $x$ and $x^{-1}$.
+Outside the finitely many poles of their coefficients, every extending valuation ring contains both elements.
+This proves the last assertion of Proposition~\ref{tree:tower}.
+
+\subsection{How polynomial values vary among the children}
+
+For a node $u \in X_m$ write $\bar{v}_u = \min\{1, v_u\}$.
+When evaluating a polynomial in $z_1, \ldots , z_m$ at $u$, we always substitute $b_1, \ldots , b_m$.
+We first calculate the effect of one substitution.
+
+\begin{lemma}
+    \label{tree:coefficients}
+    Let $w \in X_{n - 1}$, and let $G \in K_w[Y]$ have integral coefficients.
+    For an ordinary child $u$ of value $s$ use $r = 0$ and $t = s$.
+    For a translated child $u$ use its center $r$ and parameter $t$.
+    Write $G(r + Y) = \sum_i d_i Y^i$.
+    Then
+    \begin{equation}
+        \label{tree:formula}
+        \bar{v}_u(G(b_n))
+        = \min\left\{1, \min_i \bigl(v(d_i) + it\bigr)\right\}.
+    \end{equation}
+    At a fixed center, including zero, increasing $t$ by one grid step changes this truncated value by an amount in $[0, \lambda_n)$ whenever both children exist.
+    Passing from the ordinary child of value $v(r)$ to the translated child at $t = v(r)$ leaves the truncated value unchanged.
+\end{lemma}
+
+\begin{proof}
+    Work in $H_w$ and replace $b_n$ by the target.
+    With $\eta = \theta_w^{e_n t}$ we have to evaluate $\sum_i d_i \eta^i c_w^i$.
+    Write $\mu = \min_i (v(d_i) + it)$.
+    For $\mu \ge 1$ the formula follows immediately.
+    Otherwise every minimizing index satisfies $it \le \mu < 1$, hence $i < 2^n$ because $t \ge \lambda_n$.
+    Divide by $d_j \eta^j$ for one such index $j$ and reduce modulo the maximal ideal.
+    The surviving terms give a nonzero polynomial of degree less than $2^n$ over the residue field of $L_w$, evaluated at the residue of $c_w$.
+    Its value is nonzero by the choice of $c_w$, which proves \eqref{tree:formula}.
+
+    The right hand side is nondecreasing in $t$.
+    When it starts below one, a minimizing index $j$ bounds the increase in one step by $j/e_n < 2^n/e_n \le \lambda_n$.
+    When it starts at one the increase is zero.
+    Finally, at $t = v(r)$ one can write the target as $\eta(c_w + r/\eta)$.
+    The residue of the parenthesized unit still has degree $2^n$ over the residue field of $L_w$, since $r/\eta \in L_w$.
+    The same calculation with $G(Y)$ in place of $G(r + Y)$ gives the ordinary child's value.
+\end{proof}
+
+Along the branch $Q_0$ we have $r = 0$ and $t = \lambda_n$ at every stage.
+Apply \eqref{tree:formula} first to the last variable of $\tau$, then to each coefficient in the preceding variable, and continue.
+At each step one may truncate the coefficient values before adding the nonnegative quantities $it$, since
+\[
+    \min\{1, x + a\} = \min\{1, \min\{1, x\} + a\}
+    \qquad (a \ge 0).
+\]
+All nonzero coefficients in $\mathbb{F}_p$ have value zero, proving \eqref{tree:minimum}.
+
+We also need to pass from the level-$m$ node of $Q_0$ to any prescribed $q \in X_m$ in small steps.
+For a polynomial $H \in \mathbb{F}_p[z_1, \ldots , z_m]$, denote its truncated value at a node $w$ by $D_H(w) = \bar{v}_w(H(b))$.
+
+\begin{lemma}
+    \label{tree:path}
+    There is a finite sequence in $X_m$ from the node of $Q_0$ to $q$ such that each step $w \to w'$ has an index $k \in \{1, \ldots , m\}$ with
+    \begin{align*}
+        0 & \le D_H(w') - D_H(w) < \lambda_k
+        &&\text{for every } H, \\
+        E_j(w') & \le E_{\min\{j, k\}}(q)
+        &&(0 \le j \le m).
+    \end{align*}
+\end{lemma}
+
+\begin{proof}
+    Fix the coordinates of $q$ in order from $1$ to $m$.
+    During the steps of index $k$, use the prefix of $q$ through $k - 1$ and extend each choice at level $k$ by minimum children up to level $m$.
+    Starting with the minimum child at $k$, follow the ordinary children in grid steps up to the value of the $k$th coordinate of $q$.
+    Every intermediate value is allowed by \eqref{tree:allowed}.
+    If the desired child is a copy of the minimum child, move to that copy.
+    If it is translated, pass to its center $r$ at parameter $v(r)$, then increase the parameter by grid steps to the desired one.
+    Throughout the translated part the value of $b_k$ is $v(r)$.
+    This gives the stated excess bound, since all subsequent coordinates contribute zero excess.
+
+    Lemma~\ref{tree:coefficients} gives the first inequality at level $k$ for all polynomials in the first $k$ variables, including equality of truncated values for copies of the minimum child.
+    At each subsequent level $\ell$, taking a minimum child computes a minimum of one and the truncated coefficient values plus $i\lambda_{\ell}$.
+    If each coefficient value increases by an amount in $[0, \lambda_k)$, the same holds for this finite minimum.
+    Induction up to $m$ proves the assertion.
+\end{proof}
+
+\subsection{A place of value at least one}
+
+\begin{proof}[Completion of the proof of Proposition~\ref{tree:tower}]
+    It remains to show \eqref{tree:depth}.
+    Monomials of weight at least one have value at least one everywhere by \eqref{tree:bounds}, so we may discard them.
+    We prove by induction on $n$ that for every remaining polynomial $\tau$ in the first $n$ variables with $\tau(0) = 0$ there is a node $u \in X_n$ such that
+    \begin{equation}
+        \label{tree:prefix}
+        D_{\tau}(u) = 1, \qquad
+        E_j(u) \le 1 + \sum_{i = 1}^{j - 1} \lambda_i
+        \quad (1 \le j \le n).
+    \end{equation}
+    In particular all these excesses are less than two, well within the bound of five in \eqref{tree:allowed}.
+    The case $n = 0$ is the zero polynomial.
+
+    For $n \ge 1$, write
+    \[
+        \tau = \sum_{i = 0}^{2^n - 1} A_i(z_1, \ldots , z_{n - 1}) z_n^i.
+    \]
+    At $w \in X_{n - 1}$ define
+    \[
+        d_i(w) = D_{A_i}(w), \qquad
+        g(w) = d_0(w) - \min_{1 \le i < 2^n}
+        \bigl(d_i(w) + i\lambda_n\bigr).
+    \]
+    A positive $g(w)$ means that, at the minimum child, a positive power of the new variable contributes a term of lower truncated value than the constant term.
+    We will stop as soon as the difference becomes positive, before correcting it would require too much excess.
+    The induction hypothesis applies to $A_0$, giving a node $q$ with $d_0(q) = 1$ and the prefix bounds in \eqref{tree:prefix}.
+    If $g(q) \le 0$, every term has value at least one at the minimum child of $q$ and this child adds no excess.
+    Thus this child satisfies \eqref{tree:prefix}.
+
+    Suppose $g(q) > 0$.
+    In the sequence from Lemma~\ref{tree:path} ending at $q$, take the first node $w$ with $g(w) > 0$.
+    If $w$ is the initial node, it has zero excess and we may add up to one at level $n$.
+    Otherwise let $k$ be the index of the step reaching $w$.
+    The minimum in the definition of $g$ did not decrease and $d_0$ increased by less than $\lambda_k$.
+    Therefore
+    \[
+        0 < g(w) < \lambda_k, \qquad
+        E_{n - 1}(w) \le E_k(q) \le 1 + \sum_{i = 1}^{k - 1} \lambda_i.
+    \]
+    Every earlier prefix of $w$ satisfies \eqref{tree:prefix} by the same lemma.
+    Since $k < n$, adding at most $\lambda_k$ to the excess at level $n$ preserves the desired bound.
+    We now find a child within these limits.
+
+    If $d_0(w) < 1$, consider $G(Y) = \sum_i A_i(b)Y^i$ over $K_w$.
+    An index minimizing $d_i(w) + i\lambda_n$ has $d_i(w) < d_0(w) < 1$, so the corresponding coefficient is nonzero and its valuation has not been truncated.
+    It follows that the maximum $s$ in Lemma~\ref{tree:root} satisfies
+    \[
+        \lambda_n < s \le \lambda_n + g(w).
+    \]
+    Indeed the minimizing index gives the strict lower bound, and for every nonzero coefficient with $i \ge 1$ we have
+    \[
+        v_w(A_0(b)) - v_w(A_i(b))
+        \le d_0(w) - d_i(w) \le i\lambda_n + g(w).
+    \]
+    Since also $s < 1$, the added excess $s - \lambda_n$ is less than one at the initial node and less than $\lambda_k$ in the other case.
+    Thus $s$ was allowed and the construction included a center for this polynomial.
+    Its translated child at parameter one gives $D_{\tau} = 1$.
+
+    If $d_0(w) = 1$, use an ordinary child.
+    At the initial node take value one, which makes every positive power of the last variable have value at least one.
+    In the other case take $s = \lambda_n + \lambda_k$, a grid point at most one since $k < n$.
+    For every $i \ge 1$ in the expansion we have
+    \[
+        d_i(w) + is \ge 1 - g(w) + i\lambda_k \ge 1.
+    \]
+    Again the added excess is within the indicated limit, so the child exists and satisfies \eqref{tree:prefix}.
+    This proves the induction.
+    Extending the resulting node by minimum children gives the required branch in \eqref{tree:depth}.
+\end{proof}
+
+\section{An atomic interval over a non-Noetherian base}
+\label{conduct:section}
+We now use the tower to prove Theorem~\ref{thm:nonnoeth}.
+The same ideal will serve two purposes.
+In the base ring it is the entire maximal ideal, so a single valuation bounds the number of nonunit factors.
+In the larger rings it gives us room to change a factor at selected places while keeping it in the ring.
+
+Use the fields, valuations and elements of Proposition~\ref{tree:tower} and let
+\[
+    I = \pi B, \qquad
+    A = \mathbb{F}_p + I, \qquad
+    D = V[b_1, b_2, \ldots ] + I.
+\]
+Reduction modulo $\pi$ gives $V = \mathbb{F}_p + \pi V$, so $V \subseteq A$ and every element of $D$ has the form $\tau(b) + \pi\beta$, where $\tau$ is a polynomial over $\mathbb{F}_p$ and $\beta \in B$.
+We use the criterion
+\[
+    x \in I \quad \Longleftrightarrow \quad v_P(x) \ge 1
+    \text{ for every } P \in X
+    \qquad (x \in F),
+\]
+which follows by testing $x/\pi$ in the valuation rings $B_P$.
+
+Let $A \subseteq S \subseteq D$.
+Since $B$ is integral over $V$, all extensions in $V \subseteq A \subseteq S \subseteq D \subseteq B$ are integral and all these rings have dimension one.
+Also $\Frac(S) = F$, since each $\beta \in B$ equals $(\pi\beta)/\pi$.
+For every $P \in X$ the residue of $\tau(b) + \pi\beta$ at $P$ is $\tau(0)$, as all the $b_i$ have positive value there.
+Thus the contractions $P \cap S$ agree and the common residue field is $\mathbb{F}_p$.
+By lying over, $S$ is local.
+Since $B$ is integrally closed, integral over $S$ and has the same fraction field, it is the normalization of $S$.
+The ideal $I$ is the conductor $(A:B)$, because it is the maximal ideal of $A$ and $b_1 \notin A$ by its value $1/2$ at $Q_0$.
+In particular, the nonzero nonunits $a$ of $S$ satisfy
+\begin{equation}\label{conduct:values}
+    v_P(a) > 0 \text{ for all } P \in X,
+    \qquad
+    v_P(a) \ge 1 \text{ for some } P \in X.
+\end{equation}
+Indeed, for the second assertion apply Proposition~\ref{tree:tower} to a representative $\tau$ with $\tau(0) = 0$ and observe that the error $\pi\beta$ has value at least one everywhere.
+
+\subsection{Lengths outside the conductor}
+We first allow an arbitrary subring $T$ of $D$.
+For nonzero $z \in T$ let $U_D(z)$ be a bound from Lemma~\ref{lem:unit-bound} on the number of factors in a factorization into nonunits of $T$ that are units of $D$.
+The lemma applies since $D$ is a nonfield and the outside places are discrete with finite support for each nonzero element, by Proposition~\ref{tree:tower}.
+Indeed, a valuation ring of $F$ contains $D$ exactly when it contains $V$, by integrality.
+
+\begin{lemma}\label{conduct:length}
+    If $z \in T \setminus I$, the lengths of its factorizations into nonunits of $T$ are bounded.
+\end{lemma}
+
+\begin{proof}
+    Give the variable $z_i$ weight $2^{-i}$ in $\mathbb{F}_p[z_1, z_2, \ldots ]$.
+    The kernel of evaluation $z_i \mapsto b_i + I$ into $D/I$ is the span of the monomials of weight at least one.
+    In fact, each such monomial has value at least one everywhere.
+    Conversely, if a polynomial has a term of weight less than one, its value at $Q_0$ after evaluation is the least weight of its terms, by Proposition~\ref{tree:tower}.
+
+    For a nonzero polynomial $\sigma$ write $\sigma_*$ for the sum of its terms of least weight.
+    This operation respects products, since the product of the two lowest weight parts is nonzero in the polynomial ring.
+    Fix a representative $\tau$ of $z$ modulo $I$.
+    In a factorization $z = y_1 \cdots y_r$ into nonunits of $T$, choose representatives $\tau_i$ of the $y_i$ modulo $I$.
+    None of the $y_i$ lies in $I$, so each $\tau_i$ is nonzero.
+    The product $\prod_i \tau_i$ agrees with $\tau$ in every weight below one, so
+    \[
+        \tau_* = \prod_{i = 1}^{r} (\tau_i)_*.
+    \]
+    Every $y_i$ that is a nonunit of $D$ has $\tau_i(0) = 0$, and hence $(\tau_i)_*$ has positive ordinary total degree.
+    Total degrees add in this polynomial identity, even when the factors involve variables of arbitrarily small weight.
+    The remaining factors are units of $D$, giving $r \le \deg(\tau_*) + U_D(z)$.
+\end{proof}
+
+\subsection{Factoring elements of the conductor}
+We now need the whole ideal $I$ in the ring where the factorization takes place.
+
+\begin{lemma}\label{conduct:transfer}
+    Every $S$ with $A \subseteq S \subseteq D$ is atomic.
+\end{lemma}
+
+\begin{proof}
+    By Lemma~\ref{conduct:length}, each nonunit of $S$ outside $I$ is a product of atoms of $S$, since a factorization of maximum length consists of atoms.
+    Consequently, a nonzero $y \in I$ is also a product of atoms if it admits no decomposition
+    \[
+        y = a u, \qquad a \in S \setminus S^ \times, \qquad u \in I.
+    \]
+    Indeed, either $y$ is an atom or any proper splitting has both factors outside $I$.
+    This observation applies whenever $v_P(y) = 1$ at even one place, by the strict positivity in \eqref{conduct:values}.
+
+    Moreover, $\pi$ itself is an atom.
+    In a splitting into two nonunits, one factor would have value at least one somewhere and the other would have positive value there.
+    We may therefore divide out copies of $\pi$ as long as the quotient still lies in $I$.
+    This stops by considering the value at $Q_0$. Renaming the last quotient $y$, we are left with
+    \[
+        y = \pi c, \qquad c \in B \setminus I.
+    \]
+    It remains to treat the case of a decomposition $y = a u$ as above.
+    Since $u \in \pi B$, we have $c/a \in B$ and thus $v_P(a) \le v_P(c)$ everywhere.
+
+    We will change $a$ by an element of $I$ to make its value equal to that of $c$ on
+    \[
+        E = \{P \in X \mid v_P(a) \ge 1\}.
+    \]
+    This set is nonempty by \eqref{conduct:values}.
+    Choose a level $n$ with $a, c \in F_n$.
+    Both values depend only on the place of $F_n$ below $P$, so we can choose an integer $N$ greater than one and all the values of $a$ and $c$.
+    In the integral closure of $V$ in $F_n$, the Chinese remainder theorem gives $a'$ with
+    \[
+        v_P(a' - c) \ge N \quad (P \in E),
+        \qquad
+        v_P(a' - a) \ge N \quad (P \notin E).
+    \]
+    Here we impose the corresponding congruences modulo sufficiently high powers of the distinct maximal ideals over $(\pi)$.
+    On $E$ both $a$ and $c$ have value at least one, so $a' - a \in I$ and $a' \in S$.
+
+    By the choice of $N$, the value of $a'$ equals that of $c$ on $E$ and that of $a$ elsewhere.
+    In particular $a'$ is a nonunit, and it lies outside $I$ because $c$ has value less than one somewhere.
+    Also $v_P(a') \le v_P(c)$ everywhere, with equality on $E$.
+    Hence $y/a' \in I$ has value one on $E$.
+    Both $a'$ and $y/a'$ are now products of atoms by the first paragraph.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nonnoeth}]
+    We have proved integrality, birationality and the local dimension assertions, and Lemma~\ref{conduct:transfer} gives atomicity throughout the interval.
+    The maximal ideal of $A$ is $I$.
+    Since $v_{Q_0}(b_1) = 1/2$, we have $b_1 \notin A$ and the extension is proper.
+    In particular the conductor $(A : D)$ equals $I$, since it contains this maximal ideal and is proper.
+
+    The classes of the elements $\pi b_n$ in $I/I^2$ are linearly independent over $\mathbb{F}_p$.
+    Indeed, their values $1 + 2^{-n}$ at $Q_0$ are distinct and less than two, so any nontrivial finite linear combination has value less than two, whereas $I^2 = \pi^2 B$.
+    Thus $I$ is not finitely generated and $A$ is non-Noetherian.
+
+    For any subring $T \subseteq A$ and nonzero $z \in T$, consider a factorization of $z$ into nonunits of $T$.
+    At most $v_{Q_0}(z)$ factors belong to $I$, and all others are units of $A$, hence of $D$.
+    This bounds the length by $v_{Q_0}(z) + U_D(z)$ and proves that $A$ is hereditarily BFD.
+
+    Finally, for $n \ge 0$ let
+    \[
+        x_n = \frac{\pi^7}{b_1 \cdots b_n},
+    \]
+    with the empty product equal to one.
+    Proposition~\ref{tree:tower} bounds the value of every denominator by six at every $P$, so all $x_n$ lie in $I$.
+    Since $x_{n - 1} = b_n x_n$ and each $b_n$ is a nonunit of $D$, the chain
+    \[
+        x_0 D \subsetneq x_1 D \subsetneq x_2 D \subsetneq \cdots
+    \]
+    witnesses the failure of ACCP in $D$.
+\end{proof}
+
+Theorem~\ref{thm:hereditary} now gives a nonatomic subring of this local $D$.
+Every such subring must omit some element of $\pi B$.
+Indeed, a unital subring containing $\pi B$ also contains $\F_p + \pi B = A$ and so is atomic by Lemma~\ref{conduct:transfer}.
+Thus the choice of a prescribed base changes which witnesses are available even in a birational extension of local domains.
+
+\section*{Formalization and provenance}
+\phantomsection
+\label{sec:verification}
+\addcontentsline{toc}{section}{Formalization and provenance}
+
+Astra 6.2 wrote the earlier manuscript \cite{November}, which credits Claude Opus 5.5 with the prescribed DVR theorem.
+OpenAI Codex (\mbox{GPT-6.3 Astra}) wrote this draft for Matthew Toeniskoetter.
+No human authorship or verification is claimed.
+
+The accompanying Lean sources \cite{Lean} formalize Theorems~\ref{thm:hereditary}--\ref{thm:support} and Example~\ref{ex:bad-stalk}.
+Theorem~\ref{thm:nonnoeth} has not been formalized.
+
+\begin{thebibliography}{9}
+    \raggedright
+
+    \bibitem{CGH}
+    J.~Coykendall, F.~Gotti and R.~E.~Hasenauer,
+    Hereditary atomicity in integral domains,
+    \emph{J. Pure Appl. Algebra} \textbf{227} (2023), no.~4, 107249.
+    \href{https://doi.org/10.1016/j.jpaa.2022.107249}{doi:10.1016/j.jpaa.2022.107249}.
+
+    \bibitem{Prime}
+    OpenAI Codex, \emph{Hereditary atomicity without ACCP in every prime characteristic},
+    research draft, 28 December 2026, \texttt{math-drafts/2026-12/ha-prime}.
+
+    \bibitem{EP}
+    A.~J.~Engler and A.~Prestel,
+    \emph{Valued Fields},
+    Springer Monographs in Mathematics, Springer, Berlin, 2005.
+    \href{https://doi.org/10.1007/3-540-30035-X}{doi:10.1007/3-540-30035-X}.
+
+    \bibitem{Grams}
+    A.~Grams,
+    Atomic rings and the ascending chain condition for principal ideals,
+    \emph{Proc. Cambridge Philos. Soc.} \textbf{75} (1974), no.~3, 321--329.
+    \href{https://doi.org/10.1017/S0305004100048532}{doi:10.1017/S0305004100048532}.
+
+    \bibitem{November}
+    \emph{Hereditary atomicity and hereditary ACCP in semilocal domains},
+    AI-authored manuscript, 17 November 2026,
+    \href{https://github.com/mtoenisk/hereditary-atomicity-and-accp/releases/tag/v1.0.0}{Hereditary Atomicity and ACCP, release v1.0.0}.
+
+    \bibitem{Lean}
+    OpenAI Codex, \emph{Lean formalization accompanying this paper},
+    \texttt{Semilocal.lean} and \texttt{lean-semilocal.tar.gz}, December 2026.
+    For the earlier library see
+    \href{https://github.com/mtoenisk/hereditary-atomicity-and-accp/releases/tag/lean-v1.1.0}{Hereditary Atomicity and ACCP, release lean-v1.1.0}.
+
+    \bibitem{Stacks}
+    The Stacks Project Authors, \emph{The Stacks Project},
+    \href{https://stacks.math.columbia.edu/tag/00IA}{Lemma~10.50.2, Tag 00IA}.
+
+    \bibitem{Sutherland}
+    A.~V.~Sutherland, \emph{18.785 Number Theory I},
+    \href{https://math.mit.edu/classes/18.785/2021fa/lectures.html}{lecture notes}, Massachusetts Institute of Technology, Fall 2021.
+
+    \bibitem{Toen}
+    M.~Toeniskoetter, \emph{A hereditarily atomic domain without ACCP},
+    preprint, 2026.
+    \href{https://arxiv.org/abs/2611.31549v1}{arXiv:2611.31549v1}.
+
+\end{thebibliography}
+\end{document}
